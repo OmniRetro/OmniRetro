@@ -5,8 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-26
+
 ### Added
-- GameCube games (`.iso`, `.gcm`, `.ciso`, `.rvz`, `.gcz`) run with Dolphin, on a 64-bit device with OpenGL ES 3. An `.iso` goes in a ROM folder named like the console ("GameCube", "GC"…). They have sound, rumble, touch controls with both sticks, up to four gamepads, save states, their title and cover, and **Change disc** for a game on two discs. The saves made in a game go to the save folder, one file each, in Dolphin's own format. No BIOS is needed. An effect can stutter the first time it shows, and there is no rewind. If you share save states between devices, update OmniRetro on all of them: an older version cannot read the GameCube ones.
+- GameCube games (`.iso`, `.gcm`, `.ciso`, `.rvz`, `.gcz`) run with Dolphin, on a 64-bit device with OpenGL ES 3. An `.iso` goes in a ROM folder named like the console ("GameCube", "GC"…). They have sound, rumble, touch controls with both sticks, up to four gamepads, save states, their title and cover, and **Change disc** for a game on two discs. The saves made in a game go to the save folder, one file each, in Dolphin's own format. No BIOS is needed. An effect can stutter the first time it shows, and there is no rewind. If you share save states between devices, update OmniRetro on all of them: an older version cannot read the GameCube ones. The first start after the update reads your games again once, which can take a while with many discs.
 
 ## [0.20.0] - 2026-12-25
 
@@ -216,7 +218,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.20.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.21.0...HEAD
+[0.21.0]: https://github.com/neolao/OmniRetro/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/neolao/OmniRetro/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/neolao/OmniRetro/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/neolao/OmniRetro/compare/v0.17.0...v0.18.0
