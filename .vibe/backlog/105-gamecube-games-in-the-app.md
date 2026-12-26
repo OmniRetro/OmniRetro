@@ -24,3 +24,5 @@ OmniRetro plays GameCube games with the Dolphin libretro core on OpenGL ES, like
 - Done and checked on the emulator with a homebrew and made-up files: quick save and load (59 MB state stored in 2.2 MB), memory card files both ways with the backup, titles from the game id, cover, disc set, Change disc offered.
 - Not proven: that disc 2 is really read, four pads, `.rvz` and `.ciso` headers, a save made by a real game just before leaving.
 - Left: the Product Owner's trial, ADRs, docs (`tools/gamedb/README.md` too), CHANGELOG, full review, push of the fork, then the merge.
+
+2026-12-26, Product Owner, Pixel 9a, third APK, `.iso` games: a save made in a game is still there after leaving and starting again; still smooth. No two-disc game to try.
