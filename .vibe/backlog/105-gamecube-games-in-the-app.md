@@ -18,3 +18,9 @@ OmniRetro plays GameCube games with the Dolphin libretro core on OpenGL ES, like
 - Known from the trial (item 072): saving a state fails, cause not looked for; "GameCube Controller" must be set on each port; the ubershader mode does not compile on OpenGL ES, at least on the emulator; the core reads discs in place.
 - Not looked at: games on two discs, titles by the game id read in the disc (like item 087), the GameCube IPL as an optional BIOS, rumble, size added to the APK (about 6 MB for the core and 1.6 MB for Dolphin's data, compressed).
 - There is no maintained 32-bit core: not for the Product Owner's Xiaomi TV.
+
+## Progress
+2026-12-26, local branch `feature/gamecube` (worktree in the session scratchpad; submodule branch `gamecube-states`; nothing pushed). Third trial APK given to the Product Owner.
+- Done and checked on the emulator with a homebrew and made-up files: quick save and load (59 MB state stored in 2.2 MB), memory card files both ways with the backup, titles from the game id, cover, disc set, Change disc offered.
+- Not proven: that disc 2 is really read, four pads, `.rvz` and `.ciso` headers, a save made by a real game just before leaving.
+- Left: the Product Owner's trial, ADRs, docs (`tools/gamedb/README.md` too), CHANGELOG, full review, push of the fork, then the merge.
