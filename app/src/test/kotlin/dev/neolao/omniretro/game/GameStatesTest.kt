@@ -33,7 +33,10 @@ class GameStatesTest {
 
     private fun dir(name: String): File = File(tmp.root, name).apply { mkdirs() }
 
-    private fun states(coreId: String = "mgba") = GameStates("game", coreId, 50L) { NOW }
+    private fun states(coreId: String = "mgba") =
+        GameStates("game", coreId, compress = false, serializeTimeoutMs = 50L) {
+            NOW
+        }
 
     private fun started(
         saved: ByteArray? = byteArrayOf(1, 2),
@@ -66,6 +69,21 @@ class GameStatesTest {
             val loaded = states.load(StateKind.Slot(2))
             assertArrayEquals(state, (loaded as StateLoading.Loaded).state)
             assertArrayEquals(png, readBack(StateKind.Slot(2)).png)
+        }
+
+    @Test
+    fun `a compressing game writes a smaller file that loads back the same state`() =
+        runBlocking {
+            val big = ByteArray(100_000)
+            val plain = started()
+            val compressing = GameStates("game", "dolphin", compress = true, serializeTimeoutMs = 50L) { NOW }
+            compressing.start(FileFolder(dir("main")), null)
+            plain.write(StateKind.Slot(1), png, ram, null) { big }
+            compressing.write(StateKind.Slot(2), png, ram, null) { big }
+
+            val folder = dir("main")
+            assertTrue(File(folder, "game.slot2.omstate").length() < File(folder, "game.slot1.omstate").length() / 10)
+            assertArrayEquals(big, readBack(StateKind.Slot(2)).state)
         }
 
     @Test
@@ -130,7 +148,7 @@ class GameStatesTest {
     fun `a folder that fails the write fails it and keeps the old state`() =
         runBlocking {
             val old = StateFile("mgba", 1, null, null, png, byteArrayOf(1))
-            writeState(FileFolder(dir("main")), "game", StateKind.Quick, old)
+            writeState(FileFolder(dir("main")), "game", StateKind.Quick, old, compress = false)
             val states = states()
             states.start(FaultyFolder(FileFolder(dir("main")), failAt = 2), null)
             val outcome = states.write(StateKind.Quick, png, ram, null) { state }
@@ -141,7 +159,13 @@ class GameStatesTest {
     @Test
     fun `a state of another core is unreadable`() =
         runBlocking {
-            writeState(FileFolder(dir("main")), "game", StateKind.Quick, StateFile("other", 1, null, null, png, state))
+            writeState(
+                FileFolder(dir("main")),
+                "game",
+                StateKind.Quick,
+                StateFile("other", 1, null, null, png, state),
+                compress = false,
+            )
             val states = started()
             assertTrue(states.load(StateKind.Quick) is StateLoading.Unreadable)
             assertTrue(states.read(StateKind.Quick) is StateRead.Unreadable)

@@ -329,6 +329,22 @@ class SaveStoreTest {
     }
 
     @Test
+    fun `count and copy leave the memory card and memory stick folders to the next start of their game`() {
+        val root = folder("root")
+        val system = dir("root/gamecube")
+        File(system, "Luigi.srm").writeBytes(byteArrayOf(1))
+        File(dir("root/gamecube/GC/USA/Card A"), "01-GLME-save.gci").writeBytes(byteArrayOf(2))
+        File(dir("root/psp/PSP/SAVEDATA/ULUS10041"), "DATA.BIN").writeBytes(byteArrayOf(3))
+        val target = folder("target")
+
+        val report = copyAllSaves(root, target, listOf("gamecube", "psp"))
+
+        assertEquals(1, countSaves(root, listOf("gamecube", "psp")))
+        assertEquals(listOf("gamecube/Luigi.srm"), report.copied)
+        assertEquals(listOf("Luigi.srm"), File(tmp.root, "target/gamecube").list()!!.toList())
+    }
+
+    @Test
     fun `copy run again copies nothing`() {
         val from = folder("from")
         val to = folder("to")

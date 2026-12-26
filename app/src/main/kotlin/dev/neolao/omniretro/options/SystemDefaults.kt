@@ -22,6 +22,7 @@ val SYSTEM_OPTION_DEFAULTS: Map<String, Map<String, String>> =
         "segacd" to mapOf("genesis_plus_gx_bios" to "enabled", "genesis_plus_gx_cart_size" to "disabled"),
         "n64" to mapOf("mupen64plus-43screensize" to "320x240", "mupen64plus-FrameDuping" to "True"),
         "psp" to mapOf("ppsspp_frame_duplication" to "enabled"),
+        "gamecube" to mapOf("dolphin_osd_enabled" to "disabled"),
         "sms" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "gg" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "nds" to

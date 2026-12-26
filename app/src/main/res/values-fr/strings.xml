@@ -11,6 +11,7 @@
     <string name="error_missing_one_bios">%1$s a besoin d\'un de ces fichiers : %2$s. Ajoutez-en un au dossier de BIOS ou à un dossier de ROM.</string>
     <string name="error_names_or">%1$s ou %2$s</string>
     <string name="error_wrong_bios">%1$s ne peut pas démarrer : %2$s n\'est pas la bonne version. Remplacez-le par un original dans le dossier de BIOS ou dans un dossier de ROM.</string>
+    <string name="error_needs_64_bit">Les jeux %1$s demandent un appareil 64 bits et la version 64 bits d\'OmniRetro.</string>
     <string name="error_needs_gles3">Cet appareil ne peut pas lancer les jeux %1$s.</string>
     <string name="error_core_files_no_space">Les fichiers de %1$s n\'ont pas pu être préparés : espace libre insuffisant. Libérez de l\'espace et relancez le jeu.</string>
     <string name="error_core_files_rejected">Les fichiers de %1$s n\'ont pas pu être préparés : l\'archive fournie a été refusée.</string>
@@ -279,6 +280,7 @@
     <string name="system_psx">PlayStation</string>
     <string name="system_n64">Nintendo 64</string>
     <string name="system_psp">PSP</string>
+    <string name="system_gamecube">GameCube</string>
     <string name="system_sms">Master System</string>
     <string name="system_gg">Game Gear</string>
     <string name="system_nds">Nintendo DS</string>
@@ -478,6 +480,7 @@
     <string name="resume_choose_left_off">Où je me suis arrêté (%1$s)</string>
     <string name="resume_choose_save">Sauvegarde du %1$s</string>
     <string name="resume_choose_latest_save">Dernière sauvegarde</string>
+    <string name="gamecube_saves_set_aside">Des sauvegardes GameCube de cet appareil ont été mises de côté : celles du dossier de sauvegarde sont utilisées.</string>
     <string name="psp_saves_set_aside">Des sauvegardes PSP de cet appareil ont été mises de côté : celles du dossier de sauvegarde sont utilisées.</string>
     <string name="disc_save_takeover_failed">La sauvegarde du disque 1 n\'a pas pu être copiée pour tout le jeu. Le jeu démarre sans elle.</string>
     <string name="dsv_convert_title">Une sauvegarde DeSmuME de %1$s a été trouvée. L\'utiliser dans OmniRetro ? Le fichier DeSmuME reste tel quel.</string>

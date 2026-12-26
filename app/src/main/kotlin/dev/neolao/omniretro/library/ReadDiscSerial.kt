@@ -13,7 +13,7 @@ import java.io.IOException
  * The serial of the disc game [entry] of [node], read from the header of its image; null when it cannot be read now.
  * A `.cue` is read through the first file it lists, looked up in [siblings] (the files of its folder by lowercase
  * name, the first of two names kept, as the launch does) with the name as written; empty when it lists none, null
- * while that file is not there yet. A `.chd` or `.iso` is read itself. Any other file (an `.m3u`, whose first disc
+ * while that file is not there yet. A file of [DISC_IMAGE_EXTENSIONS] is read itself. Any other file (an `.m3u`, whose first disc
  * has an entry of its own, a `.pbp`, a `.cso`) has no serial the app reads: empty.
  * Fails with an end of file when the image ends before the bytes it needs: it may still be copied.
  */

@@ -52,11 +52,12 @@ sealed interface StateLoading {
 
 /**
  * The save states of one game screen: they go to the same folder as the save RAM. [coreId] is the core
- * that takes them; a state of another core is never loaded. [clock] gives epoch milliseconds.
+ * that takes them; a state of another core is never loaded. With [compress] the state files are deflated. [clock] gives epoch milliseconds.
  */
 class GameStates(
     private val gameName: String,
     private val coreId: String,
+    private val compress: Boolean,
     private val serializeTimeoutMs: Long = SERIALIZE_TIMEOUT_MS,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -135,7 +136,7 @@ class GameStates(
             }
             val file = StateFile(coreId, clock(), srmAtStart, hashOrNull(saveRamNow), png, state, disc)
             val result =
-                withContext(Dispatchers.IO) { saveLock.withLock { writeState(target, gameName, kind, file) } }
+                withContext(Dispatchers.IO) { saveLock.withLock { writeState(target, gameName, kind, file, compress) } }
             if (result is SaveWrite.Failed) {
                 return StateSaving.Failed(result.cause)
             }

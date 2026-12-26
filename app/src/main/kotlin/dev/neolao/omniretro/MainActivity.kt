@@ -7,6 +7,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
@@ -581,7 +582,7 @@ class MainActivity : ComponentActivity() {
             return opened
         }
         val gate =
-            checkCore(core, supportsGles3(this)) { bundled ->
+            checkCore(core, Process.is64Bit(), supportsGles3(this)) { bundled ->
                 prepareAssets(bundled, systemDirectory(filesDir), { assets.open(bundled.archive) })
             }
         val failure = coreFailure(gate, opened.displayName, system)
@@ -611,6 +612,7 @@ class MainActivity : ComponentActivity() {
     ): RomResolution.Failure? =
         when (gate) {
             CoreGate.Go -> null
+            CoreGate.Needs64Bit -> RomResolution.Failure.Needs64Bit(fileName, system)
             CoreGate.NeedsGles3 -> RomResolution.Failure.NeedsGles3(fileName, system)
             is CoreGate.AssetsFailed -> RomResolution.Failure.CoreFilesFailed(fileName, system, gate.reason)
         }
@@ -830,6 +832,8 @@ class MainActivity : ComponentActivity() {
             is RomResolution.Failure.MissingBios -> missingBiosMessage(failure)
             is RomResolution.Failure.WrongVersionBios ->
                 getString(R.string.error_wrong_bios, failure.fileName, namesText(failure.biosFileNames))
+            is RomResolution.Failure.Needs64Bit ->
+                getString(R.string.error_needs_64_bit, systemNameOf(failure.system))
             is RomResolution.Failure.NeedsGles3 ->
                 getString(R.string.error_needs_gles3, systemNameOf(failure.system))
             is RomResolution.Failure.CoreFilesFailed -> coreFilesMessage(failure)

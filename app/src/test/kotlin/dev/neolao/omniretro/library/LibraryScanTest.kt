@@ -1,10 +1,12 @@
 package dev.neolao.omniretro.library
 
 import dev.neolao.omniretro.rom.RomResolution
+import dev.neolao.omniretro.rom.gameCubeHeader
 import dev.neolao.omniretro.rom.isoVolume
 import dev.neolao.omniretro.rom.prepareRom
 import dev.neolao.omniretro.rom.rawFrames
 import dev.neolao.omniretro.rom.resourceBytes
+import dev.neolao.omniretro.rom.rvzOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -1151,6 +1153,40 @@ class LibraryScanTest {
 
         assertEquals("ULUS-10041", entryOf(index, "PSP/game.iso").serial)
         assertEquals(listOf("Portable Game (USA)"), serialTitlesOf(index))
+    }
+
+    @Test
+    fun `reads the game code of a GameCube disc and shows the title of the list, else the file name`() {
+        val tree =
+            FakeReadTree().apply {
+                put("GameCube/whatever.iso", gameCubeHeader("GALE01"))
+                put("GameCube/Unlisted Game.iso", gameCubeHeader("GXXE01"))
+                put("GameCube/Not a disc.rvz", rvzOf(gameCubeHeader("GALE01", magic = 0)))
+                put("GameCube/Packed.rvz", rvzOf(gameCubeHeader("G4BE01")))
+            }
+        val titles =
+            mapOf(
+                "gamecube" to SerialDatabase(mapOf("GALE" to "Melee (USA)", "G4BE" to "Resident Evil 4 (USA)")),
+            )
+
+        val index = scanDiscs(tree)
+
+        assertEquals("GALE", entryOf(index, "GameCube/whatever.iso").serial)
+        assertEquals("", entryOf(index, "GameCube/Not a disc.rvz").serial)
+        val shown = visibleGames(index, emptyMap(), titles, listOf("gamecube")) { _, _, _ -> false }.map { it.title }
+        assertEquals(listOf("Melee (USA)", "Not a disc", "Resident Evil 4 (USA)", "Unlisted Game"), shown)
+    }
+
+    @Test
+    fun `places again an iso a version 9 index held as PSP when it lies in a GameCube folder`() {
+        val bytes = gameCubeHeader("GALE01")
+        val tree = FakeReadTree().apply { put("GameCube/Game.iso", bytes) }
+        val entry = "E\tGameCube/Game.iso\t${bytes.size}\t1\t00000000\tpsp\tGame.iso\t\n"
+        val version9 = "omniretro-library\t9\nF\troms\t1\n$entry"
+
+        val index = scan(decodeLibraryIndex(version9), "roms" to tree)
+
+        assertEquals("gamecube", entryOf(index, "GameCube/Game.iso").system)
     }
 
     @Test

@@ -1,7 +1,7 @@
 package dev.neolao.omniretro.rom
 
 /**
- * The files that make one disc game (ADR 036). [discs] are the file names to start from, in disc order: a `.cue`, a `.chd` or a `.pbp` each;
+ * The files that make one disc game (ADR 036). [discs] are the file names to start from, in disc order: a `.cue`, `.chd`, `.pbp` or GameCube image each;
  * [hidden] are the other files of the set, which the library does not list: the later discs, the bins of a cue and the `.m3u`.
  * [name] is what the game is called when no database names it.
  */
@@ -14,7 +14,6 @@ class DiscSet(
 internal const val CUE = "cue"
 internal const val M3U = "m3u"
 private const val BYTE_ORDER_MARK = "\uFEFF"
-private val DISC_EXTENSIONS = setOf(CUE, "chd", "pbp")
 private val DISC_NUMBER = Regex("""^(.*?) ?\(Disc (\d+)\)(.*)\.([^.]+)$""", RegexOption.IGNORE_CASE)
 private val DISC_MARK = Regex("""\s*\(disc\s?\d+( of \d+)?\)""", RegexOption.IGNORE_CASE)
 private val CUE_FILE_LINE = Regex("""^FILE\s+(.+)$""", RegexOption.IGNORE_CASE)
@@ -83,13 +82,13 @@ fun namesByLowercase(names: List<String>): Map<String, String> {
  * The disc sets among the file [names] of one folder; [references] holds the file names each `.cue` and `.m3u` lists,
  * matched to [names] whatever their case.
  * An `.m3u` decides its set from the files it cites that are in [names]; the other files named "(Disc N)" are grouped
- * when two or more differ only by N and [readsInPlace] accepts them, unless the `.m3u` took one of them;
+ * when two or more differ only by N and [groupsDiscs] accepts them, unless the `.m3u` took one of them;
  * every other `.cue` is a set of its own.
  */
 fun discSetsOf(
     names: List<String>,
     references: Map<String, List<String>>,
-    readsInPlace: (String) -> Boolean = { true },
+    groupsDiscs: (String) -> Boolean,
 ): List<DiscSet> {
     val present = namesByLowercase(names)
     val sets = ArrayList<DiscSet>()
@@ -106,7 +105,7 @@ fun discSetsOf(
             claimed += discs
         }
     }
-    for ((name, discs) in numberedDiscs(names.filter(readsInPlace))) {
+    for ((name, discs) in numberedDiscs(names.filter(groupsDiscs))) {
         if (discs.none { it in claimed }) {
             sets += discSet(name, discs, references, present)
             claimed += discs
@@ -143,7 +142,7 @@ private fun numberedDiscs(names: List<String>): List<Pair<String, List<String>>>
         val match = DISC_NUMBER.matchEntire(name)
         val extension = extensionOf(name)
         val number = match?.groupValues?.get(2)?.toIntOrNull()
-        if (match != null && number != null && extension in DISC_EXTENSIONS) {
+        if (match != null && number != null && extension != M3U) {
             val key = Triple(match.groupValues[1].trimEnd(), match.groupValues[3], extension)
             groups.getOrPut(key) { ArrayList() } += number to name
         }

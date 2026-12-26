@@ -14,6 +14,15 @@ class KnownSystemsTest {
     // The tests run in the app module directory.
     private val appDir = File("src")
 
+    private val only64BitCores = setOf(Core.DOLPHIN)
+
+    private fun abisOf(core: Core): List<String> {
+        if (core in only64BitCores) {
+            return listOf("arm64-v8a", "x86_64")
+        }
+        return listOf("arm64-v8a", "x86_64", "armeabi-v7a")
+    }
+
     @Test
     fun `every known system has a display name`() {
         for (system in KNOWN_SYSTEMS) {
@@ -47,7 +56,7 @@ class KnownSystemsTest {
     fun `every known system has its core in every vendored abi`() {
         for (system in KNOWN_SYSTEMS) {
             val core = defaultCoreOf(system)!!
-            for (abi in listOf("arm64-v8a", "x86_64", "armeabi-v7a")) {
+            for (abi in abisOf(core)) {
                 val file = File(appDir, "main/jniLibs/$abi/${core.libraryFileName}")
                 assertTrue("no ${core.libraryFileName} in $abi for $system", file.isFile)
             }

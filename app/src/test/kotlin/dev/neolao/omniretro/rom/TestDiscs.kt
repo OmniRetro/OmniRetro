@@ -124,3 +124,40 @@ fun hex(text: String): ByteArray = ByteArray(text.length / 2) { text.substring(i
 
 fun resourceBytes(name: String): ByteArray =
     checkNotNull(object {}.javaClass.getResourceAsStream("/discs/$name")) { name }.use { it.readBytes() }
+
+/** A GameCube disc header of [id] (`GALE01`). */
+fun gameCubeHeader(
+    id: String,
+    magic: Int = 0xC2339F3D.toInt(),
+): ByteArray {
+    val header = ByteArray(2048)
+    id.toByteArray(Charsets.ISO_8859_1).copyInto(header)
+    ByteBuffer.wrap(header).putInt(0x1C, magic)
+    return header
+}
+
+/** A `.ciso` holding [disc] from its first block on, the map marking [present] blocks. */
+fun cisoOf(
+    disc: ByteArray,
+    blockSize: Int = 0x200000,
+    present: Int = 1,
+): ByteArray {
+    val file = ByteArray(0x8000 + disc.size)
+    "CISO".toByteArray().copyInto(file)
+    ByteBuffer.wrap(file).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(4, blockSize)
+    file[8] = present.toByte()
+    disc.copyInto(file, 0x8000)
+    return file
+}
+
+/** An `.rvz` of [magic] whose file header keeps the first 0x80 bytes of [disc]. */
+fun rvzOf(
+    disc: ByteArray,
+    magic: String = "RVZ\u0001",
+): ByteArray {
+    val file = ByteArray(0x58 + 0x80 + 64)
+    magic.toByteArray(Charsets.ISO_8859_1).copyInto(file)
+    ByteBuffer.wrap(file).putInt(0x48, 1)
+    disc.copyOf(0x80).copyInto(file, 0x58)
+    return file
+}

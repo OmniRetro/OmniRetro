@@ -1,5 +1,7 @@
 package dev.neolao.omniretro.rom
 
+import java.nio.ByteBuffer
+
 private const val MAX_TEXT_FILE = 8 * 1024
 private const val SEGA_CD_PRODUCT_OFFSET = 0x180
 private const val SEGA_CD_PRODUCT_SIZE = 16
@@ -15,6 +17,7 @@ private val SERIAL_READERS: Map<String, (DiscImage) -> String> =
         PSX_SYSTEM to ::playStationSerial,
         SEGA_CD_SYSTEM to ::segaCdProduct,
         PSP_SYSTEM to ::pspSerial,
+        GAMECUBE_SYSTEM to ::gameCubeCode,
     )
 
 /** The systems whose disc games are titled by serial: each has `gamedb/serial-<system>.tsv`. */
@@ -72,6 +75,27 @@ private fun pspSerial(image: DiscImage): String {
     val text = readIsoFile(image, data, MAX_TEXT_FILE)?.toString(Charsets.ISO_8859_1).orEmpty()
     val match = UMD_SERIAL.find(text.trim()) ?: return ""
     return match.groupValues[1].uppercase() + "-" + match.groupValues[2]
+}
+
+/** GameCube disc header: 6-character id at offset 0, then the magic. */
+private const val GAMECUBE_MAGIC_OFFSET = 0x1C
+private const val GAMECUBE_MAGIC = 0xC2339F3D.toInt()
+private const val GAMECUBE_CODE_SIZE = 4
+
+/**
+ * The 4-character game code of a GameCube disc, `GALE` for `GALE01`: the first four characters of its id, whose last one tells the
+ * region. The two others, the maker, do not tell games apart. Empty without the disc magic or with a code of other characters.
+ */
+private fun gameCubeCode(image: DiscImage): String {
+    val header = image.userData(0) ?: return ""
+    if (ByteBuffer.wrap(header, GAMECUBE_MAGIC_OFFSET, Int.SIZE_BYTES).int != GAMECUBE_MAGIC) {
+        return ""
+    }
+    val code = String(header, 0, GAMECUBE_CODE_SIZE, Charsets.ISO_8859_1)
+    if (!code.all { it in '0'..'9' || it in 'A'..'Z' }) {
+        return ""
+    }
+    return code
 }
 
 /** The product number of the Mega Drive header of sector 0 (`GM MK-4407 -00` gives `MK-4407-00`); empty without the SEGA signature. */

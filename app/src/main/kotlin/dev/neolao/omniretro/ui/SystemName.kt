@@ -29,6 +29,7 @@ val SYSTEM_NAMES: Map<String, Int> =
         "psx" to R.string.system_psx,
         "n64" to R.string.system_n64,
         "psp" to R.string.system_psp,
+        "gamecube" to R.string.system_gamecube,
         "arcade" to R.string.system_arcade,
     )
 

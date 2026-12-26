@@ -3,9 +3,11 @@ package dev.neolao.omniretro.rom
 const val SECTOR_DATA_SIZE = 2048
 
 private const val CHD = "chd"
+private const val CISO = "ciso"
+private const val RVZ = "rvz"
 
 /** The files whose own bytes [openDiscImage] reads as a disc; a `.cue` is read through its first track. */
-val DISC_IMAGE_EXTENSIONS = setOf(CHD, "iso")
+val DISC_IMAGE_EXTENSIONS = setOf(CHD, "iso", "gcm", CISO, RVZ)
 
 /** The first data track of a disc image, read one sector at a time. */
 interface DiscImage {
@@ -16,13 +18,23 @@ interface DiscImage {
     fun userData(sector: Int): ByteArray?
 }
 
-/** The image in the file [fileName]: a `.chd`, else a raw or cooked track. Null when the format is not one this reads. */
+/**
+ * The image in the file [fileName]: a `.chd`, a GameCube `.ciso` or `.rvz` (whose sector 0 is all that is read), else a
+ * raw or cooked track. Null when the format is not one this reads.
+ */
 fun openDiscImage(
     fileName: String,
     open: OpenFile,
 ): DiscImage? {
-    if (extensionOf(fileName) == CHD) {
+    val extension = extensionOf(fileName)
+    if (extension == CHD) {
         return ChdDiscImage.open(open)
+    }
+    if (extension == CISO) {
+        return CisoDiscImage.open(open)
+    }
+    if (extension == RVZ) {
+        return RvzDiscImage.open(open)
     }
     return RawDiscImage.open(open)
 }

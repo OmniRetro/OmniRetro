@@ -28,6 +28,7 @@ class SystemCoresTest {
             "wsc" to listOf(Core.MEDNAFEN_WSWAN),
             "n64" to listOf(Core.MUPEN64PLUS_NEXT),
             "psp" to listOf(Core.PPSSPP),
+            "gamecube" to listOf(Core.DOLPHIN),
             "psx" to listOf(Core.PCSX_REARMED),
             "segacd" to listOf(Core.GENESIS_PLUS_GX),
             "pcecd" to listOf(Core.MEDNAFEN_PCE_FAST),

@@ -5,6 +5,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DiscSetTest {
+    private fun psxDiscSets(
+        names: List<String>,
+        references: Map<String, List<String>>,
+    ) = discSetsOf(names, references) { groupsDiscs("psx", it) }
+
     @Test
     fun `reads the file names of the FILE lines of a cue`() {
         val cue =
@@ -37,7 +42,7 @@ class DiscSetTest {
     @Test
     fun `groups a cue with its bins into one set named after the cue`() {
         val sets =
-            discSetsOf(
+            psxDiscSets(
                 listOf("Bushido Blade 2.cue", "Bushido Blade 2.bin"),
                 mapOf("Bushido Blade 2.cue" to listOf("Bushido Blade 2.bin")),
             )
@@ -58,7 +63,7 @@ class DiscSetTest {
                 "Other.chd",
             )
 
-        val sets = discSetsOf(names, emptyMap())
+        val sets = psxDiscSets(names, emptyMap())
 
         assertEquals(1, sets.size)
         assertEquals("Final Fantasy VII (USA)", sets[0].name)
@@ -81,7 +86,7 @@ class DiscSetTest {
         val names =
             listOf("X (Disc 1) (Rev 1).chd", "X (Disc 2) (Rev 1).chd", "X (Disc 1).chd", "X (Disc 2).chd")
 
-        val sets = discSetsOf(names, emptyMap())
+        val sets = psxDiscSets(names, emptyMap())
 
         assertEquals(setOf("X (Rev 1)", "X"), sets.map { it.name }.toSet())
         assertEquals(2, sets.size)
@@ -97,8 +102,8 @@ class DiscSetTest {
 
     @Test
     fun `leaves a lone Disc 1 and discs of different extensions as single games`() {
-        assertTrue(discSetsOf(listOf("Y (Disc 1).chd"), emptyMap()).isEmpty())
-        assertTrue(discSetsOf(listOf("Y (Disc 1).chd", "Y (Disc 2).pbp"), emptyMap()).isEmpty())
+        assertTrue(psxDiscSets(listOf("Y (Disc 1).chd"), emptyMap()).isEmpty())
+        assertTrue(psxDiscSets(listOf("Y (Disc 1).chd", "Y (Disc 2).pbp"), emptyMap()).isEmpty())
     }
 
     @Test
@@ -107,7 +112,7 @@ class DiscSetTest {
         val references =
             mapOf("Z (Disc 1).cue" to listOf("Z (Disc 1).bin"), "Z (Disc 2).cue" to listOf("Z (Disc 2).bin"))
 
-        val sets = discSetsOf(names, references)
+        val sets = psxDiscSets(names, references)
 
         assertEquals(1, sets.size)
         assertEquals("Z", sets[0].name)
@@ -119,7 +124,7 @@ class DiscSetTest {
     fun `an m3u decides its set, takes its own name and hides itself and the other discs`() {
         val names = listOf("Saga.m3u", "Saga B.chd", "Saga A.chd")
 
-        val sets = discSetsOf(names, mapOf("Saga.m3u" to listOf("Saga A.chd", "Saga B.chd")))
+        val sets = psxDiscSets(names, mapOf("Saga.m3u" to listOf("Saga A.chd", "Saga B.chd")))
 
         assertEquals(1, sets.size)
         assertEquals("Saga", sets[0].name)
@@ -132,7 +137,7 @@ class DiscSetTest {
         val names =
             listOf("G (Disc 1).chd", "G (Disc 2).chd", "G (Disc 3).chd", "G.m3u")
 
-        val sets = discSetsOf(names, mapOf("G.m3u" to listOf("G (Disc 1).chd", "G (Disc 2).chd")))
+        val sets = psxDiscSets(names, mapOf("G.m3u" to listOf("G (Disc 1).chd", "G (Disc 2).chd")))
 
         assertEquals(1, sets.size)
         assertEquals(listOf("G (Disc 1).chd", "G (Disc 2).chd"), sets[0].discs)
@@ -144,7 +149,7 @@ class DiscSetTest {
         val names = listOf("M.m3u", "M1.cue", "M1.bin")
         val references = mapOf("M.m3u" to listOf("M1.cue", "M2.cue"), "M1.cue" to listOf("M1.bin"))
 
-        val sets = discSetsOf(names, references)
+        val sets = psxDiscSets(names, references)
 
         assertEquals(1, sets.size)
         assertEquals(listOf("M1.cue"), sets[0].discs)
@@ -153,13 +158,13 @@ class DiscSetTest {
 
     @Test
     fun `an m3u citing no present file makes no set`() {
-        assertTrue(discSetsOf(listOf("N.m3u"), mapOf("N.m3u" to listOf("gone.chd"))).isEmpty())
-        assertTrue(discSetsOf(listOf("N.m3u"), mapOf("N.m3u" to emptyList())).isEmpty())
+        assertTrue(psxDiscSets(listOf("N.m3u"), mapOf("N.m3u" to listOf("gone.chd"))).isEmpty())
+        assertTrue(psxDiscSets(listOf("N.m3u"), mapOf("N.m3u" to emptyList())).isEmpty())
     }
 
     @Test
     fun `a cue naming a missing bin is still a set`() {
-        val sets = discSetsOf(listOf("Q.cue"), mapOf("Q.cue" to listOf("missing.bin")))
+        val sets = psxDiscSets(listOf("Q.cue"), mapOf("Q.cue" to listOf("missing.bin")))
 
         assertEquals(listOf("Q.cue"), sets.single().discs)
     }
@@ -167,7 +172,7 @@ class DiscSetTest {
     @Test
     fun `matches the names a cue lists whatever their case and hides the bins found`() {
         val sets =
-            discSetsOf(
+            psxDiscSets(
                 listOf("Game.CUE", "GAME (track 1).BIN"),
                 mapOf("Game.CUE" to listOf("Game (Track 1).bin")),
             )
@@ -178,7 +183,7 @@ class DiscSetTest {
     @Test
     fun `matches the discs an m3u lists whatever their case and gives the names found`() {
         val sets =
-            discSetsOf(
+            psxDiscSets(
                 listOf("Saga.m3u", "Disc A.CHD", "disc b.chd"),
                 mapOf("Saga.m3u" to listOf("disc a.chd", "Disc B.chd")),
             )
@@ -197,5 +202,28 @@ class DiscSetTest {
     @Test
     fun `keeps a title without a disc mark as it is`() {
         assertEquals("Disc World (USA)", withoutDiscMark("Disc World (USA)"))
+    }
+
+    @Test
+    fun `groups the numbered discs of a GameCube game but not two PSP isos`() {
+        val names = listOf("RE (Disc 1).iso", "RE (Disc 2).iso")
+
+        val gameCube = discSetsOf(names, emptyMap()) { groupsDiscs("gamecube", it) }
+        val psp = discSetsOf(names, emptyMap()) { groupsDiscs("psp", it) }
+
+        assertEquals(listOf("RE"), gameCube.map { it.name })
+        assertEquals(names, gameCube.single().discs)
+        assertEquals(emptyList<String>(), psp.map { it.name })
+    }
+
+    @Test
+    fun `groups the numbered images of every GameCube format`() {
+        for (extension in listOf("gcm", "ciso", "rvz", "gcz")) {
+            val names = listOf("RE (Disc 2).$extension", "RE (Disc 1).$extension")
+
+            val sets = discSetsOf(names, emptyMap()) { groupsDiscs("gamecube", it) }
+
+            assertEquals(extension, listOf("RE (Disc 1).$extension", "RE (Disc 2).$extension"), sets.single().discs)
+        }
     }
 }

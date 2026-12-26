@@ -1,11 +1,10 @@
 package dev.neolao.omniretro.save
 
 import dev.neolao.omniretro.folder.Folder
-import dev.neolao.omniretro.rom.PSP_SYSTEM
 import java.io.IOException
 
 /**
- * The PSP saves of one play session of [game], with the rules of [SaveSession]: written to the PSP folders of
+ * The emulator's file saves of one play session of [game], with the rules of [SaveSession]: written to
  * [systemFolder] only when the game changed them, backed up once to [backups] first, and set aside in [setAside] when
  * another device changed them meanwhile. The emulator writes the saves of [app] by itself, so what changed is found by
  * comparing them with the record [syncSaveData] left: it must have run just before the game started.
@@ -24,14 +23,19 @@ class SaveDataSession(
         private set
 
     // Opened by the first save, which reports a failure, and not on the main thread.
-    private val folderSaves by lazy { saveDataFolder(systemFolder) }
-    private val archiveName = saveFileName(game, PSP_SYSTEM)
+    private val layout = app.layout
+    private val folderSaves by lazy { layout.inSaveFolder(systemFolder) }
+    private val archiveName = saveFileName(game, layout.system)
+
+    /** Wait this before [packSaves] when leaving (see [SaveDataLayout.settleMillis]). */
+    val settleMillis: Long get() = layout.settleMillis
     private var asideName: String? = null
     private var conflicted = false
     private val backedUpSaves = mutableSetOf<String>()
 
-    // What the last [packSaves] found: a save the game deleted is in no archive.
+    // What the last [packSaves] found: a save the game deleted is in no archive; one still being written is left alone.
     private var lastChanged = emptySet<String>()
+    private var lastUnfinished = emptySet<String>()
     private var backupFailureUnreported = false
 
     override fun keepOriginal() {
@@ -47,9 +51,11 @@ class SaveDataSession(
 
     /** The saves this game wrote, now or before, as [save] takes them; empty when there are none. Blocking. */
     fun packSaves(): ByteArray {
-        val inApp = readAllSaveFiles(app.saves)
+        val read = app.readAll()
+        val inApp = read.whole
         val record = app.readRecord()
-        lastChanged = changedSaves(inApp, inApp.keys + record.agreed.keys, record)
+        lastUnfinished = read.unfinished
+        lastChanged = changedSaves(inApp, inApp.keys + record.agreed.keys - lastUnfinished, record)
         val names = record.savesOf(game) + lastChanged
         return packSaveData(inApp.filterKeys { it in names })
     }
@@ -75,7 +81,7 @@ class SaveDataSession(
         archive: ByteArray,
     ): SaveWrite {
         val known = app.readRecord()
-        val changed = changedSaves(taken, taken.keys + known.savesOf(game) + lastChanged, known)
+        val changed = changedSaves(taken, taken.keys + known.savesOf(game) + lastChanged - lastUnfinished, known)
         if (changed.isEmpty()) {
             return SaveWrite.Skipped
         }
@@ -115,14 +121,14 @@ class SaveDataSession(
         if (record.copying[save] == CopyDirection.ToFolder) {
             return false
         }
-        val inFolder = digestOf(readSaveFiles(folderSaves, save))
+        val inFolder = digestOf(layout.read(folderSaves, save))
         return inFolder != null && inFolder != record.agreed[save]?.digest && inFolder != digestOf(taken[save])
     }
 
     /** Copies the saves of the folder among [names] to the backups, each once a session, before they are replaced; false when that failed. */
     private fun backUp(names: Set<String>): Boolean {
         val remaining = names - backedUpSaves
-        val existing = storedSaves(folderSaves).filterKeys { it in remaining }.mapValues { it.value.files }
+        val existing = layout.stored(folderSaves).filterKeys { it in remaining }.mapValues { it.value.files }
         if (existing.isNotEmpty() && !keepPreviousSave(backups, archiveName, packSaveData(existing), startedAt)) {
             return false
         }
@@ -166,24 +172,26 @@ class SaveDataSession(
 }
 
 /**
- * Puts the backup [backupName] back as the PSP saves it holds, in [folderSaves], like [restoreSave]; the next start of a PSP
- * game brings them to the app. [archiveName] is the name the backups of the game are made from.
+ * Puts the backup [backupName] back as the saves it holds, in the save folder of [systemFolder] laid out as [layout], like [restoreSave]; the next
+ * start of the game brings them to the app. [archiveName] is the name the backups of the game are made from.
  */
-fun restoreSaveData(
-    folderSaves: Folder,
+internal fun restoreSaveData(
+    systemFolder: Folder,
     backups: Folder,
     archiveName: String,
     backupName: String,
+    layout: SaveDataLayout,
     now: Long = System.currentTimeMillis(),
-): SaveRestore =
-    restoreBackup(
+): SaveRestore {
+    val folderSaves = layout.inSaveFolder(systemFolder)
+    return restoreBackup(
         backups,
         archiveName,
         backupName,
         now,
         readCurrent = { backup ->
             val replaced = unpackSaveData(backup).keys
-            val current = readAllSaveFiles(folderSaves).filterKeys { it in replaced }
+            val current = layout.stored(folderSaves).mapValues { it.value.files }.filterKeys { it in replaced }
             if (current.isEmpty()) {
                 SaveRead.Missing
             } else {
@@ -192,8 +200,9 @@ fun restoreSaveData(
         },
         write = { backup ->
             for ((name, files) in unpackSaveData(backup)) {
-                writeSaveFiles(folderSaves, name, files)
+                layout.write(folderSaves, name, files)
             }
             SaveWrite.Written
         },
     )
+}

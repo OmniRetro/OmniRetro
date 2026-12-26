@@ -203,6 +203,16 @@ class ButtonLabelsTest {
     }
 
     @Test
+    fun `the gamecube shows L and R on the triggers and Z on the RetroPad R`() {
+        assertEquals("L", buttonLabel("gamecube", PadButton.L2))
+        assertEquals("R", buttonLabel("gamecube", PadButton.R2))
+        assertEquals("Z", buttonLabel("gamecube", PadButton.R))
+        for (button in listOf(PadButton.A, PadButton.B, PadButton.X, PadButton.Y, PadButton.Start)) {
+            assertEquals(button.name, buttonLabel("gamecube", button))
+        }
+    }
+
+    @Test
     fun `the psp shows the playstation symbols and plain L and R`() {
         assertEquals("\u2715", buttonLabel("psp", PadButton.B))
         assertEquals("\u25CB", buttonLabel("psp", PadButton.A))

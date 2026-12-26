@@ -48,7 +48,7 @@ fun discLaunch(
     }
     val m3uReferences = sheets.references
     val set =
-        discSetsOf(siblings, m3uReferences) { readsInPlace(system, it) }.firstOrNull {
+        discSetsOf(siblings, m3uReferences) { groupsDiscs(system, it) }.firstOrNull {
             it.discs.first() ==
                 fileName
         }

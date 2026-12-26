@@ -83,12 +83,12 @@ private fun abSpotOf(
     return Circle(middle, radius * AB_ZONE_RADIUS / (AB_DIAMETER / 2))
 }
 
-/** Whether the pad has the shoulder buttons: without them the stack has no top row. */
-private fun hasShoulders(pad: List<TouchControl.Default>): Boolean = TouchControl.L in pad
-
 /** Whether the pad has a second row of shoulders above L and R: R2, or L2 beside R (the Nintendo 64 Z). */
 private fun hasTwoShoulderRows(pad: List<TouchControl.Default>): Boolean =
     TouchControl.R2 in pad || (TouchControl.L2 in pad && TouchControl.R in pad)
+
+/** Whether the pad has the shoulder buttons: without them the stack has no top row. The GameCube has no L, only its triggers and Z. */
+private fun hasShoulders(pad: List<TouchControl.Default>): Boolean = TouchControl.L in pad || hasTwoShoulderRows(pad)
 
 /**
  * Whether the pad has a row above the face buttons: a second cross (Y, X or C pad), or a stick, which takes the D-pad's

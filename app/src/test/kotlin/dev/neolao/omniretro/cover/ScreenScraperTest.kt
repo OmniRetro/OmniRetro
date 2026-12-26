@@ -44,6 +44,7 @@ class ScreenScraperTest {
     fun `a system id is the one of the service`() {
         assertEquals(12, screenScraperSystemId("gba"))
         assertEquals(1, screenScraperSystemId("md"))
+        assertEquals(13, screenScraperSystemId("gamecube"))
         assertNull(screenScraperSystemId("unknown"))
         assertNull(screenScraperSystemId("arcade"))
     }

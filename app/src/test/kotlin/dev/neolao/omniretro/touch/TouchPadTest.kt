@@ -283,9 +283,13 @@ class TouchPadTest {
     }
 
     @Test
-    fun `only the atari 2600, PlayStation and nintendo 64 pads have the L2 control`() {
+    fun `only the atari 2600, PlayStation, nintendo 64 and gamecube pads have the L2 control`() {
         for (system in KNOWN_SYSTEMS) {
-            assertEquals(system, system in setOf("atari2600", "psx", "n64"), TouchControl.L2 in pad(system))
+            assertEquals(
+                system,
+                system in setOf("atari2600", "psx", "n64", "gamecube"),
+                TouchControl.L2 in pad(system),
+            )
         }
     }
 
@@ -722,10 +726,22 @@ class TouchPadTest {
     }
 
     @Test
-    fun `only the three analog consoles have a left stick and only the PlayStation a right stick`() {
+    fun `the gamecube pad has the D-pad, both sticks, A, B, X, Y, the triggers L2 and R2, Z as R and Start`() {
+        assertEquals(
+            listOf("Dpad", "LeftStick", "RightStick", "A", "B", "X", "Y", "L2", "R2", "R", "Start"),
+            names(pad("gamecube")),
+        )
+    }
+
+    @Test
+    fun `only the analog consoles have a left stick and only the PlayStation and gamecube a right stick`() {
         for (system in KNOWN_SYSTEMS) {
-            assertEquals(system, system in setOf("n64", "psp", "psx"), TouchControl.LeftStick in pad(system))
-            assertEquals(system, system == "psx", TouchControl.RightStick in pad(system))
+            assertEquals(
+                system,
+                system in setOf("n64", "psp", "psx", "gamecube"),
+                TouchControl.LeftStick in pad(system),
+            )
+            assertEquals(system, system in setOf("psx", "gamecube"), TouchControl.RightStick in pad(system))
         }
     }
 
@@ -820,7 +836,7 @@ class TouchPadTest {
                 ContentSize(891f, 411f),
                 ContentSize(800f, 400f),
             )
-        for (id in listOf("n64", "psp", "psx")) {
+        for (id in listOf("n64", "psp", "psx", "gamecube")) {
             for (content in screens + extraScreens(id)) {
                 val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad(id))
                 assertEquals("$id $content", emptyList<String>(), overlappingPairs(placement))

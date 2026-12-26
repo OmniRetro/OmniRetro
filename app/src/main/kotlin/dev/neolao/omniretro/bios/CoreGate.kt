@@ -8,6 +8,9 @@ sealed interface CoreRequirement {
     /** The phone does OpenGL ES 3. */
     data object Gles3 : CoreRequirement
 
+    /** The app runs as a 64-bit process: the core has no 32-bit library. */
+    data object Process64Bit : CoreRequirement
+
     /**
      * Files the core reads from its system directory, shipped as the asset [archive]: it holds the folder [folder] and is
      * unpacked into `<system directory>/<folder>`. [version] names the archive content (its SHA-256 prefix) and
@@ -25,6 +28,12 @@ sealed interface CoreRequirement {
 val CORE_REQUIREMENTS: Map<Core, List<CoreRequirement>> =
     mapOf(
         Core.MUPEN64PLUS_NEXT to listOf(CoreRequirement.Gles3),
+        Core.DOLPHIN to
+            listOf(
+                CoreRequirement.Process64Bit,
+                CoreRequirement.Gles3,
+                CoreRequirement.BundledAssets("dolphin.zip", "dolphin-emu", "2612", 3_401_072L),
+            ),
         Core.PPSSPP to
             listOf(
                 CoreRequirement.Gles3,
@@ -36,6 +45,9 @@ val CORE_REQUIREMENTS: Map<Core, List<CoreRequirement>> =
 sealed interface CoreGate {
     data object Go : CoreGate
 
+    /** The core has no 32-bit library and the app runs as a 32-bit process. */
+    data object Needs64Bit : CoreGate
+
     /** The core needs OpenGL ES 3 and the phone does not do it. */
     data object NeedsGles3 : CoreGate
 
@@ -46,15 +58,19 @@ sealed interface CoreGate {
 }
 
 /**
- * Whether a game of [core] may start. [gles3] tells if the phone does OpenGL ES 3; [prepareAssets] puts a core's bundled
+ * Whether a game of [core] may start. [is64Bit] tells if the app runs as a 64-bit process, [gles3] if the phone does OpenGL ES 3; [prepareAssets] puts a core's bundled
  * files in place and returns why it could not. It is not called when the phone cannot run the core.
  */
 fun checkCore(
     core: Core,
+    is64Bit: Boolean,
     gles3: Boolean,
     prepareAssets: (CoreRequirement.BundledAssets) -> AssetsFailure?,
 ): CoreGate {
     val requirements = CORE_REQUIREMENTS[core].orEmpty()
+    if (CoreRequirement.Process64Bit in requirements && !is64Bit) {
+        return CoreGate.Needs64Bit
+    }
     if (CoreRequirement.Gles3 in requirements && !gles3) {
         return CoreGate.NeedsGles3
     }

@@ -58,7 +58,7 @@ class StateStoreTest {
     @Test
     fun `reads back what was written`() {
         val dir = FileFolder(tmp.root)
-        assertEquals(SaveWrite.Written, writeState(dir, "Game", StateKind.Quick, stateOf(7)))
+        assertEquals(SaveWrite.Written, writeState(dir, "Game", StateKind.Quick, stateOf(7), compress = false))
         assertEquals(7L, marker(readState(dir, "Game", StateKind.Quick)))
     }
 
@@ -83,9 +83,9 @@ class StateStoreTest {
     fun `writing replaces only that state`() {
         val dir = FileFolder(tmp.root)
         writeSave(dir, "Game.srm", byteArrayOf(4))
-        writeState(dir, "Game", StateKind.Slot(1), stateOf(1))
-        writeState(dir, "Game", StateKind.Slot(2), stateOf(2))
-        writeState(dir, "Game", StateKind.Slot(1), stateOf(3))
+        writeState(dir, "Game", StateKind.Slot(1), stateOf(1), compress = false)
+        writeState(dir, "Game", StateKind.Slot(2), stateOf(2), compress = false)
+        writeState(dir, "Game", StateKind.Slot(1), stateOf(3), compress = false)
         assertEquals(3L, marker(readState(dir, "Game", StateKind.Slot(1))))
         assertEquals(2L, marker(readState(dir, "Game", StateKind.Slot(2))))
         assertArrayEquals(byteArrayOf(4), File(tmp.root, "Game.srm").readBytes())
@@ -99,10 +99,16 @@ class StateStoreTest {
                 val root = tmp.newFolder()
                 val dir = FileFolder(root)
                 writeSave(dir, "Game.srm", byteArrayOf(4))
-                writeState(dir, "Game", StateKind.Slot(2), stateOf(2))
-                writeState(dir, "Game", StateKind.Slot(1), stateOf(1))
+                writeState(dir, "Game", StateKind.Slot(2), stateOf(2), compress = false)
+                writeState(dir, "Game", StateKind.Slot(1), stateOf(1), compress = false)
                 try {
-                    writeState(FaultyFolder(dir, failAt, crash), "Game", StateKind.Slot(1), stateOf(9))
+                    writeState(
+                        FaultyFolder(dir, failAt, crash),
+                        "Game",
+                        StateKind.Slot(1),
+                        stateOf(9),
+                        compress = false,
+                    )
                 } catch (e: Crash) {
                     // The process died: the next read settles what is left.
                 }
@@ -117,14 +123,14 @@ class StateStoreTest {
     @Test
     fun `lists the four slots by exact name`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Slot(2), stateOf(2))
+        writeState(dir, "Game", StateKind.Slot(2), stateOf(2), compress = false)
         File(tmp.root, "Game.slot3.omstate").writeBytes(byteArrayOf(0))
         File(
             tmp.root,
             "Game.slot1.sync-conflict-20261130-120000-ABCDEFG.omstate",
-        ).writeBytes(encodeStateFile(stateOf(5)))
-        File(tmp.root, ".syncthing.omniretro-12345678.new").writeBytes(encodeStateFile(stateOf(6)))
-        writeState(dir, "Game.slot1", StateKind.Quick, stateOf(8))
+        ).writeBytes(encodeStateFile(stateOf(5), compress = false))
+        File(tmp.root, ".syncthing.omniretro-12345678.new").writeBytes(encodeStateFile(stateOf(6), compress = false))
+        writeState(dir, "Game.slot1", StateKind.Quick, stateOf(8), compress = false)
 
         val slots = listSlots(dir, "Game", "mgba")
 
@@ -138,8 +144,8 @@ class StateStoreTest {
     @Test
     fun `a game literally named Game dot slot1 keeps its own files apart`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Slot(1), stateOf(1))
-        writeState(dir, "Game.slot1", StateKind.Slot(1), stateOf(2))
+        writeState(dir, "Game", StateKind.Slot(1), stateOf(1), compress = false)
+        writeState(dir, "Game.slot1", StateKind.Slot(1), stateOf(2), compress = false)
         assertEquals(1L, marker(readState(dir, "Game", StateKind.Slot(1))))
         assertEquals(2L, marker(readState(dir, "Game.slot1", StateKind.Slot(1))))
     }
@@ -147,9 +153,9 @@ class StateStoreTest {
     @Test
     fun `leaves scratch files out of the slots after a failed write`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Slot(1), stateOf(1))
+        writeState(dir, "Game", StateKind.Slot(1), stateOf(1), compress = false)
         val name = "Game.slot1.omstate"
-        File(tmp.root, completeName(name)).writeBytes(encodeStateFile(stateOf(9)))
+        File(tmp.root, completeName(name)).writeBytes(encodeStateFile(stateOf(9), compress = false))
         File(tmp.root, tempName(name)).writeBytes(byteArrayOf(1))
         File(tmp.root, previousName(name)).writeBytes(byteArrayOf(1))
         assertEquals(1L, takenAt(listSlots(dir, "Game", "mgba")[0]))
@@ -170,8 +176,8 @@ class StateStoreTest {
     @Test
     fun `lists the six states in a fixed order`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Auto, stateOf(6))
-        writeState(dir, "Game", StateKind.Slot(2), stateOf(2))
+        writeState(dir, "Game", StateKind.Auto, stateOf(6), compress = false)
+        writeState(dir, "Game", StateKind.Slot(2), stateOf(2), compress = false)
 
         val listed = listStates(dir, "Game", "mgba")
 
@@ -188,7 +194,7 @@ class StateStoreTest {
         val kinds = listOf(StateKind.Slot(3), StateKind.Quick, StateKind.Auto)
         for ((index, kind) in kinds.withIndex()) {
             val file = StateFile("mgba", 100L + index, null, null, byteArrayOf(9, index.toByte()), byteArrayOf(5, 5, 5))
-            writeState(dir, "Game", kind, file)
+            writeState(dir, "Game", kind, file, compress = false)
         }
 
         val listed = listStates(dir, "Game", "mgba")
@@ -205,7 +211,7 @@ class StateStoreTest {
     @Test
     fun `lists a state with a corrupt checksum as unreadable`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Slot(1), stateOf(1))
+        writeState(dir, "Game", StateKind.Slot(1), stateOf(1), compress = false)
         val file = File(tmp.root, "Game.slot1.omstate")
         val bytes = file.readBytes()
         bytes[bytes.size - 40] = (bytes[bytes.size - 40] + 1).toByte()
@@ -222,6 +228,7 @@ class StateStoreTest {
             "Game",
             StateKind.Slot(2),
             StateFile("mgba", 4L, null, null, byteArrayOf(1), byteArrayOf(7, 8, 9)),
+            compress = false,
         )
 
         val loaded = (readState(dir, "Game", StateKind.Slot(2)) as StateRead.Loaded).file
@@ -247,7 +254,7 @@ class StateStoreTest {
 
     @Test
     fun `lists a state of a core with no name as unreadable`() {
-        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "snes9x"))
+        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "snes9x"), compress = false)
         val listed = listStates(FileFolder(tmp.root), "Game", "fceumm")
         val listing = listed[0].listing
         assertTrue(listing is StateListing.Unreadable)
@@ -256,8 +263,8 @@ class StateStoreTest {
 
     @Test
     fun `lists a state of another built in core of the console as that core`() {
-        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "gambatte"))
-        writeState(FileFolder(tmp.root), "Game", StateKind.Auto, stateOf(2, "mgba"))
+        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "gambatte"), compress = false)
+        writeState(FileFolder(tmp.root), "Game", StateKind.Auto, stateOf(2, "mgba"), compress = false)
         val underMgba = listStates(FileFolder(tmp.root), "Game", "mgba")
         val underGambatte = listStates(FileFolder(tmp.root), "Game", "gambatte")
         assertEquals(StateListing.OtherCore("Gambatte"), underMgba[0].listing)
@@ -271,8 +278,14 @@ class StateStoreTest {
 
     @Test
     fun `the same core written at the other width is unreadable, not another core`() {
-        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "genesis_plus_gx"))
-        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(2), stateOf(2, "genesis_plus_gx-32bit"))
+        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "genesis_plus_gx"), compress = false)
+        writeState(
+            FileFolder(tmp.root),
+            "Game",
+            StateKind.Slot(2),
+            stateOf(2, "genesis_plus_gx-32bit"),
+            compress = false,
+        )
         val listed = listStates(FileFolder(tmp.root), "Game", "genesis_plus_gx-32bit")
         assertTrue(listed[0].listing is StateListing.Unreadable)
         val back = listStates(FileFolder(tmp.root), "Game", "genesis_plus_gx")
@@ -281,7 +294,7 @@ class StateStoreTest {
 
     @Test
     fun `a state of an unknown core id is unreadable`() {
-        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "nonsense"))
+        writeState(FileFolder(tmp.root), "Game", StateKind.Slot(1), stateOf(1, "nonsense"), compress = false)
         assertTrue(listStates(FileFolder(tmp.root), "Game", "mgba")[0].listing is StateListing.Unreadable)
     }
 
@@ -294,7 +307,7 @@ class StateStoreTest {
     @Test
     fun `a read state of another built in core is that core and never loaded`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Auto, stateOf(1, "gambatte"))
+        writeState(dir, "Game", StateKind.Auto, stateOf(1, "gambatte"), compress = false)
         val read = readState(dir, "Game", StateKind.Auto)
         assertEquals(StateRead.OtherCore("Gambatte"), checkedCore(read, "mgba"))
         assertEquals(read, checkedCore(read, "gambatte"))
@@ -303,8 +316,8 @@ class StateStoreTest {
     @Test
     fun `a read state of the same core at another width or of an unknown id is unreadable`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Quick, stateOf(1, "genesis_plus_gx"))
-        writeState(dir, "Game", StateKind.Auto, stateOf(2, "nonsense"))
+        writeState(dir, "Game", StateKind.Quick, stateOf(1, "genesis_plus_gx"), compress = false)
+        writeState(dir, "Game", StateKind.Auto, stateOf(2, "nonsense"), compress = false)
         val quick = checkedCore(readState(dir, "Game", StateKind.Quick), "genesis_plus_gx-32bit")
         val auto = checkedCore(readState(dir, "Game", StateKind.Auto), "mgba")
         assertTrue(quick is StateRead.Unreadable)
@@ -318,7 +331,7 @@ class StateStoreTest {
             val dir = FileFolder(root)
             writeSave(dir, "Game.srm", byteArrayOf(4, 5, 6))
             for (each in allKinds) {
-                writeState(dir, "Game", each, stateOf(1))
+                writeState(dir, "Game", each, stateOf(1), compress = false)
             }
 
             assertEquals(StateDeletion.Deleted, deleteState(dir, "Game", kind))
@@ -341,8 +354,8 @@ class StateStoreTest {
         for (leftover in listOf(previousName(name), completeName(name), tempName(name))) {
             val root = tmp.newFolder()
             val dir = FileFolder(root)
-            writeState(dir, "Game", StateKind.Slot(1), stateOf(1))
-            File(root, leftover).writeBytes(encodeStateFile(stateOf(9)))
+            writeState(dir, "Game", StateKind.Slot(1), stateOf(1), compress = false)
+            File(root, leftover).writeBytes(encodeStateFile(stateOf(9), compress = false))
 
             assertEquals(StateDeletion.Deleted, deleteState(dir, "Game", StateKind.Slot(1)))
 
@@ -354,7 +367,7 @@ class StateStoreTest {
     @Test
     fun `a leftover backup alone is deleted with its state`() {
         val name = "Game.auto.omstate"
-        File(tmp.root, previousName(name)).writeBytes(encodeStateFile(stateOf(9)))
+        File(tmp.root, previousName(name)).writeBytes(encodeStateFile(stateOf(9), compress = false))
         val dir = FileFolder(tmp.root)
 
         assertEquals(StateDeletion.Deleted, deleteState(dir, "Game", StateKind.Auto))
@@ -366,7 +379,7 @@ class StateStoreTest {
     @Test
     fun `a failing delete reports failure and keeps the state`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game", StateKind.Quick, stateOf(3))
+        writeState(dir, "Game", StateKind.Quick, stateOf(3), compress = false)
 
         val result = deleteState(FaultyFolder(dir, failAt = 1), "Game", StateKind.Quick)
 
@@ -383,7 +396,7 @@ class StateStoreTest {
     @Test
     fun `deleting a slot of a game named like a save keeps the save`() {
         val dir = FileFolder(tmp.root)
-        writeState(dir, "Game.srm", StateKind.Quick, stateOf(1))
+        writeState(dir, "Game.srm", StateKind.Quick, stateOf(1), compress = false)
         writeSave(dir, "Game.srm", byteArrayOf(7))
 
         assertEquals(StateDeletion.Deleted, deleteState(dir, "Game.srm", StateKind.Quick))

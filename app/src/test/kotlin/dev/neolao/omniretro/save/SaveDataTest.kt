@@ -42,7 +42,7 @@ class SaveDataTest {
         system = tmp.newFolder("psp")
         asideDir = tmp.newFolder("aside")
         backupsDir = tmp.newFolder("backups")
-        app = AppSaveData(saveDataFolder(FileFolder(core)), FileFolder(core)) { folderId }
+        app = AppSaveData(saveDataFolder(FileFolder(core)), FileFolder(core), PspSaveData) { folderId }
         inApp = File(core, "PSP/SAVEDATA")
         inFolder = File(system, "PSP/SAVEDATA")
     }
@@ -65,9 +65,26 @@ class SaveDataTest {
 
     private fun sync(
         app: AppSaveData = this.app,
-        folderSaves: Folder = saveDataFolder(FileFolder(system)),
+        systemFolder: Folder = FileFolder(system),
         aside: Folder = FileFolder(asideDir),
-    ): SaveDataSync = syncSaveData(GAME, app, folderSaves, aside, FileFolder(backupsDir), START)
+    ): SaveDataSync = syncSaveData(GAME, app, systemFolder, aside, FileFolder(backupsDir), START)
+
+    /** A memory stick root whose `PSP/SAVEDATA` is [saveData]. */
+    private fun memoryStickOf(saveData: Folder): Folder {
+        val psp =
+            object : Folder by FileFolder(File(system, "PSP")) {
+                override fun subfolder(
+                    name: String,
+                    create: Boolean,
+                ): Folder = saveData
+            }
+        return object : Folder by FileFolder(system) {
+            override fun subfolder(
+                name: String,
+                create: Boolean,
+            ): Folder = psp
+        }
+    }
 
     private fun session(folder: Folder = FileFolder(system)) =
         SaveDataSession(GAME, app, folder, FileFolder(asideDir), FileFolder(backupsDir), START)
@@ -258,7 +275,12 @@ class SaveDataTest {
             sync()
             play("one")
             put(inFolder, "two")
-            val dyingApp = AppSaveData(DyingFolder(FileFolder(inApp), Countdown(failAt)), FileFolder(core)) { folderId }
+            val dyingApp =
+                AppSaveData(
+                    DyingFolder(FileFolder(inApp), Countdown(failAt)),
+                    FileFolder(core),
+                    PspSaveData,
+                ) { folderId }
             assertThrows(Crash::class.java) {
                 sync(app = dyingApp)
             }
@@ -291,7 +313,7 @@ class SaveDataTest {
             object : Folder by FileFolder(inFolder) {
                 override fun folders() = mapOf(SAVE to unreadable)
             }
-        assertThrows(IOException::class.java) { sync(folderSaves = saveData) }
+        assertThrows(IOException::class.java) { sync(systemFolder = memoryStickOf(saveData)) }
         assertEquals("theirs", data(inFolder))
         assertEquals("mine", data(inApp))
     }
@@ -309,18 +331,18 @@ class SaveDataTest {
                         }
                     }
             }
-        sync(folderSaves = unread)
+        sync(systemFolder = memoryStickOf(unread))
         File(inFolder, "$SAVE/DATA.BIN").setLastModified(START)
-        assertThrows(IOException::class.java) { sync(folderSaves = unread) }
+        assertThrows(IOException::class.java) { sync(systemFolder = memoryStickOf(unread)) }
     }
 
     @Test
     fun `a save of storage that dates no file is read at each start`() {
         val undated = UndatedFolder(FileFolder(inFolder))
         put(inFolder, "afar")
-        sync(folderSaves = undated)
+        sync(systemFolder = memoryStickOf(undated))
         put(inFolder, "newer")
-        sync(folderSaves = undated)
+        sync(systemFolder = memoryStickOf(undated))
         assertEquals("newer", data(inApp))
     }
 
@@ -463,7 +485,11 @@ class SaveDataTest {
         put(inApp, "mine")
         put(inFolder, "theirs")
         val unreadable =
-            AppSaveData(FileFolder(inApp), FaultyFolder(FileFolder(core), listingFails = true)) { folderId }
+            AppSaveData(
+                FileFolder(inApp),
+                FaultyFolder(FileFolder(core), listingFails = true),
+                PspSaveData,
+            ) { folderId }
         assertThrows(IOException::class.java) { sync(app = unreadable) }
         assertEquals("mine", data(inApp))
         assertEquals("theirs", data(inFolder))
@@ -515,10 +541,11 @@ class SaveDataTest {
         assertEquals(
             SaveRestore.Restored,
             restoreSaveData(
-                FileFolder(inFolder),
+                FileFolder(system),
                 backups,
                 "$GAME.zip",
                 backup,
+                PspSaveData,
                 START + 5000,
             ),
         )
@@ -536,7 +563,16 @@ class SaveDataTest {
         File(backupsDir, "$GAME.20010909-014640.zip").writeText("not a zip")
         val backups = FileFolder(backupsDir)
         for (name in backupsDir.list()!!) {
-            assertTrue(restoreSaveData(FileFolder(inFolder), backups, "$GAME.zip", name, START) is SaveRestore.Failed)
+            assertTrue(
+                restoreSaveData(
+                    FileFolder(system),
+                    backups,
+                    "$GAME.zip",
+                    name,
+                    PspSaveData,
+                    START,
+                ) is SaveRestore.Failed,
+            )
         }
         assertEquals("one", data(inFolder))
     }

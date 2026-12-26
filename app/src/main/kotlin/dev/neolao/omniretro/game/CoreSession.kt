@@ -18,6 +18,7 @@ import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.VirtualFile
 import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.libretrodroid.session.SessionConfig
+import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.touch.StylusAction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val LOG_TAG = "OmniRetro"
 private const val OPENGL_ES_3 = 0x30000
+
+/** Dolphin's states weigh tens of megabytes and end in 64 MiB of unused zeros: the end is cut off and put back, the file is deflated. */
+internal fun hasLargeStates(core: Core): Boolean = core == Core.DOLPHIN
 
 /** A state the core could not serialize comes back as an empty array. */
 internal fun nonEmptyOrNull(bytes: ByteArray): ByteArray? = bytes.takeIf { it.isNotEmpty() }
@@ -139,6 +143,7 @@ class CoreSession(
     shader: ShaderConfig,
     variables: Array<Variable>,
     rumbleEventsEnabled: Boolean,
+    private val cutStateEnd: Boolean,
     private val onAudioUnavailable: () -> Unit,
 ) : RewindCore {
     val surface = SurfaceView(context)
@@ -237,15 +242,33 @@ class CoreSession(
         }
     }
 
-    override suspend fun serializeState(): ByteArray? =
-        callOrNull("Cannot read the state") { LibretroDroidSession.serializeState() }?.let { nonEmptyOrNull(it) }
+    override suspend fun serializeState(): ByteArray? {
+        val state =
+            callOrNull("Cannot read the state") {
+                if (cutStateEnd) {
+                    LibretroDroidSession.serializeStateWithoutTrailingZeros()
+                } else {
+                    LibretroDroidSession.serializeState()
+                }
+            }
+        return state?.let { nonEmptyOrNull(it) }
+    }
 
     /** The save memory as the core gives it: empty for a game without any; null when the read failed. */
     suspend fun serializeSram(): ByteArray? =
         callOrNull("Cannot read the save memory") { LibretroDroidSession.serializeSRAM() }
 
-    override suspend fun unserializeState(bytes: ByteArray): Boolean =
-        callOrNull("Cannot restore the state") { LibretroDroidSession.unserializeState(bytes) } == true
+    override suspend fun unserializeState(bytes: ByteArray): Boolean {
+        val restored =
+            callOrNull("Cannot restore the state") {
+                if (cutStateEnd) {
+                    LibretroDroidSession.unserializeStateWithTrailingZeros(bytes)
+                } else {
+                    LibretroDroidSession.unserializeState(bytes)
+                }
+            }
+        return restored == true
+    }
 
     /** False when closed or the call failed. */
     suspend fun reset(): Boolean = callOrNull("Cannot reset the core") { LibretroDroidSession.reset() } != null

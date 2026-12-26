@@ -3,7 +3,7 @@ package dev.neolao.omniretro.game
 import dev.neolao.omniretro.rom.Core
 import kotlin.math.roundToInt
 
-val RUMBLE_CORES: Set<Core> = setOf(Core.GAMBATTE, Core.MGBA, Core.MUPEN64PLUS_NEXT, Core.PCSX_REARMED)
+val RUMBLE_CORES: Set<Core> = setOf(Core.GAMBATTE, Core.MGBA, Core.MUPEN64PLUS_NEXT, Core.PCSX_REARMED, Core.DOLPHIN)
 
 private const val MAX_PORTS = 4
 private const val MAX_AMPLITUDE = 255

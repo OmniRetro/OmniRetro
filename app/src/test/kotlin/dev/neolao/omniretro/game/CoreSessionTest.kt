@@ -2,6 +2,7 @@ package dev.neolao.omniretro.game
 
 import com.swordfish.libretrodroid.Controller
 import com.swordfish.libretrodroid.session.SessionConfig
+import dev.neolao.omniretro.rom.Core
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
@@ -22,6 +23,16 @@ class CoreSessionTest {
     @Test
     fun `a serialized state is kept as it is`() {
         assertArrayEquals(byteArrayOf(7, 0, 9), nonEmptyOrNull(byteArrayOf(7, 0, 9)))
+    }
+
+    @Test
+    fun `the Dolphin states are large`() {
+        assertTrue(hasLargeStates(Core.DOLPHIN))
+    }
+
+    @Test
+    fun `the states of every other core are not large`() {
+        assertEquals(emptyList<Core>(), Core.entries.filter { it != Core.DOLPHIN && hasLargeStates(it) })
     }
 
     @Test

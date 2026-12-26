@@ -1,7 +1,10 @@
 package dev.neolao.omniretro.rom
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.EOFException
 
 class DiscSerialTest {
     private fun imageOf(volume: ByteArray): DiscImage = checkNotNull(openDiscImage("v.iso", CountingFile(volume).open))
@@ -136,8 +139,8 @@ class DiscSerialTest {
     }
 
     @Test
-    fun `reads serials for exactly PlayStation, Sega CD and PSP`() {
-        assertEquals(setOf("psx", "segacd", "psp"), SERIAL_SYSTEMS)
+    fun `reads serials for exactly PlayStation, Sega CD, PSP and GameCube`() {
+        assertEquals(setOf("psx", "segacd", "psp", "gamecube"), SERIAL_SYSTEMS)
     }
 
     @Test
@@ -183,5 +186,66 @@ class DiscSerialTest {
 
             assertEquals(name, expected, image?.let { discSerial("psx", it) } ?: "")
         }
+    }
+
+    private val smash = gameCubeHeader("GALE01")
+
+    private fun gameCubeCode(
+        name: String,
+        bytes: ByteArray,
+    ): String? = openDiscImage(name, CountingFile(bytes).open)?.let { discSerial("gamecube", it) }
+
+    @Test
+    fun `reads the game code of a GameCube disc from its id`() {
+        assertEquals("GALE", gameCubeCode("g.iso", smash))
+        assertEquals("GALE", gameCubeCode("g.gcm", smash))
+        assertEquals("G4BE", gameCubeCode("g.iso", gameCubeHeader("G4BE01")))
+    }
+
+    @Test
+    fun `reads the game code of a ciso and an rvz`() {
+        assertEquals("GALE", gameCubeCode("g.ciso", cisoOf(smash)))
+        assertEquals("GALE", gameCubeCode("g.rvz", rvzOf(smash)))
+    }
+
+    @Test
+    fun `gives no game code without the disc magic or with an id of other characters`() {
+        assertEquals("", gameCubeCode("g.iso", gameCubeHeader("GALE01", magic = 0)))
+        assertEquals("", gameCubeCode("g.iso", gameCubeHeader("gale01")))
+        assertEquals("", gameCubeCode("g.iso", ByteArray(2048)))
+        assertEquals("", gameCubeCode("g.rvz", rvzOf(gameCubeHeader("GALE01", magic = 1))))
+    }
+
+    @Test
+    fun `reads no image from a ciso or rvz that is another file or has no first block`() {
+        assertNull(openDiscImage("g.ciso", CountingFile(smash).open))
+        assertNull(openDiscImage("g.ciso", CountingFile(cisoOf(smash, present = 0)).open))
+        assertNull(openDiscImage("g.ciso", CountingFile(cisoOf(smash, blockSize = 1024)).open))
+        assertNull(openDiscImage("g.rvz", CountingFile(smash).open))
+        assertNull(openDiscImage("g.rvz", CountingFile(rvzOf(smash, "XXX\u0001")).open))
+    }
+
+    @Test
+    fun `reads the serial of every image extension a system titled by serial plays in place, but the listed ones`() {
+        val unreadable = setOf("gcz", "cso", "cue", "m3u", "pbp")
+        for (system in SERIAL_SYSTEMS) {
+            val inPlace = checkNotNull(platformOfSystem(system)).inPlaceExtensions
+            assertEquals(system, emptySet<String>(), inPlace - unreadable - DISC_IMAGE_EXTENSIONS)
+        }
+    }
+
+    @Test
+    fun `fails with an end of file when a GameCube image ends before its header`() {
+        assertThrows(EOFException::class.java) { gameCubeCode("g.iso", smash.copyOf(100)) }
+        assertThrows(EOFException::class.java) { gameCubeCode("g.ciso", cisoOf(smash).copyOf(0x8000 + 10)) }
+        assertThrows(EOFException::class.java) { gameCubeCode("g.rvz", rvzOf(smash).copyOf(0x60)) }
+    }
+
+    @Test
+    fun `reads a GameCube game code from a big ciso reading only a few kilobytes`() {
+        val file = CountingFile(cisoOf(smash) + ByteArray(5_000_000))
+
+        assertEquals("GALE", discSerial("gamecube", checkNotNull(openDiscImage("big.ciso", file.open))))
+        assert(file.bytesRead < 100_000) { "read ${file.bytesRead}" }
     }
 }

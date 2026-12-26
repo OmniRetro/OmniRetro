@@ -1,7 +1,14 @@
 package dev.neolao.omniretro.state
 
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import java.util.zip.Deflater
+import java.util.zip.DeflaterOutputStream
+import java.util.zip.InflaterInputStream
 
 /**
  * One save state: the emulator [state] with its [png] screenshot (empty when none), taken at [takenAt]
@@ -49,6 +56,17 @@ sealed interface StateDecode {
 private const val MAGIC = "OMNISTATE"
 private const val VERSION = 2
 
+/** Version 2 with the state deflated. */
+private const val VERSION_COMPRESSED = 3
+
+/** No state is larger: a bigger size in a file is refused before anything is allocated. */
+private const val MAX_STATE_SIZE = 512 * 1024 * 1024
+
+/** The most a deflate stream can expand: a size claiming more cannot be true. */
+private const val MAX_DEFLATE_RATIO = 1032
+
+private const val INFLATE_CHUNK_SIZE = 64 * 1024
+
 /** The version before the disc field, still read. */
 private const val VERSION_WITHOUT_DISC = 1
 private const val HASH_SIZE = 32
@@ -60,17 +78,28 @@ fun saveRamHash(bytes: ByteArray): ByteArray = MessageDigest.getInstance("SHA-25
  * Layout, big-endian: magic, u16 version, u16 core id length + UTF-8 core id, i64 takenAt, then for
  * each hash a u8 length (0 or 32) and the hash, u32 png length + png, u32 state length + state, u16 disc
  * (0 for none, else the disc index plus one; absent from version 1), and the SHA-256 of everything before it.
+ * With [compress] the version is 3 and the state is a deflate stream: u32 state length, u32 stream length, the stream.
  */
-fun encodeStateFile(file: StateFile): ByteArray {
+fun encodeStateFile(
+    file: StateFile,
+    compress: Boolean,
+): ByteArray {
     val core = file.coreId.toByteArray(Charsets.UTF_8)
+    val stored = storedState(file.state, compress)
+    var version = VERSION
+    var storedLengthSize = 0
+    if (compress) {
+        version = VERSION_COMPRESSED
+        storedLengthSize = Int.SIZE_BYTES
+    }
     val bodySize =
         MAGIC.length + Short.SIZE_BYTES + Short.SIZE_BYTES + core.size + Long.SIZE_BYTES +
             hashFieldSize(file.srmAtStart) + hashFieldSize(file.srmAtWrite) +
-            Int.SIZE_BYTES + file.png.size + Int.SIZE_BYTES + file.state.size + Short.SIZE_BYTES
+            Int.SIZE_BYTES + file.png.size + Int.SIZE_BYTES + storedLengthSize + stored.size + Short.SIZE_BYTES
     val bytes = ByteArray(bodySize + HASH_SIZE)
     val out = ByteBuffer.wrap(bytes)
     out.put(MAGIC.toByteArray(Charsets.US_ASCII))
-    out.putShort(VERSION.toShort())
+    out.putShort(version.toShort())
     out.putShort(core.size.toShort())
     out.put(core)
     out.putLong(file.takenAt)
@@ -79,12 +108,77 @@ fun encodeStateFile(file: StateFile): ByteArray {
     out.putInt(file.png.size)
     out.put(file.png)
     out.putInt(file.state.size)
-    out.put(file.state)
+    if (compress) {
+        out.putInt(stored.size)
+    }
+    out.put(stored)
     out.putShort(discField(file.disc).toShort())
     val digest = MessageDigest.getInstance("SHA-256")
     digest.update(bytes, 0, bodySize)
     digest.digest(bytes, bodySize, HASH_SIZE)
     return bytes
+}
+
+/** The state as the file holds it: raw, or deflated when [compress]. */
+private fun storedState(
+    state: ByteArray,
+    compress: Boolean,
+): ByteArray {
+    if (!compress) {
+        return state
+    }
+    val out = ByteArrayOutputStream()
+    val deflater = Deflater(Deflater.BEST_SPEED)
+    try {
+        DeflaterOutputStream(out, deflater).use { it.write(state) }
+    } finally {
+        deflater.end()
+    }
+    return out.toByteArray()
+}
+
+/** [stored] inflated to exactly [size] bytes; null when [size] is not believable or the stream is not exactly that long. */
+private fun inflated(
+    stored: ByteArray,
+    size: Int,
+): ByteArray? {
+    if (size < 0 || size > MAX_STATE_SIZE || size / MAX_DEFLATE_RATIO > stored.size) {
+        return null
+    }
+    // The size is a claim of the file: the array is only allocated once the stream has proved it.
+    if (inflatedLength(stored, size + 1L) != size.toLong()) {
+        return null
+    }
+    val state = ByteArray(size)
+    try {
+        DataInputStream(InflaterInputStream(ByteArrayInputStream(stored))).use { it.readFully(state) }
+    } catch (e: IOException) {
+        return null
+    }
+    return state
+}
+
+/** How many bytes [stored] inflates to, counted up to [limit] at most; -1 when it is not a whole deflate stream. */
+private fun inflatedLength(
+    stored: ByteArray,
+    limit: Long,
+): Long {
+    val chunk = ByteArray(INFLATE_CHUNK_SIZE)
+    var length = 0L
+    try {
+        InflaterInputStream(ByteArrayInputStream(stored)).use { input ->
+            while (length < limit) {
+                val count = input.read(chunk)
+                if (count < 0) {
+                    return length
+                }
+                length += count
+            }
+        }
+    } catch (e: IOException) {
+        return -1
+    }
+    return length
 }
 
 private fun discField(disc: Int?): Int {
@@ -169,7 +263,7 @@ private fun parse(
         return Parsed.Bad("not a state file")
     }
     val version = cursor.unsigned(Short.SIZE_BYTES)
-    if (version != VERSION && version != VERSION_WITHOUT_DISC) {
+    if (version != VERSION && version != VERSION_WITHOUT_DISC && version != VERSION_COMPRESSED) {
         return Parsed.Bad("unknown version")
     }
     val coreId = cursor.take(cursor.unsigned(Short.SIZE_BYTES)).toString(Charsets.UTF_8)
@@ -177,15 +271,36 @@ private fun parse(
     val srmAtStart = cursor.hash()
     val srmAtWrite = cursor.hash()
     val png = cursor.take(cursor.unsigned(Int.SIZE_BYTES))
-    val state = cursor.take(cursor.unsigned(Int.SIZE_BYTES), keep = keepState)
+    val stateSize = cursor.unsigned(Int.SIZE_BYTES)
+    val state = readState(cursor, version, stateSize, keepState)
+    if (state == null) {
+        return Parsed.Bad("corrupt state")
+    }
     var disc: Int? = null
-    if (version == VERSION) {
+    if (version != VERSION_WITHOUT_DISC) {
         disc = discOfField(cursor.unsigned(Short.SIZE_BYTES))
     }
     if (!cursor.endedExactly()) {
         return Parsed.Bad("bad lengths")
     }
     return Parsed.Good(StateFile(coreId, takenAt, srmAtStart, srmAtWrite, png, state, disc))
+}
+
+/** The state of [size] bytes the cursor is at, as [version] stores it; empty when not [keepState]; null when its stream is corrupt. */
+private fun readState(
+    cursor: Cursor,
+    version: Int,
+    size: Int,
+    keepState: Boolean,
+): ByteArray? {
+    if (version != VERSION_COMPRESSED) {
+        return cursor.take(size, keep = keepState)
+    }
+    val stored = cursor.take(cursor.unsigned(Int.SIZE_BYTES), keep = keepState)
+    if (!keepState) {
+        return ByteArray(0)
+    }
+    return inflated(stored, size)
 }
 
 /**

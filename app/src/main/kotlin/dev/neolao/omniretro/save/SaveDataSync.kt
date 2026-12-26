@@ -1,41 +1,41 @@
 package dev.neolao.omniretro.save
 
 import dev.neolao.omniretro.folder.Folder
-import dev.neolao.omniretro.rom.PSP_SYSTEM
 import java.io.IOException
 
-/** What [syncSaveData] found: [save], the save of the game, and [setAsideSaves], the PSP saves whose app version was set aside. */
+/** What [syncSaveData] found: [save], the save of the game, and [setAsideSaves], the saves whose app version was set aside. */
 class SaveDataSync(
     val save: SaveRead,
     val setAsideSaves: List<String>,
 )
 
 /**
- * Makes the PSP saves of [app] and those of the save folder [folderSaves] the same before [game] starts. The side that
+ * Makes the saves of [app] and those of the save folder of [systemFolder] the same before [game] starts. The side that
  * changed since both had the same version gives its own; when both did, or when the app version comes from a game played
  * without saving, the one of the save folder is used and the one of the app is kept as one file in [setAside]. A save of the
  * folder is copied to [backups] before it is replaced. A save only one side has is copied to the other. Every save is looked
  * at, not only those of [game]: a game may read the saves of another one.
- * Blocking, under the save lock, while no PSP game runs. Throws [IOException] when a save cannot be read, kept or copied.
+ * Blocking, under the save lock, while no game of this system runs. Throws [IOException] when a save cannot be read, kept or copied.
  */
 fun syncSaveData(
     game: String,
     app: AppSaveData,
-    folderSaves: Folder,
+    systemFolder: Folder,
     setAside: Folder,
     backups: Folder,
     now: Long = System.currentTimeMillis(),
 ): SaveDataSync {
+    val folderSaves = app.layout.inSaveFolder(systemFolder)
     var record = app.readRecord()
-    val inApp = readAllSaveFiles(app.saves).toMutableMap()
-    val inFolder = storedSaves(folderSaves)
+    val inApp = app.readAll().whole.toMutableMap()
+    val inFolder = app.layout.stored(folderSaves)
     val setAsideSaves = mutableListOf<String>()
     for (save in inApp.keys + inFolder.keys + record.agreed.keys) {
         val files = inApp[save]
         val stored = inFolder[save]
         var action = actionFor(save, digestOf(files), digestInFolder(stored, save, record), record)
         if (action == SyncAction.SetAsideThenToApp && files != null) {
-            keepAside(setAside, save, files, now)
+            keepAside(setAside, app.layout.system, save, files, now)
             setAsideSaves.add(save)
             action = SyncAction.ToApp
         }
@@ -43,13 +43,20 @@ fun syncSaveData(
             SyncAction.None -> record = record.withAgreed(save, digestOf(files)?.let { AgreedSave(it, stored?.stamp) })
             SyncAction.ToFolder -> {
                 if (stored != null && record.copying[save] == null) {
-                    backUp(backups, save, stored.files, record.gamesOf(save).ifEmpty { setOf(game) }, now)
+                    backUp(
+                        backups,
+                        app.layout.system,
+                        save,
+                        stored.files,
+                        record.gamesOf(save).ifEmpty { setOf(game) },
+                        now,
+                    )
                 }
                 record = app.copyToFolder(record, save, files, folderSaves)
             }
             SyncAction.ToApp, SyncAction.SetAsideThenToApp -> {
                 app.writeRecord(record.withCopying(save, CopyDirection.ToApp))
-                writeSaveFiles(app.saves, save, stored?.files)
+                app.layout.write(app.saves, save, stored?.files)
                 record = record.withAgreed(save, digestOf(stored?.files)?.let { AgreedSave(it, stored?.stamp) })
                 if (stored == null) {
                     inApp.remove(save)
@@ -69,6 +76,7 @@ fun syncSaveData(
 
 private fun keepAside(
     setAside: Folder,
+    system: String,
     save: String,
     files: SaveFiles,
     now: Long,
@@ -76,7 +84,7 @@ private fun keepAside(
     val written =
         writeSave(
             setAside,
-            freeName(setAside, saveFileName(save, PSP_SYSTEM), now),
+            freeName(setAside, saveFileName(save, system), now),
             packSaveData(
                 mapOf(
                     save to files,
@@ -91,14 +99,15 @@ private fun keepAside(
 /** Keeps [files], the version of [save] about to be replaced, among the previous saves of [games]. */
 private fun backUp(
     backups: Folder,
+    system: String,
     save: String,
     files: SaveFiles,
     games: Set<String>,
     now: Long,
 ) {
     for (game in games) {
-        if (!keepPreviousSave(backups, saveFileName(game, PSP_SYSTEM), packSaveData(mapOf(save to files)), now)) {
-            throw IOException("Cannot back up the PSP save $save")
+        if (!keepPreviousSave(backups, saveFileName(game, system), packSaveData(mapOf(save to files)), now)) {
+            throw IOException("Cannot back up the $system save $save of $game")
         }
     }
 }

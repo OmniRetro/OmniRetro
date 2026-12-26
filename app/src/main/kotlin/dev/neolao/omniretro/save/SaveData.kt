@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.save
 
 import dev.neolao.omniretro.folder.CONFLICT_MARK
+import dev.neolao.omniretro.folder.Entry
 import dev.neolao.omniretro.folder.Folder
 import dev.neolao.omniretro.folder.SCRATCH_PREFIX
 import java.io.ByteArrayInputStream
@@ -32,9 +33,9 @@ fun saveDataFolder(memoryStick: Folder): Folder {
 /** A save where it is stored: its files are listed at once and only read when asked for. */
 internal class StoredSave(
     private val folder: Folder,
+    listed: List<Entry>,
 ) {
-    private val entries =
-        folder.entries().filter { !it.name.startsWith(SCRATCH_PREFIX) && !it.name.contains(CONFLICT_MARK) }
+    private val entries = listed.filter { !it.name.startsWith(SCRATCH_PREFIX) && !it.name.contains(CONFLICT_MARK) }
 
     val isEmpty: Boolean get() = entries.isEmpty()
 
@@ -55,13 +56,8 @@ internal fun storedSaves(saveData: Folder): Map<String, StoredSave> =
     saveData
         .folders()
         .filterKeys { !it.startsWith('.') }
-        .mapValues { StoredSave(it.value) }
+        .mapValues { StoredSave(it.value, it.value.entries()) }
         .filterValues { !it.isEmpty }
-
-internal fun readAllSaveFiles(saveData: Folder): Map<String, SaveFiles> =
-    storedSaves(saveData).mapValues {
-        it.value.files
-    }
 
 /** The save [name] of [saveData]; null when absent or empty. */
 internal fun readSaveFiles(
@@ -72,7 +68,7 @@ internal fun readSaveFiles(
     if (folder == null) {
         return null
     }
-    return StoredSave(folder).files.ifEmpty { null }
+    return StoredSave(folder, folder.entries()).files.ifEmpty { null }
 }
 
 /** Makes the save [name] of [saveData] hold exactly the files of [save] (null: none). Each file is replaced whole; the save is not. */

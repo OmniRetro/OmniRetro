@@ -12,6 +12,7 @@
     <string name="error_missing_one_bios">%1$s needs one of %2$s. Add one of them to the BIOS folder or a ROM folder.</string>
     <string name="error_names_or">%1$s or %2$s</string>
     <string name="error_wrong_bios">%1$s cannot start: %2$s is not the right version. Replace it with an original in the BIOS folder or a ROM folder.</string>
+    <string name="error_needs_64_bit">%1$s games need a 64-bit device and the 64-bit version of OmniRetro.</string>
     <string name="error_needs_gles3">This device cannot run %1$s games.</string>
     <string name="error_core_files_no_space">%1$s files could not be prepared: not enough free space. Free some space and start the game again.</string>
     <string name="error_core_files_rejected">%1$s files could not be prepared: the bundled archive was refused.</string>
@@ -280,6 +281,7 @@
     <string name="system_psx">PlayStation</string>
     <string name="system_n64">Nintendo 64</string>
     <string name="system_psp">PSP</string>
+    <string name="system_gamecube">GameCube</string>
     <string name="system_sms">Master System</string>
     <string name="system_gg">Game Gear</string>
     <string name="system_nds">Nintendo DS</string>
@@ -479,6 +481,7 @@
     <string name="resume_choose_left_off">Where I left off (%1$s)</string>
     <string name="resume_choose_save">Save from %1$s</string>
     <string name="resume_choose_latest_save">Latest save</string>
+    <string name="gamecube_saves_set_aside">Some GameCube saves of this device were set aside: those of the save folder are used.</string>
     <string name="psp_saves_set_aside">Some PSP saves of this device were set aside: those of the save folder are used.</string>
     <string name="disc_save_takeover_failed">The save of disc 1 could not be copied for the whole game. The game starts without it.</string>
     <string name="dsv_convert_title">A DeSmuME save of %1$s was found. Use it in OmniRetro? The DeSmuME file stays as it is.</string>

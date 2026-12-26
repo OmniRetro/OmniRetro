@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- GameCube games (`.iso`, `.gcm`, `.ciso`, `.rvz`, `.gcz`) run with Dolphin, on a 64-bit device with OpenGL ES 3. An `.iso` goes in a ROM folder named like the console ("GameCube", "GC"…). They have sound, rumble, touch controls with both sticks, up to four gamepads, save states, their title and cover, and **Change disc** for a game on two discs. The saves made in a game go to the save folder, one file each, in Dolphin's own format. No BIOS is needed. An effect can stutter the first time it shows, and there is no rewind. If you share save states between devices, update OmniRetro on all of them: an older version cannot read the GameCube ones.
+
 ## [0.20.0] - 2026-12-25
 
 ### Added

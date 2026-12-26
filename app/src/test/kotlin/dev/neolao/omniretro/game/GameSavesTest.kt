@@ -66,7 +66,7 @@ class GameSavesTest {
             val saves = saves()
             saves.start(main, null)
             saves.markStarted()
-            val states = GameStates("game", "mgba") { 1_700_000_000_000L }
+            val states = GameStates("game", "mgba", compress = false) { 1_700_000_000_000L }
             states.start(main, null)
             val taken = saves.save { first }
             states.autosave(true, taken.saveRam, null) { byteArrayOf(9) }

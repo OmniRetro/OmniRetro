@@ -50,6 +50,20 @@ class DiscLaunchTest {
     }
 
     @Test
+    fun `launches the discs of a GameCube set as images under one virtual folder with a generated m3u`() {
+        val result =
+            launch(
+                "G (Disc 1).iso",
+                listOf("G (Disc 1).iso", "G (Disc 2).iso"),
+                system = "gamecube",
+            ) as RomResolution.Disc
+
+        assertEquals(listOf("/disc/G (Disc 1).iso", "/disc/G (Disc 2).iso"), result.files.map { it.virtualPath })
+        assertEquals(DiscM3u("/disc/G.m3u", "G (Disc 1).iso\nG (Disc 2).iso\n"), result.generatedM3u)
+        assertEquals(Core.DOLPHIN, result.core)
+    }
+
+    @Test
     fun `keeps the sheet spelling as virtual name and opens the document found whatever its case`() {
         val result = launch("G.CUE", listOf("G.CUE", "g (track 1).BIN"), mapOf("G.CUE" to listOf("G (Track 1).bin")))
 

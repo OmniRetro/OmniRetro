@@ -16,6 +16,8 @@ val CONTROLLER_DESCRIPTIONS: Map<String, String> =
         "md" to "MD Joypad 6 Button",
         "segacd" to "MD Joypad 6 Button",
         "psx" to "dualshock",
+        // Dolphin leaves a port unplugged until it is told what is in it.
+        "gamecube" to "GameCube Controller",
     )
 
 /** The ports (from 0) that get the controller, when not all do: "Auto" on NES ports 0 and 1 could plug a light gun. */
@@ -40,7 +42,7 @@ private val ADAPTER_DESCRIPTIONS: Map<String, Map<Multitap, Map<Int, String>>> =
     )
 
 /** Always four players: the core reads four pads whatever the adapter (Mega Drive: a J-Cart cartridge adds two by itself). */
-private val FOUR_PLAYER_SYSTEMS = setOf("nes", "pce", "pcecd", "n64", "arcade", "md", "segacd")
+private val FOUR_PLAYER_SYSTEMS = setOf("nes", "pce", "pcecd", "n64", "arcade", "md", "segacd", "gamecube")
 
 /** The description port [port] of [system] plays with, given its [multitap]; null when the port keeps the core's own controller. */
 private fun descriptionOf(

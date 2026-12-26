@@ -702,6 +702,7 @@ class RomResolverTest {
                 "wsc",
                 "n64",
                 "psp",
+                "gamecube",
                 "psx",
                 "segacd",
                 "pcecd",
@@ -907,6 +908,69 @@ class RomResolverTest {
             assertEquals(name, Core.PPSSPP, platformOf(name, emptyList())?.core)
         }
         assertEquals("ppsspp", Core.PPSSPP.id)
+    }
+
+    @Test
+    fun `a gamecube image is placed by its extension on the dolphin core`() {
+        for (name in listOf("Game.gcm", "Game.gcz", "Game.ciso", "Game.rvz", "GAME.GCM")) {
+            assertEquals(name, "gamecube", platformOf(name, emptyList())?.system)
+            assertEquals(name, Core.DOLPHIN, platformOf(name, emptyList())?.core)
+        }
+        assertEquals("dolphin", Core.DOLPHIN.id)
+        assertEquals("libdolphin_libretro_android.so", Core.DOLPHIN.libraryFileName)
+    }
+
+    @Test
+    fun `the Wii and dump formats are not placed`() {
+        for (name in listOf("Game.wbfs", "Game.wia", "Game.dol", "Game.tgc", "Game.dff")) {
+            assertNull(name, platformOf(name, emptyList()))
+        }
+    }
+
+    @Test
+    fun `an iso is a gamecube game in a gamecube folder and a PSP game anywhere else`() {
+        for (folder in listOf(
+            "GameCube",
+            "gc",
+            "NGC",
+            "Nintendo - GameCube",
+            "Nintendo GameCube",
+            "Nintendo_-_GameCube",
+        )) {
+            assertEquals(folder, "gamecube", platformOf("x.iso", listOf("ROMs", folder))?.system)
+        }
+        assertEquals("psp", platformOf("x.iso", listOf("ROMs", "PSP"))?.system)
+        assertEquals("psp", platformOf("x.iso", listOf("ROMs", "Games"))?.system)
+        assertEquals("psp", platformOf("x.iso", emptyList())?.system)
+        assertEquals("psp", platformOf("x.cso", listOf("ROMs", "GameCube"))?.system)
+    }
+
+    @Test
+    fun `a listed iso resolves for the system it is listed under`() {
+        assertEquals(
+            Core.DOLPHIN,
+            (resolve("x.iso", romBytes, listedSystem = "gamecube") as RomResolution.Prepared).core,
+        )
+        assertEquals(Core.PPSSPP, (resolve("x.iso", romBytes, listedSystem = "psp") as RomResolution.Prepared).core)
+    }
+
+    @Test
+    fun `the gamecube is a television of 640 by 480 with its thumbnails`() {
+        assertEquals(ScreenKind.Television, screenOf("gamecube"))
+        assertEquals(GameSize(640, 480), gameSizeOf("gamecube"))
+        assertEquals("Nintendo_-_GameCube", thumbnailsOf("gamecube"))
+    }
+
+    @Test
+    fun `a gamecube disc image is launched in place`() {
+        for (name in listOf("Game.iso", "Game.gcm", "Game.gcz", "Game.ciso", "Game.rvz")) {
+            val files = listOf(DiscFile(name, "content://tree/document/G"))
+            assertEquals(
+                name,
+                RomResolution.Disc(files, Core.DOLPHIN, "gamecube", listOf(name)),
+                discResolution("gamecube", name) { "content://tree/document/G" },
+            )
+        }
     }
 
     @Test

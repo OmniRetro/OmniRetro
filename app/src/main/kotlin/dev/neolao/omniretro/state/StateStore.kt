@@ -131,7 +131,8 @@ fun writeState(
     gameName: String,
     kind: StateKind,
     file: StateFile,
-): SaveWrite = writeSave(dir, stateFileName(gameName, kind), encodeStateFile(file))
+    compress: Boolean,
+): SaveWrite = writeSave(dir, stateFileName(gameName, kind), encodeStateFile(file, compress))
 
 /** The numbered slots 1..[STATE_SLOT_COUNT], found by exact name: conflict copies and scratch files are never read. */
 fun listSlots(

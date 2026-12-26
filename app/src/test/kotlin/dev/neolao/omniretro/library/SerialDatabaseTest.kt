@@ -104,6 +104,7 @@ class SerialDatabaseTest {
                 "psx" to ("SLPS-01204" to "'98 Koushien - Koukou Yakyuu Simulation (Japan)"),
                 "segacd" to ("T-49064" to "A-Rank Thunder - Tanjou-hen (Japan)"),
                 "psp" to ("ULUS-10080" to "007 - From Russia with Love (USA)"),
+                "gamecube" to ("GALE" to "Super Smash Bros. Melee (USA) (En,Ja)"),
             )
         for (system in SERIAL_SYSTEMS) {
             val lines = shipped(system).readLines().filter { !it.startsWith("#") && it.isNotBlank() }

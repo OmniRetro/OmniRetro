@@ -2,19 +2,17 @@ package dev.neolao.omniretro.save
 
 import dev.neolao.omniretro.folder.Folder
 
-private const val RECORD_NAME = "psp-saves.txt"
-
 internal enum class CopyDirection { ToFolder, ToApp }
 
-/** The version of a PSP save both sides last had: its [digest], and its [StoredSave.stamp] in the save folder when known. */
+/** The version of a save both sides last had: its [digest], and its [StoredSave.stamp] in the save folder when known. */
 internal data class AgreedSave(
     val digest: String,
     val stamp: String? = null,
 )
 
 /**
- * What the app remembers of the PSP saves, by name of their folder: [agreed], the versions both sides last had; [copying],
- * the copies started and not known to be finished; [byGame], the saves each game wrote, since a PSP save is named by a
+ * What the app remembers of the emulator's saves, by save name: [agreed], the versions both sides last had; [copying],
+ * the copies started and not known to be finished; [byGame], the saves each game wrote, since a save is named by a
  * code and not after the game file; [folderId], the save folder all this is about; and [playedUnsaved], true when a game
  * was played without saving since.
  */
@@ -125,18 +123,24 @@ private fun withLine(
         }
     }
 
+internal class AppSaves(
+    val whole: Map<String, SaveFiles>,
+    val unfinished: Set<String>,
+)
+
 /**
- * The PSP saves kept in the app: [saves], the folder the emulator reads and writes by itself, and the record of what was
+ * The saves the emulator of [layout] keeps in the app: [saves], the folder it reads and writes by itself, and the record of what was
  * copied to the save folder, a file of [recordFolder]. [saveFolderId] tells one save folder from another.
  */
-class AppSaveData(
+class AppSaveData internal constructor(
     internal val saves: Folder,
     private val recordFolder: Folder,
+    internal val layout: SaveDataLayout,
     private val saveFolderId: () -> String,
 ) {
     /** The record as it holds for the save folder of the moment; throws [java.io.IOException] when it cannot be read. */
     internal fun readRecord(): SaveDataRecord {
-        val read = readSave(recordFolder, RECORD_NAME)
+        val read = readSave(recordFolder, layout.recordName)
         if (read is SaveRead.Unreadable) {
             throw read.cause
         }
@@ -146,8 +150,15 @@ class AppSaveData(
         return SaveDataRecord(saveFolderId())
     }
 
+    /** What the emulator holds now: [AppSaves.whole], and the names of the saves it may be writing, which are left out. */
+    internal fun readAll(): AppSaves {
+        val all = layout.stored(saves).mapValues { it.value.files }
+        val whole = all.filterValues { layout.isWhole(it) }
+        return AppSaves(whole, all.keys - whole.keys)
+    }
+
     internal fun writeRecord(record: SaveDataRecord) {
-        val written = writeSave(recordFolder, RECORD_NAME, encodeRecord(record).toByteArray())
+        val written = writeSave(recordFolder, layout.recordName, encodeRecord(record).toByteArray())
         if (written is SaveWrite.Failed) {
             throw written.cause
         }
@@ -164,7 +175,7 @@ class AppSaveData(
         folderSaves: Folder,
     ): SaveDataRecord {
         writeRecord(record.withCopying(save, CopyDirection.ToFolder))
-        writeSaveFiles(folderSaves, save, files)
+        layout.write(folderSaves, save, files)
         // The dates of the files just written are only known at the next start.
         return record.withAgreed(save, digestOf(files)?.let { AgreedSave(it) })
     }

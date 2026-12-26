@@ -2,6 +2,10 @@ package dev.neolao.omniretro.rom
 
 private val PSX_FOLDER_NAMES = setOf("psx", "playstation", "ps1", "sonyplaystation", "ps")
 
+private val PSP_FOLDER_NAMES = setOf("psp", "playstationportable", "sonypsp", "sonyplaystationportable")
+
+private val GAMECUBE_FOLDER_NAMES = setOf("gamecube", "gc", "ngc", "nintendogamecube")
+
 private val DISC_FOLDER_NAMES =
     mapOf(
         "psx" to PSX_FOLDER_NAMES,
@@ -38,12 +42,17 @@ private val FOLDER_NAMES_BY_EXTENSION: Map<String, Map<String, Set<String>>> =
         "pbp" to
             mapOf(
                 "psx" to PSX_FOLDER_NAMES,
-                "psp" to setOf("psp", "playstationportable", "sonypsp", "sonyplaystationportable"),
+                "psp" to PSP_FOLDER_NAMES,
+            ),
+        "iso" to
+            mapOf(
+                "psp" to PSP_FOLDER_NAMES,
+                "gamecube" to GAMECUBE_FOLDER_NAMES,
             ),
     )
 
 /** The system a file of a shared extension plays on when no folder names one; none for the others. */
-private val DEFAULT_SYSTEM_BY_EXTENSION = mapOf("pbp" to "psp")
+private val DEFAULT_SYSTEM_BY_EXTENSION = mapOf("pbp" to "psp", "iso" to "psp")
 
 /** The system of a file of the shared [extension] that no folder places: the one it used to play on, if any. */
 internal fun defaultSystemOf(extension: String): String? = DEFAULT_SYSTEM_BY_EXTENSION[extension]

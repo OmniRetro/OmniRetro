@@ -6,6 +6,7 @@ import sys
 GAME_NAME = re.compile(r'^\s*name "(.*)"\s*$')
 GAME_SERIAL = re.compile(r'^\s*serial "(.*)"\s*$')
 DISC_SERIAL = re.compile(r"^([A-Z]{4}-[0-9]{5})(.*)$")
+GAME_CODE = re.compile(r"^DL-DOL-([0-9A-Z]{4})-")
 DISC_MARK = re.compile(r" \(Disc [0-9]+\)")
 
 
@@ -59,6 +60,24 @@ def disc_serials(names):
     return kept
 
 
+def game_codes(names):
+    """
+    Only the GameCube serials (DL-DOL-GALE-USA), by the 4-character game code the disc header starts with; its last letter tells
+    the region. A Korean disc has the code of the USA one and cannot be told from it: when a code has both, the Korean game is left out.
+    """
+    by_code = {}
+    for serial, games in names.items():
+        match = GAME_CODE.match(serial)
+        if match is not None:
+            by_code.setdefault(match.group(1), {})[serial] = games
+    kept = {}
+    for code, serials in by_code.items():
+        others = [serial for serial in serials if "-KOR" not in serial]
+        for serial in others or serials:
+            kept.setdefault(code, []).extend(serials[serial])
+    return kept
+
+
 def regions(name):
     """The regions of a name: the words of its first tag, "(USA, Europe)"."""
     tag = name.partition(" (")[2].partition(")")[0]
@@ -88,14 +107,16 @@ def check(titles):
 def main(argv):
     options = [arg for arg in argv[1:] if arg.startswith("--")]
     args = [arg for arg in argv[1:] if not arg.startswith("--")]
-    if len(args) != 4 or options not in ([], ["--disc-serials"]):
-        sys.exit("usage: generate_serials.py [--disc-serials] <input.dat> <output.tsv> <source repo@commit> <licence>")
+    if len(args) != 4 or options not in ([], ["--disc-serials"], ["--game-codes"]):
+        sys.exit("usage: generate_serials.py [--disc-serials | --game-codes] <input.dat> <output.tsv> <source repo@commit> <licence>")
     dat_path, tsv_path, source, licence = args
     with open(dat_path, encoding="utf-8") as dat:
         names, without = parse(dat)
-    if options:
+    if options == ["--disc-serials"]:
         # These serials differ from one region to the next.
         names = disc_serials(names)
+    elif options == ["--game-codes"]:
+        names = region_known(game_codes(names), without)
     else:
         names = region_known(names, without)
     titles = {}

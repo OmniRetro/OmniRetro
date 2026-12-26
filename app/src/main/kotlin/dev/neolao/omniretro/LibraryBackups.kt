@@ -14,10 +14,9 @@ import dev.neolao.omniretro.save.listBackups
 import dev.neolao.omniretro.save.openSaveFolder
 import dev.neolao.omniretro.save.restoreSave
 import dev.neolao.omniretro.save.restoreSaveData
-import dev.neolao.omniretro.save.saveDataFolder
+import dev.neolao.omniretro.save.saveDataLayoutOf
 import dev.neolao.omniretro.save.saveFileName
 import dev.neolao.omniretro.save.saveLock
-import dev.neolao.omniretro.save.savesInFolders
 import dev.neolao.omniretro.settings.saveRoot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
@@ -69,9 +68,10 @@ class LibraryBackups(
             if (backups == null) {
                 return RestoreOutcome.Failed
             }
+            val layout = saveDataLayoutOf(game.system)
             val result =
-                if (savesInFolders(game.system)) {
-                    restoreSaveData(saveDataFolder(opening.saves), backups, saveName, backupName)
+                if (layout != null) {
+                    restoreSaveData(opening.saves, backups, saveName, backupName, layout)
                 } else {
                     restoreSave(opening.saves, backups, saveName, backupName)
                 }

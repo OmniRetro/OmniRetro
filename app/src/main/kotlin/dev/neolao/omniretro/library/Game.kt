@@ -2,8 +2,8 @@ package dev.neolao.omniretro.library
 
 import dev.neolao.omniretro.rom.DiscSet
 import dev.neolao.omniretro.rom.discSetsOf
+import dev.neolao.omniretro.rom.groupsDiscs
 import dev.neolao.omniretro.rom.hasDiscMark
-import dev.neolao.omniretro.rom.readsInPlace
 import dev.neolao.omniretro.rom.withoutDiscMark
 import dev.neolao.omniretro.save.gameName
 
@@ -67,7 +67,7 @@ private fun discSetsIn(entries: List<LibraryEntry>): List<DiscSet> {
     return discSetsOf(
         entries.map { it.fileName },
         entries.associate { it.fileName to it.references },
-        readsInPlace = { name -> readsInPlace(systemByName.getValue(name), name) },
+        groupsDiscs = { name -> groupsDiscs(systemByName.getValue(name), name) },
     )
 }
 

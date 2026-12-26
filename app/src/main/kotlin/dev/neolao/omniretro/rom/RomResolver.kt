@@ -29,6 +29,7 @@ enum class Core(
     PCSX_REARMED("pcsx_rearmed", "libpcsx_rearmed_libretro_android.so"),
     MUPEN64PLUS_NEXT("mupen64plus_next_gles3", "libmupen64plus_next_gles3_libretro_android.so"),
     PPSSPP("ppsspp", "libppsspp_libretro_android.so"),
+    DOLPHIN("dolphin", "libdolphin_libretro_android.so"),
 }
 
 /** The kind of screen a system was played on; it decides the picture filter chosen by Auto. */
@@ -59,6 +60,8 @@ class Platform(
     val thumbnails: String,
     /** Extensions of the images a disc system reads in place; anything else, zipped or not, is copied (see [discResolution]). */
     val inPlaceExtensions: Set<String> = emptySet(),
+    /** False when the core cannot change discs: the "(Disc N)" images of this platform stay separate games. */
+    val changesDiscs: Boolean = true,
 )
 
 private val snes =
@@ -120,6 +123,21 @@ private val psp =
         GameSize(480, 272),
         "Sony_-_PlayStation_Portable",
         inPlaceExtensions = setOf("iso", "cso"),
+        changesDiscs = false,
+    )
+
+/**
+ * A GameCube disc image is read in place (see [discResolution]): it is 1.4 GB, so it is never copied. The `.iso` it shares
+ * with the PSP goes by its folder (see [folderSystemOf]).
+ */
+private val gamecube =
+    Platform(
+        GAMECUBE_SYSTEM,
+        Core.DOLPHIN,
+        ScreenKind.Television,
+        GameSize(640, 480),
+        "Nintendo_-_GameCube",
+        inPlaceExtensions = setOf("iso", "gcm", "gcz", "ciso", "rvz"),
     )
 
 /** No extension places the discs: a `.chd`, `.cue`, `.m3u` or `.pbp` goes by its folder (see [folderSystemOf]). */
@@ -161,6 +179,8 @@ const val SEGA_CD_SYSTEM = "segacd"
 const val PC_ENGINE_CD_SYSTEM = "pcecd"
 
 const val PSP_SYSTEM = "psp"
+
+const val GAMECUBE_SYSTEM = "gamecube"
 
 const val PSX_SYSTEM = "psx"
 
@@ -212,8 +232,11 @@ private val PLATFORM_BY_EXTENSION =
         "z64" to n64,
         "n64" to n64,
         "v64" to n64,
-        "iso" to psp,
         "cso" to psp,
+        "gcm" to gamecube,
+        "gcz" to gamecube,
+        "ciso" to gamecube,
+        "rvz" to gamecube,
     )
 
 private val PLATFORMS: List<Platform> = PLATFORM_BY_EXTENSION.values.distinct() + psx + segaCd + pceCd + arcade
@@ -359,6 +382,12 @@ sealed interface RomResolution {
             val system: String,
         ) : Failure
 
+        /** The game [fileName] of [system] needs a core that only a 64-bit app has. */
+        data class Needs64Bit(
+            override val fileName: String,
+            val system: String,
+        ) : Failure
+
         /** The files the core of the game [fileName] of [system] needs could not be put in place, for [reason]. */
         data class CoreFilesFailed(
             override val fileName: String,
@@ -378,6 +407,18 @@ fun readsInPlace(
         return false
     }
     return extensionOf(fileName) in platform.inPlaceExtensions
+}
+
+/** Whether the disc image [fileName] of [system] may be grouped with its "(Disc N)" siblings in one game: it is read in place and its core changes discs. */
+fun groupsDiscs(
+    system: String,
+    fileName: String,
+): Boolean {
+    val platform = platformOfSystem(system)
+    if (platform == null) {
+        return false
+    }
+    return platform.changesDiscs && readsInPlace(system, fileName)
 }
 
 /**

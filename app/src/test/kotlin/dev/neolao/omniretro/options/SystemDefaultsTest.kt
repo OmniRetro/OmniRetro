@@ -113,6 +113,14 @@ class SystemDefaultsTest {
     }
 
     @Test
+    fun `the first launch of a GameCube game turns the messages off and a stored value wins`() {
+        val defaults = mapOf("dolphin_osd_enabled" to "disabled")
+        assertEquals(defaults, started("gamecube", emptyList()))
+        val stored = mapOf("dolphin_osd_enabled" to "enabled")
+        assertEquals(stored, started("gamecube", emptyList(), stored))
+    }
+
+    @Test
     fun `the first launch of a PSP game sends frame duplication and a stored value wins`() {
         assertEquals(mapOf("ppsspp_frame_duplication" to "enabled"), started("psp", emptyList()))
         val stored = mapOf("ppsspp_frame_duplication" to "disabled")
