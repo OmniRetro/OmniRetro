@@ -2,6 +2,9 @@ package dev.neolao.omniretro.options
 
 private const val RESTART_MARK = "(Restart)"
 
+/** Options that need a restart without saying it: the picture of Dolphin keeps the size it started with. */
+private val RESTART_KEYS = setOf("dolphin_efb_scale")
+
 /** Where an option's effective value comes from. */
 enum class OptionSource { Default, System, Game }
 
@@ -12,8 +15,8 @@ data class OptionRow(
     val source: OptionSource,
 )
 
-/** An option whose label says "(Restart)" only takes effect after the game restarts. */
-val CoreOption.needsRestart: Boolean get() = label.contains(RESTART_MARK)
+/** Whether the option only takes its full effect after the game restarts: its label says "(Restart)", or we know it. */
+val CoreOption.needsRestart: Boolean get() = label.contains(RESTART_MARK) || key in RESTART_KEYS
 
 /** The rows of the editable options of [catalog] for a game; an option without listed values is not edited. */
 fun optionRows(

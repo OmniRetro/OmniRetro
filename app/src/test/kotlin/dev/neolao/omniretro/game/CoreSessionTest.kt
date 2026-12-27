@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.game
 
 import com.swordfish.libretrodroid.Controller
+import com.swordfish.libretrodroid.RetroException
 import com.swordfish.libretrodroid.session.SessionConfig
 import dev.neolao.omniretro.rom.Core
 import kotlinx.coroutines.CancellationException
@@ -136,5 +137,12 @@ class CoreSessionTest {
     fun `the engine is told to change when the want changes`() {
         assertEquals(false, engineChange(true, false))
         assertEquals(true, engineChange(false, true))
+    }
+
+    @Test
+    fun `only the Vulkan error of the engine is a Vulkan failure`() {
+        assertTrue(isVulkanFailure(RetroException(errorCode = 5)))
+        assertFalse(isVulkanFailure(RetroException(errorCode = -1)))
+        assertFalse(isVulkanFailure(IllegalStateException("another failure")))
     }
 }

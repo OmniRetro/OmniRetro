@@ -15,6 +15,7 @@ import dev.neolao.omniretro.external.installedEmulatorPackages
 import dev.neolao.omniretro.external.offeredEmulators
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.coreNameOf
+import dev.neolao.omniretro.rom.graphicsApisOf
 import dev.neolao.omniretro.ui.ListRow
 import dev.neolao.omniretro.ui.SettingsGroup
 
@@ -52,6 +53,9 @@ fun EmulatorSection(
     }
     SettingsGroup(stringResource(R.string.settings_emulator)) {
         ListRow(label = current, showChevron = true, onClick = { open = true })
+        if (choice == ExternalChoice.BuiltIn && core != null) {
+            GraphicsApiRow(core)
+        }
     }
     if (open) {
         ChoiceDialog(
@@ -72,6 +76,26 @@ fun EmulatorSection(
             onDismiss = { open = false },
         )
     }
+}
+
+@Composable
+private fun GraphicsApiRow(core: Core) {
+    val offered = graphicsApisOf(core)
+    if (offered.size < 2) {
+        return
+    }
+    val settings = Settings(LocalContext.current)
+    var api by remember(core) { mutableStateOf(settings.graphicsApi(core)) }
+    ChoiceRow(
+        title = stringResource(R.string.settings_graphics_api),
+        values = offered,
+        current = api,
+        labelOf = { it.label },
+        onPick = {
+            api = it
+            settings.setGraphicsApi(core, it)
+        },
+    )
 }
 
 @Composable

@@ -207,6 +207,9 @@
     <string name="settings_emulator_core_default">OmniRetro (%1$s, par défaut)</string>
     <string name="settings_emulator_core">OmniRetro (%1$s)</string>
     <string name="settings_emulator_missing">%1$s (non installé)</string>
+    <string name="settings_graphics_api">Rendu graphique</string>
+    <string name="vulkan_unavailable">Cet appareil ne peut pas utiliser Vulkan ici. Le jeu tourne avec OpenGL ES.</string>
+    <string name="vulkan_failed">Vulkan a cessé de fonctionner. Relancez le jeu : il utilisera OpenGL ES.</string>
     <string name="external_missing">%1$s n\'est pas installé. Installez-le ou choisissez un autre émulateur pour %2$s.</string>
     <string name="slow_console_message">Les jeux %1$s peuvent être lents sur cet appareil.</string>
     <string name="slow_console_silence">Ne plus demander pour cette console</string>

@@ -50,6 +50,12 @@ class OptionRowsTest {
     }
 
     @Test
+    fun `the internal resolution of Dolphin needs a restart though its label does not say so`() {
+        val option = CoreOption("dolphin_efb_scale", "Internal Resolution", listOf("1", "2"), "1")
+        assertTrue(option.needsRestart)
+    }
+
+    @Test
     fun `the game choices start with use system value and mark the core default`() {
         val choices = gameChoices(COLOR)
         assertEquals(listOf(null, "OFF", "GBA", "GBC"), choices.map { it.value })

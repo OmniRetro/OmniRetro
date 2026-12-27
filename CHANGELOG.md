@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- GameCube games can be drawn with Vulkan: **Graphics** in the GameCube settings, under **Emulator**, offers **OpenGL ES** (the default) or **Vulkan**, from the next start of a game. It ran at the same speed on the phone we tried; use it if a game is badly drawn. A device that cannot use it runs the game with OpenGL ES and says so.
+
+### Fixed
+- Starting and leaving a GameCube game no longer takes tens of seconds on recent Android versions, and quick saves are faster too.
+- The internal resolution of GameCube games now really makes the picture sharper: it was applied too late, and the picture was still drawn at the size of the console.
+- With OpenGL ES, a GameCube game no longer shows as a tiny picture in a corner when its internal resolution is raised.
+
 ## [0.21.0] - 2026-12-26
 
 ### Added

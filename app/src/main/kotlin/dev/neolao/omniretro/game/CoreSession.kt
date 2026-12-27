@@ -13,6 +13,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.coroutineScope
 import com.swordfish.libretrodroid.Controller
 import com.swordfish.libretrodroid.LibretroDroid
+import com.swordfish.libretrodroid.RetroException
 import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.VirtualFile
@@ -60,6 +61,10 @@ internal fun controllersOf(
     }
     return ports[port].mapNotNull { controller -> controller.description?.let { controller.id to it } }
 }
+
+/** Whether the engine stopped because Vulkan did not start or stopped working. */
+internal fun isVulkanFailure(error: Throwable): Boolean =
+    error is RetroException && error.errorCode == LibretroDroid.ERROR_VULKAN
 
 /** The engine pauses with the screen: it runs only while the screen is resumed and the game is running. */
 internal fun shouldRun(
@@ -144,6 +149,7 @@ class CoreSession(
     variables: Array<Variable>,
     rumbleEventsEnabled: Boolean,
     private val cutStateEnd: Boolean,
+    allowVulkan: Boolean,
     private val onAudioUnavailable: () -> Unit,
 ) : RewindCore {
     val surface = SurfaceView(context)
@@ -187,6 +193,7 @@ class CoreSession(
                 variables = variables,
                 shader = shader,
                 rumbleEventsEnabled = rumbleEventsEnabled,
+                allowVulkan = allowVulkan,
                 glesVersion = glesVersionOf(reportedGlEsVersion(context)),
                 refreshRate = refreshRateOf(context),
             )
@@ -272,6 +279,10 @@ class CoreSession(
 
     /** False when closed or the call failed. */
     suspend fun reset(): Boolean = callOrNull("Cannot reset the core") { LibretroDroidSession.reset() } != null
+
+    /** Whether the core draws with Vulkan: it uses OpenGL ES when the device cannot. Null without an answer. */
+    suspend fun isVulkanActive(): Boolean? =
+        callOrNull("Cannot read the graphics API") { LibretroDroidSession.isVulkanActive() }
 
     /** How many discs the core reports; 0 when it has no disk control or does not answer. */
     suspend fun discCount(): Int {

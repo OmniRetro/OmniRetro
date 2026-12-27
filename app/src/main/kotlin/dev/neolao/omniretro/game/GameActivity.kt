@@ -117,6 +117,7 @@ import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.DiscFile
 import dev.neolao.omniretro.rom.GameSize
+import dev.neolao.omniretro.rom.GraphicsApi
 import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.ScreenKind
 import dev.neolao.omniretro.rom.gameSizeOf
@@ -1332,6 +1333,7 @@ class GameActivity : ComponentActivity() {
             startVariables(startOptionValues(catalog, system, core, systemOptionValues, overrides, appValues))
         val view: CoreSession
         val rumbleCollected = collectsRumble(core, enabled = Settings(this).gameVibration)
+        val vulkanChosen = Settings(this).graphicsApi(core) == GraphicsApi.VULKAN
         try {
             val discDescriptors = openDiscs()
             view =
@@ -1348,6 +1350,7 @@ class GameActivity : ComponentActivity() {
                     variables = variables,
                     rumbleEventsEnabled = rumbleCollected,
                     cutStateEnd = hasLargeStates(core),
+                    allowVulkan = vulkanChosen,
                     onAudioUnavailable = { toast(R.string.sound_unavailable) },
                 )
         } catch (failure: Exception) {
@@ -1364,8 +1367,12 @@ class GameActivity : ComponentActivity() {
             }
         }
         lifecycleScope.launch {
-            view.errors.first()
+            val error = view.errors.first()
             state = GameState.Error
+            if (isVulkanFailure(error)) {
+                Settings(this@GameActivity).setGraphicsApi(core, GraphicsApi.OPENGL_ES)
+                toastLong(R.string.vulkan_failed)
+            }
             rewind?.stop()
         }
         lifecycleScope.launch {
@@ -1375,6 +1382,9 @@ class GameActivity : ComponentActivity() {
                 state = GameState.Error
                 rewind?.stop()
                 return@launch
+            }
+            if (vulkanChosen && view.isVulkanActive() == false) {
+                toastLong(R.string.vulkan_unavailable)
             }
             if (system == ARCADE_SYSTEM) {
                 unusedFaceButtons = faceButtonsToHide(view.declaredButtons())

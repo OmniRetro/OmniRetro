@@ -2,12 +2,12 @@ package dev.neolao.omniretro.state
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.DataInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.zip.Deflater
 import java.util.zip.DeflaterOutputStream
+import java.util.zip.Inflater
 import java.util.zip.InflaterInputStream
 
 /**
@@ -65,7 +65,11 @@ private const val MAX_STATE_SIZE = 512 * 1024 * 1024
 /** The most a deflate stream can expand: a size claiming more cannot be true. */
 private const val MAX_DEFLATE_RATIO = 1032
 
-private const val INFLATE_CHUNK_SIZE = 64 * 1024
+/**
+ * A state goes through zlib in pieces of this size: since Android 16 at the latest, each call copies the whole array it is
+ * given, so a state of 155 MB given at once took over 30 seconds to read (ADR 058).
+ */
+private const val ZLIB_PIECE_SIZE = 64 * 1024
 
 /** The version before the disc field, still read. */
 private const val VERSION_WITHOUT_DISC = 1
@@ -130,7 +134,11 @@ private fun storedState(
     val out = ByteArrayOutputStream()
     val deflater = Deflater(Deflater.BEST_SPEED)
     try {
-        DeflaterOutputStream(out, deflater).use { it.write(state) }
+        DeflaterOutputStream(out, deflater, ZLIB_PIECE_SIZE).use { output ->
+            for (start in state.indices step ZLIB_PIECE_SIZE) {
+                output.write(state, start, minOf(ZLIB_PIECE_SIZE, state.size - start))
+            }
+        }
     } finally {
         deflater.end()
     }
@@ -150,35 +158,53 @@ private fun inflated(
         return null
     }
     val state = ByteArray(size)
-    try {
-        DataInputStream(InflaterInputStream(ByteArrayInputStream(stored))).use { it.readFully(state) }
-    } catch (e: IOException) {
-        return null
+    var filled = 0
+    inflate(stored, limit = size.toLong()) { piece, count ->
+        piece.copyInto(state, filled, 0, count)
+        filled += count
     }
     return state
 }
 
-/** How many bytes [stored] inflates to, counted up to [limit] at most; -1 when it is not a whole deflate stream. */
+/** How many bytes [stored] inflates to, counted no further than [limit]; -1 when it is not a whole deflate stream. */
 private fun inflatedLength(
     stored: ByteArray,
     limit: Long,
 ): Long {
-    val chunk = ByteArray(INFLATE_CHUNK_SIZE)
+    var length = 0L
+    val whole = inflate(stored, limit) { _, count -> length += count }
+    if (!whole) {
+        return -1
+    }
+    return length
+}
+
+/** Gives [onPiece] what [stored] inflates to, piece by piece, until [limit] is reached; false when it is not a whole deflate stream. */
+private fun inflate(
+    stored: ByteArray,
+    limit: Long,
+    onPiece: (ByteArray, Int) -> Unit,
+): Boolean {
+    val piece = ByteArray(ZLIB_PIECE_SIZE)
+    val inflater = Inflater()
     var length = 0L
     try {
-        InflaterInputStream(ByteArrayInputStream(stored)).use { input ->
+        InflaterInputStream(ByteArrayInputStream(stored), inflater, ZLIB_PIECE_SIZE).use { input ->
             while (length < limit) {
-                val count = input.read(chunk)
+                val count = input.read(piece)
                 if (count < 0) {
-                    return length
+                    return true
                 }
+                onPiece(piece, count)
                 length += count
             }
         }
     } catch (e: IOException) {
-        return -1
+        return false
+    } finally {
+        inflater.end()
     }
-    return length
+    return true
 }
 
 private fun discField(disc: Int?): Int {
