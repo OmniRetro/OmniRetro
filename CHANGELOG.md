@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-27
+
 ### Added
 - PlayStation 2 games (`.iso`, `.chd`) run on a 64-bit device with Android 8 and Vulkan 1.1, from a ROM folder named like the console ("PS2", "PlayStation 2"…). They have sound, rumble, touch controls with both sticks, save states, their title and cover. Two engines are included: **ARMSX2** by default, or **PCEE2**, chosen under **Emulator** in the PlayStation 2 settings; a save state only works with the engine that made it. A PlayStation 2 BIOS is needed in the BIOS folder: **BIOS files** says whether yours is good, or why not, and OmniRetro takes the one of the region of the game. Each game has its own memory card, a standard `.ps2` file in the save folder, so a game does not see the saves of another one. There is no rewind.
 - GameCube games can be drawn with Vulkan: **Graphics** in the GameCube settings, under **Emulator**, offers **OpenGL ES** (the default) or **Vulkan**, from the next start of a game. It ran at the same speed on the phone we tried; use it if a game is badly drawn. A device that cannot use it runs the game with OpenGL ES and says so.
@@ -227,7 +229,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/neolao/OmniRetro/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/neolao/OmniRetro/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/neolao/OmniRetro/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/neolao/OmniRetro/compare/v0.18.0...v0.19.0
