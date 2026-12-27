@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in_progress
 depends_on: [104, 107]
 ---
 # PlayStation 2 Games With Two Engines
@@ -19,3 +19,8 @@ OmniRetro plays PlayStation 2 games like its other consoles, with two engines th
 - Proposed default: ARMSX2 (made for ARM phones). It has no x86_64 build: only PCEE2 can be checked on the emulator.
 - Not looked at: whether both engines can share the memory cards, game titles by the serial read in the disc (ADR 049), `.cso` and `.bin`, multitap, rumble, which BIOS an engine picks among several regions.
 - Size: about 15 to 17 MB per engine in the 64-bit APK (compressed, resource files included).
+
+## Findings before the plan
+- 2026-12-27, seen in the engines: each writes memory cards as `.ps2` files (`Mcd001.ps2`); PCEE2 keeps them in `<saves>/pcsx2/memcards`. That a card of one opens in the other is not tried.
+- The libretro Redump dat for the PlayStation 2 has the serials, written with three dashes (`SLES---54355`): titles by serial are possible as for the PlayStation.
+- Baseline on 29515c6: 2908 standard and 2973 drive tests, no failure; the build passes.
