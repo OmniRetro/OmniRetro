@@ -8,7 +8,6 @@ import dev.neolao.omniretro.touch.Guides
 import dev.neolao.omniretro.touch.Insets
 import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.Point
-import dev.neolao.omniretro.touch.Rect
 import dev.neolao.omniretro.touch.TouchAction
 import dev.neolao.omniretro.touch.TouchControl
 import dev.neolao.omniretro.touch.TouchLayout
@@ -58,8 +57,6 @@ private fun TouchEditor.dragFreeBy(
     dx: Float,
     dy: Float,
 ): TouchEditor = copy(magnet = false).dragTo(control, layout.centreOf(control, dx, dy))
-
-private val PANEL = Rect(0f, 0f, 360f, 200f)
 
 // A, B and the Start pill alone: A in the middle, B low right, Start high left.
 private val SNAP_LAYOUT =
@@ -467,111 +464,6 @@ class TouchEditorTest {
     }
 
     @Test
-    fun `dragging a control into the panel puts its top at the panel bottom`() {
-        val measured = TouchEditor(PLACEMENT, AREA, SAVED.at(TouchControl.A, 0.5f, 0.5f), 1f).withPanel(PANEL)
-
-        val dragged = measured.dragFreeBy(TouchControl.A, 0f, -300f)
-
-        assertEquals(
-            232f / 800f,
-            dragged.layout.spots
-                .getValue(TouchControl.A)
-                .y,
-            DELTA,
-        )
-    }
-
-    @Test
-    fun `resizing a control near the panel pushes it below`() {
-        val near = SAVED.at(TouchControl.A, 0.5f, 0.3f)
-        val measured = TouchEditor(PLACEMENT, AREA, near, 1f).withPanel(PANEL).select(TouchControl.A)
-
-        val resized = measured.resize(2f)
-
-        assertEquals(
-            264f / 800f,
-            resized.layout.spots
-                .getValue(TouchControl.A)
-                .y,
-            DELTA,
-        )
-    }
-
-    @Test
-    fun `a control over the panel when it is measured is moved below it`() {
-        val over = TouchEditor(PLACEMENT, AREA, SAVED.at(TouchControl.A, 0.5f, 0.1f), 1f)
-
-        val measured = over.withPanel(PANEL)
-
-        assertEquals(
-            232f / 800f,
-            measured.layout.spots
-                .getValue(TouchControl.A)
-                .y,
-            DELTA,
-        )
-        assertFalse(measured.dirty)
-        assertEquals(LayoutChange.Keep, measured.layoutChange)
-    }
-
-    @Test
-    fun `dragging another control after the opening push stores the pushed layout`() {
-        val over = TouchEditor(PLACEMENT, AREA, SAVED.at(TouchControl.A, 0.5f, 0.1f), 1f).withPanel(PANEL)
-
-        val change = over.dragFreeBy(TouchControl.Dpad, 0f, 100f).layoutChange as LayoutChange.Store
-
-        assertEquals(
-            232f / 800f,
-            change.layout.spots
-                .getValue(TouchControl.A)
-                .y,
-            DELTA,
-        )
-        assertEquals(
-            0.625f,
-            change.layout.spots
-                .getValue(TouchControl.Dpad)
-                .y,
-            DELTA,
-        )
-    }
-
-    @Test
-    fun `reset then Done clears the stored layout with a panel`() {
-        val over = TouchEditor(PLACEMENT, AREA, SAVED, 1f).withPanel(PANEL)
-
-        assertEquals(LayoutChange.Clear, over.reset().layoutChange)
-    }
-
-    @Test
-    fun `reset keeps a default control that overlaps the panel just below it`() {
-        val reset = editor().withPanel(Rect(0f, 0f, 360f, 300f)).dragFreeBy(TouchControl.L, 0f, 400f).reset()
-
-        assertEquals(
-            322f / 800f,
-            reset.layout.spots
-                .getValue(TouchControl.L)
-                .y,
-            DELTA,
-        )
-        assertEquals(
-            672f / 800f,
-            reset.layout.spots
-                .getValue(TouchControl.Dpad)
-                .y,
-            DELTA,
-        )
-    }
-
-    @Test
-    fun `an editor whose panel is not measured yet leaves controls where they are`() {
-        val dragged = editor().dragFreeBy(TouchControl.A, 0f, -600f)
-
-        assertEquals(SAVED.movedTo(TouchControl.A, SAVED.centreOf(TouchControl.A, 0f, -600f), AREA), dragged.layout)
-        assertNull(dragged.panel)
-    }
-
-    @Test
     fun `hiding the selected default control removes it and unselects it`() {
         val hidden = editor().select(TouchControl.A).hide()
 
@@ -606,15 +498,6 @@ class TouchEditorTest {
         assertEquals(TouchControl.Combo(1, setOf(PadButton.A, PadButton.B)), combo.selected)
         assertEquals(TouchControl.Action(2, TouchAction.Rewind), action.selected)
         assertEquals(2, action.layout.added.size)
-    }
-
-    @Test
-    fun `an added button stays out of the panel`() {
-        val measured = editor().withPanel(Rect(0f, 0f, 360f, 500f)).addAction(TouchAction.Menu)
-
-        val spot = measured.layout.spots.getValue(measured.selected as TouchControl)
-
-        assertTrue(spot.y * AREA.height - 24f >= 500f - DELTA)
     }
 
     @Test
@@ -737,29 +620,6 @@ class TouchEditorTest {
             dragged.layout.spots
                 .getValue(TouchControl.Start)
                 .x,
-            DELTA,
-        )
-        assertEquals(Guides(), dragged.guides)
-    }
-
-    @Test
-    fun `a snap pushed out of the panel shows no guide for the axis the panel moved`() {
-        val layout =
-            CustomLayout(
-                mapOf(
-                    TouchControl.Start to ControlSpot(0.5f, 0.125f, 1f),
-                    TouchControl.A to ControlSpot(0.5f, 0.5f, 1f),
-                ),
-            )
-        val editor = TouchEditor(PLACEMENT, AREA, layout, 1f).withPanel(Rect(0f, 0f, 360f, 80f))
-
-        val dragged = editor.dragTo(TouchControl.A, Point(300f, 98f))
-
-        assertEquals(
-            112f / 800f,
-            dragged.layout.spots
-                .getValue(TouchControl.A)
-                .y,
             DELTA,
         )
         assertEquals(Guides(), dragged.guides)
@@ -1026,19 +886,6 @@ class TouchEditorTest {
     }
 
     @Test
-    fun `nudge keeps the control below the toolbar`() {
-        val moved = editor().withPanel(PANEL).select(TouchControl.Dpad).nudge(0f, -1000f)
-
-        val top =
-            moved.layout
-                .applyTo(PLACEMENT, AREA)
-                .controls
-                .getValue(TouchControl.Dpad)
-                .bounds.top
-        assertTrue(top >= PANEL.bottom - DELTA)
-    }
-
-    @Test
     fun `nudge keeps the editor without a selection`() {
         assertEquals(editor(), editor().nudge(8f, 8f))
     }
@@ -1079,48 +926,66 @@ class TouchEditorTest {
     }
 
     @Test
-    fun `a toolbar that grows then shrinks over an untouched layout changes nothing`() {
-        val tall = editor().withPanel(Rect(0f, 0f, 360f, 420f))
-        val short = tall.withPanel(PANEL)
+    fun `a button added on a tall phone leaves every other control at its place`() {
+        val content = ContentSize(411f, 923f)
+        val area = touchArea(content, Insets(0f, 0f, 0f, 0f))
+        for (id in listOf("psx", "n64", "gamecube", "ps2", "snes", "psp")) {
+            val placement = splitScreen(content, Insets(0f, 0f, 0f, 0f), TouchLayout(4f / 3f), padOf(id)!!)
+            val before = customLayoutOf(placement, area)
+            val opened = TouchEditor(placement, area, before, 1f)
 
-        assertTrue(
-            tall.layout.spots
-                .getValue(TouchControl.Dpad)
-                .y > 0.5f,
-        )
+            val change = opened.addAction(TouchAction.QuickSave).layoutChange as LayoutChange.Store
+
+            assertEquals(id, before.spots, change.layout.spots.filterKeys { it is TouchControl.Default })
+        }
+    }
+
+    @Test
+    fun `dragging a control leaves the ones at the top of the screen at their place`() {
+        val opened = TouchEditor(PLACEMENT, AREA, SAVED.at(TouchControl.A, 0.5f, 0.1f), 1f)
+
+        val change = opened.dragFreeBy(TouchControl.Dpad, 0f, 100f).layoutChange as LayoutChange.Store
+
+        assertEquals(ControlSpot(0.5f, 0.1f, 1f), change.layout.spots.getValue(TouchControl.A))
         assertEquals(
-            0.5f,
-            short.layout.spots
+            0.625f,
+            change.layout.spots
                 .getValue(TouchControl.Dpad)
                 .y,
             DELTA,
         )
-        assertFalse(short.dirty)
-        assertEquals(LayoutChange.Keep, short.layoutChange)
     }
 
     @Test
-    fun `a toolbar that shrinks keeps what the player moved`() {
-        val moved = editor().withPanel(Rect(0f, 0f, 360f, 420f)).select(TouchControl.Dpad).nudge(8f, 0f)
+    fun `a control can be dragged up to the top edge of the screen`() {
+        val dragged = editor().dragFreeBy(TouchControl.A, 0f, -2000f)
 
-        val back = moved.withPanel(PANEL)
-
-        assertEquals(moved.layout.spots.getValue(TouchControl.Dpad), back.layout.spots.getValue(TouchControl.Dpad))
+        val bounds =
+            dragged.layout
+                .applyTo(PLACEMENT, AREA)
+                .controls
+                .getValue(TouchControl.A)
+                .bounds
+        assertEquals(AREA.top, bounds.top, DELTA)
     }
 
     @Test
-    fun `a toolbar that grows then shrinks puts back the controls the player did not touch`() {
-        val edited = editor().withPanel(PANEL).select(TouchControl.B).nudge(-8f, 0f)
+    fun `reset after a move gives back the default layout, which Done stores as no layout`() {
+        val reset = editor().dragFreeBy(TouchControl.L, 0f, 400f).reset()
 
-        val back = edited.withPanel(Rect(0f, 0f, 360f, 420f)).withPanel(PANEL)
+        assertEquals(DEFAULT, reset.layout)
+        assertEquals(LayoutChange.Clear, reset.layoutChange)
+    }
 
-        assertEquals(
-            0.5f,
-            back.layout.spots
-                .getValue(TouchControl.Dpad)
-                .y,
-            DELTA,
-        )
-        assertEquals(edited.layout.spots.getValue(TouchControl.B), back.layout.spots.getValue(TouchControl.B))
+    @Test
+    fun `the selection is within the top only when the selected control reaches it`() {
+        // A is 64 dp high: centred at 80 dp its top is at 48 dp, centred at 400 dp at 368 dp.
+        val high = TouchEditor(PLACEMENT, AREA, SAVED.at(TouchControl.A, 0.5f, 0.1f), 1f)
+        val low = TouchEditor(PLACEMENT, AREA, SAVED.at(TouchControl.A, 0.5f, 0.5f), 1f)
+
+        assertTrue(high.select(TouchControl.A).isSelectionWithinTop(49f))
+        assertFalse(high.select(TouchControl.A).isSelectionWithinTop(47f))
+        assertFalse(low.select(TouchControl.A).isSelectionWithinTop(96f))
+        assertFalse(high.isSelectionWithinTop(96f))
     }
 }

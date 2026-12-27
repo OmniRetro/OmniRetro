@@ -45,7 +45,7 @@
 | Pause › Display | Display | `game/PausePanel.kt:548`, `settings/DisplayControls.kt` | picture settings over the game | `.ux/captures/baseline/pause-display.png` |
 | Pause › Game options | Game options | `game/GameOptionsScreen.kt` | per-game core options and display overrides (side bands included) | none |
 | Pause › Touch profiles | Touch profile: X | `game/ProfileDialog.kt` | choose/manage touch profiles | none |
-| Touch controls editor | Pause › Touch controls | `game/TouchEditScreen.kt` | select, move (drag, arrows, TalkBack actions) and resize touch buttons | none |
+| Touch controls editor | Pause › Touch controls | `game/TouchEditScreen.kt` | select, move (drag, arrows, TalkBack actions) and resize touch buttons; the toolbar folds into a bar (Collapse) | none |
 | Save problem / error screen | automatic on a save or load error | `game/GameActivity.kt:2002` | explain and choose what to do | none — error path |
 
 ## Reusable components

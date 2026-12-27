@@ -1,6 +1,6 @@
 ---
 date: 2026-12-06
-status: accepted
+status: superseded by 061 (keeping controls out of the panel only)
 ---
 # Touch editor drag from the finger position
 **Context:** Snapping in the touch controls editor needs the unsnapped position the finger asks for, or a snapped control sticks to its guide, since each small move would snap it again.

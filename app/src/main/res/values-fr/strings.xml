@@ -454,6 +454,8 @@
     <string name="touch_edit_combo_message">Choisissez au moins deux boutons.</string>
     <string name="touch_edit_ok">OK</string>
     <string name="touch_edit_done">Terminé</string>
+    <string name="touch_edit_collapse">Réduire</string>
+    <string name="touch_edit_expand">Agrandir le panneau</string>
     <string name="touch_edit_discard_title">Abandonner vos changements ?</string>
     <string name="touch_edit_discard_message">Les commandes reviennent comme avant que vous commenciez.</string>
     <string name="touch_edit_discard">Abandonner</string>

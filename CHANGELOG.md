@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- The panel of the touch controls editor can be folded into a small bar with **Collapse**, to see and move the buttons it covers. It folds by itself when you add a button, and disappears while you drag one.
+
+### Fixed
+- Opening the touch controls editor no longer moves the buttons under its panel: only the buttons you touch change place. Before, changing anything else also saved the moved ones, sometimes on top of each other. A layout already saved this way stays as it is: drag its buttons back, or use **Reset**.
+
 ## [0.22.0] - 2026-12-27
 
 ### Added

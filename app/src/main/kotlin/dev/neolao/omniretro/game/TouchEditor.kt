@@ -15,7 +15,6 @@ import dev.neolao.omniretro.touch.TouchControl
 import dev.neolao.omniretro.touch.TouchPlacement
 import dev.neolao.omniretro.touch.adding
 import dev.neolao.omniretro.touch.applyTo
-import dev.neolao.omniretro.touch.clearOf
 import dev.neolao.omniretro.touch.customLayoutOf
 import dev.neolao.omniretro.touch.heldGuides
 import dev.neolao.omniretro.touch.hiding
@@ -48,10 +47,9 @@ sealed interface LayoutChange {
 /**
  * The touch controls being edited inside [area]: the working [layout] and [opacity] against the [entry] ones they
  * started from, and the [selected] control. The session is frozen on the [defaultPlacement] it was opened with:
- * [default], what Reset goes back to, and [landscape], the orientation Done saves into, come from it. Once known,
- * the toolbar [panel] is forbidden to controls: they are kept just below it. With the [magnet] on, a drag snaps
- * onto other controls and the touch area and the lines it holds are the [guides]; [snapEngaged] tells that the last
- * drag step newly held one.
+ * [default], what Reset goes back to, and [landscape], the orientation Done saves into, come from it. Only the
+ * control the player acts on ever moves. With the [magnet] on, a drag snaps onto other controls and the touch area
+ * and the lines it holds are the [guides]; [snapEngaged] tells that the last drag step newly held one.
  */
 data class TouchEditor(
     val defaultPlacement: TouchPlacement,
@@ -61,7 +59,6 @@ data class TouchEditor(
     val layout: CustomLayout = entry,
     val opacity: Float = entryOpacity,
     val selected: TouchControl? = null,
-    val panel: Rect? = null,
     val magnet: Boolean = true,
     val guides: Guides = Guides(),
     val snapEngaged: Boolean = false,
@@ -73,22 +70,16 @@ data class TouchEditor(
     /** The default controls of the edited console's pad, in drawing order. */
     val pad: List<TouchControl.Default> get() = defaultPlacement.controls.keys.filterIsInstance<TouchControl.Default>()
 
-    /** The entry layout as shown: pushed out of the panel, which is not a player change. */
-    private val shownEntry: CustomLayout get() = entry.awayFromPanel()
-
-    /** The default layout as shown: pushed out of the panel. */
-    private val shownDefault: CustomLayout get() = default.awayFromPanel()
-
     /** Whether anything differs from what the editor was opened on. */
-    val dirty: Boolean get() = layout != shownEntry || opacity != entryOpacity
+    val dirty: Boolean get() = layout != entry || opacity != entryOpacity
 
     /** What Done does to the stored layout: nothing when the player left the controls alone. */
     val layoutChange: LayoutChange
         get() {
-            if (layout == shownEntry) {
+            if (layout == entry) {
                 return LayoutChange.Keep
             }
-            if (layout == shownDefault) {
+            if (layout == default) {
                 return LayoutChange.Clear
             }
             return LayoutChange.Store(layout)
@@ -107,7 +98,7 @@ data class TouchEditor(
             val size = layout.spots.getValue(control).size
             centre = snapCentre(control.shapeAround(raw, size).bounds, candidates)
         }
-        val moved = layout.movedTo(control, centre, area).awayFromPanel()
+        val moved = layout.movedTo(control, centre, area)
         var held = Guides()
         if (magnet) {
             held = heldGuides(moved.boundsOf(control), candidates)
@@ -147,7 +138,7 @@ data class TouchEditor(
                 .controls
                 .getValue(control)
                 .center
-        val moved = layout.movedTo(control, Point(centre.x + dx, centre.y + dy), area).awayFromPanel()
+        val moved = layout.movedTo(control, Point(centre.x + dx, centre.y + dy), area)
         return copy(layout = moved, guides = Guides(), snapEngaged = false)
     }
 
@@ -165,22 +156,13 @@ data class TouchEditor(
     private fun CustomLayout.boundsOf(control: TouchControl): Rect =
         applyTo(defaultPlacement, area).controls.getValue(control).bounds
 
-    /**
-     * This editor with the toolbar at [rect], dp in the area's coordinates; controls under it move below it. A control
-     * the player left alone is placed again from its entry spot, so a toolbar that was taller leaves no trace.
-     */
-    fun withPanel(rect: Rect): TouchEditor {
-        val shown = shownEntry.spots
-        val untouched = entry.spots.filterKeys { it in layout.spots && layout.spots[it] == shown[it] }
-        return copy(layout = layout.copy(spots = layout.spots + untouched).clearOf(rect, area), panel = rect)
-    }
-
-    private fun CustomLayout.awayFromPanel(): CustomLayout {
-        val forbidden = panel
-        if (forbidden == null) {
-            return this
+    /** Whether the selected control is drawn, even in part, within [height] dp of the top of the area. */
+    fun isSelectionWithinTop(height: Float): Boolean {
+        val control = selected
+        if (control == null) {
+            return false
         }
-        return clearOf(forbidden, area)
+        return layout.boundsOf(control).top < area.top + height
     }
 
     /** Whether another button can still be added. */
@@ -198,7 +180,7 @@ data class TouchEditor(
     /** Shows the hidden default [control] again at its default place and selects it. */
     fun show(control: TouchControl.Default): TouchEditor {
         val spot = default.spots.getValue(control)
-        return copy(layout = layout.showing(control, spot).awayFromPanel(), selected = control)
+        return copy(layout = layout.showing(control, spot), selected = control)
     }
 
     /** Adds a button pressing all of [buttons] at once and selects it; nothing once the limit is reached. */
@@ -211,7 +193,7 @@ data class TouchEditor(
         if (!canAdd) {
             return this
         }
-        return copy(layout = layout.adding(control, area, defaultPlacement.scale).awayFromPanel(), selected = control)
+        return copy(layout = layout.adding(control, area, defaultPlacement.scale), selected = control)
     }
 
     /** Removes the selected added button and unselects it; nothing for a default control or without a selection. */
@@ -229,7 +211,7 @@ data class TouchEditor(
         if (control == null) {
             return this
         }
-        return copy(layout = layout.resized(control, factor, area).awayFromPanel())
+        return copy(layout = layout.resized(control, factor, area))
     }
 
     /** The selected control's size as a share of today's default size, unclamped; 100% without a selection. */
@@ -277,14 +259,14 @@ data class TouchEditor(
     private fun TouchControl.sameShapeAs(other: TouchControl): Boolean =
         round == other.round && width == other.width && height == other.height
 
-    /** Puts every control back to its default place and size, out of the panel; the opacity stays. */
+    /** Puts every control back to its default place and size; the opacity stays. */
     fun reset(): TouchEditor {
         val control = selected
-        val kept = control != null && control in shownDefault.spots
+        val kept = control != null && control in default.spots
         if (kept) {
-            return copy(layout = shownDefault)
+            return copy(layout = default)
         }
-        return copy(layout = shownDefault, selected = null)
+        return copy(layout = default, selected = null)
     }
 
     fun withOpacity(value: Float): TouchEditor = copy(opacity = value.coerceIn(MIN_TOUCH_OPACITY, MAX_TOUCH_OPACITY))

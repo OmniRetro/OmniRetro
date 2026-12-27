@@ -455,6 +455,8 @@
     <string name="touch_edit_combo_message">Pick two or more buttons.</string>
     <string name="touch_edit_ok">OK</string>
     <string name="touch_edit_done">Done</string>
+    <string name="touch_edit_collapse">Collapse</string>
+    <string name="touch_edit_expand">Expand the panel</string>
     <string name="touch_edit_discard_title">Discard your changes?</string>
     <string name="touch_edit_discard_message">The controls go back to how they were before you started.</string>
     <string name="touch_edit_discard">Discard</string>

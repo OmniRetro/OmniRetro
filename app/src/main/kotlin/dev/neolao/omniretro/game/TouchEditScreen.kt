@@ -24,10 +24,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +44,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
@@ -58,8 +62,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.layout.boundsInParent
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
@@ -131,8 +134,9 @@ class TouchEditSetup(
 }
 
 /**
- * The controls over the frozen picture with a toolbar; touches here edit and never reach the game. A drag that
- * snaps ticks when [vibrate].
+ * The controls over the frozen picture with a toolbar; touches here edit and never reach the game. The toolbar never
+ * moves a control: it folds into a bar to show the ones under it, at the bottom when the selected one is at the top, and
+ * it is not drawn while one is dragged. A drag that snaps ticks when [vibrate].
  */
 @Composable
 fun TouchEditScreen(
@@ -160,6 +164,17 @@ fun TouchEditScreen(
     val view = LocalView.current
     val idle = remember { mutableStateOf(emptySet<PadButton>()) }
     val noSticks = remember { mutableStateOf<StickHolds>(emptyMap()) }
+    var folded by remember { mutableStateOf(false) }
+    var toolbarHeight by remember { mutableStateOf(0f) }
+    var draggingControl by remember { mutableStateOf(false) }
+    var toolbarAlpha = 1f
+    if (draggingControl) {
+        toolbarAlpha = 0f
+    }
+    var toolbarPlace = Alignment.TopCenter
+    if (folded && editor.isSelectionWithinTop(toolbarHeight)) {
+        toolbarPlace = Alignment.BottomCenter
+    }
     Box(Modifier.fillMaxSize()) {
         ControlsCanvas(placement, system, idle, noSticks, editor.opacity)
         val outline = MaterialTheme.colorScheme.onSurface
@@ -173,22 +188,28 @@ fun TouchEditScreen(
                     val start = target?.let { latestPlacement.controls[it]?.center }
                     var travelled = Offset.Zero
                     var dragging = false
-                    drag(down.id) { change ->
-                        travelled += change.positionChange()
-                        if (travelled.getDistance() > slop) {
-                            dragging = true
-                        }
-                        if (dragging && target != null && start != null) {
-                            val raw = Point(start.x + travelled.x / density, start.y + travelled.y / density)
-                            val next = edit { dragTo(target, raw) }
-                            if (next.snapEngaged && vibrate) {
-                                view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    try {
+                        drag(down.id) { change ->
+                            travelled += change.positionChange()
+                            if (travelled.getDistance() > slop) {
+                                dragging = true
                             }
+                            if (dragging && target != null && start != null) {
+                                draggingControl = true
+                                val raw = Point(start.x + travelled.x / density, start.y + travelled.y / density)
+                                val next = edit { dragTo(target, raw) }
+                                if (next.snapEngaged && vibrate) {
+                                    view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                                }
+                            }
+                            change.consume()
                         }
-                        change.consume()
-                    }
-                    if (dragging && target != null && start != null) {
-                        edit { endDrag() }
+                    } finally {
+                        // Also when the gesture is cancelled: the toolbar must come back.
+                        if (draggingControl) {
+                            draggingControl = false
+                            edit { endDrag() }
+                        }
                     }
                     if (!dragging) {
                         edit { select(target) }
@@ -201,16 +222,13 @@ fun TouchEditScreen(
             system,
             edit,
             actions,
+            folded,
+            onFold = { folded = true },
+            onUnfold = { folded = false },
             onCancel,
             onDone,
-            Modifier.align(Alignment.TopCenter),
-        ) { bounds ->
-            val rect =
-                Rect(bounds.left / density, bounds.top / density, bounds.right / density, bounds.bottom / density)
-            if (rect != latest.editor.panel) {
-                edit { withPanel(rect) }
-            }
-        }
+            Modifier.align(toolbarPlace).alpha(toolbarAlpha).onSizeChanged { toolbarHeight = it.height / density },
+        )
     }
 }
 
@@ -288,6 +306,10 @@ private fun DrawScope.drawOutline(
     )
 }
 
+/**
+ * The settings of the selected control and the actions of the editor. [folded], only the bar that selects a control
+ * is left, so the controls under the toolbar can be seen and touched; a button just added or shown again folds it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Toolbar(
@@ -295,13 +317,29 @@ private fun Toolbar(
     system: String,
     edit: EditorChange,
     actions: List<TouchAction>,
+    folded: Boolean,
+    onFold: () -> Unit,
+    onUnfold: () -> Unit,
     onCancel: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier,
-    onPlaced: (androidx.compose.ui.geometry.Rect) -> Unit,
 ) {
     val done = remember { FocusRequester() }
-    LaunchedEffect(Unit) { done.requestFocus() }
+    val foldToggle = remember { FocusRequester() }
+    var initialFocusDone by remember { mutableStateOf(false) }
+    LaunchedEffect(folded) {
+        if (initialFocusDone) {
+            // Not Done: a second press on a gamepad would leave the editor.
+            foldToggle.requestFocus()
+        } else {
+            initialFocusDone = true
+            done.requestFocus()
+        }
+    }
+    val editAndFold: EditorChange = { change ->
+        onFold()
+        edit(change)
+    }
     val selected = editor.selected
     var magnetLabel = R.string.touch_edit_magnet_off
     if (editor.magnet) {
@@ -320,7 +358,6 @@ private fun Toolbar(
             .widthIn(max = TOOLBAR_MAX_WIDTH)
             .fillMaxWidth()
             .blocksTouchesBelow()
-            .onGloballyPositioned { onPlaced(it.boundsInParent()) }
             .padding(8.dp)
             .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.medium)
             .heightIn(max = toolbarMaxHeight(editor)),
@@ -331,41 +368,59 @@ private fun Toolbar(
                 .verticalScroll(rememberScrollState())
                 .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 4.dp),
         ) {
-            SelectionRow(name, nudges, edit)
+            SelectionRow(name, nudges, edit) {
+                if (folded) {
+                    IconButton(onUnfold, Modifier.focusRequester(foldToggle).focusRing(CircleShape)) {
+                        Icon(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.touch_edit_expand))
+                    }
+                    // An icon: the name of the control needs the width.
+                    FilledIconButton(onDone, Modifier.focusRing(CircleShape)) {
+                        Icon(Icons.Rounded.Check, stringResource(R.string.touch_edit_done))
+                    }
+                }
+            }
             if (LocalInputModeManager.current.inputMode == InputMode.Keyboard) {
                 MoveRow(selected, edit)
             }
-            SliderRow(
-                stringResource(R.string.touch_edit_size),
-                editor.selectedRelativeSize,
-                editor.sliderRange,
-                enabled = selected != null,
-                valueText = percentText(editor.selectedRelativeSize, Locale.getDefault()),
-            ) { value, dragged -> edit { resizeRelative(value, dragged) } }
-            SliderRow(
-                stringResource(R.string.touch_edit_opacity),
-                editor.opacity,
-                MIN_TOUCH_OPACITY..MAX_TOUCH_OPACITY,
-                enabled = true,
-                valueText = percentText(editor.opacity, Locale.getDefault()),
-            ) { value, _ -> edit { withOpacity(value) } }
-            AppButton(ButtonKind.Text, { edit { toggleMagnet() } }) { Text(stringResource(magnetLabel)) }
-            ButtonsRow(editor, system, actions, edit)
+            if (!folded) {
+                SliderRow(
+                    stringResource(R.string.touch_edit_size),
+                    editor.selectedRelativeSize,
+                    editor.sliderRange,
+                    enabled = selected != null,
+                    valueText = percentText(editor.selectedRelativeSize, Locale.getDefault()),
+                ) { value, dragged -> edit { resizeRelative(value, dragged) } }
+                SliderRow(
+                    stringResource(R.string.touch_edit_opacity),
+                    editor.opacity,
+                    MIN_TOUCH_OPACITY..MAX_TOUCH_OPACITY,
+                    enabled = true,
+                    valueText = percentText(editor.opacity, Locale.getDefault()),
+                ) { value, _ -> edit { withOpacity(value) } }
+                AppButton(ButtonKind.Text, { edit { toggleMagnet() } }) { Text(stringResource(magnetLabel)) }
+                ButtonsRow(editor, system, actions, edit, editAndFold)
+            }
         }
-        FlowRow(
-            Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AppButton(ButtonKind.Secondary, onCancel) { Text(stringResource(R.string.settings_cancel)) }
-            AppButton(ButtonKind.Primary, onDone, Modifier.focusRequester(done)) {
-                Text(stringResource(R.string.touch_edit_done))
+        if (!folded) {
+            FlowRow(
+                Modifier.fillMaxWidth().padding(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 8.dp),
+                // 4 dp keeps the three buttons on one line on a 360 dp wide phone.
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                AppButton(ButtonKind.Secondary, onCancel) { Text(stringResource(R.string.settings_cancel)) }
+                AppButton(ButtonKind.Secondary, onFold, Modifier.focusRequester(foldToggle)) {
+                    Text(stringResource(R.string.touch_edit_collapse))
+                }
+                AppButton(ButtonKind.Primary, onDone, Modifier.focusRequester(done)) {
+                    Text(stringResource(R.string.touch_edit_done))
+                }
             }
         }
     }
 }
 
-/** In portrait the controls are below the toolbar, which leaves them room; in landscape they are beside it. */
+/** In portrait most controls are below the toolbar, which leaves them room; in landscape they are beside it. */
 private fun toolbarMaxHeight(editor: TouchEditor): Dp {
     if (editor.landscape) {
         return editor.area.height.dp
@@ -401,12 +456,13 @@ private fun nudgeActions(edit: EditorChange): List<CustomAccessibilityAction> =
         }
     }
 
-/** The [name] of the selected control between the arrows that select the previous and the next one. */
+/** The [name] of the selected control between the arrows that select the previous and the next one, then [trailing]. */
 @Composable
 private fun SelectionRow(
     name: String,
     nudges: List<CustomAccessibilityAction>,
     edit: EditorChange,
+    trailing: @Composable () -> Unit,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton({ edit { selectBy(-1) } }, Modifier.focusRing(CircleShape)) {
@@ -424,6 +480,7 @@ private fun SelectionRow(
         IconButton({ edit { selectBy(1) } }, Modifier.focusRing(CircleShape)) {
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.touch_edit_next))
         }
+        trailing()
     }
 }
 
@@ -507,6 +564,7 @@ private fun ButtonsRow(
     system: String,
     actions: List<TouchAction>,
     edit: EditorChange,
+    editAndFold: EditorChange,
 ) {
     val selected = editor.selected
     var removeLabel = R.string.touch_edit_remove
@@ -521,8 +579,8 @@ private fun ButtonsRow(
         AppButton(ButtonKind.Secondary, { edit { hideOrRemove() } }, enabled = selected != null) {
             Text(stringResource(removeLabel))
         }
-        AddMenu(editor, system, actions, edit)
-        HiddenMenu(editor, system, edit)
+        AddMenu(editor, system, actions, editAndFold)
+        HiddenMenu(editor, system, editAndFold)
         AppButton(ButtonKind.Secondary, { edit { reset() } }) { Text(stringResource(R.string.touch_edit_reset)) }
     }
 }
