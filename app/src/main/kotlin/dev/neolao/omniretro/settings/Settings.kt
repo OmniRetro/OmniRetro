@@ -20,6 +20,8 @@ import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.GraphicsApi
 import dev.neolao.omniretro.rom.chosenCoreOf
 import dev.neolao.omniretro.rom.chosenGraphicsApiOf
+import dev.neolao.omniretro.rom.corePackagedIn
+import dev.neolao.omniretro.rom.offeredCoresOf
 import dev.neolao.omniretro.rom.storedCoreOf
 import dev.neolao.omniretro.rom.storedGraphicsApiOf
 import dev.neolao.omniretro.touch.MAX_TOUCH_OPACITY
@@ -85,6 +87,7 @@ class Settings(
 ) {
     private val store = settingsFile(context.applicationContext)
     private val resources = context.applicationContext.resources
+    private val isCorePackaged = corePackagedIn(File(context.applicationContext.applicationInfo.nativeLibraryDir))
 
     private fun string(key: String): String? = store.get(key)
 
@@ -265,8 +268,11 @@ class Settings(
         id: String?,
     ) = store.set(EXTERNAL_EMULATOR_KEY + system, id)
 
-    /** The core running [system]'s games: the one stored when the system offers it, else its default. */
-    fun chosenCore(system: String): Core? = chosenCoreOf(system, string(CORE_KEY + system))
+    /** The cores [system]'s games can run on in this APK, the default first. */
+    fun offeredCores(system: String): List<Core> = offeredCoresOf(system, isCorePackaged)
+
+    /** The core running [system]'s games: the one stored when this APK offers it, else the first it offers. */
+    fun chosenCore(system: String): Core? = chosenCoreOf(system, string(CORE_KEY + system), isCorePackaged)
 
     fun setCore(
         system: String,
@@ -278,7 +284,7 @@ class Settings(
     fun setGraphicsApi(
         core: Core,
         api: GraphicsApi,
-    ) = store.set(GRAPHICS_API_KEY + core.id, storedGraphicsApiOf(api))
+    ) = store.set(GRAPHICS_API_KEY + core.id, storedGraphicsApiOf(core, api))
 
     fun slowWarningSilenced(system: String): Boolean = boolean(SLOW_WARNING_SILENCED_KEY + system, false)
 

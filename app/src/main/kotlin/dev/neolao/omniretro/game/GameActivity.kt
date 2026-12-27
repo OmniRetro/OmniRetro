@@ -120,6 +120,7 @@ import dev.neolao.omniretro.rom.GameSize
 import dev.neolao.omniretro.rom.GraphicsApi
 import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.ScreenKind
+import dev.neolao.omniretro.rom.fallsBackToOpenGlEs
 import dev.neolao.omniretro.rom.gameSizeOf
 import dev.neolao.omniretro.rom.screenOf
 import dev.neolao.omniretro.save.AppSaveData
@@ -128,6 +129,8 @@ import dev.neolao.omniretro.save.DsvFind
 import dev.neolao.omniretro.save.DsvWrite
 import dev.neolao.omniretro.save.FolderChoice
 import dev.neolao.omniretro.save.GameCubeSaveData
+import dev.neolao.omniretro.save.MemoryCardLink
+import dev.neolao.omniretro.save.Ps2SaveData
 import dev.neolao.omniretro.save.PspSaveData
 import dev.neolao.omniretro.save.SaveDataLayout
 import dev.neolao.omniretro.save.SaveDataSession
@@ -136,6 +139,8 @@ import dev.neolao.omniretro.save.SaveRead
 import dev.neolao.omniretro.save.backupsFolder
 import dev.neolao.omniretro.save.convertDsv
 import dev.neolao.omniretro.save.findDsv
+import dev.neolao.omniretro.save.linkMemoryCard
+import dev.neolao.omniretro.save.memoryCardPathOf
 import dev.neolao.omniretro.save.openSaveFolder
 import dev.neolao.omniretro.save.saveDataLayoutOf
 import dev.neolao.omniretro.save.saveFileName
@@ -329,7 +334,7 @@ class GameActivity : ComponentActivity() {
     private lateinit var system: String
     private lateinit var gameKey: String
 
-    private val saveLayout: SaveDataLayout? by lazy { saveDataLayoutOf(system) }
+    private val saveLayout: SaveDataLayout? by lazy { saveDataLayoutOf(system, saveBaseName) }
 
     /** The arcade list entry of the game zip, by its romset name; null when the list does not know it. */
     private val arcadeGame by lazy {
@@ -550,7 +555,28 @@ class GameActivity : ComponentActivity() {
         when (layout) {
             PspSaveData -> R.string.psp_saves_set_aside
             GameCubeSaveData -> R.string.gamecube_saves_set_aside
+            is Ps2SaveData -> R.string.ps2_saves_set_aside
         }
+
+    /**
+     * Points the memory card [core] opens at the card of this game: whatever the way the game starts, without saving included,
+     * it never plays with the card of another one. Throws [IOException].
+     */
+    private fun linkMemoryCardOf(
+        core: Core,
+        systemDirectory: File,
+        coreSaves: File,
+    ) {
+        val layout = saveLayout
+        val link = memoryCardPathOf(core, systemDirectory, coreSaves)
+        if (layout !is Ps2SaveData || link == null) {
+            return
+        }
+        val result = linkMemoryCard(layout.cardIn(coreSaves), link, OsFileLinks)
+        if (result is MemoryCardLink.Failed) {
+            throw result.cause
+        }
+    }
 
     private fun takingOverDiscSave(opening: SaveOpening.Ready): SaveOpening {
         val discName = fileGameName(intent.getStringExtra(EXTRA_ROM_NAME).orEmpty())
@@ -1335,6 +1361,10 @@ class GameActivity : ComponentActivity() {
         val rumbleCollected = collectsRumble(core, enabled = Settings(this).gameVibration)
         val vulkanChosen = Settings(this).graphicsApi(core) == GraphicsApi.VULKAN
         try {
+            // The folders the core is given are the ones its memory card is linked in.
+            val systemDirectory = systemDirectory(filesDir, core).apply { mkdirs() }
+            val coreSaves = coreSavesDirectory()
+            linkMemoryCardOf(core, systemDirectory, coreSaves)
             val discDescriptors = openDiscs()
             view =
                 CoreSession(
@@ -1343,8 +1373,8 @@ class GameActivity : ComponentActivity() {
                     coreFilePath = File(applicationInfo.nativeLibraryDir, core.libraryFileName).absolutePath,
                     gameFilePath = romPath,
                     discDescriptors = discDescriptors,
-                    systemDirectory = systemDirectory(filesDir).apply { mkdirs() }.absolutePath,
-                    savesDirectory = coreSavesDirectory().absolutePath,
+                    systemDirectory = systemDirectory.absolutePath,
+                    savesDirectory = coreSaves.absolutePath,
                     saveRam = saveRam,
                     shader = currentShaderConfig(),
                     variables = variables,
@@ -1370,8 +1400,12 @@ class GameActivity : ComponentActivity() {
             val error = view.errors.first()
             state = GameState.Error
             if (isVulkanFailure(error)) {
-                Settings(this@GameActivity).setGraphicsApi(core, GraphicsApi.OPENGL_ES)
-                toastLong(R.string.vulkan_failed)
+                if (fallsBackToOpenGlEs(core)) {
+                    Settings(this@GameActivity).setGraphicsApi(core, GraphicsApi.OPENGL_ES)
+                    toastLong(R.string.vulkan_failed)
+                } else {
+                    toastLong(R.string.vulkan_failed_only)
+                }
             }
             rewind?.stop()
         }
@@ -1384,7 +1418,7 @@ class GameActivity : ComponentActivity() {
                 return@launch
             }
             if (vulkanChosen && view.isVulkanActive() == false) {
-                toastLong(R.string.vulkan_unavailable)
+                toastLong(vulkanUnavailableMessage(core))
             }
             if (system == ARCADE_SYSTEM) {
                 unusedFaceButtons = faceButtonsToHide(view.declaredButtons())
@@ -2632,7 +2666,17 @@ class GameActivity : ComponentActivity() {
         if (waitForWrites) {
             delay(data.settleMillis)
         }
+        if (!view.flushFiles()) {
+            Log.w(LOG_TAG, "The saves of $saveBaseName may miss their last bytes")
+        }
         return withContext(Dispatchers.IO) { data.packSaves() }
+    }
+
+    private fun vulkanUnavailableMessage(core: Core): Int {
+        if (fallsBackToOpenGlEs(core)) {
+            return R.string.vulkan_unavailable
+        }
+        return R.string.vulkan_unavailable_only
     }
 
     /** The disc in the drive when the core has several, null otherwise: a state records it. */

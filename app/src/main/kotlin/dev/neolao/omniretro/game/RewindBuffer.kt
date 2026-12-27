@@ -126,7 +126,7 @@ val REWIND_SNAPSHOT_BYTES: Map<String, Int> =
     )
 
 /** The systems that cannot be rewound: their core's state is too slow to snapshot ten times a second. */
-private val SYSTEMS_WITHOUT_REWIND = setOf("nds", "n64", "psp", "gamecube")
+private val SYSTEMS_WITHOUT_REWIND = setOf("nds", "n64", "psp", "gamecube", "ps2")
 
 /** True when [system] can be rewound; only these have a snapshot estimate. */
 fun rewinds(system: String): Boolean = system !in SYSTEMS_WITHOUT_REWIND

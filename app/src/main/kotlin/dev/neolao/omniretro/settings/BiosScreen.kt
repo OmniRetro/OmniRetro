@@ -27,7 +27,11 @@ import dev.neolao.omniretro.R
 import dev.neolao.omniretro.bios.BiosLine
 import dev.neolao.omniretro.bios.BiosSource
 import dev.neolao.omniretro.bios.BiosStatus
+import dev.neolao.omniretro.bios.Ps2BiosCheck
+import dev.neolao.omniretro.bios.Ps2BiosFile
+import dev.neolao.omniretro.bios.Ps2BiosScan
 import dev.neolao.omniretro.bios.isUsable
+import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.ui.GroupNote
 import dev.neolao.omniretro.ui.ScreenHeader
 import dev.neolao.omniretro.ui.SettingsGroup
@@ -65,6 +69,7 @@ fun BiosScreen(
                         }
                     }
                 }
+                state.ps2?.let { Ps2BiosGroup(it) }
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -72,7 +77,54 @@ fun BiosScreen(
 }
 
 @Composable
+private fun Ps2BiosGroup(scan: Ps2BiosScan) {
+    SettingsGroup(systemName(PS2_SYSTEM)) {
+        val files = (scan as? Ps2BiosScan.Listed)?.files.orEmpty()
+        if (files.isEmpty()) {
+            MissingPs2Bios()
+        }
+        for (file in files) {
+            Ps2BiosFileLine(file)
+        }
+    }
+}
+
+@Composable
+private fun MissingPs2Bios() {
+    FocusableLines {
+        Text(stringResource(R.string.settings_bios_ps2_file))
+        StatusLine(StatusKind.Warning, stringResource(R.string.settings_bios_missing_required))
+    }
+}
+
+@Composable
+private fun Ps2BiosFileLine(file: Ps2BiosFile) {
+    FocusableLines {
+        Text(file.name)
+        when (val check = file.check) {
+            is Ps2BiosCheck.Good -> StatusLine(StatusKind.Success, goodText(check))
+            is Ps2BiosCheck.Refused ->
+                StatusLine(StatusKind.Warning, stringResource(PS2_REFUSAL_TEXTS.getValue(check.reason)))
+        }
+    }
+}
+
+@Composable
+private fun goodText(check: Ps2BiosCheck.Good): String {
+    val zoneText = stringResource(PS2_ZONE_TEXTS.getValue(check.zone))
+    return stringResource(R.string.settings_bios_ps2_good, check.version, zoneText, check.date)
+}
+
+@Composable
 private fun BiosFile(line: BiosLine) {
+    FocusableLines {
+        Text(line.entry.fileName)
+        BiosStatusLine(line)
+    }
+}
+
+@Composable
+private fun FocusableLines(content: @Composable () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -81,8 +133,7 @@ private fun BiosFile(line: BiosLine) {
             .focusable()
             .padding(8.dp),
     ) {
-        Text(line.entry.fileName)
-        BiosStatusLine(line)
+        content()
     }
 }
 

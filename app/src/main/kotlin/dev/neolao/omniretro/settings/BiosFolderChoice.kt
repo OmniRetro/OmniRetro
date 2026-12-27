@@ -5,10 +5,15 @@ import android.content.Intent
 import android.net.Uri
 import dev.neolao.omniretro.bios.BiosEntry
 import dev.neolao.omniretro.bios.BiosFolderOutcome
+import dev.neolao.omniretro.bios.Ps2BiosFile
+import dev.neolao.omniretro.bios.Ps2BiosScan
+import dev.neolao.omniretro.bios.Ps2BiosScanner
 import dev.neolao.omniretro.bios.readBiosFolderOutcome
 import dev.neolao.omniretro.bios.scanBiosFolder
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.StoreReadTree
+import java.io.IOException
+import java.io.InputStream
 
 private const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
 
@@ -77,4 +82,33 @@ fun readBiosFolder(
             { romFolderName(resolver, uri.orEmpty()) },
         )
     return BiosFolderRead(tree, outcome)
+}
+
+/** What the BIOS folder holds for the PlayStation 2: [scan] is null when no folder is set; [open] reads a file of it. */
+class Ps2BiosFolder(
+    val scan: Ps2BiosScan?,
+    private val tree: ReadTree?,
+) {
+    fun open(file: Ps2BiosFile): InputStream {
+        if (tree == null) {
+            throw IOException("The BIOS folder is gone")
+        }
+        return tree.open(file.id)
+    }
+}
+
+/** Looks for the PlayStation 2 BIOS files in the BIOS folder, as [scanner] knows them. Blocking: call off the main thread. */
+fun readPs2BiosFolder(
+    context: Context,
+    scanner: Ps2BiosScanner,
+): Ps2BiosFolder {
+    val uri = Settings(context).biosFolderUri
+    if (uri == null) {
+        return Ps2BiosFolder(null, null)
+    }
+    if (!hasAccess(context, uri, write = false)) {
+        return Ps2BiosFolder(Ps2BiosScan.Unreachable, null)
+    }
+    val tree = StoreReadTree.root(context.contentResolver, Uri.parse(uri))
+    return Ps2BiosFolder(scanner.scan(tree), tree)
 }

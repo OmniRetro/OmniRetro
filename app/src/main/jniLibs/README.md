@@ -1,6 +1,6 @@
 # Bundled Libretro cores
 
-The cores are prebuilt binaries, vendored for `arm64-v8a`, `x86_64` and `armeabi-v7a` (Dolphin: the first two only): from LemuroidCores 1.17.0 (`lemuroid_core_<name>`) except where the table says otherwise. Genesis Plus GX (ADR 046) and Mednafen PCE Fast (ADR 048) are the only ones we change and build.
+The cores are prebuilt binaries, vendored for `arm64-v8a`, `x86_64` and `armeabi-v7a` (Dolphin and PCEE2: the first two only; ARMSX2: the first only): from LemuroidCores 1.17.0 (`lemuroid_core_<name>`) except where the table says otherwise. Genesis Plus GX (ADR 046) and Mednafen PCE Fast (ADR 048) are the only ones we change and build.
 
 The dates in the table are those of the 64-bit files. The `armeabi-v7a` files of the libretro buildbot cores are the nightlies of 2026-12-21 (PPSSPP: 2026-12-22); those of LemuroidCores have the same version as the 64-bit ones.
 
@@ -23,9 +23,13 @@ The dates in the table are those of the 64-bit files. The `armeabi-v7a` files of
 | Mupen64Plus-Next (GLES3) | `libmupen64plus_next_gles3_libretro_android.so` | Nintendo 64 | GPL-2.0 (not verified against the core sources); version "2.8-Vulkan 222acbd" |
 | PPSSPP | `libppsspp_libretro_android.so` | PSP | GPL-2.0 (not verified against the core sources); libretro buildbot nightly of 2026-12-15, not LemuroidCores |
 | Dolphin | `libdolphin_libretro_android.so` | GameCube | GPL-2.0-or-later (its libretro info file); libretro buildbot nightly of 2026-12-25 (Dolphin 2612, commit string `5bd5ebed8074` in the file), not LemuroidCores; no `armeabi-v7a` file: none is maintained |
+| ARMSX2 | `libarmsx2_libretro_android.so` | PlayStation 2 | GPL-3.0 (its libretro info file); libretro nightly of 2026-12-26, not LemuroidCores; `arm64-v8a` only: no other is built |
+| PCEE2 | `libpcee2_libretro_android.so` | PlayStation 2, when chosen | GPL-3.0 (its libretro info file); not LemuroidCores; no `armeabi-v7a` file: none is built |
 
 A core of a new system is added here and to `Core` in `rom/RomResolver.kt`; `KnownSystemsTest` fails when a known system has no core in one of the three folders (Dolphin: the two 64-bit ones).
 
 The PSP core reads fonts and a compatibility list from `PPSSPP/` in its system directory: `../assets/ppsspp.zip` is the libretro buildbot `assets/system/PPSSPP.zip` of 2026-12-16 (sha256 `4c4c4fad...df90`, 181 entries under a top-level `PPSSPP/` folder), unpacked at the first PSP launch.
 
 The GameCube core reads per-game settings and fonts from `dolphin-emu/Sys/` in its system directory: `../assets/dolphin.zip` is the libretro buildbot `assets/system/Dolphin.zip` of 2026-12-25 without its `Themes` folder and `wiitdb-*.txt` files, which a libretro core does not show. It holds no BIOS of Nintendo.
+
+The PlayStation 2 cores read their shaders, fonts and game lists from `pcsx2/resources/` in their own system directory: `../assets/armsx2.zip` and `../assets/pcee2.zip` hold that folder from the sources of each core. They hold no BIOS.

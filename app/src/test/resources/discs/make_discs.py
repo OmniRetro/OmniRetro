@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the synthetic disc images of the tests (no real game data) and turns them into the .chd files next to this script.
 
-Needs chdman. Run: python3 -I app/src/test/resources/discs/make_discs.py
+Needs chdman (the DVD ones, `ps2-dvd*`, are made by `createdvd`). Run: python3 -I app/src/test/resources/discs/make_discs.py
 Each image has 96 sectors (the small one 26): a text area, a random area (hunks that cannot be compressed), a zero area (hunks stored once and
 referred to), and the file holding the serial after the first hunk. The tests do not need chdman, they read the .chd files.
 """
@@ -186,6 +186,16 @@ def psp_sectors():
     return sectors
 
 
+def ps2_sectors(system_cnf):
+    """A DVD: 2048-byte sectors only. Its SYSTEM.CNF names the boot file with BOOT2, as a PlayStation 2 disc does."""
+    sectors = filesystem([("SYSTEM.CNF;1", 55, len(system_cnf)), ("SLES_543.55;1", 52, 6144)])
+    fill_areas(sectors)
+    for lba in range(52, 55):
+        sectors[lba] = text_sector("EXECUTABLE", lba)
+    sectors[55] = system_cnf.ljust(2048, b"\0")
+    return sectors
+
+
 def segacd_sectors():
     header = bytearray(2048)
     header[0:16] = b"SEGADISCSYSTEM  "
@@ -211,6 +221,13 @@ def chd(work, name, bin_name, cue_type, extra, out_dir):
     subprocess.run(["chdman", "createcd", "-i", cue, "-o", target] + extra, check=True, stdout=subprocess.DEVNULL)
 
 
+def dvd(work, name, iso_name, extra, out_dir):
+    target = os.path.join(out_dir, name + ".chd")
+    if os.path.exists(target):
+        os.remove(target)
+    subprocess.run(["chdman", "createdvd", "-i", os.path.join(work, iso_name), "-o", target] + extra, check=True, stdout=subprocess.DEVNULL)
+
+
 def main():
     out_dir = os.path.dirname(os.path.abspath(__file__))
     cnf = b"BOOT = cdrom:\\SLUS_012.34;1\r\nTCB = 4\r\nEVENT = 10\r\nSTACK = 801FFF00\r\n"
@@ -223,7 +240,9 @@ def main():
     mixed_raw = b"".join(random_frames) + b"".join(mode2_form1_sector(lba, small[lba], True) for lba in range(8, 16))
     segacd = segacd_sectors()
     segacd_raw = b"".join(mode1_sector(lba, data) for lba, data in enumerate(segacd))
+    ps2 = ps2_sectors(b"BOOT2 = cdrom0:\\SLES_543.55;1\r\nVER = 1.00\r\nVMODE = PAL\r\n")
     with tempfile.TemporaryDirectory() as work:
+        write(os.path.join(work, "ps2.iso"), b"".join(ps2))
         write(os.path.join(work, "psx.bin"), psx_raw)
         write(os.path.join(work, "small.bin"), small_raw)
         write(os.path.join(work, "mixed.bin"), mixed_raw)
@@ -240,9 +259,14 @@ def main():
         chd(work, "psp", "psp.iso", "MODE1/2048", ["-c", "cdlz"], out_dir)
         chd(work, "segacd-mode1", "segacd.bin", "MODE1/2352", ["-c", "cdlz"], out_dir)
         chd(work, "segacd-2048", "segacd2048.iso", "MODE1/2048", ["-c", "cdzl"], out_dir)
+        dvd(work, "ps2-dvd", "ps2.iso", [], out_dir)
+        dvd(work, "ps2-dvd-lzma", "ps2.iso", ["-c", "lzma", "-hs", "16384"], out_dir)
+        dvd(work, "ps2-dvd-zlib", "ps2.iso", ["-c", "zlib"], out_dir)
+        dvd(work, "ps2-dvd-none", "ps2.iso", ["-c", "none"], out_dir)
+        dvd(work, "ps2-dvd-zstd", "ps2.iso", ["-c", "zstd"], out_dir)
     print("mixed 0 %08X" % zlib.crc32(random_frames[0][24:24 + 2048]))
     print("mixed 9 %08X" % zlib.crc32(small[9]))
-    for name, sector_list in (("small", small), ("psx", psx), ("psp", psp_sectors()), ("segacd", segacd)):
+    for name, sector_list in (("small", small), ("psx", psx), ("psp", psp_sectors()), ("segacd", segacd), ("ps2", ps2)):
         for lba in (0, 20, 24, 40, 55, 95):
             if lba >= len(sector_list):
                 continue

@@ -29,7 +29,7 @@ fun saveFileName(
     gameName: String,
     system: String,
 ): String {
-    if (saveDataLayoutOf(system) != null) {
+    if (saveDataLayoutOf(system, gameName) != null) {
         return gameName + ARCHIVE_EXTENSION
     }
     if (system == SEGA_CD_SYSTEM) {

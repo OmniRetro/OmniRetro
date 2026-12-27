@@ -6,10 +6,14 @@ internal const val CHD_HEADER_SIZE = 124
 /** The bytes of one frame of a CD in a CHD: 2352 of sector and 96 of subcode. */
 internal const val CHD_FRAME_BYTES = 2448
 
+internal const val CHD_DVD_UNIT_BYTES = 2048
+
 /** The codec tags a CHD lists in its header; a list that starts with [CODEC_NONE] has an uncompressed map. */
 internal const val CODEC_NONE = "\u0000\u0000\u0000\u0000"
 internal const val CODEC_CDLZ = "cdlz"
 internal const val CODEC_CDZL = "cdzl"
+internal const val CODEC_LZMA = "lzma"
+internal const val CODEC_ZLIB = "zlib"
 
 private const val VERSION = 5
 private const val MAX_HUNK_BYTES = 1 shl 20
@@ -25,20 +29,23 @@ private const val UNIT_BYTES_OFFSET = 60
 private val MAGIC = "MComprHD".toByteArray()
 
 /**
- * The fields of the 124-byte header of a CHD v5 of a CD that the readers use, each bounded: [hunkCount] is at most
- * 2^20 and [hunkBytes] at most 1 MiB, whole frames. [codecs] are the four codec tags, [frameCount] the frames of the
- * disc, [mapOffset] and [metadataOffset] file offsets (the metadata one is 0 without metadata).
+ * The fields of the 124-byte header of a CHD v5 of a CD or a DVD that the readers use, each bounded: [hunkCount] is at most
+ * 2^20 and [hunkBytes] at most 1 MiB, whole units ([unitBytes]: a frame of a CD, a sector of a DVD). [codecs] are the four
+ * codec tags, [unitCount] the units of the disc, [mapOffset] and [metadataOffset] file offsets (the metadata one is 0 without metadata).
  */
 internal class ChdHeader private constructor(
     val codecs: List<String>,
+    val unitBytes: Int,
     val hunkBytes: Int,
-    val frameCount: Long,
+    val unitCount: Long,
     val hunkCount: Int,
     val mapOffset: Long,
     val metadataOffset: Long,
 ) {
+    val isDvd: Boolean get() = unitBytes == CHD_DVD_UNIT_BYTES
+
     companion object {
-        /** The header in [bytes] (at least [CHD_HEADER_SIZE]); null when it is not the header of a v5 CHD of CD frames within the bounds. */
+        /** The header in [bytes] (at least [CHD_HEADER_SIZE]); null when it is not the header of a v5 CHD of CD frames or DVD sectors within the bounds. */
         fun parse(bytes: ByteArray): ChdHeader? {
             if (bytes.size < CHD_HEADER_SIZE || !bytes.copyOf(MAGIC.size).contentEquals(MAGIC)) {
                 return null
@@ -49,8 +56,11 @@ internal class ChdHeader private constructor(
             val hunkBytes = bigEndian(bytes, HUNK_BYTES_OFFSET, 4)
             val logicalBytes = bigEndian(bytes, LOGICAL_BYTES_OFFSET, 8)
             val mapOffset = bigEndian(bytes, MAP_OFFSET, 8)
-            val wholeFrames = hunkBytes in CHD_FRAME_BYTES..MAX_HUNK_BYTES && hunkBytes % CHD_FRAME_BYTES == 0L
-            if (bigEndian(bytes, UNIT_BYTES_OFFSET, 4) != CHD_FRAME_BYTES.toLong() || !wholeFrames) {
+            val unitBytes = bigEndian(bytes, UNIT_BYTES_OFFSET, 4)
+            if (unitBytes != CHD_FRAME_BYTES.toLong() && unitBytes != CHD_DVD_UNIT_BYTES.toLong()) {
+                return null
+            }
+            if (hunkBytes !in unitBytes..MAX_HUNK_BYTES || hunkBytes % unitBytes != 0L) {
                 return null
             }
             // Checked before any division: a size near the limits of a Long would overflow the hunk count.
@@ -62,11 +72,12 @@ internal class ChdHeader private constructor(
                 (0 until CODEC_COUNT).map {
                     String(bytes, CODECS_OFFSET + it * CODEC_TAG_SIZE, CODEC_TAG_SIZE, Charsets.ISO_8859_1)
                 }
-            val frameCount = logicalBytes / CHD_FRAME_BYTES
+            val unitCount = logicalBytes / unitBytes
             return ChdHeader(
                 codecs,
+                unitBytes.toInt(),
                 hunkBytes.toInt(),
-                frameCount,
+                unitCount,
                 hunkCount,
                 mapOffset,
                 bigEndian(bytes, METADATA_OFFSET, 8),

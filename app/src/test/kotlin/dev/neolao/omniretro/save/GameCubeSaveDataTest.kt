@@ -338,8 +338,8 @@ class GameCubeSaveDataTest {
 
     @Test
     fun `the layout of a system is found by its name, and a save RAM system has none`() {
-        assertEquals(GameCubeSaveData, saveDataLayoutOf("gamecube"))
-        assertEquals(PspSaveData, saveDataLayoutOf("psp"))
-        assertEquals(null, saveDataLayoutOf("gba"))
+        assertEquals(GameCubeSaveData, saveDataLayoutOf("gamecube", GAME))
+        assertEquals(PspSaveData, saveDataLayoutOf("psp", GAME))
+        assertEquals(null, saveDataLayoutOf("gba", GAME))
     }
 }

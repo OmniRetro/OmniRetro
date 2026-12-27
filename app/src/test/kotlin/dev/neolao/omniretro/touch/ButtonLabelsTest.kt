@@ -213,6 +213,15 @@ class ButtonLabelsTest {
     }
 
     @Test
+    fun `the PlayStation 2 shows the labels of the PlayStation`() {
+        for (button in PadButton.entries) {
+            assertEquals(button.name, buttonLabel("psx", button), buttonLabel("ps2", button))
+        }
+        assertEquals("\u2715", buttonLabel("ps2", PadButton.B))
+        assertEquals("R2", buttonLabel("ps2", PadButton.R2))
+    }
+
+    @Test
     fun `the psp shows the playstation symbols and plain L and R`() {
         assertEquals("\u2715", buttonLabel("psp", PadButton.B))
         assertEquals("\u25CB", buttonLabel("psp", PadButton.A))

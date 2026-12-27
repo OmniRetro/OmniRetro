@@ -226,4 +226,17 @@ class DiscSetTest {
             assertEquals(extension, listOf("RE (Disc 1).$extension", "RE (Disc 2).$extension"), sets.single().discs)
         }
     }
+
+    @Test
+    fun `groups no numbered PlayStation 2 images, whatever their format`() {
+        for (extension in listOf("iso", "chd")) {
+            val names = listOf("RE (Disc 1).$extension", "RE (Disc 2).$extension")
+
+            assertEquals(
+                extension,
+                emptyList<String>(),
+                discSetsOf(names, emptyMap()) { groupsDiscs("ps2", it) }.map { it.name },
+            )
+        }
+    }
 }

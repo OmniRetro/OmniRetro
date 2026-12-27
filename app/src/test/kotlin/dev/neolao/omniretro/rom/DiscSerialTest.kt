@@ -139,8 +139,47 @@ class DiscSerialTest {
     }
 
     @Test
-    fun `reads serials for exactly PlayStation, Sega CD, PSP and GameCube`() {
-        assertEquals(setOf("psx", "segacd", "psp", "gamecube"), SERIAL_SYSTEMS)
+    fun `reads serials for exactly PlayStation, PlayStation 2, Sega CD, PSP and GameCube`() {
+        assertEquals(setOf("psx", "ps2", "segacd", "psp", "gamecube"), SERIAL_SYSTEMS)
+    }
+
+    private fun ps2Serial(
+        vararg files: Pair<String, String>,
+        name: String = "v.iso",
+    ): String {
+        val volume = isoVolume(files.map { it.first to it.second.toByteArray() })
+        return discSerial("ps2", checkNotNull(openDiscImage(name, CountingFile(volume).open)))
+    }
+
+    @Test
+    fun `reads a PlayStation 2 serial from the BOOT2 line`() {
+        assertEquals("SLES-54355", ps2Serial(*cnf("BOOT2 = cdrom0:\\SLES_543.55;1\r\nVER = 1.00\r\n")))
+        assertEquals("SLUS-20001", ps2Serial(*cnf("boot2=cdrom0:\\slus_200.01;1")))
+    }
+
+    @Test
+    fun `prefers the BOOT2 line of a PlayStation 2 disc to the BOOT line of a dual-format one`() {
+        val text = "BOOT = cdrom:\\SLUS_012.34;1\nBOOT2 = cdrom0:\\SLUS_200.01;1\n"
+
+        assertEquals("SLUS-20001", ps2Serial(*cnf(text)))
+    }
+
+    @Test
+    fun `reads the BOOT line of a PlayStation 2 disc that has no BOOT2 line`() {
+        assertEquals("SLUS-01234", ps2Serial(*cnf("BOOT = cdrom:\\SLUS_012.34;1\n")))
+    }
+
+    @Test
+    fun `reads a PlayStation 2 serial from the first root file named like one when SYSTEM_CNF has none`() {
+        assertEquals("SLES-54355", ps2Serial("SYSTEM.CNF;1" to "VER = 1.00\n", "SLES_543.55;1" to "x"))
+        assertEquals("", ps2Serial("README.TXT;1" to "x"))
+    }
+
+    @Test
+    fun `reads the serial of a PlayStation 2 DVD from its CHD`() {
+        val image = checkNotNull(openDiscImage("a.chd", CountingFile(resourceBytes("ps2-dvd.chd")).open))
+
+        assertEquals("SLES-54355", discSerial("ps2", image))
     }
 
     @Test

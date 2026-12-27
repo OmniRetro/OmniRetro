@@ -37,7 +37,7 @@ fun EmulatorSection(
     var open by remember { mutableStateOf(false) }
     val choice = externalChoiceOf(system, storedId, installed)
     val offered = offeredEmulators(system, installed)
-    val choices = emulatorChoicesOf(system, core, choice, offered)
+    val choices = emulatorChoicesOf(settings.offeredCores(system), core, choice, offered)
     val labels = choices.entries.map { entryLabel(it) }
     val current =
         if (choice is ExternalChoice.Missing) {

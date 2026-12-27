@@ -1,8 +1,11 @@
 package dev.neolao.omniretro.game
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.display.DisplayManager
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.view.Display
@@ -19,7 +22,9 @@ import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.VirtualFile
 import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.libretrodroid.session.SessionConfig
+import dev.neolao.omniretro.bios.doesVulkan11
 import dev.neolao.omniretro.rom.Core
+import dev.neolao.omniretro.rom.PCSX2_CORES
 import dev.neolao.omniretro.touch.StylusAction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -30,8 +35,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val LOG_TAG = "OmniRetro"
 private const val OPENGL_ES_3 = 0x30000
 
-/** Dolphin's states weigh tens of megabytes and end in 64 MiB of unused zeros: the end is cut off and put back, the file is deflated. */
-internal fun hasLargeStates(core: Core): Boolean = core == Core.DOLPHIN
+/**
+ * The states of these cores weigh tens of megabytes and end in unused zeros (Dolphin's in 64 MiB of them): the end is cut off
+ * and put back, the file is deflated.
+ */
+internal fun hasLargeStates(core: Core): Boolean = core == Core.DOLPHIN || core in PCSX2_CORES
 
 /** A state the core could not serialize comes back as an empty array. */
 internal fun nonEmptyOrNull(bytes: ByteArray): ByteArray? = bytes.takeIf { it.isNotEmpty() }
@@ -50,6 +58,13 @@ private fun reportedGlEsVersion(context: Context): Int =
 /** Whether the device does OpenGL ES 3.0: the HD shaders and the engine's ES 3 path need it. */
 fun supportsGles3(context: Context): Boolean =
     glesVersionOf(reportedGlEsVersion(context)) == SessionConfig.GlesVersion.GLES_3
+
+/** Whether the device does Vulkan 1.1 on Android 8 or later, which the PlayStation 2 cores draw with. */
+@SuppressLint("NewApi") // The feature is only asked from Android 8 (see doesVulkan11).
+fun supportsVulkan(context: Context): Boolean =
+    doesVulkan11(Build.VERSION.SDK_INT) {
+        context.packageManager.hasSystemFeature(PackageManager.FEATURE_VULKAN_HARDWARE_VERSION, it)
+    }
 
 /** The controllers port [port] of [ports] offers, as id and description; those without description are dropped. */
 internal fun controllersOf(
@@ -276,6 +291,10 @@ class CoreSession(
             }
         return restored == true
     }
+
+    /** Makes the core's buffered files reach the disk (the memory card of a PlayStation 2 game); false when closed or the call failed. */
+    suspend fun flushFiles(): Boolean =
+        callOrNull("Cannot flush the files") { LibretroDroidSession.flushFiles() } != null
 
     /** False when closed or the call failed. */
     suspend fun reset(): Boolean = callOrNull("Cannot reset the core") { LibretroDroidSession.reset() } != null

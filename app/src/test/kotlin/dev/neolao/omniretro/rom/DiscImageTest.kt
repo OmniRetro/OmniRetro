@@ -194,6 +194,69 @@ class DiscImageTest {
         return openDiscImage(name, CountingFile(bytes).open)
     }
 
+    // The CRC32 values come from the sectors make_discs.py built for the DVD of a PlayStation 2 game.
+    private val ps2Crcs =
+        mapOf(
+            0 to 0x71E10755L,
+            20 to 0xCBC994FAL,
+            24 to 0xF99D3B97L,
+            40 to 0xF1E8BA9EL,
+            55 to 0x51C147B3L,
+            95 to 0x931C3A8CL,
+        )
+
+    @Test
+    fun `reads the sectors of a DVD CHD of every codec it knows and of hunks of several sectors`() {
+        for (name in listOf("ps2-dvd-lzma.chd", "ps2-dvd-zlib.chd", "ps2-dvd-none.chd")) {
+            val image = chd(name)
+
+            assertNotNull(name, image)
+            for ((sector, crc) in ps2Crcs) {
+                assertEquals("$name sector $sector", crc, crcOf(image?.userData(sector)))
+            }
+        }
+    }
+
+    @Test
+    fun `reads as zeros a hunk an uncompressed CHD does not store`() {
+        val zeros = ByteArray(2048)
+
+        assertArrayEquals(zeros, chd("ps2-dvd-none.chd")?.userData(40))
+        assertArrayEquals(zeros, chd("ps2-dvd-none.chd")?.userData(51))
+    }
+
+    @Test
+    fun `reads a DVD CHD of the default codecs, but not the hunks stored with the Huffman one`() {
+        val image = chd("ps2-dvd.chd")
+
+        for ((sector, crc) in ps2Crcs - 40) {
+            assertEquals("sector $sector", crc, crcOf(image?.userData(sector)))
+        }
+        assertNull(image?.userData(40))
+    }
+
+    @Test
+    fun `gives no sector past the end of a DVD CHD and none for a codec it cannot decode`() {
+        assertNull(chd("ps2-dvd.chd")?.userData(96))
+        assertNull(chd("ps2-dvd.chd")?.userData(-1))
+        assertNull(chd("ps2-dvd-zstd.chd")?.userData(20))
+    }
+
+    @Test
+    fun `refuses a CHD of 2048-byte units that is not marked as a DVD`() {
+        assertNull(corrupted("ps2-dvd-zlib.chd") { "CHXX".toByteArray().copyInto(it, 124) })
+    }
+
+    @Test
+    fun `refuses a DVD CHD whose hunk is not whole sectors`() {
+        assertNull(corrupted("ps2-dvd-zlib.chd") { it[59] = 0x7F })
+    }
+
+    @Test
+    fun `refuses a CHD whose unit is neither a CD frame nor a DVD sector`() {
+        assertNull(corrupted("ps2-dvd-zlib.chd") { it[61] = 1 })
+    }
+
     @Test
     fun `refuses a CHD with a bad magic`() {
         assertNull(corrupted("psx-cdlz.chd") { it[0] = 'X'.code.toByte() })

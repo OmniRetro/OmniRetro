@@ -98,37 +98,44 @@ class LibraryIndexTest {
 
     @Test
     fun `gives an empty index for a version 5 index so the library is scanned again`() {
-        val version5 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t10", "omniretro-library\t5")
+        val version5 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t11", "omniretro-library\t5")
 
         assertEquals(LibraryIndex(), decodeLibraryIndex(version5))
     }
 
     @Test
     fun `gives an empty index for a version 6 index written before Nintendo 64 and PSP zips were read`() {
-        val version6 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t10", "omniretro-library\t6")
+        val version6 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t11", "omniretro-library\t6")
 
         assertEquals(LibraryIndex(), decodeLibraryIndex(version6))
     }
 
     @Test
     fun `gives an empty index for a version 7 index written before the cue and m3u sheets were read`() {
-        val version7 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t10", "omniretro-library\t7")
+        val version7 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t11", "omniretro-library\t7")
 
         assertEquals(LibraryIndex(), decodeLibraryIndex(version7))
     }
 
     @Test
     fun `gives an empty index for a version 8 index written before the serial`() {
-        val version8 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t10", "omniretro-library\t8")
+        val version8 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t11", "omniretro-library\t8")
 
         assertEquals(LibraryIndex(), decodeLibraryIndex(version8))
     }
 
     @Test
     fun `gives an empty index for a version 9 index written before an iso could be a GameCube game`() {
-        val version9 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t10", "omniretro-library\t9")
+        val version9 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t11", "omniretro-library\t9")
 
         assertEquals(LibraryIndex(), decodeLibraryIndex(version9))
+    }
+
+    @Test
+    fun `gives an empty index for a version 10 index written before an iso or a chd could be a PlayStation 2 game`() {
+        val version10 = encodeLibraryIndex(index).replaceFirst("omniretro-library\t11", "omniretro-library\t10")
+
+        assertEquals(LibraryIndex(), decodeLibraryIndex(version10))
     }
 
     @Test
@@ -179,7 +186,7 @@ class LibraryIndexTest {
 
     @Test
     fun `puts the serial before the references so a reference is never read as one`() {
-        val text = "omniretro-library\t10\nF\tf\t1\nE\tb.cue\t1\t2\t00000003\tpsx\tb.cue\t\tb.bin\n"
+        val text = "omniretro-library\t11\nF\tf\t1\nE\tb.cue\t1\t2\t00000003\tpsx\tb.cue\t\tb.bin\n"
 
         val entry =
             decodeLibraryIndex(text)

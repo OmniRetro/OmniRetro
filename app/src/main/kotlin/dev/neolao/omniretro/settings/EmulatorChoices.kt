@@ -3,7 +3,6 @@ package dev.neolao.omniretro.settings
 import dev.neolao.omniretro.external.ExternalChoice
 import dev.neolao.omniretro.external.ExternalEmulator
 import dev.neolao.omniretro.rom.Core
-import dev.neolao.omniretro.rom.coresOf
 
 /** One line of the Emulator dialog. */
 sealed interface EmulatorEntry {
@@ -29,14 +28,13 @@ data class EmulatorChoices(
     val selected: Int,
 )
 
-/** The cores of [system] then the installed [offered] apps; [choice] and [chosenCore] say which is in force. */
+/** The [cores] of a console then the installed [offered] apps; [choice] and [chosenCore] say which is in force. */
 fun emulatorChoicesOf(
-    system: String,
+    cores: List<Core>,
     chosenCore: Core?,
     choice: ExternalChoice,
     offered: List<ExternalEmulator>,
 ): EmulatorChoices {
-    val cores = coresOf(system)
     val entries = coreEntriesOf(cores) + offered.map { EmulatorEntry.App(it) }
     val selected =
         when (choice) {

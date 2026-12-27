@@ -180,6 +180,7 @@ class RewindBufferTest {
         assertEquals(false, rewinds("gamecube"))
         assertEquals(false, rewinds("n64"))
         assertEquals(false, rewinds("psp"))
+        assertEquals(false, rewinds("ps2"))
         for (system in listOf(
             "gba",
             "nes",
@@ -211,5 +212,6 @@ class RewindBufferTest {
         assertEquals(null, REWIND_SNAPSHOT_BYTES["n64"])
         assertEquals(null, REWIND_SNAPSHOT_BYTES["psp"])
         assertEquals(null, REWIND_SNAPSHOT_BYTES["gamecube"])
+        assertEquals(null, REWIND_SNAPSHOT_BYTES["ps2"])
     }
 }

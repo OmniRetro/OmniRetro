@@ -129,4 +129,33 @@ class CoreAssetsTest {
         assertEquals(AssetsFailure.Io, failure)
         assertEquals(0, system.list()!!.size)
     }
+
+    @Test
+    fun `a folder below the system folder is created and its marker written`() {
+        val nested = assets.copy(folder = "core/pcsx2/resources")
+        val archive = zip("core/pcsx2/resources/fonts/a.ttf" to "font")
+
+        val failure = prepareAssets(nested, system, { ByteArrayInputStream(archive) }, { 1000 })
+
+        assertNull(failure)
+        assertEquals("font", system.resolve("core/pcsx2/resources/fonts/a.ttf").readText())
+        assertEquals("v1", system.resolve("core/pcsx2/resources/.assets-version").readText())
+        assertEquals(listOf("core"), system.list()!!.toList())
+    }
+
+    @Test
+    fun `a new version of nested assets leaves the other files of the core folder`() {
+        val nested = assets.copy(folder = "core/pcsx2/resources")
+        val archive = zip("core/pcsx2/resources/a.txt" to "new")
+        system.resolve("core/pcsx2/bios").mkdirs()
+        system.resolve("core/pcsx2/bios/scph.bin").writeText("bios")
+        system.resolve("core/pcsx2/resources").mkdirs()
+        system.resolve("core/pcsx2/resources/old.txt").writeText("old")
+
+        prepareAssets(nested, system, { ByteArrayInputStream(archive) }, { 1000 })
+
+        assertEquals("bios", system.resolve("core/pcsx2/bios/scph.bin").readText())
+        assertFalse(system.resolve("core/pcsx2/resources/old.txt").exists())
+        assertEquals("new", system.resolve("core/pcsx2/resources/a.txt").readText())
+    }
 }

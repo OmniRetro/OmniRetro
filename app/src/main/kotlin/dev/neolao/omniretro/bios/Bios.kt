@@ -25,16 +25,19 @@ data class BiosLine(
     val copyFailed: Boolean,
 )
 
-/** What Settings shows; [lines] is empty until the first refresh ends. */
+/** What Settings shows; [lines] is empty and [ps2] null until the first refresh ends. */
 data class BiosState(
     val lines: List<BiosLine> = emptyList(),
     val folder: BiosFolderState = BiosFolderState.None,
     val refreshing: Boolean = false,
+    val ps2: Ps2BiosScan? = null,
 )
 
+/** [ps2] is what the BIOS folder holds for the PlayStation 2: no file when no folder is chosen. */
 data class BiosSnapshot(
     val outcome: BiosOutcome,
     val folder: BiosFolderState,
+    val ps2: Ps2BiosScan,
 )
 
 /**
@@ -113,7 +116,7 @@ class Bios(
                     entry in snapshot.outcome.copyFailed,
                 )
             }
-        mutableState.update { it.copy(lines = lines, folder = snapshot.folder) }
+        mutableState.update { it.copy(lines = lines, folder = snapshot.folder, ps2 = snapshot.ps2) }
     }
 }
 
@@ -127,8 +130,21 @@ data class BiosCounts(
 val BiosLine.isUsable: Boolean
     get() = status is BiosStatus.Found && !copyFailed
 
-fun biosCounts(lines: List<BiosLine>): BiosCounts =
-    BiosCounts(
-        found = lines.count { it.isUsable },
-        requiredMissing = lines.count { it.entry.required && !it.isUsable },
-    )
+/** The PlayStation 2 counts once: found when one BIOS file is good, else required and missing. [ps2] null: not looked at yet. */
+fun biosCounts(
+    lines: List<BiosLine>,
+    ps2: Ps2BiosScan?,
+): BiosCounts {
+    val counts =
+        BiosCounts(
+            found = lines.count { it.isUsable },
+            requiredMissing = lines.count { it.entry.required && !it.isUsable },
+        )
+    if (ps2 == null) {
+        return counts
+    }
+    if (ps2 is Ps2BiosScan.Listed && ps2.files.any { it.check is Ps2BiosCheck.Good }) {
+        return counts.copy(found = counts.found + 1)
+    }
+    return counts.copy(requiredMissing = counts.requiredMissing + 1)
+}

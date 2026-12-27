@@ -23,6 +23,7 @@ val SYSTEM_OPTION_DEFAULTS: Map<String, Map<String, String>> =
         "n64" to mapOf("mupen64plus-43screensize" to "320x240", "mupen64plus-FrameDuping" to "True"),
         "psp" to mapOf("ppsspp_frame_duplication" to "enabled"),
         "gamecube" to mapOf("dolphin_osd_enabled" to "disabled"),
+        "ps2" to mapOf("pcsx2_osd_messages" to "disabled", "pcsx2_memcard_slot2_enable" to "disabled"),
         "sms" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "gg" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "nds" to

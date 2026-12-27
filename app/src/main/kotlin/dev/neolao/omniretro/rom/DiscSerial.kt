@@ -8,6 +8,7 @@ private const val SEGA_CD_PRODUCT_SIZE = 16
 private const val SEGA_CD_SIGNATURE_OFFSET = 0x100
 private const val SEGA_CD_SIGNATURE = "SEGA"
 private val BOOT_LINE = Regex("""^\s*BOOT\s*=\s*cdrom\d*:(.*)$""", RegexOption.IGNORE_CASE)
+private val BOOT2_LINE = Regex("""^\s*BOOT2\s*=\s*cdrom\d*:(.*)$""", RegexOption.IGNORE_CASE)
 private val SERIAL_FILE = Regex("""([A-Za-z]{4})_(\d{3})\.(\d{2})""")
 private val UMD_SERIAL = Regex("""^([A-Za-z]{4})-?(\d{5})""")
 private val SEGA_CD_PRODUCT = Regex("""^[A-Z]{2}\s+(\S.*)$""")
@@ -15,6 +16,7 @@ private val SEGA_CD_PRODUCT = Regex("""^[A-Z]{2}\s+(\S.*)$""")
 private val SERIAL_READERS: Map<String, (DiscImage) -> String> =
     mapOf(
         PSX_SYSTEM to ::playStationSerial,
+        PS2_SYSTEM to ::playStation2Serial,
         SEGA_CD_SYSTEM to ::segaCdProduct,
         PSP_SYSTEM to ::pspSerial,
         GAMECUBE_SYSTEM to ::gameCubeCode,
@@ -33,12 +35,20 @@ fun discSerial(
 ): String = SERIAL_READERS.getValue(system)(image)
 
 /** `SLUS-01234` from the BOOT line of SYSTEM.CNF, else from the first root file named like `SLUS_012.34`. */
-private fun playStationSerial(image: DiscImage): String {
+private fun playStationSerial(image: DiscImage): String = serialOfBootFile(image, listOf(BOOT_LINE))
+
+/** As [playStationSerial], from the BOOT2 line of a PlayStation 2 disc; a dual-format disc has a BOOT line too, which comes second. */
+private fun playStation2Serial(image: DiscImage): String = serialOfBootFile(image, listOf(BOOT2_LINE, BOOT_LINE))
+
+private fun serialOfBootFile(
+    image: DiscImage,
+    bootLines: List<Regex>,
+): String {
     val entries = isoRootEntries(image) ?: return ""
     val config = entries.firstOrNull { it.name.equals("SYSTEM.CNF", ignoreCase = true) && !it.isFolder }
     if (config != null) {
         val text = readIsoFile(image, config, MAX_TEXT_FILE)?.toString(Charsets.ISO_8859_1).orEmpty()
-        val booted = bootSerial(text)
+        val booted = bootLines.firstNotNullOfOrNull { bootSerial(text, it) }
         if (booted != null) {
             return booted
         }
@@ -52,9 +62,12 @@ private fun playStationSerial(image: DiscImage): String {
     return ""
 }
 
-private fun bootSerial(configText: String): String? {
+private fun bootSerial(
+    configText: String,
+    bootLine: Regex,
+): String? {
     for (line in configText.lines()) {
-        val path = BOOT_LINE.find(line.trim())?.groupValues?.get(1)
+        val path = bootLine.find(line.trim())?.groupValues?.get(1)
         if (path != null) {
             return serialOfFileName(path)
         }

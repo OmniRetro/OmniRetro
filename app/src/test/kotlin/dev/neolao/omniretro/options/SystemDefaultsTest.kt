@@ -121,6 +121,14 @@ class SystemDefaultsTest {
     }
 
     @Test
+    fun `the first launch of a PlayStation 2 game turns the messages and the second card off, a stored value wins`() {
+        val defaults = mapOf("pcsx2_osd_messages" to "disabled", "pcsx2_memcard_slot2_enable" to "disabled")
+        assertEquals(defaults, started("ps2", emptyList()))
+        val stored = mapOf("pcsx2_osd_messages" to "enabled")
+        assertEquals(stored + ("pcsx2_memcard_slot2_enable" to "disabled"), started("ps2", emptyList(), stored))
+    }
+
+    @Test
     fun `the first launch of a PSP game sends frame duplication and a stored value wins`() {
         assertEquals(mapOf("ppsspp_frame_duplication" to "enabled"), started("psp", emptyList()))
         val stored = mapOf("ppsspp_frame_duplication" to "disabled")

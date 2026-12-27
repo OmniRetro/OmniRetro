@@ -26,7 +26,7 @@ fun prepareAssets(
     if (marker.isFile && marker.readText() == assets.version) {
         return null
     }
-    val scratch = File(systemDir, "$SCRATCH_PREFIX${assets.folder}.assets")
+    val scratch = File(systemDir, "$SCRATCH_PREFIX${assets.folder.replace('/', '-')}.assets")
     try {
         target.deleteRecursively()
         scratch.deleteRecursively()
@@ -38,6 +38,7 @@ fun prepareAssets(
             scratch.deleteRecursively()
             return AssetsFailure.Rejected
         }
+        target.parentFile?.mkdirs()
         if (!File(scratch, assets.folder).renameTo(target)) {
             throw IOException("cannot rename to ${target.name}")
         }

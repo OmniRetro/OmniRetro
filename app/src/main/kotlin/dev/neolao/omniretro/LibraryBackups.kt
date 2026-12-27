@@ -68,7 +68,7 @@ class LibraryBackups(
             if (backups == null) {
                 return RestoreOutcome.Failed
             }
-            val layout = saveDataLayoutOf(game.system)
+            val layout = saveDataLayoutOf(game.system, game.saveBaseName())
             val result =
                 if (layout != null) {
                     restoreSaveData(opening.saves, backups, saveName, backupName, layout)

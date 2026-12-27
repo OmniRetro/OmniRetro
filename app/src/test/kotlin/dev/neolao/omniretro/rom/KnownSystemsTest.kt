@@ -14,14 +14,17 @@ class KnownSystemsTest {
     // The tests run in the app module directory.
     private val appDir = File("src")
 
-    private val only64BitCores = setOf(Core.DOLPHIN)
+    private val allAbis = listOf("arm64-v8a", "x86_64", "armeabi-v7a")
 
-    private fun abisOf(core: Core): List<String> {
-        if (core in only64BitCores) {
-            return listOf("arm64-v8a", "x86_64")
-        }
-        return listOf("arm64-v8a", "x86_64", "armeabi-v7a")
-    }
+    /** The cores that are not vendored for every ABI; a system's other cores are, and the app offers only the packaged ones. */
+    private val abisOfCoresWithFewer =
+        mapOf(
+            Core.DOLPHIN to listOf("arm64-v8a", "x86_64"),
+            Core.ARMSX2 to listOf("arm64-v8a"),
+            Core.PCEE2 to listOf("arm64-v8a", "x86_64"),
+        )
+
+    private fun abisOf(core: Core): List<String> = abisOfCoresWithFewer[core] ?: allAbis
 
     @Test
     fun `every known system has a display name`() {
@@ -53,12 +56,23 @@ class KnownSystemsTest {
     }
 
     @Test
-    fun `every known system has its core in every vendored abi`() {
+    fun `every known system has each of its cores in every abi the table lists for it`() {
         for (system in KNOWN_SYSTEMS) {
-            val core = defaultCoreOf(system)!!
-            for (abi in abisOf(core)) {
+            for (core in coresOf(system)) {
+                for (abi in abisOf(core)) {
+                    val file = File(appDir, "main/jniLibs/$abi/${core.libraryFileName}")
+                    assertTrue("no ${core.libraryFileName} in $abi for $system", file.isFile)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a core the table says lacks an abi really lacks it`() {
+        for ((core, abis) in abisOfCoresWithFewer) {
+            for (abi in allAbis - abis.toSet()) {
                 val file = File(appDir, "main/jniLibs/$abi/${core.libraryFileName}")
-                assertTrue("no ${core.libraryFileName} in $abi for $system", file.isFile)
+                assertTrue("${core.libraryFileName} is in $abi: list the abi", !file.exists())
             }
         }
     }

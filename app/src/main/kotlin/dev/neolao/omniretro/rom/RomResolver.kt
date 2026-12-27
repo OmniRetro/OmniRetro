@@ -30,6 +30,8 @@ enum class Core(
     MUPEN64PLUS_NEXT("mupen64plus_next_gles3", "libmupen64plus_next_gles3_libretro_android.so"),
     PPSSPP("ppsspp", "libppsspp_libretro_android.so"),
     DOLPHIN("dolphin", "libdolphin_libretro_android.so"),
+    ARMSX2("armsx2", "libarmsx2_libretro_android.so"),
+    PCEE2("pcee2", "libpcee2_libretro_android.so"),
 }
 
 /** The kind of screen a system was played on; it decides the picture filter chosen by Auto. */
@@ -140,6 +142,21 @@ private val gamecube =
         inPlaceExtensions = setOf("iso", "gcm", "gcz", "ciso", "rvz"),
     )
 
+/**
+ * A PlayStation 2 disc is an `.iso` or a `.chd` of a DVD, read in place; both go by their folder (see [folderSystemOf]), the
+ * `.iso` being a PSP game elsewhere. The core cannot change discs.
+ */
+private val ps2 =
+    Platform(
+        PS2_SYSTEM,
+        Core.ARMSX2,
+        ScreenKind.Television,
+        GameSize(640, 448),
+        "Sony_-_PlayStation_2",
+        inPlaceExtensions = setOf("iso", "chd"),
+        changesDiscs = false,
+    )
+
 /** No extension places the discs: a `.chd`, `.cue`, `.m3u` or `.pbp` goes by its folder (see [folderSystemOf]). */
 private val psx =
     Platform(
@@ -181,6 +198,8 @@ const val PC_ENGINE_CD_SYSTEM = "pcecd"
 const val PSP_SYSTEM = "psp"
 
 const val GAMECUBE_SYSTEM = "gamecube"
+
+const val PS2_SYSTEM = "ps2"
 
 const val PSX_SYSTEM = "psx"
 
@@ -239,7 +258,7 @@ private val PLATFORM_BY_EXTENSION =
         "rvz" to gamecube,
     )
 
-private val PLATFORMS: List<Platform> = PLATFORM_BY_EXTENSION.values.distinct() + psx + segaCd + pceCd + arcade
+private val PLATFORMS: List<Platform> = PLATFORM_BY_EXTENSION.values.distinct() + ps2 + psx + segaCd + pceCd + arcade
 
 /** The system folder names of everything that can be played, each once. */
 val KNOWN_SYSTEMS: List<String> = PLATFORMS.map { it.system }.distinct()
@@ -380,6 +399,18 @@ sealed interface RomResolution {
         data class NeedsGles3(
             override val fileName: String,
             val system: String,
+        ) : Failure
+
+        /** The game [fileName] of [system] needs Vulkan 1.1 on Android 8 or later, which the phone does not offer. */
+        data class NeedsVulkan(
+            override val fileName: String,
+            val system: String,
+        ) : Failure
+
+        /** The game [fileName] cannot start for want of a PlayStation 2 BIOS, for [problem]. */
+        data class Ps2Bios(
+            override val fileName: String,
+            val problem: Ps2BiosProblem,
         ) : Failure
 
         /** The game [fileName] of [system] needs a core that only a 64-bit app has. */

@@ -11,6 +11,9 @@ sealed interface CoreRequirement {
     /** The app runs as a 64-bit process: the core has no 32-bit library. */
     data object Process64Bit : CoreRequirement
 
+    /** The device does Vulkan 1.1 on Android 8 or later: the core has no other renderer. */
+    data object Vulkan : CoreRequirement
+
     /**
      * Files the core reads from its system directory, shipped as the asset [archive]: it holds the folder [folder] and is
      * unpacked into `<system directory>/<folder>`. [version] names the archive content (its SHA-256 prefix) and
@@ -34,6 +37,18 @@ val CORE_REQUIREMENTS: Map<Core, List<CoreRequirement>> =
                 CoreRequirement.Gles3,
                 CoreRequirement.BundledAssets("dolphin.zip", "dolphin-emu", "2612", 3_401_072L),
             ),
+        Core.ARMSX2 to
+            listOf(
+                CoreRequirement.Process64Bit,
+                CoreRequirement.Vulkan,
+                CoreRequirement.BundledAssets("armsx2.zip", "pcsx2/resources", "89b0989e", 9_117_454L),
+            ),
+        Core.PCEE2 to
+            listOf(
+                CoreRequirement.Process64Bit,
+                CoreRequirement.Vulkan,
+                CoreRequirement.BundledAssets("pcee2.zip", "pcsx2/resources", "f70ca4fa", 8_340_359L),
+            ),
         Core.PPSSPP to
             listOf(
                 CoreRequirement.Gles3,
@@ -51,6 +66,8 @@ sealed interface CoreGate {
     /** The core needs OpenGL ES 3 and the phone does not do it. */
     data object NeedsGles3 : CoreGate
 
+    data object NeedsVulkan : CoreGate
+
     /** The core's bundled files could not be put in place. */
     data class AssetsFailed(
         val reason: AssetsFailure,
@@ -58,13 +75,15 @@ sealed interface CoreGate {
 }
 
 /**
- * Whether a game of [core] may start. [is64Bit] tells if the app runs as a 64-bit process, [gles3] if the phone does OpenGL ES 3; [prepareAssets] puts a core's bundled
+ * Whether a game of [core] may start. [is64Bit] tells if the app runs as a 64-bit process, [gles3] if the phone does OpenGL ES 3,
+ * [vulkan] if it does Vulkan 1.1 (see [doesVulkan11]); [prepareAssets] puts a core's bundled
  * files in place and returns why it could not. It is not called when the phone cannot run the core.
  */
 fun checkCore(
     core: Core,
     is64Bit: Boolean,
     gles3: Boolean,
+    vulkan: Boolean,
     prepareAssets: (CoreRequirement.BundledAssets) -> AssetsFailure?,
 ): CoreGate {
     val requirements = CORE_REQUIREMENTS[core].orEmpty()
@@ -74,6 +93,9 @@ fun checkCore(
     if (CoreRequirement.Gles3 in requirements && !gles3) {
         return CoreGate.NeedsGles3
     }
+    if (CoreRequirement.Vulkan in requirements && !vulkan) {
+        return CoreGate.NeedsVulkan
+    }
     for (assets in requirements.filterIsInstance<CoreRequirement.BundledAssets>()) {
         val failure = prepareAssets(assets)
         if (failure != null) {
@@ -82,3 +104,12 @@ fun checkCore(
     }
     return CoreGate.Go
 }
+
+private const val VULKAN_1_1 = 0x401000
+private const val VULKAN_MIN_SDK = 26
+
+/** Whether the device does Vulkan 1.1 on Android 8 or later; [hasVulkanVersion] asks the system whether it has the feature at that version. */
+fun doesVulkan11(
+    sdkInt: Int,
+    hasVulkanVersion: (Int) -> Boolean,
+): Boolean = sdkInt >= VULKAN_MIN_SDK && hasVulkanVersion(VULKAN_1_1)

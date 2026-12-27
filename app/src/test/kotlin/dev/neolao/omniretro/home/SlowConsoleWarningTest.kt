@@ -26,6 +26,7 @@ class SlowConsoleWarningTest {
         assertFalse(warnsAboutSpeed("psx", DeviceAbi.Only32Bit, silenced = false))
         // GameCube does not start on a 32-bit device at all: the launch gate says so (ADR 034).
         assertFalse(warnsAboutSpeed("gamecube", DeviceAbi.Only32Bit, silenced = false))
+        assertFalse(warnsAboutSpeed("ps2", DeviceAbi.Only32Bit, silenced = false))
     }
 
     @Test

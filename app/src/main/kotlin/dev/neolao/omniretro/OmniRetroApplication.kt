@@ -10,6 +10,8 @@ import dev.neolao.omniretro.bios.Bios
 import dev.neolao.omniretro.bios.BiosEntry
 import dev.neolao.omniretro.bios.BiosSnapshot
 import dev.neolao.omniretro.bios.BiosStatus
+import dev.neolao.omniretro.bios.Ps2BiosScan
+import dev.neolao.omniretro.bios.Ps2BiosScanner
 import dev.neolao.omniretro.bios.biosOpener
 import dev.neolao.omniretro.bios.indexForBios
 import dev.neolao.omniretro.bios.isBios
@@ -50,6 +52,7 @@ import dev.neolao.omniretro.rom.SERIAL_SYSTEMS
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.readBiosFolder
+import dev.neolao.omniretro.settings.readPs2BiosFolder
 import dev.neolao.omniretro.settings.romFolderSource
 import dev.neolao.omniretro.sync.SaveSync
 import dev.neolao.omniretro.sync.saveSyncOf
@@ -163,6 +166,9 @@ class OmniRetroApplication :
         holder
     }
 
+    /** Remembers what each PlayStation 2 BIOS file was, so that the BIOS page and the launches read a file only when it changed. */
+    val ps2BiosScanner = Ps2BiosScanner { Log.w(LOG_TAG, "Cannot read the PlayStation 2 BIOS files", it) }
+
     /** Looks for the BIOS files now and after each library scan. The home screen calls it once per launch. */
     fun keepBiosCurrent() = bios.requestRefresh()
 
@@ -172,7 +178,8 @@ class OmniRetroApplication :
         val folder = readBiosFolder(this, BIOS_CATALOG)
         val open = biosOpener(folder.tree) { id -> sources.firstOrNull { it.id == id }?.tree }
         val outcome = refreshBios(BIOS_CATALOG, index, folder.outcome.pass, previous, systemDirectory(filesDir), open)
-        return BiosSnapshot(outcome, folder.outcome.state)
+        val ps2 = readPs2BiosFolder(this, ps2BiosScanner).scan ?: Ps2BiosScan.Listed(emptyList())
+        return BiosSnapshot(outcome, folder.outcome.state, ps2)
     }
 
     /** On this device only: neither synced nor in an exported config. */

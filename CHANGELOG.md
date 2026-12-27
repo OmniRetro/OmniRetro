@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- PlayStation 2 games (`.iso`, `.chd`) run on a 64-bit device with Android 8 and Vulkan 1.1, from a ROM folder named like the console ("PS2", "PlayStation 2"…). They have sound, rumble, touch controls with both sticks, save states, their title and cover. Two engines are included: **ARMSX2** by default, or **PCEE2**, chosen under **Emulator** in the PlayStation 2 settings; a save state only works with the engine that made it. A PlayStation 2 BIOS is needed in the BIOS folder: **BIOS files** says whether yours is good, or why not, and OmniRetro takes the one of the region of the game. Each game has its own memory card, a standard `.ps2` file in the save folder, so a game does not see the saves of another one. There is no rewind.
 - GameCube games can be drawn with Vulkan: **Graphics** in the GameCube settings, under **Emulator**, offers **OpenGL ES** (the default) or **Vulkan**, from the next start of a game. It ran at the same speed on the phone we tried; use it if a game is badly drawn. A device that cannot use it runs the game with OpenGL ES and says so.
 
 ### Fixed

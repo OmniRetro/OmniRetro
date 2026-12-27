@@ -703,6 +703,7 @@ class RomResolverTest {
                 "n64",
                 "psp",
                 "gamecube",
+                "ps2",
                 "psx",
                 "segacd",
                 "pcecd",
@@ -971,6 +972,69 @@ class RomResolverTest {
                 discResolution("gamecube", name) { "content://tree/document/G" },
             )
         }
+    }
+
+    @Test
+    fun `an iso or a chd is a PlayStation 2 game in a PlayStation 2 folder and nowhere else`() {
+        for (folder in listOf(
+            "PS2",
+            "ps2",
+            "PlayStation 2",
+            "Sony - PlayStation 2",
+            "Sony_-_PlayStation_2",
+            "sonyplaystation2",
+        )) {
+            assertEquals(folder, "ps2", platformOf("x.iso", listOf("ROMs", folder))?.system)
+            assertEquals(folder, "ps2", platformOf("x.chd", listOf("ROMs", folder))?.system)
+        }
+        assertEquals("psp", platformOf("x.iso", listOf("ROMs", "Games"))?.system)
+        assertEquals("psp", platformOf("x.iso", listOf("ROMs", "PSP"))?.system)
+        assertEquals("psx", platformOf("x.chd", listOf("ROMs", "PlayStation"))?.system)
+        assertNull(platformOf("x.chd", listOf("ROMs", "Games")))
+    }
+
+    @Test
+    fun `a cso, a bin, a cue or a pbp in a PlayStation 2 folder is not a PlayStation 2 game`() {
+        assertEquals("psp", platformOf("x.cso", listOf("ROMs", "PS2"))?.system)
+        assertEquals("psp", platformOf("x.pbp", listOf("ROMs", "PS2"))?.system)
+        assertNull(platformOf("x.bin", listOf("ROMs", "PS2")))
+        assertNull(platformOf("x.cue", listOf("ROMs", "PS2")))
+        assertNull(platformOf("x.m3u", listOf("ROMs", "PS2")))
+    }
+
+    @Test
+    fun `the PlayStation 2 is a television of 640 by 448 played by ARMSX2 with its thumbnails`() {
+        assertEquals(ScreenKind.Television, screenOf("ps2"))
+        assertEquals(GameSize(640, 448), gameSizeOf("ps2"))
+        assertEquals("Sony_-_PlayStation_2", thumbnailsOf("ps2"))
+        assertEquals(Core.ARMSX2, defaultCoreOf("ps2"))
+        assertEquals("libarmsx2_libretro_android.so", Core.ARMSX2.libraryFileName)
+        assertEquals("libpcee2_libretro_android.so", Core.PCEE2.libraryFileName)
+        assertEquals("armsx2", Core.ARMSX2.id)
+        assertEquals("pcee2", Core.PCEE2.id)
+    }
+
+    @Test
+    fun `a PlayStation 2 iso or chd is launched in place and the other files are not`() {
+        for (name in listOf("Game.iso", "Game.chd", "GAME.ISO")) {
+            val files = listOf(DiscFile(name, "content://tree/document/G"))
+            assertEquals(
+                name,
+                RomResolution.Disc(files, Core.ARMSX2, "ps2", listOf(name)),
+                discResolution("ps2", name) { "content://tree/document/G" },
+            )
+        }
+        for (name in listOf("Game.cso", "Game.bin", "Game.cue", "Game.zip")) {
+            assertNull(name, discResolution("ps2", name) { "content://tree/document/G" })
+        }
+    }
+
+    @Test
+    fun `a listed iso resolves for the PlayStation 2 it is listed under`() {
+        val result = resolve("x.iso", romBytes, listedSystem = "ps2") as RomResolution.Prepared
+
+        assertEquals(Core.ARMSX2, result.core)
+        assertEquals("ps2", result.system)
     }
 
     @Test

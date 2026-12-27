@@ -6,6 +6,8 @@ private val PSP_FOLDER_NAMES = setOf("psp", "playstationportable", "sonypsp", "s
 
 private val GAMECUBE_FOLDER_NAMES = setOf("gamecube", "gc", "ngc", "nintendogamecube")
 
+private val PS2_FOLDER_NAMES = setOf("ps2", "playstation2", "sonyplaystation2")
+
 private val DISC_FOLDER_NAMES =
     mapOf(
         "psx" to PSX_FOLDER_NAMES,
@@ -36,7 +38,7 @@ private val FOLDER_NAMES_BY_EXTENSION: Map<String, Map<String, Set<String>>> =
                 "atari2600" to setOf("atari2600", "2600", "vcs", "atarivcs"),
                 "atari7800" to setOf("atari7800", "7800"),
             ),
-        "chd" to DISC_FOLDER_NAMES,
+        "chd" to DISC_FOLDER_NAMES + ("ps2" to PS2_FOLDER_NAMES),
         "cue" to DISC_FOLDER_NAMES,
         "m3u" to DISC_FOLDER_NAMES,
         "pbp" to
@@ -48,6 +50,7 @@ private val FOLDER_NAMES_BY_EXTENSION: Map<String, Map<String, Set<String>>> =
             mapOf(
                 "psp" to PSP_FOLDER_NAMES,
                 "gamecube" to GAMECUBE_FOLDER_NAMES,
+                "ps2" to PS2_FOLDER_NAMES,
             ),
     )
 

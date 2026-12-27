@@ -137,7 +137,7 @@ private fun biosSummary(state: BiosState): String {
     if (state.refreshing) {
         return stringResource(R.string.settings_bios_checking)
     }
-    val counts = biosCounts(state.lines)
+    val counts = biosCounts(state.lines, state.ps2)
     if (counts.requiredMissing > 0) {
         return stringResource(R.string.settings_bios_summary_required_missing, counts.found, counts.requiredMissing)
     }

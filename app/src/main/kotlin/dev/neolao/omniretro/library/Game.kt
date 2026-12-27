@@ -11,6 +11,7 @@ import dev.neolao.omniretro.save.gameName
  * A game to show and launch: [path] is relative to the ROM folder [folderId]. A disc set (ADR 036) is one game
  * keyed by its first disc, which [path], [fileName] and [crc] describe. [setName] is the name of the set, null for a game
  * that is one file. [coverTitle] is the title its box art is named after: libretro names the one of a game on several discs after its first disc.
+ * [serial] is the serial read in its disc, empty when none was read.
  */
 data class Game(
     val title: String,
@@ -21,6 +22,7 @@ data class Game(
     val crc: Long,
     val setName: String? = null,
     val coverTitle: String = title,
+    val serial: String = "",
 ) {
     /** The base name of its save and save states: the set's name for a disc set, the file's base name otherwise. */
     fun saveBaseName(): String = setName ?: gameName(fileName)
@@ -99,7 +101,17 @@ fun visibleGames(
         val title = titleOf(listed, serialTitle, system, databases)
         val coverTitle = coverTitleOf(title, serialTitle, listed.set)
         val game =
-            Game(title, listed.folderId, listed.path, entry.fileName, system, entry.crc, listed.set?.name, coverTitle)
+            Game(
+                title,
+                listed.folderId,
+                listed.path,
+                entry.fileName,
+                system,
+                entry.crc,
+                listed.set?.name,
+                coverTitle,
+                entry.serial.orEmpty(),
+            )
         keyed += title.lowercase() to game
     }
     return keyed.sortedWith(compareBy({ it.first }, { it.second.folderId }, { it.second.path })).map { it.second }

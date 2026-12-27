@@ -32,8 +32,17 @@ class CoreSessionTest {
     }
 
     @Test
+    fun `the PlayStation 2 states are large too`() {
+        assertTrue(hasLargeStates(Core.ARMSX2))
+        assertTrue(hasLargeStates(Core.PCEE2))
+    }
+
+    @Test
     fun `the states of every other core are not large`() {
-        assertEquals(emptyList<Core>(), Core.entries.filter { it != Core.DOLPHIN && hasLargeStates(it) })
+        assertEquals(
+            emptyList<Core>(),
+            Core.entries.filter { it !in setOf(Core.DOLPHIN, Core.ARMSX2, Core.PCEE2) && hasLargeStates(it) },
+        )
     }
 
     @Test

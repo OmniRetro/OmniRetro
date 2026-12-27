@@ -32,10 +32,13 @@ import dev.neolao.omniretro.bios.BiosGate
 import dev.neolao.omniretro.bios.BiosStatus
 import dev.neolao.omniretro.bios.CoreGate
 import dev.neolao.omniretro.bios.NEOGEO_BIOS_FILE
+import dev.neolao.omniretro.bios.Ps2BiosPreparation
 import dev.neolao.omniretro.bios.checkCore
 import dev.neolao.omniretro.bios.checkDiscBios
 import dev.neolao.omniretro.bios.discBiosFor
 import dev.neolao.omniretro.bios.prepareAssets
+import dev.neolao.omniretro.bios.preparePs2Bios
+import dev.neolao.omniretro.bios.ps2RegionOf
 import dev.neolao.omniretro.bios.systemDirectory
 import dev.neolao.omniretro.bios.usableBios
 import dev.neolao.omniretro.cover.keptCoverOf
@@ -54,6 +57,7 @@ import dev.neolao.omniretro.game.clearCrashMarker
 import dev.neolao.omniretro.game.readCrashMarker
 import dev.neolao.omniretro.game.showCrashScreen
 import dev.neolao.omniretro.game.supportsGles3
+import dev.neolao.omniretro.game.supportsVulkan
 import dev.neolao.omniretro.home.ACTION_PLAY_GAME
 import dev.neolao.omniretro.home.CrashDialog
 import dev.neolao.omniretro.home.LibraryScreen
@@ -79,6 +83,8 @@ import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.AssetsFailure
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.DiscFile
+import dev.neolao.omniretro.rom.PS2_SYSTEM
+import dev.neolao.omniretro.rom.Ps2BiosProblem
 import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.discLaunch
 import dev.neolao.omniretro.rom.prepareRom
@@ -89,11 +95,13 @@ import dev.neolao.omniretro.save.FolderChoice
 import dev.neolao.omniretro.save.gameName
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.settings.FolderRole
+import dev.neolao.omniretro.settings.PS2_REFUSAL_TEXTS
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.SetupActivity
 import dev.neolao.omniretro.settings.ThemeChoice
 import dev.neolao.omniretro.settings.chooseSaveFolder
 import dev.neolao.omniretro.settings.isDarkTheme
+import dev.neolao.omniretro.settings.readPs2BiosFolder
 import dev.neolao.omniretro.settings.rememberFolderPicker
 import dev.neolao.omniretro.settings.romFolderId
 import dev.neolao.omniretro.settings.shouldShowSetup
@@ -119,7 +127,7 @@ import android.provider.Settings as AndroidSettings
 
 private const val LOG_TAG = "OmniRetro"
 
-private class Opened(
+private data class Opened(
     val displayName: String,
     /** The name shown to the player: the library title, or the file-derived name outside the library. */
     val title: String,
@@ -128,6 +136,8 @@ private class Opened(
     val resolution: RomResolution,
     /** The library key text of the game, null for a ROM opened from outside the library. */
     val gameKey: String? = null,
+    /** The serial read in the game's disc, empty when none was read or the ROM is opened from outside the library. */
+    val serial: String = "",
 )
 
 /** A launch waiting for the player's answer to the slow-console warning of [system]. */
@@ -582,14 +592,32 @@ class MainActivity : ComponentActivity() {
             return opened
         }
         val gate =
-            checkCore(core, Process.is64Bit(), supportsGles3(this)) { bundled ->
-                prepareAssets(bundled, systemDirectory(filesDir), { assets.open(bundled.archive) })
+            checkCore(core, Process.is64Bit(), supportsGles3(this), supportsVulkan(this)) { bundled ->
+                prepareAssets(bundled, systemDirectory(filesDir, core), { assets.open(bundled.archive) })
             }
-        val failure = coreFailure(gate, opened.displayName, system)
+        val failure = coreFailure(gate, opened.displayName, system) ?: preparePs2BiosOrFail(opened, core, system)
         if (failure == null) {
-            return Opened(opened.displayName, opened.title, opened.saveBaseName, resolution, opened.gameKey)
+            return opened.copy(resolution = resolution)
         }
-        return Opened(opened.displayName, opened.title, opened.saveBaseName, failure, opened.gameKey)
+        return opened.copy(resolution = failure)
+    }
+
+    /** What stops a PlayStation 2 game for want of a BIOS, after putting the one its region needs where its core reads it. */
+    private fun preparePs2BiosOrFail(
+        opened: Opened,
+        core: Core,
+        system: String,
+    ): RomResolution.Failure? {
+        if (system != PS2_SYSTEM) {
+            return null
+        }
+        val folder = readPs2BiosFolder(this, app.ps2BiosScanner)
+        val prepared =
+            preparePs2Bios(folder.scan, ps2RegionOf(opened.serial), systemDirectory(filesDir, core), folder::open)
+        if (prepared is Ps2BiosPreparation.Failed) {
+            return RomResolution.Failure.Ps2Bios(opened.displayName, prepared.problem)
+        }
+        return null
     }
 
     /** [resolution] for the core the player chose for its console, which the game and the gate then use. */
@@ -614,6 +642,7 @@ class MainActivity : ComponentActivity() {
             CoreGate.Go -> null
             CoreGate.Needs64Bit -> RomResolution.Failure.Needs64Bit(fileName, system)
             CoreGate.NeedsGles3 -> RomResolution.Failure.NeedsGles3(fileName, system)
+            CoreGate.NeedsVulkan -> RomResolution.Failure.NeedsVulkan(fileName, system)
             is CoreGate.AssetsFailed -> RomResolution.Failure.CoreFilesFailed(fileName, system, gate.reason)
         }
 
@@ -641,7 +670,7 @@ class MainActivity : ComponentActivity() {
                     game.crc,
                 ) { Log.w(LOG_TAG, "Cannot read ROM ${game.fileName}", it) }
             }
-        return Opened(game.fileName, game.title, game.saveBaseName(), resolution, game.key.text)
+        return Opened(game.fileName, game.title, game.saveBaseName(), resolution, game.key.text, game.serial)
     }
 
     // A disc is too big to copy at each launch: the game process reads its files from their documents (null for a cartridge or a zipped disc).
@@ -811,6 +840,21 @@ class MainActivity : ComponentActivity() {
         return getString(R.string.error_missing_one_bios, failure.fileName, names)
     }
 
+    private fun ps2BiosMessage(failure: RomResolution.Failure.Ps2Bios): String =
+        when (val problem = failure.problem) {
+            Ps2BiosProblem.NoFolder -> getString(R.string.error_ps2_bios_no_folder, failure.fileName)
+            Ps2BiosProblem.FolderUnreadable -> getString(R.string.error_ps2_bios_unreadable, failure.fileName)
+            Ps2BiosProblem.NoneFound -> getString(R.string.error_ps2_bios_none, failure.fileName)
+            Ps2BiosProblem.CopyFailed -> getString(R.string.error_ps2_bios_copy, failure.fileName)
+            is Ps2BiosProblem.OnlyRefused ->
+                getString(
+                    R.string.error_ps2_bios_refused,
+                    failure.fileName,
+                    problem.fileName,
+                    getString(PS2_REFUSAL_TEXTS.getValue(problem.reason)),
+                )
+        }
+
     private fun namesText(names: List<String>): String {
         if (names.size == 1) {
             return names.single()
@@ -836,6 +880,9 @@ class MainActivity : ComponentActivity() {
                 getString(R.string.error_needs_64_bit, systemNameOf(failure.system))
             is RomResolution.Failure.NeedsGles3 ->
                 getString(R.string.error_needs_gles3, systemNameOf(failure.system))
+            is RomResolution.Failure.NeedsVulkan ->
+                getString(R.string.error_needs_vulkan, systemNameOf(failure.system))
+            is RomResolution.Failure.Ps2Bios -> ps2BiosMessage(failure)
             is RomResolution.Failure.CoreFilesFailed -> coreFilesMessage(failure)
         }
 

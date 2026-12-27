@@ -173,7 +173,7 @@ fun padOf(padId: String): List<TouchControl.Default>? =
         "gba" -> GBA_PAD
         "nes", "gb", "gbc", "pce", "pcecd" -> TWO_BUTTON_PAD
         "md", "segacd" -> MEGA_DRIVE_PAD
-        "psx" -> PSX_PAD
+        "psx", "ps2" -> PSX_PAD
         "psp" -> PSP_PAD
         "n64" -> N64_PAD
         "gamecube" -> GAMECUBE_PAD

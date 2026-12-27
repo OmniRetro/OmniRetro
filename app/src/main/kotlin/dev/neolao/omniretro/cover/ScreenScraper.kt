@@ -108,6 +108,7 @@ private val SYSTEM_IDS =
         "psx" to 57,
         "psp" to 61,
         "gamecube" to 13,
+        "ps2" to 58,
         "segacd" to 20,
     )
 

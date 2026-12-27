@@ -108,6 +108,14 @@ class ControllerTypesTest {
     }
 
     @Test
+    fun `the PlayStation 2 plays with two pads and keeps the controller of its core`() {
+        assertEquals(2, playersOf("ps2", Multitap.NONE))
+        for (port in 0..1) {
+            assertEquals(null, controllerIdOf("ps2", port, Multitap.NONE, listOf(0 to "None", 1 to "DualShock 2")))
+        }
+    }
+
+    @Test
     fun `the gamecube plugs its controller in the four ports`() {
         val offered = listOf(0 to "None", 1 to "GameCube Controller")
 

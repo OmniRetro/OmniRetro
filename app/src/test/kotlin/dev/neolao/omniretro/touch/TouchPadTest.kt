@@ -287,7 +287,7 @@ class TouchPadTest {
         for (system in KNOWN_SYSTEMS) {
             assertEquals(
                 system,
-                system in setOf("atari2600", "psx", "n64", "gamecube"),
+                system in setOf("atari2600", "psx", "ps2", "n64", "gamecube"),
                 TouchControl.L2 in pad(system),
             )
         }
@@ -738,10 +738,10 @@ class TouchPadTest {
         for (system in KNOWN_SYSTEMS) {
             assertEquals(
                 system,
-                system in setOf("n64", "psp", "psx", "gamecube"),
+                system in setOf("n64", "psp", "psx", "ps2", "gamecube"),
                 TouchControl.LeftStick in pad(system),
             )
-            assertEquals(system, system in setOf("psx", "gamecube"), TouchControl.RightStick in pad(system))
+            assertEquals(system, system in setOf("psx", "ps2", "gamecube"), TouchControl.RightStick in pad(system))
         }
     }
 

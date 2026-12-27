@@ -6,6 +6,7 @@ import sys
 GAME_NAME = re.compile(r'^\s*name "(.*)"\s*$')
 GAME_SERIAL = re.compile(r'^\s*serial "(.*)"\s*$')
 DISC_SERIAL = re.compile(r"^([A-Z]{4}-[0-9]{5})(.*)$")
+DASHES = re.compile(r"-+")
 GAME_CODE = re.compile(r"^DL-DOL-([0-9A-Z]{4})-")
 DISC_MARK = re.compile(r" \(Disc [0-9]+\)")
 
@@ -48,7 +49,14 @@ def region_known(names, without):
 
 
 def disc_serials(names):
-    """Only the serials a disc carries (AAAA-ddddd): AAAA-ddddd<anything> counts as its base when the base is not listed itself."""
+    """
+    Only the serials a disc carries (AAAA-ddddd): AAAA-ddddd<anything> counts as its base when the base is not listed itself.
+    The PlayStation 2 dat writes some with several dashes (SLES---54355).
+    """
+    single = {}
+    for serial, games in names.items():
+        single.setdefault(DASHES.sub("-", serial), []).extend(games)
+    names = single
     kept = {}
     for serial, games in names.items():
         match = DISC_SERIAL.match(serial)

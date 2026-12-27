@@ -57,6 +57,7 @@ internal val BUTTON_LABELS_BY_SYSTEM: Map<String, Map<PadButton, String>> =
         "md" to MEGA_DRIVE_LABELS,
         "segacd" to MEGA_DRIVE_LABELS,
         "psx" to PLAYSTATION_LABELS,
+        "ps2" to PLAYSTATION_LABELS,
         "psp" to PSP_LABELS,
         "n64" to NINTENDO_64_LABELS,
         "gamecube" to GAMECUBE_LABELS,

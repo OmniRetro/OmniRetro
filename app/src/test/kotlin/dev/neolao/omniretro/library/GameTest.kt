@@ -255,6 +255,24 @@ class GameTest {
     }
 
     @Test
+    fun `a game carries the serial read in its disc, empty when none was read`() {
+        val index =
+            serialIndex(
+                "a.iso" to LibraryEntry(1, 1, 5, "ps2", "a.iso", serial = "SLES-54355"),
+                "b.iso" to LibraryEntry(1, 1, 6, "ps2", "b.iso", serial = null),
+                "c.iso" to LibraryEntry(1, 1, 7, "ps2", "c.iso", serial = ""),
+            )
+
+        val serials =
+            visibleGames(index, emptyMap(), emptyMap(), listOf("ps2")) { _, _, _ -> false }.associate {
+                it.fileName to
+                    it.serial
+            }
+
+        assertEquals(mapOf("a.iso" to "SLES-54355", "b.iso" to "", "c.iso" to ""), serials)
+    }
+
+    @Test
     fun `keeps the file name of a disc game whose serial is unknown or missing`() {
         val index =
             serialIndex(

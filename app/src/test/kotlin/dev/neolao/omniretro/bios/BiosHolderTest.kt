@@ -22,6 +22,7 @@ class BiosHolderTest {
     private var statuses: BiosStatus = BiosStatus.Missing
     private var failed = emptySet<BiosEntry>()
     private var folder: BiosFolderState = BiosFolderState.None
+    private var ps2: Ps2BiosScan = Ps2BiosScan.Listed(emptyList())
     private var failure: RuntimeException? = null
     private var started = CountDownLatch(1)
     private var gate: CountDownLatch? = null
@@ -37,7 +38,7 @@ class BiosHolderTest {
                 started.countDown()
                 gate?.await(5, TimeUnit.SECONDS)
                 failure?.let { throw it }
-                BiosSnapshot(BiosOutcome(mapOf(entry to statuses), failed), folder)
+                BiosSnapshot(BiosOutcome(mapOf(entry to statuses), failed), folder, ps2)
             },
             onError = { errors += it },
         )
@@ -57,6 +58,19 @@ class BiosHolderTest {
 
         assertEquals(listOf(BiosLine(entry, BiosStatus.Found(BiosSource.BiosFolder("n")), true)), state.lines)
         assertEquals(BiosFolderState.Chosen("bios"), state.folder)
+        assertEquals(Ps2BiosScan.Listed(emptyList()), state.ps2)
+    }
+
+    @Test
+    fun `publishes what the BIOS folder holds for the PlayStation 2`() {
+        val file =
+            Ps2BiosFile("a.bin", "a.bin", 4_194_304L, 1L, Ps2BiosCheck.Good("02.00", Ps2Zone.Europe, "2004-06-14"))
+        ps2 = Ps2BiosScan.Listed(listOf(file))
+        val bios = bios()
+
+        bios.requestRefresh()
+
+        assertEquals(Ps2BiosScan.Listed(listOf(file)), bios.awaitIdle().ps2)
     }
 
     @Test

@@ -147,7 +147,15 @@ class RumbleTest {
 
     @Test
     fun `the cores that rumble collect when enabled`() {
-        for (core in listOf(Core.GAMBATTE, Core.MGBA, Core.MUPEN64PLUS_NEXT, Core.PCSX_REARMED, Core.DOLPHIN)) {
+        for (core in listOf(
+            Core.GAMBATTE,
+            Core.MGBA,
+            Core.MUPEN64PLUS_NEXT,
+            Core.PCSX_REARMED,
+            Core.DOLPHIN,
+            Core.ARMSX2,
+            Core.PCEE2,
+        )) {
             assertTrue(core.id, collectsRumble(core, enabled = true))
         }
     }

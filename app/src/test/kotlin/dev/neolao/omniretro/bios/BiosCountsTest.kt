@@ -10,7 +10,7 @@ class BiosCountsTest {
 
     @Test
     fun `counts nothing for no line`() {
-        assertEquals(BiosCounts(0, 0), biosCounts(emptyList()))
+        assertEquals(BiosCounts(0, 0), biosCounts(emptyList(), null))
     }
 
     @Test
@@ -20,7 +20,7 @@ class BiosCountsTest {
                 BiosLine(entry(required = true), found, copyFailed = false),
                 BiosLine(entry(required = false), found, copyFailed = false),
             )
-        assertEquals(BiosCounts(2, 0), biosCounts(lines))
+        assertEquals(BiosCounts(2, 0), biosCounts(lines, null))
     }
 
     @Test
@@ -30,14 +30,14 @@ class BiosCountsTest {
                 BiosLine(entry(required = true), BiosStatus.Missing, copyFailed = false),
                 BiosLine(entry(required = false), BiosStatus.Missing, copyFailed = false),
             )
-        assertEquals(BiosCounts(0, 1), biosCounts(lines))
+        assertEquals(BiosCounts(0, 1), biosCounts(lines, null))
     }
 
     @Test
     fun `counts a required file of the wrong version as missing`() {
         assertEquals(
             BiosCounts(0, 1),
-            biosCounts(listOf(BiosLine(entry(required = true), BiosStatus.WrongVersion, copyFailed = false))),
+            biosCounts(listOf(BiosLine(entry(required = true), BiosStatus.WrongVersion, copyFailed = false)), null),
         )
     }
 
@@ -48,6 +48,6 @@ class BiosCountsTest {
                 BiosLine(entry(required = true), found, copyFailed = true),
                 BiosLine(entry(required = false), found, copyFailed = true),
             )
-        assertEquals(BiosCounts(0, 1), biosCounts(lines))
+        assertEquals(BiosCounts(0, 1), biosCounts(lines, null))
     }
 }

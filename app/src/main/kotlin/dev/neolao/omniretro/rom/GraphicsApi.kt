@@ -9,11 +9,14 @@ enum class GraphicsApi(
     VULKAN("vulkan", "Vulkan"),
 }
 
-private val VULKAN_CORES = setOf(Core.DOLPHIN)
+private val VULKAN_CHOICE_CORES = setOf(Core.DOLPHIN)
 
 /** The choices of [core], the default first. */
 fun graphicsApisOf(core: Core): List<GraphicsApi> {
-    if (core in VULKAN_CORES) {
+    if (core in PCSX2_CORES) {
+        return listOf(GraphicsApi.VULKAN)
+    }
+    if (core in VULKAN_CHOICE_CORES) {
         return listOf(GraphicsApi.OPENGL_ES, GraphicsApi.VULKAN)
     }
     return listOf(GraphicsApi.OPENGL_ES)
@@ -28,10 +31,16 @@ fun chosenGraphicsApiOf(
     return offered.firstOrNull { it.id == storedId } ?: offered.first()
 }
 
-/** What to store for [api]: nothing for the default, so that it is the default again. */
-fun storedGraphicsApiOf(api: GraphicsApi): String? {
-    if (api == GraphicsApi.OPENGL_ES) {
+/** What to store for [api] of [core]: nothing for the default, so that it is the default again. */
+fun storedGraphicsApiOf(
+    core: Core,
+    api: GraphicsApi,
+): String? {
+    if (api == graphicsApisOf(core).first()) {
         return null
     }
     return api.id
 }
+
+/** Whether a game of [core] still starts, with OpenGL ES, after Vulkan did not work. */
+fun fallsBackToOpenGlEs(core: Core): Boolean = GraphicsApi.OPENGL_ES in graphicsApisOf(core)
