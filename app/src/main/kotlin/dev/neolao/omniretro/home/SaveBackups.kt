@@ -9,8 +9,10 @@ data class BackupRow(
 )
 
 sealed interface BackupsLoad {
+    /** [isSharedCard]: each backup is a memory card with the saves of all the games, which go back together. */
     class Rows(
         val rows: List<BackupRow>,
+        val isSharedCard: Boolean,
     ) : BackupsLoad
 
     /** The backups cannot be listed. */

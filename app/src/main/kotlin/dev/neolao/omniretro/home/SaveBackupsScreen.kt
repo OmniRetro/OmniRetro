@@ -114,8 +114,14 @@ fun SaveBackupsScreen(
             }
         }
     }
+    val rows = load as? BackupsLoad.Rows
     asking?.let { row ->
-        RestoreDialog(row, onDismiss = { asking = null }, onConfirm = { restore(row) })
+        RestoreDialog(
+            row,
+            isSharedCard = rows?.isSharedCard == true,
+            onDismiss = { asking = null },
+            onConfirm = { restore(row) },
+        )
     }
 }
 
@@ -145,15 +151,20 @@ private fun Rows(
 @Composable
 private fun RestoreDialog(
     row: BackupRow,
+    isSharedCard: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     val cancelFocus = remember { FocusRequester() }
+    var message = stringResource(R.string.backups_restore_message)
+    if (isSharedCard) {
+        message = stringResource(R.string.backups_restore_message_shared)
+    }
     // Cancel is the dismiss button and Restore the confirm one: focus starts on Cancel.
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backups_restore_title, row.date)) },
-        text = { Text(stringResource(R.string.backups_restore_message)) },
+        text = { Text(message) },
         dismissButton = {
             AppButton(ButtonKind.Text, onClick = onDismiss, modifier = Modifier.focusRequester(cancelFocus)) {
                 Text(stringResource(R.string.settings_cancel))

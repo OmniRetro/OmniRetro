@@ -230,6 +230,11 @@
     <string name="settings_emulator_core">OmniRetro (%1$s)</string>
     <string name="settings_emulator_missing">%1$s (non installé)</string>
     <string name="settings_graphics_api">Rendu graphique</string>
+    <string name="settings_ps2_card">Carte mémoire</string>
+    <string name="settings_ps2_card_per_game">Une par jeu</string>
+    <string name="settings_ps2_card_shared">Partagée par tous les jeux</string>
+    <string name="settings_ps2_card_shared_note">Fichier : %1$s. Tous les jeux se partagent sa place, et un conflit les concerne tous. Utilisée au prochain lancement d’un jeu.</string>
+    <string name="settings_ps2_card_unusable">La carte partagée est inutilisable : le dossier de sauvegardes est inaccessible, ou %1$s y est un dossier et non un fichier.</string>
     <string name="vulkan_unavailable">Cet appareil ne peut pas utiliser Vulkan ici. Le jeu tourne avec OpenGL ES.</string>
     <string name="vulkan_failed">Vulkan a cessé de fonctionner. Relancez le jeu : il utilisera OpenGL ES.</string>
     <string name="vulkan_unavailable_only">Cet appareil ne peut pas utiliser Vulkan ici. Le jeu risque de ne pas fonctionner.</string>
@@ -564,6 +569,7 @@
     <string name="backups_restore">Restaurer</string>
     <string name="backups_restore_title">Restaurer la sauvegarde de %1$s ?</string>
     <string name="backups_restore_message">La sauvegarde actuelle est d\'abord gardée comme sauvegarde précédente.</string>
+    <string name="backups_restore_message_shared">Cette carte contient les sauvegardes de tous vos jeux PlayStation 2 : elles reviennent toutes en arrière. La carte actuelle est d’abord gardée comme sauvegarde précédente.</string>
     <string name="backups_restored">Sauvegarde restaurée</string>
     <string name="backups_restore_failed">La sauvegarde n\'a pas pu être restaurée. Réessayez ou choisissez une autre sauvegarde précédente.</string>
     <string name="busy">En cours</string>

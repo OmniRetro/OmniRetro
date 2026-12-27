@@ -7,6 +7,8 @@ import dev.neolao.omniretro.home.BackupsLoad
 import dev.neolao.omniretro.home.GameBackupsSource
 import dev.neolao.omniretro.home.RestoreOutcome
 import dev.neolao.omniretro.library.Game
+import dev.neolao.omniretro.save.Ps2SharedCard
+import dev.neolao.omniretro.save.SaveDataLayout
 import dev.neolao.omniretro.save.SaveOpening
 import dev.neolao.omniretro.save.SaveRestore
 import dev.neolao.omniretro.save.backupsFolder
@@ -17,6 +19,7 @@ import dev.neolao.omniretro.save.restoreSaveData
 import dev.neolao.omniretro.save.saveDataLayoutOf
 import dev.neolao.omniretro.save.saveFileName
 import dev.neolao.omniretro.save.saveLock
+import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.saveRoot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
@@ -33,18 +36,36 @@ class LibraryBackups(
         withContext(Dispatchers.IO) {
             saveLock.withLock {
                 try {
+                    val layout = layoutOf(game)
+                    val isSharedCard = layout is Ps2SharedCard
                     val folder = backupsFolder(context.filesDir, game.system, create = false)
                     if (folder == null) {
-                        BackupsLoad.Rows(emptyList())
+                        BackupsLoad.Rows(emptyList(), isSharedCard)
                     } else {
-                        val listed = listBackups(folder, saveFileName(game.saveBaseName(), game.system))
-                        BackupsLoad.Rows(listed.map { BackupRow(it.name, formatTakenAt(it.takenAt), it.size) })
+                        val listed = listBackups(folder, saveFileName(ownerOf(game, layout), game.system))
+                        val rows = listed.map { BackupRow(it.name, formatTakenAt(it.takenAt), it.size) }
+                        BackupsLoad.Rows(rows, isSharedCard)
                     }
                 } catch (e: IOException) {
                     BackupsLoad.Unreachable
                 }
             }
         }
+
+    private fun layoutOf(game: Game): SaveDataLayout? =
+        saveDataLayoutOf(game.system, game.saveBaseName(), Settings(context).ps2CardChoice)
+
+    /** The name the backups of [game] are made under, its saves being laid out as [layout]. */
+    private fun ownerOf(
+        game: Game,
+        layout: SaveDataLayout?,
+    ): String {
+        val name = game.saveBaseName()
+        if (layout == null) {
+            return name
+        }
+        return layout.ownerOf(name)
+    }
 
     override suspend fun restore(
         game: Game,
@@ -58,7 +79,8 @@ class LibraryBackups(
         game: Game,
         backupName: String,
     ): RestoreOutcome {
-        val saveName = saveFileName(game.saveBaseName(), game.system)
+        val layout = layoutOf(game)
+        val saveName = saveFileName(ownerOf(game, layout), game.system)
         val opening = openSaveFolder(saveRoot(context), game.system, saveName)
         if (opening !is SaveOpening.Ready) {
             return RestoreOutcome.Unreachable
@@ -68,7 +90,6 @@ class LibraryBackups(
             if (backups == null) {
                 return RestoreOutcome.Failed
             }
-            val layout = saveDataLayoutOf(game.system, game.saveBaseName())
             val result =
                 if (layout != null) {
                     restoreSaveData(opening.saves, backups, saveName, backupName, layout)

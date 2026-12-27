@@ -6,7 +6,6 @@ import dev.neolao.omniretro.folder.SCRATCH_PREFIX
 import dev.neolao.omniretro.rom.GAMECUBE_SYSTEM
 import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.rom.PSP_SYSTEM
-import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 
@@ -46,19 +45,29 @@ internal sealed interface SaveDataLayout {
         save: SaveFiles?,
     )
 
+    /** The name [game] is recorded, backed up and set aside under: its own, unless its save is the one of every game. */
+    fun ownerOf(game: String): String = game
+
+    /** The saves known to be those of the game without a record of it having written them. */
+    val ownSaves: Set<String> get() = emptySet()
+
     /** False for a save the emulator may be writing, or was killed writing: it is neither copied nor taken for a change. */
     fun isWhole(save: SaveFiles): Boolean
 }
 
-/** The layout of [system] for the game whose saves are named [saveBaseName]; null when its emulator keeps its saves in the save RAM (ADR 046). */
+/**
+ * The layout of [system] for the game whose saves are named [saveBaseName]; null when its emulator keeps its saves in the save RAM
+ * (ADR 046). [ps2CardChoice]: PlayStation 2 only.
+ */
 internal fun saveDataLayoutOf(
     system: String,
     saveBaseName: String,
+    ps2CardChoice: Ps2CardChoice,
 ): SaveDataLayout? =
     when (system) {
         PSP_SYSTEM -> PspSaveData
         GAMECUBE_SYSTEM -> GameCubeSaveData
-        PS2_SYSTEM -> Ps2SaveData(saveBaseName)
+        PS2_SYSTEM -> ps2SaveDataOf(saveBaseName, ps2CardChoice)
         else -> null
     }
 
@@ -235,91 +244,5 @@ internal object GameCubeSaveData : SaveDataLayout {
         }
         val blocks = ByteBuffer.wrap(bytes, GCI_BLOCK_COUNT_OFFSET, Short.SIZE_BYTES).short.toInt() and 0xFFFF
         return bytes.size == GCI_HEADER_SIZE + blocks * GCI_BLOCK_SIZE
-    }
-}
-
-private const val PS2_CARD_EXTENSION = ".ps2"
-private const val PS2_CARD_MARK = "Sony PS2 Memory Card Format "
-private const val PS2_CARD_SECTOR_BYTES = 528
-
-/** A formatted card of 8 MB: 16384 pages of 528 bytes. */
-private const val PS2_CARD_MIN_BYTES = 8_650_752
-
-/**
- * The memory card of the PlayStation 2 game whose saves are named [saveBaseName]: one standard `.ps2` file of 8 MB, named after the game, in the save
- * folder of the system and in the `ps2` folder of the core saves. Only that card is ever read, written or recorded: the
- * cards weigh 8 MB each. Its name is the save name and the one file of the save.
- */
-internal data class Ps2SaveData(
-    val saveBaseName: String,
-) : SaveDataLayout {
-    val cardName: String = saveBaseName + PS2_CARD_EXTENSION
-
-    /** The card of the game in the folder the app gives the cores for their saves. */
-    fun cardIn(coreSaves: File): File = File(File(coreSaves, PS2_SYSTEM), cardName)
-
-    override val system = PS2_SYSTEM
-    override val recordName = "ps2-$saveBaseName.txt"
-
-    // As for the GameCube: a game writes a save in many small steps, and the player can leave between two of them.
-    override val settleMillis = 1_500L
-
-    override fun inSaveFolder(systemFolder: Folder): Folder = systemFolder
-
-    override fun inCoreSaves(coreSaves: Folder): Folder {
-        val cards = coreSaves.subfolder(PS2_SYSTEM, create = true)
-        if (cards == null) {
-            throw IOException("Cannot create the PlayStation 2 card folder")
-        }
-        return cards
-    }
-
-    override fun stored(root: Folder): Map<String, StoredSave> {
-        val entry = root.find(cardName)
-        if (entry == null) {
-            return emptyMap()
-        }
-        return mapOf(cardName to StoredSave(root, listOf(entry)))
-    }
-
-    override fun read(
-        root: Folder,
-        name: String,
-    ): SaveFiles? {
-        val entry = root.find(cardName)
-        if (name != cardName || entry == null) {
-            return null
-        }
-        return mapOf(cardName to root.read(entry))
-    }
-
-    override fun write(
-        root: Folder,
-        name: String,
-        save: SaveFiles?,
-    ) {
-        if (name != cardName) {
-            throw IOException("Not the memory card of $saveBaseName: $name")
-        }
-        if (save == null) {
-            root.find(cardName)?.let { root.delete(it) }
-            return
-        }
-        val bytes = save[cardName]
-        if (save.size != 1 || bytes == null) {
-            throw IOException("The memory card of $saveBaseName must be the one file $cardName")
-        }
-        val written = writeSave(root, cardName, bytes)
-        if (written is SaveWrite.Failed) {
-            throw IOException("Cannot write the memory card of $saveBaseName", written.cause)
-        }
-    }
-
-    override fun isWhole(save: SaveFiles): Boolean {
-        val bytes = save.values.singleOrNull()
-        if (bytes == null || bytes.size < PS2_CARD_MIN_BYTES || bytes.size % PS2_CARD_SECTOR_BYTES != 0) {
-            return false
-        }
-        return String(bytes, 0, PS2_CARD_MARK.length, Charsets.ISO_8859_1) == PS2_CARD_MARK
     }
 }

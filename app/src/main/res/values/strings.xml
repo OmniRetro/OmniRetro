@@ -231,6 +231,11 @@
     <string name="settings_emulator_core">OmniRetro (%1$s)</string>
     <string name="settings_emulator_missing">%1$s (not installed)</string>
     <string name="settings_graphics_api">Graphics</string>
+    <string name="settings_ps2_card">Memory card</string>
+    <string name="settings_ps2_card_per_game">One per game</string>
+    <string name="settings_ps2_card_shared">Shared by all games</string>
+    <string name="settings_ps2_card_shared_note">File: %1$s. All games share its space, and a conflict concerns all of them. Used from the next start of a game.</string>
+    <string name="settings_ps2_card_unusable">The shared card cannot be used: the save folder cannot be reached, or %1$s is a folder there, not a file.</string>
     <string name="vulkan_unavailable">This device cannot use Vulkan here. The game runs with OpenGL ES.</string>
     <string name="vulkan_failed">Vulkan stopped working. Start the game again: it will use OpenGL ES.</string>
     <string name="vulkan_unavailable_only">This device cannot use Vulkan here. The game may not run.</string>
@@ -565,6 +570,7 @@
     <string name="backups_restore">Restore</string>
     <string name="backups_restore_title">Restore the save of %1$s?</string>
     <string name="backups_restore_message">The current save is kept as a previous save first.</string>
+    <string name="backups_restore_message_shared">This card holds the saves of all your PlayStation 2 games: they all go back. The current one is kept as a previous save first.</string>
     <string name="backups_restored">Save restored</string>
     <string name="backups_restore_failed">The save could not be restored. Try again, or pick another previous save.</string>
     <string name="busy">In progress</string>

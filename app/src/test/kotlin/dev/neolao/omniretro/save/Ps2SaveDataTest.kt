@@ -31,7 +31,7 @@ class Ps2SaveDataTest {
     private lateinit var asideDir: File
     private lateinit var backupsDir: File
     private lateinit var app: AppSaveData
-    private val layout = Ps2SaveData(GAME)
+    private val layout = Ps2GameCard(GAME)
 
     @Before
     fun setUp() {
@@ -171,12 +171,12 @@ class Ps2SaveDataTest {
 
     @Test
     fun `each game has a record of its own`() {
-        val other = Ps2SaveData("Other Game")
+        val other = Ps2GameCard("Other Game")
 
         assertEquals("ps2-$GAME.txt", layout.recordName)
         assertEquals("ps2-Other Game.txt", other.recordName)
-        assertEquals("$GAME.ps2", Ps2SaveData(GAME).cardName)
-        assertEquals("Game v1.2.ps2", Ps2SaveData("Game v1.2").cardName)
+        assertEquals("$GAME.ps2", Ps2GameCard(GAME).cardName)
+        assertEquals("Game v1.2.ps2", Ps2GameCard("Game v1.2").cardName)
     }
 
     @Test
@@ -259,9 +259,20 @@ class Ps2SaveDataTest {
 
     @Test
     fun `the layout of a system is found by its name and the game, and a save RAM system has none`() {
-        assertEquals(Ps2SaveData(GAME), saveDataLayoutOf("ps2", GAME))
-        assertSame(GameCubeSaveData, saveDataLayoutOf("gamecube", GAME))
-        assertSame(PspSaveData, saveDataLayoutOf("psp", GAME))
-        assertNull(saveDataLayoutOf("gba", GAME))
+        assertEquals(Ps2GameCard(GAME), saveDataLayoutOf("ps2", GAME, Ps2CardChoice.PER_GAME))
+        assertSame(GameCubeSaveData, saveDataLayoutOf("gamecube", GAME, Ps2CardChoice.SHARED))
+        assertSame(PspSaveData, saveDataLayoutOf("psp", GAME, Ps2CardChoice.SHARED))
+        assertNull(saveDataLayoutOf("gba", GAME, Ps2CardChoice.SHARED))
+    }
+
+    @Test
+    fun `a card found in the folder is the save of the game before the game writes to it`() {
+        File(system, "$GAME.ps2").writeBytes(card(7))
+
+        val synced = sync()
+
+        val expected = packSaveData(mapOf("$GAME.ps2" to mapOf("$GAME.ps2" to card(7))))
+        assertArrayEquals(expected, (synced.save as SaveRead.Loaded).bytes)
+        assertArrayEquals(expected, session().packSaves())
     }
 }

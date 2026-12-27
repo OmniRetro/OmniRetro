@@ -5,11 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Memory card** in the PlayStation 2 settings: **One per game**, as before, or **Shared by all games**, the single card Batocera uses (`ps2/pcsx2/Mcd001.ps2`, or `ps2/Mcd001.ps2`), so the same save folder works with both. No card is deleted when you change it. With the shared card, a conflict or a restored previous save concerns every game.
+
 ### Changed
 - The panel of the touch controls editor can be folded into a small bar with **Collapse**, to see and move the buttons it covers. It folds by itself when you add a button, and disappears while you drag one.
 
 ### Fixed
 - Opening the touch controls editor no longer moves the buttons under its panel: only the buttons you touch change place. Before, changing anything else also saved the moved ones, sometimes on top of each other. A layout already saved this way stays as it is: drag its buttons back, or use **Reset**.
+- A PlayStation 2 game asks which progress to use when its memory card came from another device since you left it, instead of resuming as if nothing had changed.
 
 ## [0.22.0] - 2026-12-27
 

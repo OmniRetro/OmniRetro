@@ -1,6 +1,6 @@
 ---
 date: 2026-12-27
-status: accepted
+status: superseded by 062 (one memory card per game only: now a choice)
 ---
 # PlayStation 2 with two engines
 **Context:** The Product Owner wants PlayStation 2 games inside OmniRetro. In a trial on their Pixel 9a, Final Fantasy XII held 50 frames per second with two libretro cores, ARMSX2 and PCEE2, both built on PCSX2 (item 107). They asked for both, to be compared in use.

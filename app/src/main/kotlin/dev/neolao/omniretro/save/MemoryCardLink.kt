@@ -4,7 +4,7 @@ import dev.neolao.omniretro.rom.Core
 import java.io.File
 import java.io.IOException
 
-private const val MEMORY_CARD_PATH = "pcsx2/memcards/Mcd001.ps2"
+private const val MEMORY_CARD_PATH = "pcsx2/memcards/$PCSX2_FIRST_CARD"
 
 internal interface FileLinks {
     /** True for a symbolic link, dangling or not; false for anything else, a missing path included. */

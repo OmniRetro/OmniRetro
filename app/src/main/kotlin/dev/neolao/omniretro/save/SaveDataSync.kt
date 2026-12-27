@@ -25,6 +25,7 @@ fun syncSaveData(
     backups: Folder,
     now: Long = System.currentTimeMillis(),
 ): SaveDataSync {
+    val owner = app.layout.ownerOf(game)
     val folderSaves = app.layout.inSaveFolder(systemFolder)
     var record = app.readRecord()
     val inApp = app.readAll().whole.toMutableMap()
@@ -48,7 +49,7 @@ fun syncSaveData(
                         app.layout.system,
                         save,
                         stored.files,
-                        record.gamesOf(save).ifEmpty { setOf(game) },
+                        record.gamesOf(save).ifEmpty { setOf(owner) },
                         now,
                     )
                 }
@@ -67,7 +68,7 @@ fun syncSaveData(
         }
     }
     app.writeRecord(record.copy(playedUnsaved = false))
-    val own = inApp.filterKeys { it in record.savesOf(game) }
+    val own = inApp.filterKeys { it in record.savesOf(owner) + app.layout.ownSaves }
     if (own.isEmpty()) {
         return SaveDataSync(SaveRead.Missing, setAsideSaves)
     }

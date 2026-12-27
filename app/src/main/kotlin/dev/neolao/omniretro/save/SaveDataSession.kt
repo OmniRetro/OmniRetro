@@ -25,7 +25,8 @@ class SaveDataSession(
     // Opened by the first save, which reports a failure, and not on the main thread.
     private val layout = app.layout
     private val folderSaves by lazy { layout.inSaveFolder(systemFolder) }
-    private val archiveName = saveFileName(game, layout.system)
+    private val owner = layout.ownerOf(game)
+    private val archiveName = saveFileName(owner, layout.system)
 
     /** Wait this before [packSaves] when leaving (see [SaveDataLayout.settleMillis]). */
     val settleMillis: Long get() = layout.settleMillis
@@ -56,7 +57,7 @@ class SaveDataSession(
         val record = app.readRecord()
         lastUnfinished = read.unfinished
         lastChanged = changedSaves(inApp, inApp.keys + record.agreed.keys - lastUnfinished, record)
-        val names = record.savesOf(game) + lastChanged
+        val names = record.savesOf(owner) + layout.ownSaves + lastChanged
         return packSaveData(inApp.filterKeys { it in names })
     }
 
@@ -81,16 +82,16 @@ class SaveDataSession(
         archive: ByteArray,
     ): SaveWrite {
         val known = app.readRecord()
-        val changed = changedSaves(taken, taken.keys + known.savesOf(game) + lastChanged - lastUnfinished, known)
+        val changed = changedSaves(taken, taken.keys + known.savesOf(owner) + lastChanged - lastUnfinished, known)
         if (changed.isEmpty()) {
             return SaveWrite.Skipped
         }
-        var record = known.withSavesOf(game, changed)
+        var record = known.withSavesOf(owner, changed)
         app.writeRecord(record)
         if (originalKept || changed.any { changedElsewhere(it, taken, record) }) {
             conflicted = true
         }
-        if (!conflicted && !backUp(record.savesOf(game))) {
+        if (!conflicted && !backUp(record.savesOf(owner))) {
             originalKept = true
             conflicted = true
             backupFailureUnreported = true

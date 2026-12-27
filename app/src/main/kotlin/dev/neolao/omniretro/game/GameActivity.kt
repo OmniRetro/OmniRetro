@@ -334,7 +334,13 @@ class GameActivity : ComponentActivity() {
     private lateinit var system: String
     private lateinit var gameKey: String
 
-    private val saveLayout: SaveDataLayout? by lazy { saveDataLayoutOf(system, saveBaseName) }
+    private val saveLayout: SaveDataLayout? by lazy {
+        saveDataLayoutOf(
+            system,
+            saveBaseName,
+            Settings(this).ps2CardChoice,
+        )
+    }
 
     /** The arcade list entry of the game zip, by its romset name; null when the list does not know it. */
     private val arcadeGame by lazy {
