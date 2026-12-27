@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -31,6 +32,7 @@ import dev.neolao.omniretro.bios.Ps2BiosCheck
 import dev.neolao.omniretro.bios.Ps2BiosFile
 import dev.neolao.omniretro.bios.Ps2BiosScan
 import dev.neolao.omniretro.bios.isUsable
+import dev.neolao.omniretro.bios.withoutUnusedBios
 import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.ui.GroupNote
 import dev.neolao.omniretro.ui.ScreenHeader
@@ -83,9 +85,25 @@ private fun Ps2BiosGroup(scan: Ps2BiosScan) {
         if (files.isEmpty()) {
             MissingPs2Bios()
         }
-        for (file in files) {
+        val shown = withoutUnusedBios(files)
+        for (file in shown) {
             Ps2BiosFileLine(file)
         }
+        val unused = files.size - shown.size
+        if (unused > 0) {
+            UnusedPs2Bios(unused)
+        }
+    }
+}
+
+@Composable
+private fun UnusedPs2Bios(count: Int) {
+    FocusableLines {
+        Text(
+            pluralStringResource(R.plurals.settings_bios_ps2_unused, count, count),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 

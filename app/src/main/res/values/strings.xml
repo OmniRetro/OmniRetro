@@ -187,6 +187,10 @@
     <string name="settings_bios_not_prepared">Found but could not be prepared for the games</string>
     <string name="settings_bios_ps2_file">PlayStation 2 BIOS</string>
     <string name="settings_bios_ps2_good">Version %1$s · %2$s · %3$s</string>
+    <plurals name="settings_bios_ps2_unused">
+        <item quantity="one">%1$d other BIOS is not used: OmniRetro takes the newest of each region.</item>
+        <item quantity="other">%1$d other BIOS files are not used: OmniRetro takes the newest of each region.</item>
+    </plurals>
     <string name="settings_bios_ps2_ps1">This is a PlayStation 1 BIOS, not a PlayStation 2 one</string>
     <string name="settings_bios_ps2_too_small">Too small: a PlayStation 2 BIOS is 4 MB or more</string>
     <string name="settings_bios_ps2_too_big">Too big: a PlayStation 2 BIOS is 8 MB at most</string>

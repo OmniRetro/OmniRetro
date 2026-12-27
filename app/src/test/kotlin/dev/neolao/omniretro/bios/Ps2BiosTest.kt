@@ -191,6 +191,28 @@ class Ps2BiosTest {
         assertNull(chooseBios(listOf(file("x.bin", Ps2BiosCheck.Refused(Ps2BiosRefusal.Damaged))), null))
     }
 
+    @Test
+    fun `leaves out the good BIOS files no game starts with, and keeps the order and the refused ones`() {
+        val oldUs = good("scph39001.bin", "01.60", Ps2Zone.Usa)
+        val us = good("us.bin", "02.30", Ps2Zone.Usa)
+        val eu = good("eu.bin", "02.00", Ps2Zone.Europe)
+        val refused = file("x.bin", Ps2BiosCheck.Refused(Ps2BiosRefusal.Damaged))
+
+        assertEquals(listOf(us), withoutUnusedBios(listOf(oldUs, us)))
+        assertEquals(listOf(refused, eu, us), withoutUnusedBios(listOf(refused, eu, oldUs, us)))
+        assertEquals(emptyList<Ps2BiosFile>(), withoutUnusedBios(emptyList()))
+    }
+
+    @Test
+    fun `keeps a BIOS of no region only when the games of an unknown region start with it`() {
+        val us = good("us.bin", "02.00", Ps2Zone.Usa)
+        val newer = good("other.bin", "02.20", Ps2Zone.Other)
+        val older = good("other.bin", "01.60", Ps2Zone.Other)
+
+        assertEquals(listOf(us, newer), withoutUnusedBios(listOf(us, newer)))
+        assertEquals(listOf(us), withoutUnusedBios(listOf(us, older)))
+    }
+
     private fun treeWith(vararg files: Pair<String, ByteArray>): FakeReadTree {
         val tree = FakeReadTree()
         for ((path, bytes) in files) {

@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Copy saves…** in the PlayStation 2 settings, also offered when you change the memory card: the saves of the shared card go to the card of their game, or those of every game to the shared card. The cards they come from do not change, and the card written is first kept among the previous saves. When both sides have the same save, you choose which one to keep. The saves that could not be copied are named: no room left, a game that is not in the library, a damaged card.
 
 ### Changed
+- **BIOS files** only lists the PlayStation 2 BIOS files your games can start with, the newest of each region, and says how many others are not used.
 - The panel of the touch controls editor can be folded into a small bar with **Collapse**, to see and move the buttons it covers. It folds by itself when you add a button, and disappears while you drag one.
 
 ### Fixed

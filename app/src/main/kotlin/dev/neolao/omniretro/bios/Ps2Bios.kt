@@ -223,6 +223,13 @@ fun chooseBios(
     return ordered.firstOrNull()?.first
 }
 
+/** [files] without the good ones no game starts with, whatever its region; the refused ones stay, with their reason. */
+fun withoutUnusedBios(files: List<Ps2BiosFile>): List<Ps2BiosFile> {
+    val regions = Ps2Region.entries + null
+    val used = regions.map { chooseBios(files, it) }
+    return files.filter { it.check is Ps2BiosCheck.Refused || it in used }
+}
+
 sealed interface Ps2BiosScan {
     data class Listed(
         val files: List<Ps2BiosFile>,
