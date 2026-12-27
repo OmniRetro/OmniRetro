@@ -13,7 +13,7 @@ The player chooses how PlayStation 2 saves are kept: one memory card per game (t
 - [ ] A card changed on both sides since the last game is never overwritten silently: one is set aside and named, as today.
 
 ## Notes
-- Read in the current code of Batocera (`python-src/batocera-launch-pcsx2`): the cards are in `saves/ps2/pcsx2`, and nothing there sets the name of a card nor offers one per game. `Mcd001.ps2` is the default name in PCSX2: to check on a real Batocera.
+- Read in the current code of Batocera (`python-src/batocera-launch-pcsx2`): the cards are in `saves/ps2/pcsx2`, and nothing there sets the name of a card nor offers one per game. `Mcd001.ps2` is the default name in PCSX2, seen by the Product Owner on their Batocera (2026-12-27).
 - Ours: `ps2/<game>.ps2` (ADR 060). The card is linked before every start (`MemoryCardLink`), so a shared one is another target.
 - A shared card holds 8 MB for all games, and a conflict on it concerns every game: to say in the choice dialog.
 - To check in the same item: whether the GameCube saves are where Batocera keeps them.
