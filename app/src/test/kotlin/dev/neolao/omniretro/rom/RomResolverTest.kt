@@ -43,14 +43,14 @@ class RomResolverTest {
     @Test
     fun `a gba game is on a handheld screen and an unknown system has none`() {
         assertEquals(ScreenKind.Handheld, screenOf("gba"))
-        assertNull(screenOf("dreamcast"))
+        assertNull(screenOf("saturn"))
     }
 
     @Test
     fun `a gba game is 240 by 160 and an unknown system has no size`() {
         assertEquals(GameSize(240, 160), gameSizeOf("gba"))
         assertEquals(1.5f, GameSize(240, 160).aspect, 0.0001f)
-        assertNull(gameSizeOf("dreamcast"))
+        assertNull(gameSizeOf("saturn"))
     }
 
     @Test
@@ -703,6 +703,7 @@ class RomResolverTest {
                 "n64",
                 "psp",
                 "gamecube",
+                "dreamcast",
                 "ps2",
                 "psx",
                 "segacd",
@@ -819,6 +820,23 @@ class RomResolverTest {
     }
 
     @Test
+    fun `a cdi or a gdi is a Dreamcast disc anywhere, the other images only in its folder`() {
+        for (name in listOf("G.cdi", "G.gdi")) {
+            assertEquals(name, Core.FLYCAST, platformOf(name, emptyList())?.core)
+        }
+        for (name in listOf("G.chd", "G.cue", "G.m3u")) {
+            assertNull(name, platformOf(name, emptyList()))
+            for (folder in listOf("Dreamcast", "Sega - Dreamcast", "DC")) {
+                assertEquals("$folder $name", "dreamcast", platformOf(name, listOf(folder))?.system)
+            }
+        }
+        for (name in listOf("G.cdi", "G.gdi", "G.chd", "G.cue", "G.m3u")) {
+            assertEquals(name, "dreamcast", discResolution("dreamcast", name) { "content://d" }?.system)
+        }
+        assertEquals("Sega_-_Dreamcast", thumbnailsOf("dreamcast"))
+    }
+
+    @Test
     fun `the PC Engine CD is known with its screen, size and thumbnails`() {
         assertEquals(ScreenKind.Television, screenOf("pcecd"))
         assertEquals(GameSize(256, 224), gameSizeOf("pcecd"))
@@ -873,7 +891,7 @@ class RomResolverTest {
 
     @Test
     fun `an unknown system is not launched in place`() {
-        assertNull(discResolution("dreamcast", "Game.chd") { "content://tree/document/G" })
+        assertNull(discResolution("saturn", "Game.chd") { "content://tree/document/G" })
     }
 
     @Test

@@ -172,7 +172,7 @@ class Ps2SharedCardTest {
         atRoot.put(3)
 
         assertThrows(IOException::class.java) { sync("Ico") }
-        assertThrows(IOException::class.java) { ps2SharedCardPath(SaveRoot.AppStorage(FileFolder(root))) }
+        assertThrows(IOException::class.java) { sharedCardPath("ps2", SaveRoot.AppStorage(FileFolder(root))) }
         assertFalse(inApp.exists())
     }
 
@@ -180,24 +180,24 @@ class Ps2SharedCardTest {
     fun `the path of the card is where it is, else where it will be created, and looking creates nothing`() {
         val saves = SaveRoot.AppStorage(FileFolder(root))
 
-        assertEquals("ps2/pcsx2/Mcd001.ps2", ps2SharedCardPath(saves))
+        assertEquals("ps2/pcsx2/Mcd001.ps2", sharedCardPath("ps2", saves))
         assertFalse(File(system, "pcsx2").exists())
         system.delete()
-        assertEquals("ps2/pcsx2/Mcd001.ps2", ps2SharedCardPath(saves))
+        assertEquals("ps2/pcsx2/Mcd001.ps2", sharedCardPath("ps2", saves))
         assertFalse(system.exists())
         atRoot.put(1)
-        assertEquals("ps2/Mcd001.ps2", ps2SharedCardPath(saves))
+        assertEquals("ps2/Mcd001.ps2", sharedCardPath("ps2", saves))
         inBatoceraFolder.put(1)
-        assertEquals("ps2/pcsx2/Mcd001.ps2", ps2SharedCardPath(saves))
-        assertNull(ps2SharedCardPath(SaveRoot.Unavailable))
+        assertEquals("ps2/pcsx2/Mcd001.ps2", sharedCardPath("ps2", saves))
+        assertNull(sharedCardPath("ps2", SaveRoot.Unavailable))
     }
 
     @Test
     fun `the choice gives the card, one per game unless shared was stored`() {
-        assertSame(Ps2SharedCard, saveDataLayoutOf("ps2", "Ico", ps2CardChoiceOf("shared")))
-        assertEquals(Ps2GameCard("Ico"), saveDataLayoutOf("ps2", "Ico", ps2CardChoiceOf("per_game")))
-        assertEquals(Ps2GameCard("Ico"), saveDataLayoutOf("ps2", "Ico", ps2CardChoiceOf(null)))
-        assertEquals(Ps2GameCard("Ico"), saveDataLayoutOf("ps2", "Ico", ps2CardChoiceOf("unknown")))
+        assertSame(Ps2SharedCard, saveDataLayoutOf("ps2", "Ico", memoryCardChoiceOf("shared")))
+        assertEquals(Ps2GameCard("Ico"), saveDataLayoutOf("ps2", "Ico", memoryCardChoiceOf("per_game")))
+        assertEquals(Ps2GameCard("Ico"), saveDataLayoutOf("ps2", "Ico", memoryCardChoiceOf(null)))
+        assertEquals(Ps2GameCard("Ico"), saveDataLayoutOf("ps2", "Ico", memoryCardChoiceOf("unknown")))
     }
 
     private fun restoreFirstBackup(): SaveRestore {

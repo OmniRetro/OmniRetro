@@ -6,8 +6,8 @@ import dev.neolao.omniretro.OmniRetroApplication
 import dev.neolao.omniretro.folder.FileFolder
 import dev.neolao.omniretro.game.gameProcessRunning
 import dev.neolao.omniretro.rom.PS2_SYSTEM
+import dev.neolao.omniretro.save.MemoryCardChoice
 import dev.neolao.omniretro.save.Ps2AppCards
-import dev.neolao.omniretro.save.Ps2CardChoice
 import dev.neolao.omniretro.save.Ps2CardGame
 import dev.neolao.omniretro.save.Ps2CopyResult
 import dev.neolao.omniretro.save.Ps2SaveConflict
@@ -46,7 +46,7 @@ class Ps2SaveCopyAction(
 
     /** [answers] as [Ps2SaveCopy.copy] takes them, empty the first time. */
     suspend fun copy(
-        to: Ps2CardChoice,
+        to: MemoryCardChoice,
         answers: Map<Ps2SaveConflict, Boolean>,
     ): Ps2CopyOutcome {
         val listed = library.state.first { it.loaded }.games
@@ -71,7 +71,7 @@ class Ps2SaveCopyAction(
     }
 
     private fun copyBlocking(
-        to: Ps2CardChoice,
+        to: MemoryCardChoice,
         answers: Map<Ps2SaveConflict, Boolean>,
         games: List<Ps2CardGame>,
     ): Ps2CopyOutcome {

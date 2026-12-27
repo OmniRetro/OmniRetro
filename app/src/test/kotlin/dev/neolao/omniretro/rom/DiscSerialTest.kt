@@ -138,9 +138,49 @@ class DiscSerialTest {
         assertEquals("", discSerial("segacd", imageOf(segaCdVolume("NOT A SEGA DISC ", "GM MK-4407 -00  "))))
     }
 
+    private fun dreamcastTrack(
+        signature: String,
+        product: String,
+    ): ByteArray {
+        val track = ByteArray(2048 * 2) { ' '.code.toByte() }
+        signature.toByteArray().copyInto(track)
+        product.toByteArray().copyInto(track, 0x40)
+        return track
+    }
+
     @Test
-    fun `reads serials for exactly PlayStation, PlayStation 2, Sega CD, PSP and GameCube`() {
-        assertEquals(setOf("psx", "ps2", "segacd", "psp", "gamecube"), SERIAL_SYSTEMS)
+    fun `reads a Dreamcast product number without its separators`() {
+        assertEquals(
+            "T38706M",
+            discSerial("dreamcast", imageOf(dreamcastTrack("SEGA SEGAKATANA ", "T-38706M  V1.000"))),
+        )
+        assertEquals(
+            "MK5105950",
+            discSerial("dreamcast", imageOf(dreamcastTrack("SEGA SEGAKATANA ", "MK-5105950V1.0"))),
+        )
+        assertEquals("T8101D50", discSerial("dreamcast", imageOf(dreamcastTrack("SEGA SEGAKATANA ", "T-8101D 50V1.0"))))
+        assertEquals("", discSerial("dreamcast", imageOf(dreamcastTrack("SEGA MEGA DRIVE ", "T-38706M  V1.000"))))
+    }
+
+    @Test
+    fun `reads the header of a Dreamcast chd at the start of its high-density area`() {
+        val image = checkNotNull(openDiscImage("a.chd", CountingFile(resourceBytes("dreamcast.chd")).open))
+
+        assertEquals("MK5105950", discSerial("dreamcast", image))
+        assertEquals("GD AREA alpha".take(7), String(checkNotNull(image.userData(29)), 0, 7))
+    }
+
+    @Test
+    fun `finds the header of a Dreamcast disc in its third track, or in its only one`() {
+        assertEquals(2, headerTrackOf("dreamcast", 3))
+        assertEquals(2, headerTrackOf("dreamcast", 20))
+        assertEquals(0, headerTrackOf("dreamcast", 1))
+        assertEquals(0, headerTrackOf("psx", 12))
+    }
+
+    @Test
+    fun `reads serials for exactly PlayStation, PlayStation 2, Sega CD, PSP, GameCube and Dreamcast`() {
+        assertEquals(setOf("psx", "ps2", "segacd", "psp", "gamecube", "dreamcast"), SERIAL_SYSTEMS)
     }
 
     private fun ps2Serial(
@@ -266,7 +306,7 @@ class DiscSerialTest {
 
     @Test
     fun `reads the serial of every image extension a system titled by serial plays in place, but the listed ones`() {
-        val unreadable = setOf("gcz", "cso", "cue", "m3u", "pbp")
+        val unreadable = setOf("gcz", "cso", "cue", "gdi", "cdi", "m3u", "pbp")
         for (system in SERIAL_SYSTEMS) {
             val inPlace = checkNotNull(platformOfSystem(system)).inPlaceExtensions
             assertEquals(system, emptySet<String>(), inPlace - unreadable - DISC_IMAGE_EXTENSIONS)

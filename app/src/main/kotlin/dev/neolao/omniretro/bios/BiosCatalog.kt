@@ -1,9 +1,12 @@
 package dev.neolao.omniretro.bios
 
+import dev.neolao.omniretro.rom.FLYCAST_SYSTEM_FOLDER
+
 /**
  * A BIOS file a core looks for in the system directory: [fileName] is the name libretro expects. [crcs] are the unsigned
  * CRC32 of the versions accepted; empty when every console has its own file (a Nintendo DS firmware), which is then
  * known by its name and size.
+ * [folder] is the folder of the system directory the core looks in, empty for the directory itself.
  * [size] is null when the file differs from one version to the next (neogeo.zip), which is then known by its name only.
  */
 data class BiosEntry(
@@ -12,7 +15,17 @@ data class BiosEntry(
     val size: Long?,
     val crcs: Set<Long>,
     val required: Boolean,
+    val folder: String = "",
 ) {
+    /** Where the file goes in the system directory. */
+    val path: String
+        get() {
+            if (folder.isEmpty()) {
+                return fileName
+            }
+            return "$folder/$fileName"
+        }
+
     /** True when a file of this [name], [size] and [crc] is this BIOS (one of its versions). */
     fun accepts(
         name: String,
@@ -80,6 +93,14 @@ val BIOS_CATALOG: List<BiosEntry> =
         BiosEntry("segacd", SEGA_CD_BIOS_EUROPE, 131072, setOf(0x529AC15AL), required = true),
         BiosEntry("segacd", SEGA_CD_BIOS_JAPAN, 131072, setOf(0x9D2DA8F2L), required = true),
         BiosEntry("pcecd", PC_ENGINE_CD_BIOS, 262144, setOf(0x6D9A73EFL), required = true),
+        BiosEntry(
+            "dreamcast",
+            "dc_boot.bin",
+            2097152,
+            setOf(0x89F2B1A1L),
+            required = false,
+            folder = FLYCAST_SYSTEM_FOLDER,
+        ),
         BiosEntry("arcade", NEOGEO_BIOS_FILE, null, emptySet(), required = true),
     )
 

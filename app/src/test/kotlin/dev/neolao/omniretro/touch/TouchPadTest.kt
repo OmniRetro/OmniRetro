@@ -283,11 +283,11 @@ class TouchPadTest {
     }
 
     @Test
-    fun `only the atari 2600, PlayStation, nintendo 64 and gamecube pads have the L2 control`() {
+    fun `only the atari 2600, PlayStation, nintendo 64, gamecube and dreamcast pads have the L2 control`() {
         for (system in KNOWN_SYSTEMS) {
             assertEquals(
                 system,
-                system in setOf("atari2600", "psx", "ps2", "n64", "gamecube"),
+                system in setOf("atari2600", "psx", "ps2", "n64", "gamecube", "dreamcast"),
                 TouchControl.L2 in pad(system),
             )
         }
@@ -738,7 +738,7 @@ class TouchPadTest {
         for (system in KNOWN_SYSTEMS) {
             assertEquals(
                 system,
-                system in setOf("n64", "psp", "psx", "ps2", "gamecube"),
+                system in setOf("n64", "psp", "psx", "ps2", "gamecube", "dreamcast"),
                 TouchControl.LeftStick in pad(system),
             )
             assertEquals(system, system in setOf("psx", "ps2", "gamecube"), TouchControl.RightStick in pad(system))

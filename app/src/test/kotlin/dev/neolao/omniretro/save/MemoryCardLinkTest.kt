@@ -39,6 +39,11 @@ class MemoryCardLinkTest {
     }
 
     @Test
+    fun `Flycast opens the first card of its system folder`() {
+        assertEquals(File(system, "dc/vmu_save_A1.bin"), memoryCardPathOf(Core.FLYCAST, system, coreSaves))
+    }
+
+    @Test
     fun `a core that has no such card has no place for it`() {
         assertEquals(null, memoryCardPathOf(Core.DOLPHIN, system, coreSaves))
     }

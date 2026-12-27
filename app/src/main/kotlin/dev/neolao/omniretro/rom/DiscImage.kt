@@ -38,3 +38,16 @@ fun openDiscImage(
     }
     return RawDiscImage.open(open)
 }
+
+private const val GD_ROM_HEADER_TRACK_INDEX = 2
+
+/**
+ * Which of the [trackCount] tracks of a Dreamcast disc, from 0, starts with its header: the third one, first of the high-density
+ * area, or the first one of a disc with fewer tracks, which has no such area.
+ */
+internal fun gdRomHeaderTrackOf(trackCount: Int): Int {
+    if (trackCount > GD_ROM_HEADER_TRACK_INDEX) {
+        return GD_ROM_HEADER_TRACK_INDEX
+    }
+    return 0
+}

@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Dreamcast games (`.cdi`, `.gdi`, `.chd`, `.cue`, `.m3u`) run on a 64-bit device, from a ROM folder named like the console ("Dreamcast", "DC") for `.chd`, `.cue` and `.m3u`. They have sound, rumble, touch controls, up to four gamepads, save states, their title and cover (a `.cdi` keeps its file name), and **Change disc**. No BIOS is needed; yours is used if you have `dc_boot.bin`. **Memory card**, in the Dreamcast settings, gives each game its own card in your save folder, or one shared by all games, the one Batocera uses. There is no rewind.
+
 ## [0.23.0] - 2026-12-27
 
 ### Added

@@ -20,6 +20,7 @@ class KnownSystemsTest {
     private val abisOfCoresWithFewer =
         mapOf(
             Core.DOLPHIN to listOf("arm64-v8a", "x86_64"),
+            Core.FLYCAST to listOf("arm64-v8a", "x86_64"),
             Core.ARMSX2 to listOf("arm64-v8a"),
             Core.PCEE2 to listOf("arm64-v8a", "x86_64"),
         )

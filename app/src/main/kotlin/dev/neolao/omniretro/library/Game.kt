@@ -1,7 +1,9 @@
 package dev.neolao.omniretro.library
 
 import dev.neolao.omniretro.rom.DiscSet
+import dev.neolao.omniretro.rom.GDI
 import dev.neolao.omniretro.rom.discSetsOf
+import dev.neolao.omniretro.rom.extensionOf
 import dev.neolao.omniretro.rom.groupsDiscs
 import dev.neolao.omniretro.rom.hasDiscMark
 import dev.neolao.omniretro.rom.withoutDiscMark
@@ -47,10 +49,10 @@ private fun playableEntries(
             continue
         }
         val byDirectory = folder.entries.entries.groupBy { it.key.substringBeforeLast('/', "") }
-        for (siblings in byDirectory.values) {
+        for ((directory, siblings) in byDirectory) {
             val sets = discSetsIn(siblings.map { it.value })
             val hidden = sets.flatMap { it.hidden }.toSet()
-            val setStartedBy = sets.associateBy { it.discs.first() }
+            val setStartedBy = sets.associateBy({ it.discs.first() }, { namedByFolder(it, directory) })
             for ((path, entry) in siblings) {
                 val system = entry.system
                 val listable =
@@ -62,6 +64,27 @@ private fun playableEntries(
         }
     }
     return playable
+}
+
+/** The names a dump gives its `.gdi` whatever the game, and the folder of one disc of a set. */
+private val GENERIC_DISC_NAME = Regex("""^(disc|disk|game|dump|gdi|cd|gd-?rom)[ _-]*\d*$""", RegexOption.IGNORE_CASE)
+
+/**
+ * [set] with the name of its folder, the closest one of the path [directory] that tells something, when its first disc is a `.gdi` whose
+ * own name does not (`Shenmue/disc.gdi`): games so named would share their saves.
+ */
+private fun namedByFolder(
+    set: DiscSet,
+    directory: String,
+): DiscSet {
+    if (extensionOf(set.discs.first()) != GDI || !GENERIC_DISC_NAME.matches(set.name)) {
+        return set
+    }
+    val folder = directory.split('/').lastOrNull { it.isNotEmpty() && !GENERIC_DISC_NAME.matches(it) }
+    if (folder == null) {
+        return set
+    }
+    return DiscSet(folder, set.discs, set.hidden)
 }
 
 private fun discSetsIn(entries: List<LibraryEntry>): List<DiscSet> {

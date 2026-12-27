@@ -24,7 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.formatTakenAt
-import dev.neolao.omniretro.save.Ps2CardChoice
+import dev.neolao.omniretro.save.MemoryCardChoice
 import dev.neolao.omniretro.save.Ps2CopyReport
 import dev.neolao.omniretro.save.Ps2CopyResult
 import dev.neolao.omniretro.save.Ps2SaveConflict
@@ -36,7 +36,7 @@ import dev.neolao.omniretro.ui.CheckboxRow
 /** Offers to copy the PlayStation 2 saves [to] the card in force, asks about each save both sides have, copies, and tells what was done. */
 @Composable
 fun Ps2SaveCopyDialogs(
-    to: Ps2CardChoice,
+    to: MemoryCardChoice,
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -80,14 +80,14 @@ private fun CopyResultDialog(
 
 @Composable
 private fun OfferDialog(
-    to: Ps2CardChoice,
+    to: MemoryCardChoice,
     onRefuse: () -> Unit,
     onAccept: () -> Unit,
 ) {
     val message =
         when (to) {
-            Ps2CardChoice.PER_GAME -> R.string.ps2_copy_offer_per_game
-            Ps2CardChoice.SHARED -> R.string.ps2_copy_offer_shared
+            MemoryCardChoice.PER_GAME -> R.string.ps2_copy_offer_per_game
+            MemoryCardChoice.SHARED -> R.string.ps2_copy_offer_shared
         }
     val refuseFocus = remember { FocusRequester() }
     AlertDialog(

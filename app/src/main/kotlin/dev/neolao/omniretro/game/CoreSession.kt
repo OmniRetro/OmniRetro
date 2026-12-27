@@ -39,7 +39,9 @@ private const val OPENGL_ES_3 = 0x30000
  * The states of these cores weigh tens of megabytes and end in unused zeros (Dolphin's in 64 MiB of them): the end is cut off
  * and put back, the file is deflated.
  */
-internal fun hasLargeStates(core: Core): Boolean = core == Core.DOLPHIN || core in PCSX2_CORES
+private val LARGE_STATE_CORES: Set<Core> = setOf(Core.DOLPHIN, Core.FLYCAST) + PCSX2_CORES
+
+internal fun hasLargeStates(core: Core): Boolean = core in LARGE_STATE_CORES
 
 /** A state the core could not serialize comes back as an empty array. */
 internal fun nonEmptyOrNull(bytes: ByteArray): ByteArray? = bytes.takeIf { it.isNotEmpty() }

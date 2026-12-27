@@ -133,6 +133,20 @@ private val GAMECUBE_PAD =
         TouchControl.Start,
     )
 
+/** The Dreamcast as the Flycast core reads the RetroPad: its A, B, X and Y are B, A, Y and X, its triggers L2 and R2. */
+private val DREAMCAST_PAD =
+    listOf(
+        TouchControl.Dpad,
+        TouchControl.LeftStick,
+        TouchControl.A,
+        TouchControl.B,
+        TouchControl.X,
+        TouchControl.Y,
+        TouchControl.L2,
+        TouchControl.R2,
+        TouchControl.Start,
+    )
+
 private val SNES_PAD =
     listOf(
         TouchControl.Dpad,
@@ -177,6 +191,7 @@ fun padOf(padId: String): List<TouchControl.Default>? =
         "psp" -> PSP_PAD
         "n64" -> N64_PAD
         "gamecube" -> GAMECUBE_PAD
+        "dreamcast" -> DREAMCAST_PAD
         "sms", "gg", "ngp", "ngc" -> ONE_PILL_PAD
         "snes", "nds", NDS_STACKED, NDS_SIDE, NDS_HYBRID, NDS_ONE -> SNES_PAD
         "atari2600" -> ATARI_2600_PAD

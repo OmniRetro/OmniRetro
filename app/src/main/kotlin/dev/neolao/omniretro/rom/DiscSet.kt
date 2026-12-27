@@ -1,8 +1,8 @@
 package dev.neolao.omniretro.rom
 
 /**
- * The files that make one disc game (ADR 036). [discs] are the file names to start from, in disc order: a `.cue`, `.chd`, `.pbp` or GameCube image each;
- * [hidden] are the other files of the set, which the library does not list: the later discs, the bins of a cue and the `.m3u`.
+ * The files that make one disc game (ADR 036). [discs] are the file names to start from, in disc order: a `.cue`, `.gdi`, `.chd`, `.pbp` or GameCube
+ * image each; [hidden] are the other files of the set, which the library does not list: the later discs, the tracks of a sheet and the `.m3u`.
  * [name] is what the game is called when no database names it.
  */
 class DiscSet(
@@ -12,10 +12,16 @@ class DiscSet(
 )
 
 internal const val CUE = "cue"
+
+/** The tracks of a Dreamcast disc. */
+internal const val GDI = "gdi"
 internal const val M3U = "m3u"
 private const val BYTE_ORDER_MARK = "\uFEFF"
 private val DISC_NUMBER = Regex("""^(.*?) ?\(Disc (\d+)\)(.*)\.([^.]+)$""", RegexOption.IGNORE_CASE)
 private val DISC_MARK = Regex("""\s*\(disc\s?\d+( of \d+)?\)""", RegexOption.IGNORE_CASE)
+
+/** Track number, first sector, type, sector size, then the file name, between quotes or not, and an offset. */
+private val GDI_TRACK_LINE = Regex("""^\d+\s+\d+\s+\d+\s+\d+\s+(?:"([^"]+)"|(\S+))\s+\d+$""")
 private val CUE_FILE_LINE = Regex("""^FILE\s+(.+)$""", RegexOption.IGNORE_CASE)
 
 /** [title] without its first "(Disc N)" or "(Disc N of M)" mark wherever it sits; the tags after it stay. */
@@ -25,9 +31,12 @@ fun withoutDiscMark(title: String): String = title.replaceFirst(DISC_MARK, "")
 fun hasDiscMark(title: String): Boolean = DISC_MARK.containsMatchIn(title)
 
 /** True for a text file that lists the files of a disc game, whose content the library reads. */
-fun isDiscSheet(fileName: String): Boolean = fileName.substringAfterLast('.', "").lowercase() in setOf(CUE, M3U)
+fun isDiscSheet(fileName: String): Boolean = fileName.substringAfterLast('.', "").lowercase() in setOf(CUE, GDI, M3U)
 
-/** The file names the sheet [fileName] with content [text] lists: its FILE lines for a `.cue`, its disc lines for an `.m3u`. */
+/** True for a sheet that lists the tracks of one disc, false for an `.m3u`, which lists discs. */
+internal fun isTrackSheet(fileName: String): Boolean = extensionOf(fileName) in setOf(CUE, GDI)
+
+/** The file names the sheet [fileName] with content [text] lists: its tracks for a `.cue` or a `.gdi`, its disc lines for an `.m3u`. */
 fun sheetReferences(
     fileName: String,
     text: String,
@@ -35,8 +44,19 @@ fun sheetReferences(
     if (extensionOf(fileName) == M3U) {
         return m3uDiscNames(text)
     }
+    if (extensionOf(fileName) == GDI) {
+        return gdiTrackNames(text)
+    }
     return cueFileNames(text)
 }
+
+/** The file names of the track lines of the `.gdi` [text], in order; its first line, a count, and any other line are ignored. */
+fun gdiTrackNames(text: String): List<String> =
+    text
+        .removePrefix(BYTE_ORDER_MARK)
+        .lines()
+        .mapNotNull { GDI_TRACK_LINE.find(it.trim()) }
+        .map { it.groupValues[1].ifEmpty { it.groupValues[2] } }
 
 /** The file names of the FILE lines of the `.cue` [text], in order; any other line is ignored. */
 fun cueFileNames(text: String): List<String> {
@@ -79,11 +99,11 @@ fun namesByLowercase(names: List<String>): Map<String, String> {
 }
 
 /**
- * The disc sets among the file [names] of one folder; [references] holds the file names each `.cue` and `.m3u` lists,
+ * The disc sets among the file [names] of one folder; [references] holds the file names each sheet lists,
  * matched to [names] whatever their case.
  * An `.m3u` decides its set from the files it cites that are in [names]; the other files named "(Disc N)" are grouped
  * when two or more differ only by N and [groupsDiscs] accepts them, unless the `.m3u` took one of them;
- * every other `.cue` is a set of its own.
+ * every other `.cue` or `.gdi` is a set of its own.
  */
 fun discSetsOf(
     names: List<String>,
@@ -111,8 +131,8 @@ fun discSetsOf(
             claimed += discs
         }
     }
-    for (cue in names.filter { extensionOf(it) == CUE && it !in claimed }) {
-        sets += discSet(baseNameOf(cue), listOf(cue), references, present)
+    for (sheet in names.filter { isTrackSheet(it) && it !in claimed }) {
+        sets += discSet(baseNameOf(sheet), listOf(sheet), references, present)
     }
     return sets
 }
@@ -124,15 +144,12 @@ private fun discSet(
     present: Map<String, String>,
     extra: Set<String> = emptySet(),
 ): DiscSet {
-    val bins =
+    val tracks =
         discs
-            .filter {
-                extensionOf(
-                    it,
-                ) == CUE
-            }.flatMap { references[it].orEmpty() }
+            .filter { isTrackSheet(it) }
+            .flatMap { references[it].orEmpty() }
             .mapNotNull { present[it.lowercase()] }
-    return DiscSet(name, discs, discs.drop(1).toSet() + bins + extra)
+    return DiscSet(name, discs, discs.drop(1).toSet() + tracks + extra)
 }
 
 /** The groups of two or more files named alike but for "(Disc N)", each with its name without it, in disc order. */

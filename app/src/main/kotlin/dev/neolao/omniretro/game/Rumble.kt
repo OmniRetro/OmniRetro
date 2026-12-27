@@ -5,7 +5,7 @@ import dev.neolao.omniretro.rom.PCSX2_CORES
 import kotlin.math.roundToInt
 
 val RUMBLE_CORES: Set<Core> =
-    setOf(Core.GAMBATTE, Core.MGBA, Core.MUPEN64PLUS_NEXT, Core.PCSX_REARMED, Core.DOLPHIN) + PCSX2_CORES
+    setOf(Core.GAMBATTE, Core.MGBA, Core.MUPEN64PLUS_NEXT, Core.PCSX_REARMED, Core.DOLPHIN, Core.FLYCAST) + PCSX2_CORES
 
 private const val MAX_PORTS = 4
 private const val MAX_AMPLITUDE = 255

@@ -10,7 +10,7 @@ data class BiosCopy(
     val source: BiosSource,
 )
 
-/** What to do to the system directory: the [copies] to make and the catalog file names to [deletions]. */
+/** What to do to the system directory: the [copies] to make and the paths to delete, [deletions]. */
 data class BiosSyncPlan(
     val copies: List<BiosCopy>,
     val deletions: List<String>,
@@ -35,7 +35,7 @@ fun planBiosSync(
         if (status is BiosStatus.Found && !entry.isCopiedAs(current, sourceCrcs[entry.fileName])) {
             copies += BiosCopy(entry, status.source)
         } else if (status !is BiosStatus.Found && current != null && sourcesReachable) {
-            deletions += entry.fileName
+            deletions += entry.path
         }
     }
     return BiosSyncPlan(copies, deletions)
@@ -72,11 +72,11 @@ private fun copyBios(
     directory: File,
     open: (BiosSource) -> InputStream,
 ): BiosCopyResult {
-    val temp = File(directory, ".syncthing.${copy.entry.fileName}.tmp")
+    val target = File(directory, copy.entry.path)
+    val temp = File(target.parentFile, ".syncthing.${copy.entry.fileName}.tmp")
     try {
-        directory.mkdirs()
+        target.parentFile?.mkdirs()
         open(copy.source).use { input -> temp.outputStream().use { input.copyTo(it) } }
-        val target = File(directory, copy.entry.fileName)
         if (!temp.renameTo(target)) {
             throw IOException("cannot rename to ${target.name}")
         }

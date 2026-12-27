@@ -207,6 +207,17 @@ def segacd_sectors():
     return sectors
 
 
+def gd_rom_tracks():
+    """The three tracks of a Dreamcast disc: a CD area without a header, a sound track, then at sector 45000 the header and the files."""
+    header = bytearray(2048)
+    header[0:16] = b"SEGA SEGAKATANA "
+    header[0x40:0x4A] = b"MK-5105950"
+    first = b"".join(mode1_sector(lba, text_sector("CD AREA", lba)) for lba in range(10))
+    data = [bytes(header)] + [text_sector("GD AREA", lba) for lba in range(1, 30)]
+    third = b"".join(mode1_sector(45000 + lba, sector) for lba, sector in enumerate(data))
+    return first, bytes(2352 * 11), third
+
+
 def write(path, data):
     with open(path, "wb") as out:
         out.write(data)
@@ -219,6 +230,20 @@ def chd(work, name, bin_name, cue_type, extra, out_dir):
     if os.path.exists(target):
         os.remove(target)
     subprocess.run(["chdman", "createcd", "-i", cue, "-o", target] + extra, check=True, stdout=subprocess.DEVNULL)
+
+
+def gd_rom(work, name, out_dir):
+    lines = ["3"]
+    for number, (lba, kind, data) in enumerate(zip((0, 10, 45000), (4, 0, 4), gd_rom_tracks()), 1):
+        track = "track%02d.bin" % number
+        write(os.path.join(work, track), data)
+        lines.append("%d %d %d 2352 %s 0" % (number, lba, kind, track))
+    gdi = os.path.join(work, name + ".gdi")
+    write(gdi, ("\n".join(lines) + "\n").encode())
+    target = os.path.join(out_dir, name + ".chd")
+    if os.path.exists(target):
+        os.remove(target)
+    subprocess.run(["chdman", "createcd", "-i", gdi, "-o", target, "-c", "cdlz"], check=True, stdout=subprocess.DEVNULL)
 
 
 def dvd(work, name, iso_name, extra, out_dir):
@@ -259,6 +284,7 @@ def main():
         chd(work, "psp", "psp.iso", "MODE1/2048", ["-c", "cdlz"], out_dir)
         chd(work, "segacd-mode1", "segacd.bin", "MODE1/2352", ["-c", "cdlz"], out_dir)
         chd(work, "segacd-2048", "segacd2048.iso", "MODE1/2048", ["-c", "cdzl"], out_dir)
+        gd_rom(work, "dreamcast", out_dir)
         dvd(work, "ps2-dvd", "ps2.iso", [], out_dir)
         dvd(work, "ps2-dvd-lzma", "ps2.iso", ["-c", "lzma", "-hs", "16384"], out_dir)
         dvd(work, "ps2-dvd-zlib", "ps2.iso", ["-c", "zlib"], out_dir)

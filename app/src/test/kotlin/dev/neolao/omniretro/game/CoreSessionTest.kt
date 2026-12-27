@@ -27,8 +27,9 @@ class CoreSessionTest {
     }
 
     @Test
-    fun `the Dolphin states are large`() {
+    fun `the Dolphin and Flycast states are large`() {
         assertTrue(hasLargeStates(Core.DOLPHIN))
+        assertTrue(hasLargeStates(Core.FLYCAST))
     }
 
     @Test
@@ -41,7 +42,10 @@ class CoreSessionTest {
     fun `the states of every other core are not large`() {
         assertEquals(
             emptyList<Core>(),
-            Core.entries.filter { it !in setOf(Core.DOLPHIN, Core.ARMSX2, Core.PCEE2) && hasLargeStates(it) },
+            Core.entries.filter {
+                it !in setOf(Core.DOLPHIN, Core.FLYCAST, Core.ARMSX2, Core.PCEE2) &&
+                    hasLargeStates(it)
+            },
         )
     }
 

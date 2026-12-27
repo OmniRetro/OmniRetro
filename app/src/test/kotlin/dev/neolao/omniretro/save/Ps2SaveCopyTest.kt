@@ -42,7 +42,7 @@ class Ps2SaveCopyTest {
     }
 
     private fun copy(
-        to: Ps2CardChoice,
+        to: MemoryCardChoice,
         answers: Map<Ps2SaveConflict, Boolean> = emptyMap(),
         backupsFolder: Folder = FileFolder(backups),
     ): Ps2CopyResult {
@@ -52,7 +52,7 @@ class Ps2SaveCopyTest {
 
     private fun report(result: Ps2CopyResult): Ps2CopyReport = (result as Ps2CopyResult.Done).report
 
-    private fun copyAll(to: Ps2CardChoice): Ps2CopyReport = report(copy(to))
+    private fun copyAll(to: MemoryCardChoice): Ps2CopyReport = report(copy(to))
 
     private fun damaged(card: ByteArray): ByteArray = card.also { it[42 * 1056 + 80] = 99 }
 
@@ -69,7 +69,7 @@ class Ps2SaveCopyTest {
         val card = ps2TestCard(TestSave(FF12, 1), TestSave(OKAMI, 2), TestSave("BESLES-54355-01", 3))
         shared.writeBytes(card)
 
-        val report = copyAll(Ps2CardChoice.PER_GAME)
+        val report = copyAll(MemoryCardChoice.PER_GAME)
 
         assertEquals(Ps2CopyReport(3, 0, emptyList(), emptyList(), emptyList(), emptyList()), report)
         assertEquals(mapOf(FF12 to modified(1), "BESLES-54355-01" to modified(3)), savesIn(ff12Card))
@@ -81,7 +81,7 @@ class Ps2SaveCopyTest {
     fun `names the saves of the shared card whose game is not in the library`() {
         shared.writeBytes(ps2TestCard(TestSave(FF12), TestSave("BASLUS-20312FFX"), TestSave("BWNETCNF")))
 
-        val report = copyAll(Ps2CardChoice.PER_GAME)
+        val report = copyAll(MemoryCardChoice.PER_GAME)
 
         assertEquals(listOf("BASLUS-20312FFX", "BWNETCNF"), report.withoutGame)
         assertEquals(1, report.copied)
@@ -94,7 +94,7 @@ class Ps2SaveCopyTest {
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12)))
         File(system, "Unknown game.ps2").writeBytes(ps2TestCard(TestSave(OKAMI)))
 
-        val report = copyAll(Ps2CardChoice.SHARED)
+        val report = copyAll(MemoryCardChoice.SHARED)
 
         assertEquals(2, report.copied)
         assertEquals(setOf("BASLUS-20312FFX", FF12, OKAMI), savesIn(shared).keys)
@@ -107,7 +107,7 @@ class Ps2SaveCopyTest {
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12)))
         shared.writeBytes(ByteArray(8_650_752) { -1 })
 
-        copyAll(Ps2CardChoice.SHARED)
+        copyAll(MemoryCardChoice.SHARED)
 
         assertEquals(setOf(FF12), savesIn(shared).keys)
     }
@@ -117,7 +117,7 @@ class Ps2SaveCopyTest {
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12, 1), TestSave("BWNETCNF", 9), TestSave(OKAMI, 9)))
         okamiCard.writeBytes(ps2TestCard(TestSave(FF12, 5), TestSave("BWNETCNF", 3), TestSave(OKAMI, 2)))
 
-        copyAll(Ps2CardChoice.SHARED)
+        copyAll(MemoryCardChoice.SHARED)
 
         assertEquals(mapOf(FF12 to modified(1), "BWNETCNF" to modified(9), OKAMI to modified(2)), savesIn(shared))
     }
@@ -128,16 +128,16 @@ class Ps2SaveCopyTest {
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12, 4)))
         val conflict = Ps2SaveConflict("Final Fantasy XII.ps2", FF12, "FF XII (France)", modified(8), modified(4))
 
-        assertEquals(Ps2CopyResult.Ask(listOf(conflict)), copy(Ps2CardChoice.PER_GAME))
+        assertEquals(Ps2CopyResult.Ask(listOf(conflict)), copy(MemoryCardChoice.PER_GAME))
         assertFalse(okamiCard.exists())
 
-        val kept = report(copy(Ps2CardChoice.PER_GAME, mapOf(conflict to false)))
+        val kept = report(copy(MemoryCardChoice.PER_GAME, mapOf(conflict to false)))
         assertEquals(1, kept.kept)
         assertEquals(1, kept.copied)
         assertEquals(mapOf(FF12 to modified(4)), savesIn(ff12Card))
         assertTrue(backups.listFiles()!!.isEmpty())
 
-        val replaced = report(copy(Ps2CardChoice.PER_GAME, mapOf(conflict to true)))
+        val replaced = report(copy(MemoryCardChoice.PER_GAME, mapOf(conflict to true)))
         assertEquals(1, replaced.copied)
         assertEquals(mapOf(FF12 to modified(8)), savesIn(ff12Card))
         assertEquals(1, backups.listFiles()!!.size)
@@ -147,10 +147,10 @@ class Ps2SaveCopyTest {
     fun `asks again when the save changed since the answer`() {
         shared.writeBytes(ps2TestCard(TestSave(FF12, 8)))
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12, 4)))
-        val asked = (copy(Ps2CardChoice.PER_GAME) as Ps2CopyResult.Ask).conflicts.single()
+        val asked = (copy(MemoryCardChoice.PER_GAME) as Ps2CopyResult.Ask).conflicts.single()
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12, 9)))
 
-        val result = copy(Ps2CardChoice.PER_GAME, mapOf(asked to true))
+        val result = copy(MemoryCardChoice.PER_GAME, mapOf(asked to true))
 
         assertEquals(Ps2CopyResult.Ask(listOf(asked.copy(targetModified = modified(9)))), result)
         assertEquals(mapOf(FF12 to modified(9)), savesIn(ff12Card))
@@ -161,7 +161,7 @@ class Ps2SaveCopyTest {
         File(core, "ps2").mkdirs()
         File(core, "ps2/Okami.ps2").writeBytes(ps2TestCard(TestSave(OKAMI, 6)))
 
-        assertEquals(1, copyAll(Ps2CardChoice.SHARED).copied)
+        assertEquals(1, copyAll(MemoryCardChoice.SHARED).copied)
 
         assertEquals(mapOf(OKAMI to modified(6)), savesIn(shared))
         assertEquals(mapOf(OKAMI to modified(6)), savesIn(okamiCard))
@@ -173,7 +173,7 @@ class Ps2SaveCopyTest {
         File(core, "ps2_shared/Mcd001.ps2").writeBytes(ps2TestCard(TestSave(OKAMI, 6)))
         shared.writeBytes(ps2TestCard(TestSave(OKAMI, 7)))
 
-        val report = copyAll(Ps2CardChoice.PER_GAME)
+        val report = copyAll(MemoryCardChoice.PER_GAME)
 
         assertEquals(listOf("Mcd001.ps2"), report.setAsideCards)
         assertEquals(mapOf(OKAMI to modified(7)), savesIn(okamiCard))
@@ -187,7 +187,7 @@ class Ps2SaveCopyTest {
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12)))
 
         assertThrows(IOException::class.java) {
-            copy(Ps2CardChoice.SHARED, backupsFolder = FaultyFolder(FileFolder(backups), failAt = 1))
+            copy(MemoryCardChoice.SHARED, backupsFolder = FaultyFolder(FileFolder(backups), failAt = 1))
         }
 
         assertArrayEquals(card, shared.readBytes())
@@ -199,7 +199,7 @@ class Ps2SaveCopyTest {
         shared.writeBytes(card)
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12)))
 
-        for (choice in Ps2CardChoice.entries) {
+        for (choice in MemoryCardChoice.entries) {
             val report = copyAll(choice)
 
             assertEquals(listOf("Mcd001.ps2"), report.unusableCards.map { it.name })
@@ -212,10 +212,10 @@ class Ps2SaveCopyTest {
     @Test
     fun `does nothing the second time`() {
         shared.writeBytes(ps2TestCard(TestSave(FF12)))
-        copyAll(Ps2CardChoice.PER_GAME)
+        copyAll(MemoryCardChoice.PER_GAME)
         val card = ff12Card.readBytes()
 
-        val report = copyAll(Ps2CardChoice.PER_GAME)
+        val report = copyAll(MemoryCardChoice.PER_GAME)
 
         assertEquals(Ps2CopyReport(0, 0, emptyList(), emptyList(), emptyList(), emptyList()), report)
         assertArrayEquals(card, ff12Card.readBytes())
@@ -227,7 +227,7 @@ class Ps2SaveCopyTest {
         ff12Card.writeBytes(ps2TestCard(TestSave(FF12, 1, mapOf("game" to ByteArray(4_000_000)))))
         okamiCard.writeBytes(ps2TestCard(TestSave(OKAMI)))
 
-        val report = copyAll(Ps2CardChoice.SHARED)
+        val report = copyAll(MemoryCardChoice.SHARED)
 
         assertEquals(listOf(FF12), report.withoutRoom)
         assertEquals(1, report.copied)
@@ -240,8 +240,8 @@ class Ps2SaveCopyTest {
         okamiCard.writeBytes(damaged)
         shared.writeBytes(ps2TestCard(TestSave(FF12), TestSave(OKAMI, 2)))
 
-        val toGames = copyAll(Ps2CardChoice.PER_GAME)
-        val toShared = copyAll(Ps2CardChoice.SHARED)
+        val toGames = copyAll(MemoryCardChoice.PER_GAME)
+        val toShared = copyAll(MemoryCardChoice.SHARED)
 
         assertEquals(listOf("Okami.ps2"), toGames.unusableCards.map { it.name })
         assertEquals(1, toGames.copied)

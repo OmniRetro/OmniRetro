@@ -11,11 +11,17 @@ private const val METADATA_HEADER_SIZE = 16
 private const val MAX_METADATA_BYTES = 4096
 private const val LENGTH_FIELD_MASK = 0xFFFFFF
 private const val SHORT_LENGTH_LIMIT = 65536
-private val TRACK_TAGS = setOf("CHT2", "CHTR")
+private val CD_TRACK_TAGS = setOf("CHT2", "CHTR")
+
+/** The tracks of a Dreamcast disc. */
+private const val GD_ROM_TRACK_TAG = "CHGD"
+
+/** A track is stored in whole groups of this many frames. */
+private const val TRACK_FRAMES_ALIGNMENT = 4
 
 /** The metadata of a DVD: it holds no track, the sectors follow one another from the start. */
 private const val DVD_TAG = "DVD "
-private val TRACK_TYPE = Regex("""TRACK:(\d+)\s+TYPE:(\S+)""")
+private val TRACK_FIELDS = Regex("""TRACK:(\d{1,2})\s+TYPE:(\S+)\s+SUBTYPE:\S+\s+FRAMES:(\d{1,9})""")
 
 /** Where the user data starts in a frame of 2352 bytes, by the CHD name of the track type; audio and 2324-byte form 2 hold none. */
 private val DATA_OFFSET_OF_TYPE =
@@ -28,6 +34,17 @@ private val DATA_OFFSET_OF_TYPE =
         "MODE2_FORM_MIX" to 8,
     )
 
+private class Track(
+    val type: String,
+    val frames: Long,
+)
+
+/** Where the data track that is read starts: its first frame, and the user data in each frame. */
+private class DataArea(
+    val firstFrame: Long,
+    val dataOffset: Int,
+)
+
 /** A hunk once decoded: [bytes] hold frames of [stride] bytes whose first 2352 are the sector. */
 private class Hunk(
     val index: Int,
@@ -37,7 +54,8 @@ private class Hunk(
 
 /**
  * The first data track of a CHD v5 of the CD codecs `cdlz` and `cdzl` (and uncompressed hunks), read through the
- * header, the map and the hunk holding the sector asked: the track starts at frame 0. A DVD (2048-byte units and the
+ * header, the map and the hunk holding the sector asked: the track starts at frame 0, but on a Dreamcast disc, where it is the
+ * first one of the high-density area. A DVD (2048-byte units and the
  * metadata `DVD `) is read the same way with the codecs `lzma` and `zlib`. Hunks that refer to a parent
  * and other codecs give no sector. The subcode and the sync and error-correction bytes that a CD hunk drops are not
  * needed for the user data, so they are not rebuilt.
@@ -46,18 +64,19 @@ internal class ChdDiscImage private constructor(
     private val open: OpenFile,
     private val header: ChdHeader,
     private val map: ChdMap,
-    private val dataOffset: Int,
+    private val area: DataArea,
 ) : DiscImage {
     private val hunkBytes = header.hunkBytes
     private val unitsPerHunk = hunkBytes / header.unitBytes
     private var cached: Hunk? = null
 
     override fun userData(sector: Int): ByteArray? {
-        if (sector < 0 || sector >= header.unitCount) {
+        val frame = area.firstFrame + sector
+        if (sector < 0 || frame >= header.unitCount) {
             return null
         }
-        val hunk = hunkOf(sector / unitsPerHunk) ?: return null
-        val start = (sector % unitsPerHunk) * hunk.stride + dataOffset
+        val hunk = hunkOf((frame / unitsPerHunk).toInt()) ?: return null
+        val start = (frame % unitsPerHunk).toInt() * hunk.stride + area.dataOffset
         return hunk.bytes.copyOfRange(start, start + SECTOR_DATA_SIZE)
     }
 
@@ -158,8 +177,8 @@ internal class ChdDiscImage private constructor(
             val bytes = readAt(open, 0, CHD_HEADER_SIZE) ?: return null
             val header = ChdHeader.parse(bytes) ?: return null
             val map = readMap(open, header) ?: return null
-            val dataOffset = dataOffsetOf(open, header) ?: return null
-            return ChdDiscImage(open, header, map, dataOffset)
+            val area = dataAreaOf(open, header) ?: return null
+            return ChdDiscImage(open, header, map, area)
         }
 
         private fun readMap(
@@ -180,22 +199,37 @@ internal class ChdDiscImage private constructor(
         }
 
         /**
-         * Where the user data starts in a unit: 0 for a DVD, which has the `DVD ` metadata; for a CD the offset of the first
-         * track from its metadata. Null for audio, an unknown type or no metadata of the kind.
+         * The data area read: for a DVD, which has the `DVD ` metadata, the whole disc; for a CD the first track, from its
+         * metadata; for a Dreamcast disc the third one. Null for audio, an unknown type or no metadata of the kind.
          */
-        private fun dataOffsetOf(
+        private fun dataAreaOf(
             open: OpenFile,
             header: ChdHeader,
-        ): Int? {
+        ): DataArea? {
             if (header.isDvd) {
                 if (hasMetadata(open, header.metadataOffset, DVD_TAG)) {
-                    return 0
+                    return DataArea(0, 0)
                 }
                 return null
             }
-            val type = firstTrackType(open, header.metadataOffset) ?: return null
-            return DATA_OFFSET_OF_TYPE[type]
+            val gdRomTracks = tracksOf(open, header.metadataOffset, setOf(GD_ROM_TRACK_TAG))
+            if (gdRomTracks.isNotEmpty()) {
+                return startOf(gdRomTracks, gdRomHeaderTrackOf(gdRomTracks.size))
+            }
+            return startOf(tracksOf(open, header.metadataOffset, CD_TRACK_TAGS), 0)
         }
+
+        private fun startOf(
+            tracks: List<Track>,
+            index: Int,
+        ): DataArea? {
+            val track = tracks.getOrNull(index) ?: return null
+            val dataOffset = DATA_OFFSET_OF_TYPE[track.type] ?: return null
+            return DataArea(tracks.take(index).sumOf { storedFrames(it.frames) }, dataOffset)
+        }
+
+        private fun storedFrames(frames: Long): Long =
+            (frames + TRACK_FRAMES_ALIGNMENT - 1) / TRACK_FRAMES_ALIGNMENT * TRACK_FRAMES_ALIGNMENT
 
         private fun hasMetadata(
             open: OpenFile,
@@ -203,29 +237,46 @@ internal class ChdDiscImage private constructor(
             wanted: String,
         ): Boolean = findMetadata(open, first) { tag, _, _ -> true.takeIf { tag == wanted } } == true
 
-        private fun firstTrackType(
+        /** The tracks of the metadata [tags], from the first one; none when one of them is missing or cannot be read. */
+        private fun tracksOf(
             open: OpenFile,
             first: Long,
-        ): String? =
-            findMetadata(open, first) { tag, dataOffset, length ->
-                if (tag in TRACK_TAGS) {
-                    firstTrackTypeIn(open, dataOffset, length)
-                } else {
-                    null
+            tags: Set<String>,
+        ): List<Track> {
+            val tracks = sortedMapOf<Int, Track>()
+            forEachMetadata(open, first) { tag, dataOffset, length ->
+                if (tag in tags) {
+                    readTrack(open, dataOffset, length)?.let { (number, track) -> tracks[number] = track }
                 }
             }
+            val isNumberedFromOne = tracks.keys.withIndex().all { (index, number) -> number == index + 1 }
+            if (!isNumberedFromOne) {
+                return emptyList()
+            }
+            return tracks.values.toList()
+        }
 
-        private fun firstTrackTypeIn(
+        /** The number and the track the metadata text at [dataOffset] describes; null when it is no such text. */
+        private fun readTrack(
             open: OpenFile,
             dataOffset: Long,
             length: Int,
-        ): String? {
+        ): Pair<Int, Track>? {
             val text = readAt(open, dataOffset, length) ?: return null
-            val match = TRACK_TYPE.find(String(text, Charsets.ISO_8859_1))
-            if (match != null && match.groupValues[1] == "1") {
-                return match.groupValues[2]
+            val fields = TRACK_FIELDS.find(String(text, Charsets.ISO_8859_1)) ?: return null
+            val (number, type, frames) = fields.destructured
+            return number.toInt() to Track(type, frames.toLong())
+        }
+
+        private fun forEachMetadata(
+            open: OpenFile,
+            first: Long,
+            visit: (tag: String, dataOffset: Long, length: Int) -> Unit,
+        ) {
+            findMetadata<Unit>(open, first) { tag, dataOffset, length ->
+                visit(tag, dataOffset, length)
+                null
             }
-            return null
         }
 
         /** What [visit] answers first for the metadata entries from the one at [first]: its tag, the offset of its data and its length. */

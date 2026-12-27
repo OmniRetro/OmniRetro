@@ -22,6 +22,15 @@ private val NINTENDO_64_LABELS =
         PadButton.RightStickRight to "C",
     )
 private val GAMECUBE_LABELS = mapOf(PadButton.L2 to "L", PadButton.R2 to "R", PadButton.R to "Z")
+private val DREAMCAST_LABELS =
+    mapOf(
+        PadButton.B to "A",
+        PadButton.A to "B",
+        PadButton.Y to "X",
+        PadButton.X to "Y",
+        PadButton.L2 to "L",
+        PadButton.R2 to "R",
+    )
 private val MASTER_SYSTEM_LABELS = mapOf(PadButton.B to "1", PadButton.A to "2")
 private val ATARI_2600_LABELS =
     mapOf(PadButton.B to "Fire", PadButton.Start to "Reset", PadButton.L to "Diff A", PadButton.L2 to "Diff B")
@@ -61,6 +70,7 @@ internal val BUTTON_LABELS_BY_SYSTEM: Map<String, Map<PadButton, String>> =
         "psp" to PSP_LABELS,
         "n64" to NINTENDO_64_LABELS,
         "gamecube" to GAMECUBE_LABELS,
+        "dreamcast" to DREAMCAST_LABELS,
         "sms" to MASTER_SYSTEM_LABELS,
         "gg" to MASTER_SYSTEM_LABELS,
         "atari2600" to ATARI_2600_LABELS,

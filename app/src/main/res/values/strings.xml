@@ -235,11 +235,11 @@
     <string name="settings_emulator_core">OmniRetro (%1$s)</string>
     <string name="settings_emulator_missing">%1$s (not installed)</string>
     <string name="settings_graphics_api">Graphics</string>
-    <string name="settings_ps2_card">Memory card</string>
-    <string name="settings_ps2_card_per_game">One per game</string>
-    <string name="settings_ps2_card_shared">Shared by all games</string>
-    <string name="settings_ps2_card_shared_note">File: %1$s. All games share its space, and a conflict concerns all of them. Used from the next start of a game.</string>
-    <string name="settings_ps2_card_unusable">The shared card cannot be used: the save folder cannot be reached, or %1$s is a folder there, not a file.</string>
+    <string name="settings_memory_card">Memory card</string>
+    <string name="settings_memory_card_per_game">One per game</string>
+    <string name="settings_memory_card_shared">Shared by all games</string>
+    <string name="settings_memory_card_shared_note">File: %1$s. All games share its space, and a conflict concerns all of them. Used from the next start of a game.</string>
+    <string name="settings_memory_card_unusable">The shared card cannot be used: the save folder cannot be reached, or %1$s is a folder there, not a file.</string>
     <string name="settings_ps2_copy">Copy saves…</string>
     <string name="settings_ps2_copy_per_game">From the shared card to the card of each game</string>
     <string name="settings_ps2_copy_shared">From the card of each game to the shared card</string>
@@ -352,6 +352,7 @@
     <string name="system_n64">Nintendo 64</string>
     <string name="system_psp">PSP</string>
     <string name="system_gamecube">GameCube</string>
+    <string name="system_dreamcast">Dreamcast</string>
     <string name="system_ps2">PlayStation 2</string>
     <string name="system_sms">Master System</string>
     <string name="system_gg">Game Gear</string>
@@ -556,6 +557,7 @@
     <string name="resume_choose_latest_save">Latest save</string>
     <string name="gamecube_saves_set_aside">Some GameCube saves of this device were set aside: those of the save folder are used.</string>
     <string name="ps2_saves_set_aside">The PlayStation 2 memory card of this device was set aside: the one of the save folder is used.</string>
+    <string name="dreamcast_saves_set_aside">The Dreamcast memory card of this device was set aside: the one of the save folder is used.</string>
     <string name="psp_saves_set_aside">Some PSP saves of this device were set aside: those of the save folder are used.</string>
     <string name="disc_save_takeover_failed">The save of disc 1 could not be copied for the whole game. The game starts without it.</string>
     <string name="dsv_convert_title">A DeSmuME save of %1$s was found. Use it in OmniRetro? The DeSmuME file stays as it is.</string>
@@ -608,7 +610,7 @@
     <string name="backups_restore">Restore</string>
     <string name="backups_restore_title">Restore the save of %1$s?</string>
     <string name="backups_restore_message">The current save is kept as a previous save first.</string>
-    <string name="backups_restore_message_shared">This card holds the saves of all your PlayStation 2 games: they all go back. The current one is kept as a previous save first.</string>
+    <string name="backups_restore_message_shared">This card holds the saves of all your games of this console: they all go back. The current one is kept as a previous save first.</string>
     <string name="backups_restored">Save restored</string>
     <string name="backups_restore_failed">The save could not be restored. Try again, or pick another previous save.</string>
     <string name="busy">In progress</string>

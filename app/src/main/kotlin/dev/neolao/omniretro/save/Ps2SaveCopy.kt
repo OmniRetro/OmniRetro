@@ -100,7 +100,7 @@ class Ps2SaveCopy(
      * card that is damaged is reported instead.
      */
     fun copy(
-        to: Ps2CardChoice,
+        to: MemoryCardChoice,
         answers: Map<Ps2SaveConflict, Boolean>,
     ): Ps2CopyResult {
         val setAsideCards = bringAppCards()
@@ -108,12 +108,12 @@ class Ps2SaveCopy(
         var withoutGame = emptyList<Ps2CardSave>()
         val changes: List<CardChanges>
         when (to) {
-            Ps2CardChoice.PER_GAME -> {
+            MemoryCardChoice.PER_GAME -> {
                 val (own, others) = savesOf(Ps2SharedCard, findings).partition { gamesOf(it).isNotEmpty() }
                 withoutGame = others
                 changes = groupByCard(own).mapNotNull { (card, saves) -> changesOf(Ps2GameCard(card), saves, findings) }
             }
-            Ps2CardChoice.SHARED ->
+            MemoryCardChoice.SHARED ->
                 changes = listOfNotNull(changesOf(Ps2SharedCard, savesOfGameCards(findings), findings))
         }
         val unanswered = changes.flatMap { it.differing.keys } - answers.keys

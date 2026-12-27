@@ -259,10 +259,10 @@ class Ps2SaveDataTest {
 
     @Test
     fun `the layout of a system is found by its name and the game, and a save RAM system has none`() {
-        assertEquals(Ps2GameCard(GAME), saveDataLayoutOf("ps2", GAME, Ps2CardChoice.PER_GAME))
-        assertSame(GameCubeSaveData, saveDataLayoutOf("gamecube", GAME, Ps2CardChoice.SHARED))
-        assertSame(PspSaveData, saveDataLayoutOf("psp", GAME, Ps2CardChoice.SHARED))
-        assertNull(saveDataLayoutOf("gba", GAME, Ps2CardChoice.SHARED))
+        assertEquals(Ps2GameCard(GAME), saveDataLayoutOf("ps2", GAME, MemoryCardChoice.PER_GAME))
+        assertSame(GameCubeSaveData, saveDataLayoutOf("gamecube", GAME, MemoryCardChoice.SHARED))
+        assertSame(PspSaveData, saveDataLayoutOf("psp", GAME, MemoryCardChoice.SHARED))
+        assertNull(saveDataLayoutOf("gba", GAME, MemoryCardChoice.SHARED))
     }
 
     @Test

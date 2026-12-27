@@ -33,6 +33,7 @@ class SystemCoresTest {
             "n64" to listOf(Core.MUPEN64PLUS_NEXT),
             "psp" to listOf(Core.PPSSPP),
             "gamecube" to listOf(Core.DOLPHIN),
+            "dreamcast" to listOf(Core.FLYCAST),
             "ps2" to listOf(Core.ARMSX2, Core.PCEE2),
             "psx" to listOf(Core.PCSX_REARMED),
             "segacd" to listOf(Core.GENESIS_PLUS_GX),

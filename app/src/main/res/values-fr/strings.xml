@@ -234,11 +234,11 @@
     <string name="settings_emulator_core">OmniRetro (%1$s)</string>
     <string name="settings_emulator_missing">%1$s (non installé)</string>
     <string name="settings_graphics_api">Rendu graphique</string>
-    <string name="settings_ps2_card">Carte mémoire</string>
-    <string name="settings_ps2_card_per_game">Une par jeu</string>
-    <string name="settings_ps2_card_shared">Partagée par tous les jeux</string>
-    <string name="settings_ps2_card_shared_note">Fichier : %1$s. Tous les jeux se partagent sa place, et un conflit les concerne tous. Utilisée au prochain lancement d’un jeu.</string>
-    <string name="settings_ps2_card_unusable">La carte partagée est inutilisable : le dossier de sauvegardes est inaccessible, ou %1$s y est un dossier et non un fichier.</string>
+    <string name="settings_memory_card">Carte mémoire</string>
+    <string name="settings_memory_card_per_game">Une par jeu</string>
+    <string name="settings_memory_card_shared">Partagée par tous les jeux</string>
+    <string name="settings_memory_card_shared_note">Fichier : %1$s. Tous les jeux se partagent sa place, et un conflit les concerne tous. Utilisée au prochain lancement d’un jeu.</string>
+    <string name="settings_memory_card_unusable">La carte partagée est inutilisable : le dossier de sauvegardes est inaccessible, ou %1$s y est un dossier et non un fichier.</string>
     <string name="settings_ps2_copy">Copier les sauvegardes…</string>
     <string name="settings_ps2_copy_per_game">De la carte partagée vers la carte de chaque jeu</string>
     <string name="settings_ps2_copy_shared">De la carte de chaque jeu vers la carte partagée</string>
@@ -351,6 +351,7 @@
     <string name="system_n64">Nintendo 64</string>
     <string name="system_psp">PSP</string>
     <string name="system_gamecube">GameCube</string>
+    <string name="system_dreamcast">Dreamcast</string>
     <string name="system_ps2">PlayStation 2</string>
     <string name="system_sms">Master System</string>
     <string name="system_gg">Game Gear</string>
@@ -555,6 +556,7 @@
     <string name="resume_choose_latest_save">Dernière sauvegarde</string>
     <string name="gamecube_saves_set_aside">Des sauvegardes GameCube de cet appareil ont été mises de côté : celles du dossier de sauvegarde sont utilisées.</string>
     <string name="ps2_saves_set_aside">La carte mémoire PlayStation 2 de cet appareil a été mise de côté : celle du dossier de sauvegarde est utilisée.</string>
+    <string name="dreamcast_saves_set_aside">La carte mémoire Dreamcast de cet appareil a été mise de côté : celle du dossier de sauvegarde est utilisée.</string>
     <string name="psp_saves_set_aside">Des sauvegardes PSP de cet appareil ont été mises de côté : celles du dossier de sauvegarde sont utilisées.</string>
     <string name="disc_save_takeover_failed">La sauvegarde du disque 1 n\'a pas pu être copiée pour tout le jeu. Le jeu démarre sans elle.</string>
     <string name="dsv_convert_title">Une sauvegarde DeSmuME de %1$s a été trouvée. L\'utiliser dans OmniRetro ? Le fichier DeSmuME reste tel quel.</string>
@@ -607,7 +609,7 @@
     <string name="backups_restore">Restaurer</string>
     <string name="backups_restore_title">Restaurer la sauvegarde de %1$s ?</string>
     <string name="backups_restore_message">La sauvegarde actuelle est d\'abord gardée comme sauvegarde précédente.</string>
-    <string name="backups_restore_message_shared">Cette carte contient les sauvegardes de tous vos jeux PlayStation 2 : elles reviennent toutes en arrière. La carte actuelle est d’abord gardée comme sauvegarde précédente.</string>
+    <string name="backups_restore_message_shared">Cette carte contient les sauvegardes de tous vos jeux de cette console : elles reviennent toutes en arrière. La carte actuelle est d’abord gardée comme sauvegarde précédente.</string>
     <string name="backups_restored">Sauvegarde restaurée</string>
     <string name="backups_restore_failed">La sauvegarde n\'a pas pu être restaurée. Réessayez ou choisissez une autre sauvegarde précédente.</string>
     <string name="busy">En cours</string>

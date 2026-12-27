@@ -45,6 +45,7 @@ class ScreenScraperTest {
         assertEquals(12, screenScraperSystemId("gba"))
         assertEquals(1, screenScraperSystemId("md"))
         assertEquals(13, screenScraperSystemId("gamecube"))
+        assertEquals(23, screenScraperSystemId("dreamcast"))
         assertEquals(58, screenScraperSystemId("ps2"))
         assertNull(screenScraperSystemId("unknown"))
         assertNull(screenScraperSystemId("arcade"))

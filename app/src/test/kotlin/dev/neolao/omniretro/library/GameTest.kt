@@ -197,6 +197,35 @@ class GameTest {
         assertEquals("Game (Disc 2)", single.saveBaseName())
     }
 
+    private fun gdiGames(vararg paths: String): Map<String, Game> {
+        val entries =
+            paths.withIndex().associate { (index, path) ->
+                val name = path.substringAfterLast('/')
+                path to LibraryEntry(1, 1, index.toLong(), "dreamcast", name, listOf("track03.bin"))
+            }
+        val index = LibraryIndex(mapOf("A" to FolderIndex(true, entries)))
+        val games = visibleGames(index, emptyMap(), emptyMap(), listOf("dreamcast")) { _, _, _ -> false }
+        return games.associateBy { it.path }
+    }
+
+    @Test
+    fun `names the save of a gdi after its folder when its own name tells nothing`() {
+        val games =
+            gdiGames(
+                "Dreamcast/Crazy Taxi/disc.gdi",
+                "Dreamcast/Shenmue/Disc.gdi",
+                "Dreamcast/Skies/Disc 2/game.gdi",
+                "Dreamcast/Ikaruga/Ikaruga (Japan).gdi",
+                "disc.gdi",
+            )
+
+        assertEquals("Crazy Taxi", games.getValue("Dreamcast/Crazy Taxi/disc.gdi").saveBaseName())
+        assertEquals("Shenmue", games.getValue("Dreamcast/Shenmue/Disc.gdi").saveBaseName())
+        assertEquals("Skies", games.getValue("Dreamcast/Skies/Disc 2/game.gdi").saveBaseName())
+        assertEquals("Ikaruga (Japan)", games.getValue("Dreamcast/Ikaruga/Ikaruga (Japan).gdi").saveBaseName())
+        assertEquals("disc", games.getValue("disc.gdi").saveBaseName())
+    }
+
     @Test
     fun `names the save of a game started by an m3u after the m3u`() {
         val index =

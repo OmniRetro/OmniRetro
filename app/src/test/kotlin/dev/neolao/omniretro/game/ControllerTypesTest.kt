@@ -116,6 +116,15 @@ class ControllerTypesTest {
     }
 
     @Test
+    fun `the dreamcast plugs its controller in the four ports`() {
+        val offered = listOf(1 to "Controller", 257 to "Twin Stick")
+
+        for (port in 0..3) {
+            assertEquals(1, controllerIdOf("dreamcast", port, Multitap.NONE, offered))
+        }
+    }
+
+    @Test
     fun `the gamecube plugs its controller in the four ports`() {
         val offered = listOf(0 to "None", 1 to "GameCube Controller")
 
@@ -133,7 +142,7 @@ class ControllerTypesTest {
 
     @Test
     fun `the consoles whose core reads four ports always have four players`() {
-        for (system in listOf("nes", "pce", "pcecd", "n64", "arcade", "md", "segacd", "gamecube")) {
+        for (system in listOf("nes", "pce", "pcecd", "n64", "arcade", "md", "segacd", "gamecube", "dreamcast")) {
             assertEquals(system, 4, playersOf(system, Multitap.NONE))
         }
     }

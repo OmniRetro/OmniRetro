@@ -21,7 +21,7 @@ class GameShortcutTest {
 
     @Test
     fun `shortcutKeyOf refuses a system the app does not know`() {
-        assertNull(shortcutKeyOf("dreamcast", "00abcdef"))
+        assertNull(shortcutKeyOf("saturn", "00abcdef"))
     }
 
     @Test

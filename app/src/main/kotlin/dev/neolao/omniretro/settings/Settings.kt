@@ -24,8 +24,10 @@ import dev.neolao.omniretro.rom.corePackagedIn
 import dev.neolao.omniretro.rom.offeredCoresOf
 import dev.neolao.omniretro.rom.storedCoreOf
 import dev.neolao.omniretro.rom.storedGraphicsApiOf
-import dev.neolao.omniretro.save.Ps2CardChoice
-import dev.neolao.omniretro.save.ps2CardChoiceOf
+import dev.neolao.omniretro.save.MEMORY_CARD_SYSTEMS
+import dev.neolao.omniretro.save.MemoryCardChoice
+import dev.neolao.omniretro.save.memoryCardChoiceOf
+import dev.neolao.omniretro.save.memoryCardKeyOf
 import dev.neolao.omniretro.touch.MAX_TOUCH_OPACITY
 import dev.neolao.omniretro.touch.MIN_TOUCH_OPACITY
 import java.io.File
@@ -61,7 +63,7 @@ private const val REWIND_SNAPSHOT_BYTES_KEY = "rewind_snapshot_bytes"
 private const val EXTERNAL_EMULATOR_KEY = "external_emulator_"
 private const val CORE_KEY = "core_"
 private const val GRAPHICS_API_KEY = "graphics_api_"
-private const val PS2_CARD_KEY = "ps2_memory_card"
+
 private const val SLOW_WARNING_SILENCED_KEY = "slow_warning_silenced_"
 private const val DISPLAY_FILTER_KEY = "display_filter_"
 private const val DISPLAY_HD_KEY = "display_hd_"
@@ -289,10 +291,13 @@ class Settings(
         api: GraphicsApi,
     ) = store.set(GRAPHICS_API_KEY + core.id, storedGraphicsApiOf(core, api))
 
-    /** The memory card the PlayStation 2 games play with, from their next start. */
-    var ps2CardChoice: Ps2CardChoice
-        get() = ps2CardChoiceOf(string(PS2_CARD_KEY))
-        set(value) = store.set(PS2_CARD_KEY, value.id)
+    /** The memory card the games of [system], one of [MEMORY_CARD_SYSTEMS], play with from their next start; one per game for any other. */
+    fun memoryCardChoice(system: String): MemoryCardChoice = memoryCardChoiceOf(string(memoryCardKeyOf(system)))
+
+    fun setMemoryCardChoice(
+        system: String,
+        choice: MemoryCardChoice,
+    ) = store.set(memoryCardKeyOf(system), choice.id)
 
     fun slowWarningSilenced(system: String): Boolean = boolean(SLOW_WARNING_SILENCED_KEY + system, false)
 

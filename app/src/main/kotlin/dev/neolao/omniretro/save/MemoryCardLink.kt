@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.save
 
 import dev.neolao.omniretro.rom.Core
+import dev.neolao.omniretro.rom.FLYCAST_SYSTEM_FOLDER
 import java.io.File
 import java.io.IOException
 
@@ -18,8 +19,8 @@ internal interface FileLinks {
 }
 
 /**
- * Where [core] opens the memory card of its first slot, `Mcd001.ps2`: in its own system folder for ARMSX2, in the saves folder it
- * is given for PCEE2. Null for a core that has no such card.
+ * Where [core] opens the memory card of its first slot: `Mcd001.ps2` in its own system folder for ARMSX2 and in the saves folder it
+ * is given for PCEE2, `dc/vmu_save_A1.bin` in its system folder for Flycast. Null for a core that has no such card.
  */
 internal fun memoryCardPathOf(
     core: Core,
@@ -29,6 +30,7 @@ internal fun memoryCardPathOf(
     when (core) {
         Core.ARMSX2 -> File(systemDirectory, MEMORY_CARD_PATH)
         Core.PCEE2 -> File(coreSaves, MEMORY_CARD_PATH)
+        Core.FLYCAST -> File(systemDirectory, "$FLYCAST_SYSTEM_FOLDER/$FLYCAST_FIRST_CARD")
         else -> null
     }
 

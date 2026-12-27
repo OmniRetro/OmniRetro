@@ -203,6 +203,20 @@ class ButtonLabelsTest {
     }
 
     @Test
+    fun `the dreamcast shows its own letters at the places its core reads them`() {
+        val expected =
+            mapOf(
+                PadButton.B to "A",
+                PadButton.A to "B",
+                PadButton.Y to "X",
+                PadButton.X to "Y",
+                PadButton.L2 to "L",
+                PadButton.R2 to "R",
+            )
+        assertEquals(expected, expected.keys.associateWith { buttonLabel("dreamcast", it) })
+    }
+
+    @Test
     fun `the gamecube shows L and R on the triggers and Z on the RetroPad R`() {
         assertEquals("L", buttonLabel("gamecube", PadButton.L2))
         assertEquals("R", buttonLabel("gamecube", PadButton.R2))

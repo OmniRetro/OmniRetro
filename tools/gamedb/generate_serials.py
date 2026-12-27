@@ -8,6 +8,7 @@ GAME_SERIAL = re.compile(r'^\s*serial "(.*)"\s*$')
 DISC_SERIAL = re.compile(r"^([A-Z]{4}-[0-9]{5})(.*)$")
 DASHES = re.compile(r"-+")
 GAME_CODE = re.compile(r"^DL-DOL-([0-9A-Z]{4})-")
+DISC_SUFFIX = re.compile(r"-[0-9]$")
 DISC_MARK = re.compile(r" \(Disc [0-9]+\)")
 
 
@@ -86,6 +87,25 @@ def game_codes(names):
     return kept
 
 
+def product_numbers(names):
+    """
+    The Dreamcast serials as the app reads them on a disc, letters and digits only (MK5105950 for MK-51059-50). The dat drops the MK of
+    the American discs of Sega (51059) and writes the serial of a set again with the number of each disc (MK-51059-50-0): that one is not on the disc.
+    """
+    kept = {}
+    for serial, games in names.items():
+        for name in games:
+            product = serial
+            if DISC_MARK.search(name) is not None:
+                product = DISC_SUFFIX.sub("", serial)
+            product = re.sub("[^A-Z0-9]", "", product.upper())
+            if re.fullmatch("[0-9]{5}", product):
+                product = "MK" + product
+            if product and name not in kept.setdefault(product, []):
+                kept[product].append(name)
+    return {product: games for product, games in kept.items() if games}
+
+
 def regions(name):
     """The regions of a name: the words of its first tag, "(USA, Europe)"."""
     tag = name.partition(" (")[2].partition(")")[0]
@@ -115,8 +135,8 @@ def check(titles):
 def main(argv):
     options = [arg for arg in argv[1:] if arg.startswith("--")]
     args = [arg for arg in argv[1:] if not arg.startswith("--")]
-    if len(args) != 4 or options not in ([], ["--disc-serials"], ["--game-codes"]):
-        sys.exit("usage: generate_serials.py [--disc-serials | --game-codes] <input.dat> <output.tsv> <source repo@commit> <licence>")
+    if len(args) != 4 or options not in ([], ["--disc-serials"], ["--game-codes"], ["--product-numbers"]):
+        sys.exit("usage: generate_serials.py [--disc-serials | --game-codes | --product-numbers] <input.dat> <output.tsv> <source repo@commit> <licence>")
     dat_path, tsv_path, source, licence = args
     with open(dat_path, encoding="utf-8") as dat:
         names, without = parse(dat)
@@ -125,6 +145,8 @@ def main(argv):
         names = disc_serials(names)
     elif options == ["--game-codes"]:
         names = region_known(game_codes(names), without)
+    elif options == ["--product-numbers"]:
+        names = region_known(product_numbers(names), without)
     else:
         names = region_known(names, without)
     titles = {}

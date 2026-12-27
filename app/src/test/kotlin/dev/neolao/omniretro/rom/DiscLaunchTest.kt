@@ -50,6 +50,20 @@ class DiscLaunchTest {
     }
 
     @Test
+    fun `launches a Dreamcast gdi with its tracks under one virtual folder`() {
+        val tracks = listOf("track01.bin", "track02.raw", "track03.bin")
+
+        val result = launch("G.gdi", listOf("G.gdi") + tracks, mapOf("G.gdi" to tracks), system = "dreamcast")
+
+        val expected = (listOf("G.gdi") + tracks).map { file("/disc/$it", it) }
+        assertEquals(RomResolution.Disc(expected, Core.FLYCAST, "dreamcast", listOf("G.gdi")), result)
+        assertEquals(
+            RomResolution.Failure.MissingDiscFile("G.gdi", "track03.bin"),
+            launch("G.gdi", listOf("G.gdi") + tracks.dropLast(1), mapOf("G.gdi" to tracks), system = "dreamcast"),
+        )
+    }
+
+    @Test
     fun `launches the discs of a GameCube set as images under one virtual folder with a generated m3u`() {
         val result =
             launch(

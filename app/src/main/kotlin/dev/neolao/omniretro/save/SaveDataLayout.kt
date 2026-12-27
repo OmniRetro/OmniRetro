@@ -3,6 +3,7 @@ package dev.neolao.omniretro.save
 import dev.neolao.omniretro.folder.CONFLICT_MARK
 import dev.neolao.omniretro.folder.Folder
 import dev.neolao.omniretro.folder.SCRATCH_PREFIX
+import dev.neolao.omniretro.rom.DREAMCAST_SYSTEM
 import dev.neolao.omniretro.rom.GAMECUBE_SYSTEM
 import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.rom.PSP_SYSTEM
@@ -55,19 +56,23 @@ internal sealed interface SaveDataLayout {
     fun isWhole(save: SaveFiles): Boolean
 }
 
+/** The consoles whose games play with one memory card file, chosen by [MemoryCardChoice]. */
+val MEMORY_CARD_SYSTEMS: Set<String> = setOf(PS2_SYSTEM, DREAMCAST_SYSTEM)
+
 /**
  * The layout of [system] for the game whose saves are named [saveBaseName]; null when its emulator keeps its saves in the save RAM
- * (ADR 046). [ps2CardChoice]: PlayStation 2 only.
+ * (ADR 046). [card]: only the consoles of [MEMORY_CARD_SYSTEMS].
  */
 internal fun saveDataLayoutOf(
     system: String,
     saveBaseName: String,
-    ps2CardChoice: Ps2CardChoice,
+    card: MemoryCardChoice,
 ): SaveDataLayout? =
     when (system) {
         PSP_SYSTEM -> PspSaveData
         GAMECUBE_SYSTEM -> GameCubeSaveData
-        PS2_SYSTEM -> ps2SaveDataOf(saveBaseName, ps2CardChoice)
+        PS2_SYSTEM -> ps2SaveDataOf(saveBaseName, card)
+        DREAMCAST_SYSTEM -> dreamcastSaveDataOf(saveBaseName, card)
         else -> null
     }
 

@@ -33,6 +33,27 @@ class DiscSetTest {
     }
 
     @Test
+    fun `reads the track names of a gdi in order, quoted or not`() {
+        val text =
+            "\uFEFF3\r\n1 0 4 2352 track01.bin 0\r\n2 600 0 2352 \"G (Track 2).raw\" 0\r\n\r\n" +
+                " 3 45000 4 2352 track03.bin 0\r\n"
+
+        assertEquals(listOf("track01.bin", "G (Track 2).raw", "track03.bin"), sheetReferences("G.GDI", text))
+        assertEquals(emptyList<String>(), sheetReferences("G.gdi", "3\nnot a track\n1 0 4"))
+    }
+
+    @Test
+    fun `groups a gdi with its tracks into one set named after it`() {
+        val names = listOf("G.gdi", "track01.bin", "track02.raw", "track03.bin")
+
+        val set = discSetsOf(names, mapOf("G.gdi" to names.drop(1))) { true }.single()
+
+        assertEquals("G", set.name)
+        assertEquals(listOf("G.gdi"), set.discs)
+        assertEquals(names.drop(1).toSet(), set.hidden)
+    }
+
+    @Test
     fun `reads the disc names of an m3u in order, skipping comments and blank lines`() {
         val m3u = "\uFEFF#EXTM3U\r\n\r\nDisc A.chd\r\n  # note\n Disc B.chd \n"
 

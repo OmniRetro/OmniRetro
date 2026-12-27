@@ -100,6 +100,15 @@ class CoreGateTest {
     private fun assetsOf(core: Core) =
         CORE_REQUIREMENTS.getValue(core).filterIsInstance<CoreRequirement.BundledAssets>().single()
 
+    @Test
+    fun `a Dreamcast game only needs a 64-bit process`() {
+        assertEquals(
+            CoreGate.Needs64Bit,
+            checkCore(Core.FLYCAST, is64Bit = false, gles3 = true, vulkan = true) { null },
+        )
+        assertEquals(CoreGate.Go, checkCore(Core.FLYCAST, is64Bit = true, gles3 = false, vulkan = false) { null })
+    }
+
     private val ps2Cores = listOf(Core.ARMSX2, Core.PCEE2)
 
     @Test

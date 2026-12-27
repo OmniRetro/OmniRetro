@@ -78,7 +78,7 @@ private fun hasRightCopy(
     if (!entry.isCopiedAs(copyCrc, null)) {
         return false
     }
-    return entry.size == null || File(systemDir, entry.fileName).length() == entry.size
+    return entry.size == null || File(systemDir, entry.path).length() == entry.size
 }
 
 /** The CRC32 of the file each found entry is copied from, by catalog file name. */
@@ -105,7 +105,7 @@ internal fun copyCrcs(
 ): Map<String, Long> {
     val crcs = LinkedHashMap<String, Long>()
     for (entry in catalog) {
-        val file = File(directory, entry.fileName)
+        val file = File(directory, entry.path)
         if (file.isFile) {
             try {
                 crcs[entry.fileName] = file.inputStream().use { crcOf(it) }

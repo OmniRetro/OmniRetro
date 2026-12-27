@@ -23,6 +23,7 @@ private val DISC_FOLDER_NAMES =
                 "pcenginecdrom",
                 "necpcenginecdturbografxcd",
             ),
+        "dreamcast" to setOf("dreamcast", "dc", "segadreamcast"),
     )
 
 /**

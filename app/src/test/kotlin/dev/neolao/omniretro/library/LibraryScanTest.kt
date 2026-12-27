@@ -8,6 +8,7 @@ import dev.neolao.omniretro.rom.rawFrames
 import dev.neolao.omniretro.rom.resourceBytes
 import dev.neolao.omniretro.rom.rvzOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -1143,6 +1144,35 @@ class LibraryScanTest {
     }
 
     private fun cueCrcOf(text: String) = CRC32().apply { update(text.toByteArray()) }.value
+
+    private fun dreamcastTrack(product: String): ByteArray {
+        val track = ByteArray(4096) { ' '.code.toByte() }
+        "SEGA SEGAKATANA ".toByteArray().copyInto(track)
+        product.toByteArray().copyInto(track, 0x40)
+        return track
+    }
+
+    @Test
+    fun `tells apart two Dreamcast games whose gdi sheets are the same text, by the header of their third track`() {
+        val sheet =
+            "3\n1 0 4 2352 track01.bin 0\n2 600 0 2352 track02.raw 0\n3 45000 4 2048 track03.bin 0\n"
+                .toByteArray()
+        val tree = FakeReadTree()
+        for ((folder, product) in listOf("Ikaruga" to "T-38706M  ", "Shenmue" to "MK-5105950")) {
+            tree.put("$folder/disc.gdi", sheet)
+            tree.put("$folder/track01.bin", ByteArray(4096))
+            tree.put("$folder/track02.raw", ByteArray(4096))
+            tree.put("$folder/track03.bin", dreamcastTrack(product))
+        }
+
+        val first = scan(LibraryIndex(), "roms" to tree)
+        val again = scan(first, "roms" to tree)
+
+        assertEquals("T38706M", entryOf(first, "Ikaruga/disc.gdi").serial)
+        assertEquals("MK5105950", entryOf(first, "Shenmue/disc.gdi").serial)
+        assertNotEquals(entryOf(first, "Ikaruga/disc.gdi").crc, entryOf(first, "Shenmue/disc.gdi").crc)
+        assertEquals(entryOf(first, "Ikaruga/disc.gdi").crc, entryOf(again, "Ikaruga/disc.gdi").crc)
+    }
 
     @Test
     fun `reads the serial of a PSP iso`() {

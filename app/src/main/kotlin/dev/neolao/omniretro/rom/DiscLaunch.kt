@@ -19,11 +19,11 @@ private const val DISC_FOLDER = "/disc/"
 
 /**
  * The launch of the disc game [fileName] of [system] among the [siblings] of its folder (ADR 036): every file of its set under
- * one virtual folder, named as the `.cue` or `.m3u` spells them, in the order the core meets them. [referencesOf] gives the file
+ * one virtual folder, named as the sheet spells them, in the order the core meets them. [referencesOf] gives the file
  * names a sheet lists (read live, so a changed sheet counts), [indexedReferences] the ones the library index stored per sheet,
  * which tell the sheets that cite [fileName], and [documentUri] the document of a folder file.
  * An `.m3u` of the folder that cannot be read lists nothing and [onSkippedSheet] gets its name and the failure, unless it
- * is the game or the index ties it to the game: then the launch is an Unreadable failure naming it. The `.cue` of a disc that
+ * is the game or the index ties it to the game: then the launch is an Unreadable failure naming it. The track sheet of a disc that
  * cannot be read throws.
  * A set of several discs without an `.m3u` gets a generated one; a lone image is one file under its own name.
  * Null when the game is not read in place; a failure names the file the folder lacks.
@@ -72,15 +72,15 @@ fun discLaunch(
             return RomResolution.Failure.MissingDiscFile(fileName, entry)
         }
         planned[DISC_FOLDER + entry] = found
-        if (extensionOf(found) != CUE) {
+        if (!isTrackSheet(found)) {
             continue
         }
-        for (bin in referencesOf(found)) {
-            val binFound = byLowercase[bin.lowercase()]
-            if (binFound == null) {
-                return RomResolution.Failure.MissingDiscFile(fileName, bin)
+        for (track in referencesOf(found)) {
+            val trackFound = byLowercase[track.lowercase()]
+            if (trackFound == null) {
+                return RomResolution.Failure.MissingDiscFile(fileName, track)
             }
-            planned[DISC_FOLDER + bin] = binFound
+            planned[DISC_FOLDER + track] = trackFound
         }
     }
     val files = ArrayList<DiscFile>()

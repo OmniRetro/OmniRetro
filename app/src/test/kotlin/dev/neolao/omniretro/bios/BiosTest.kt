@@ -309,6 +309,20 @@ class BiosTest {
     }
 
     @Test
+    fun `applier puts a BIOS in the folder its core looks in, where the next plan finds it`() {
+        val dir = temp.newFolder("system")
+        val dreamcast = entry.copy(fileName = "dc_boot.bin", folder = "dc")
+
+        applyBiosSync(BiosSyncPlan(listOf(BiosCopy(dreamcast, rom)), emptyList()), dir, opener(rom to good))
+        val copies = copyCrcs(listOf(dreamcast), dir)
+        val plan = planBiosSync(mapOf(dreamcast to BiosStatus.Missing), copies, emptyMap(), sourcesReachable = true)
+
+        assertEquals(listOf("dc_boot.bin"), dir.resolve("dc").list()!!.toList())
+        assertEquals(setOf("dc_boot.bin"), copies.keys)
+        assertEquals(listOf("dc/dc_boot.bin"), plan.deletions)
+    }
+
+    @Test
     fun `applier replaces a differing copy and deletes planned names only`() {
         val dir = temp.newFolder("system")
         dir.resolve(entry.fileName).writeBytes("old copy".toByteArray())

@@ -2,16 +2,17 @@ package dev.neolao.omniretro.library
 
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.TreeNode
-import dev.neolao.omniretro.rom.CUE
 import dev.neolao.omniretro.rom.DISC_IMAGE_EXTENSIONS
 import dev.neolao.omniretro.rom.discSerial
 import dev.neolao.omniretro.rom.extensionOf
+import dev.neolao.omniretro.rom.headerTrackOf
+import dev.neolao.omniretro.rom.isTrackSheet
 import dev.neolao.omniretro.rom.openDiscImage
 import java.io.IOException
 
 /**
  * The serial of the disc game [entry] of [node], read from the header of its image; null when it cannot be read now.
- * A `.cue` is read through the first file it lists, looked up in [siblings] (the files of its folder by lowercase
+ * A `.cue` or `.gdi` is read through the track that has the header (see [headerTrackOf]), looked up in [siblings] (the files of its folder by lowercase
  * name, the first of two names kept, as the launch does) with the name as written; empty when it lists none, null
  * while that file is not there yet. A file of [DISC_IMAGE_EXTENSIONS] is read itself. Any other file (an `.m3u`, whose first disc
  * has an entry of its own, a `.pbp`, a `.cso`) has no serial the app reads: empty.
@@ -26,8 +27,8 @@ fun readDiscSerial(
 ): String? {
     val system = checkNotNull(entry.system)
     val extension = extensionOf(node.name)
-    if (extension == CUE) {
-        val listed = entry.references.firstOrNull() ?: return ""
+    if (isTrackSheet(node.name)) {
+        val listed = entry.references.getOrNull(headerTrackOf(system, entry.references.size)) ?: return ""
         val track = siblings[listed.lowercase()] ?: return null
         return serialOf(tree, track, system)
     }

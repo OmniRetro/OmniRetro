@@ -14,9 +14,9 @@ import dev.neolao.omniretro.external.externalChoiceOf
 import dev.neolao.omniretro.external.installedEmulatorPackages
 import dev.neolao.omniretro.external.offeredEmulators
 import dev.neolao.omniretro.rom.Core
-import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.rom.coreNameOf
 import dev.neolao.omniretro.rom.graphicsApisOf
+import dev.neolao.omniretro.save.MEMORY_CARD_SYSTEMS
 import dev.neolao.omniretro.ui.ListRow
 import dev.neolao.omniretro.ui.SettingsGroup
 
@@ -56,8 +56,8 @@ fun EmulatorSection(
         ListRow(label = current, showChevron = true, onClick = { open = true })
         if (choice == ExternalChoice.BuiltIn && core != null) {
             GraphicsApiRow(core)
-            if (system == PS2_SYSTEM) {
-                Ps2CardRow()
+            if (system in MEMORY_CARD_SYSTEMS) {
+                MemoryCardRow(system)
             }
         }
     }

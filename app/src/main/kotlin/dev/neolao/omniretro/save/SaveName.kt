@@ -29,8 +29,8 @@ fun saveFileName(
     gameName: String,
     system: String,
 ): String {
-    // Whichever the PlayStation 2 card: both are files.
-    if (saveDataLayoutOf(system, gameName, Ps2CardChoice.PER_GAME) != null) {
+    // Whichever the memory card: both are files.
+    if (saveDataLayoutOf(system, gameName, MemoryCardChoice.PER_GAME) != null) {
         return gameName + ARCHIVE_EXTENSION
     }
     if (system == SEGA_CD_SYSTEM) {

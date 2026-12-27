@@ -32,6 +32,7 @@ enum class Core(
     DOLPHIN("dolphin", "libdolphin_libretro_android.so"),
     ARMSX2("armsx2", "libarmsx2_libretro_android.so"),
     PCEE2("pcee2", "libpcee2_libretro_android.so"),
+    FLYCAST("flycast", "libflycast_libretro_android.so"),
 }
 
 /** The kind of screen a system was played on; it decides the picture filter chosen by Auto. */
@@ -157,6 +158,17 @@ private val ps2 =
         changesDiscs = false,
     )
 
+/** A `.cdi` or a `.gdi` is only a Dreamcast disc; a `.chd`, `.cue` or `.m3u` goes by its folder (see [folderSystemOf]). */
+private val dreamcast =
+    Platform(
+        DREAMCAST_SYSTEM,
+        Core.FLYCAST,
+        ScreenKind.Television,
+        GameSize(640, 480),
+        "Sega_-_Dreamcast",
+        inPlaceExtensions = setOf("cdi", "gdi", "chd", "cue", "m3u"),
+    )
+
 /** No extension places the discs: a `.chd`, `.cue`, `.m3u` or `.pbp` goes by its folder (see [folderSystemOf]). */
 private val psx =
     Platform(
@@ -202,6 +214,11 @@ const val GAMECUBE_SYSTEM = "gamecube"
 const val PS2_SYSTEM = "ps2"
 
 const val PSX_SYSTEM = "psx"
+
+const val DREAMCAST_SYSTEM = "dreamcast"
+
+/** The folder of its system directory where Flycast reads its BIOS and keeps its memory cards (`retro_load_game` in its `libretro.cpp`). */
+const val FLYCAST_SYSTEM_FOLDER = "dc"
 
 /** The picture size of an arcade game the arcade list does not know; each listed game has its own. */
 val ARCADE_DEFAULT_SIZE = GameSize(320, 224)
@@ -256,6 +273,8 @@ private val PLATFORM_BY_EXTENSION =
         "gcz" to gamecube,
         "ciso" to gamecube,
         "rvz" to gamecube,
+        "cdi" to dreamcast,
+        "gdi" to dreamcast,
     )
 
 private val PLATFORMS: List<Platform> = PLATFORM_BY_EXTENSION.values.distinct() + ps2 + psx + segaCd + pceCd + arcade

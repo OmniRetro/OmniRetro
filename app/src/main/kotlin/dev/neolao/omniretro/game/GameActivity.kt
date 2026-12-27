@@ -125,11 +125,13 @@ import dev.neolao.omniretro.rom.gameSizeOf
 import dev.neolao.omniretro.rom.screenOf
 import dev.neolao.omniretro.save.AppSaveData
 import dev.neolao.omniretro.save.DiscSaveTakeover
+import dev.neolao.omniretro.save.DreamcastSaveData
 import dev.neolao.omniretro.save.DsvFind
 import dev.neolao.omniretro.save.DsvWrite
 import dev.neolao.omniretro.save.FolderChoice
 import dev.neolao.omniretro.save.GameCubeSaveData
 import dev.neolao.omniretro.save.MemoryCardLink
+import dev.neolao.omniretro.save.MemoryCardSaveData
 import dev.neolao.omniretro.save.Ps2SaveData
 import dev.neolao.omniretro.save.PspSaveData
 import dev.neolao.omniretro.save.SaveDataLayout
@@ -344,7 +346,7 @@ class GameActivity : ComponentActivity() {
         saveDataLayoutOf(
             system,
             saveBaseName,
-            Settings(this).ps2CardChoice,
+            Settings(this).memoryCardChoice(system),
         )
     }
 
@@ -568,6 +570,7 @@ class GameActivity : ComponentActivity() {
             PspSaveData -> R.string.psp_saves_set_aside
             GameCubeSaveData -> R.string.gamecube_saves_set_aside
             is Ps2SaveData -> R.string.ps2_saves_set_aside
+            is DreamcastSaveData -> R.string.dreamcast_saves_set_aside
         }
 
     /**
@@ -581,7 +584,7 @@ class GameActivity : ComponentActivity() {
     ) {
         val layout = saveLayout
         val link = memoryCardPathOf(core, systemDirectory, coreSaves)
-        if (layout !is Ps2SaveData || link == null) {
+        if (layout !is MemoryCardSaveData || link == null) {
             return
         }
         val result = linkMemoryCard(layout.cardIn(coreSaves), link, OsFileLinks)

@@ -3,6 +3,10 @@ package dev.neolao.omniretro.rom
 import java.nio.ByteBuffer
 
 private const val MAX_TEXT_FILE = 8 * 1024
+private const val DREAMCAST_SIGNATURE = "SEGA SEGAKATANA"
+private const val DREAMCAST_PRODUCT_OFFSET = 0x40
+private const val DREAMCAST_PRODUCT_SIZE = 10
+
 private const val SEGA_CD_PRODUCT_OFFSET = 0x180
 private const val SEGA_CD_PRODUCT_SIZE = 16
 private const val SEGA_CD_SIGNATURE_OFFSET = 0x100
@@ -20,6 +24,7 @@ private val SERIAL_READERS: Map<String, (DiscImage) -> String> =
         SEGA_CD_SYSTEM to ::segaCdProduct,
         PSP_SYSTEM to ::pspSerial,
         GAMECUBE_SYSTEM to ::gameCubeCode,
+        DREAMCAST_SYSTEM to ::dreamcastProduct,
     )
 
 /** The systems whose disc games are titled by serial: each has `gamedb/serial-<system>.tsv`. */
@@ -115,6 +120,30 @@ private fun gameCubeCode(image: DiscImage): String {
         return ""
     }
     return code
+}
+
+/** Which of the [trackCount] tracks a sheet of [system] lists, from 0, starts with the header of the disc. */
+internal fun headerTrackOf(
+    system: String,
+    trackCount: Int,
+): Int {
+    if (system == DREAMCAST_SYSTEM) {
+        return gdRomHeaderTrackOf(trackCount)
+    }
+    return 0
+}
+
+/**
+ * The product number of a Dreamcast disc, letters and digits only: discs write the same number with or without its last hyphen
+ * (`MK-5105950` for the `MK-51059-50` of the lists). Empty without the SEGA signature.
+ */
+private fun dreamcastProduct(image: DiscImage): String {
+    val header = image.userData(0) ?: return ""
+    if (String(header, 0, DREAMCAST_SIGNATURE.length, Charsets.ISO_8859_1) != DREAMCAST_SIGNATURE) {
+        return ""
+    }
+    val product = String(header, DREAMCAST_PRODUCT_OFFSET, DREAMCAST_PRODUCT_SIZE, Charsets.ISO_8859_1)
+    return product.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }
 }
 
 /** The product number of the Mega Drive header of sector 0 (`GM MK-4407 -00` gives `MK-4407-00`); empty without the SEGA signature. */

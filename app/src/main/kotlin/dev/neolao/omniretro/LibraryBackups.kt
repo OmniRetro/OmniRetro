@@ -7,10 +7,10 @@ import dev.neolao.omniretro.home.BackupsLoad
 import dev.neolao.omniretro.home.GameBackupsSource
 import dev.neolao.omniretro.home.RestoreOutcome
 import dev.neolao.omniretro.library.Game
-import dev.neolao.omniretro.save.Ps2SharedCard
 import dev.neolao.omniretro.save.SaveDataLayout
 import dev.neolao.omniretro.save.SaveOpening
 import dev.neolao.omniretro.save.SaveRestore
+import dev.neolao.omniretro.save.SharedMemoryCard
 import dev.neolao.omniretro.save.backupsFolder
 import dev.neolao.omniretro.save.listBackups
 import dev.neolao.omniretro.save.openSaveFolder
@@ -37,7 +37,7 @@ class LibraryBackups(
             saveLock.withLock {
                 try {
                     val layout = layoutOf(game)
-                    val isSharedCard = layout is Ps2SharedCard
+                    val isSharedCard = layout is SharedMemoryCard
                     val folder = backupsFolder(context.filesDir, game.system, create = false)
                     if (folder == null) {
                         BackupsLoad.Rows(emptyList(), isSharedCard)
@@ -53,7 +53,7 @@ class LibraryBackups(
         }
 
     private fun layoutOf(game: Game): SaveDataLayout? =
-        saveDataLayoutOf(game.system, game.saveBaseName(), Settings(context).ps2CardChoice)
+        saveDataLayoutOf(game.system, game.saveBaseName(), Settings(context).memoryCardChoice(game.system))
 
     /** The name the backups of [game] are made under, its saves being laid out as [layout]. */
     private fun ownerOf(

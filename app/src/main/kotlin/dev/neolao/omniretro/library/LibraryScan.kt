@@ -3,10 +3,12 @@ package dev.neolao.omniretro.library
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.TreeNode
 import dev.neolao.omniretro.rom.ARCADE_SYSTEM
+import dev.neolao.omniretro.rom.GDI
 import dev.neolao.omniretro.rom.Platform
 import dev.neolao.omniretro.rom.SERIAL_SYSTEMS
 import dev.neolao.omniretro.rom.ZipGame
 import dev.neolao.omniretro.rom.contentCrc
+import dev.neolao.omniretro.rom.extensionOf
 import dev.neolao.omniretro.rom.folderNamesOf
 import dev.neolao.omniretro.rom.inArcadeFolder
 import dev.neolao.omniretro.rom.isDiscSheet
@@ -173,7 +175,8 @@ private class FolderScan(
             return entry
         }
         try {
-            return entry.copy(serial = readDiscSerial(tree, node, entry, siblings))
+            val serial = readDiscSerial(tree, node, entry, siblings)
+            return entry.copy(serial = serial, crc = crcWithSerial(entry, serial.orEmpty()))
         } catch (e: IOException) {
             return entry
         } catch (e: RuntimeException) {
@@ -194,6 +197,20 @@ private class FolderScan(
         entries[path] = entry
         onEntry(FoundEntry(folderId, path, entry, read))
     }
+}
+
+/**
+ * The CRC the game [entry] is known by. The `.gdi` of many Dreamcast games is the same text, down to the names of the tracks: the
+ * [serial] of the disc, once read, tells them apart.
+ */
+private fun crcWithSerial(
+    entry: LibraryEntry,
+    serial: String,
+): Long {
+    if (extensionOf(entry.fileName) != GDI || serial.isEmpty()) {
+        return entry.crc
+    }
+    return CRC32().apply { update("%08x %s".format(entry.crc, serial).toByteArray()) }.value
 }
 
 private fun readEntry(
