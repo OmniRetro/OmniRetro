@@ -8,7 +8,7 @@ depends_on: [104]
 Find out whether PlayStation 2 games are playable inside OmniRetro on the Product Owner's phone (a Pixel 9a), like the GameCube trial of item 072 (2026-12-27: "Ça sera possible de viser la PS2 ?"). This item is a trial: nothing is merged as is.
 
 ## Acceptance Criteria
-- [ ] A trial APK starts a PS2 game of the Product Owner on their Pixel 9a, or the reason it cannot is recorded.
+- [x] A trial APK starts a PS2 game of the Product Owner on their Pixel 9a, or the reason it cannot is recorded.
 - [ ] The Product Owner reports the speed on at least one light and one demanding game, and decides whether to integrate it.
 - [ ] What an integration needs is listed: BIOS, disc formats, memory cards, save states, size added to the APK.
 
@@ -24,3 +24,6 @@ Find out whether PlayStation 2 games are playable inside OmniRetro on the Produc
 - The arm64 builds of both engines stop at once on the emulator, which translates ARM and shows an AMD processor; the x86_64 build of PCEE2 does not. ARMSX2 therefore never ran before the Product Owner's trial.
 - Added to our fork for the trial: the older way of creating the Vulkan device (ARMSX2 has no other), and a frame rate changed during a game (a 50 Hz game would run at 60).
 - For an integration: a PS2 BIOS is required (found by its content, 4 MiB); `.iso` and `.chd` tried or planned, `.cso` and `.bin` left out; memory cards are 8 MB files kept inside the app for now; about 14.5 MB of core (ARMSX2, compressed) and 3 MB of its resource files.
+- 2026-12-27, Product Owner's Pixel 9a, screenshots of the first gameplay scene of Final Fantasy XII (European version, 50 Hz): 50 frames per second with both engines, 1.4 ms per frame shown for ARMSX2 and 12.9 ms for PCEE2. These times only cover the call to the core: ARMSX2 emulates the console on its own thread (seen in its libretro source), so they do not compare the two engines.
+- Second trial APKs, same day: the BIOS files page and the launch say whether each PS2 BIOS is good, and why not (PS1 BIOS, archive, cut or damaged file), with the rules of PCSX2; a report that can be shared after each PS2 game.
+- The Product Owner could not start a game after choosing the BIOS folder in Settings, only from the first setup. Not reproduced on the emulator (Android 11): the folder chosen in Settings is used at the next launch. Seen there: the message "needs BIOS" stayed on screen after the folder was chosen, and the BIOS files page did not list the PS2. Both changed in the second trial; the message also stays in the released app (same code, not tried there), to fix on main.
