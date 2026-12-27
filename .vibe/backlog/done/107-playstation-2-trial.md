@@ -1,5 +1,5 @@
 ---
-status: in_progress
+status: done
 depends_on: [104]
 ---
 # PlayStation 2 Trial
@@ -9,8 +9,8 @@ Find out whether PlayStation 2 games are playable inside OmniRetro on the Produc
 
 ## Acceptance Criteria
 - [x] A trial APK starts a PS2 game of the Product Owner on their Pixel 9a, or the reason it cannot is recorded.
-- [ ] The Product Owner reports the speed on at least one light and one demanding game, and decides whether to integrate it.
-- [ ] What an integration needs is listed: BIOS, disc formats, memory cards, save states, size added to the APK.
+- [x] The Product Owner reports the speed and decides whether to integrate it.
+- [x] What an integration needs is listed: BIOS, disc formats, memory cards, save states, size added to the APK.
 
 ## Notes
 - Seen on 2026-12-27: the libretro buildbot has a nightly `pcsx2_libretro_android.so` (LRPS2) for arm64-v8a (10,629,016 bytes, 2026-12-26) and x86_64, none for armeabi-v7a. Its strings name ARM64 recompilers and Vulkan 1.1. Its info file asks for a PS2 BIOS (`pcsx2/bios`) and lists desktop OpenGL and Direct3D, not OpenGL ES: Vulkan (item 104) is probably needed.
@@ -28,3 +28,4 @@ Find out whether PlayStation 2 games are playable inside OmniRetro on the Produc
 - Second trial APKs, same day: the BIOS files page and the launch say whether each PS2 BIOS is good, and why not (PS1 BIOS, archive, cut or damaged file), with the rules of PCSX2; a report that can be shared after each PS2 game.
 - The Product Owner could not start a game after choosing the BIOS folder in Settings, only from the first setup. Not reproduced on the emulator (Android 11): the folder chosen in Settings is used at the next launch. Seen there: the message "needs BIOS" stayed on screen after the folder was chosen, and the BIOS files page did not list the PS2. Both changed in the second trial; the message also stays in the released app (same code, not tried there), to fix on main.
 - 2026-12-27, second trial APK with ARMSX2 on the Pixel 9a (Android 17), report shared by the Product Owner: Final Fantasy XII (France) from a `.chd`, 50 frames per second in the scene captured, played for at least 1 min 40 s, ended without a crash. Four PS2 BIOS files recognised (two USA, two Europe). Leaving the game took about 3.4 s from the sound stopping to the library, state of 11 MB.
+- 2026-12-27, decision of the Product Owner: integrate PlayStation 2 with both engines as a choice ("fourni les 2 et ajoute des options pour afficher des mesures et créer des rapports. On verra plus tard à l'usage quand je rencontrerai des ralentissements"). Only Final Fantasy XII was tried; no demanding game was compared. Next: items 109, 106 and 110.

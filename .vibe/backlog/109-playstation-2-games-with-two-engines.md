@@ -1,0 +1,21 @@
+---
+status: todo
+depends_on: [104, 107]
+---
+# PlayStation 2 Games With Two Engines
+
+## Description
+OmniRetro plays PlayStation 2 games like its other consoles, with two engines the player chooses between: ARMSX2 and PCEE2. The trial of item 107 ran Final Fantasy XII at full speed with both on the Product Owner's Pixel 9a; the Product Owner wants both, to compare them in use (2026-12-27: "fourni les 2").
+
+## Acceptance Criteria
+- [ ] A PS2 game (`.iso`, `.chd`) of a ROM folder named like the console shows in the library with its title and cover, and starts with sound, touch controls and gamepads.
+- [ ] User can choose ARMSX2 or PCEE2 in the PlayStation 2 settings; a quick save of the other engine is named as such and never loaded (ADR 051).
+- [ ] Settings > BIOS files says whether a PS2 BIOS is good or why not, and a game without a good one does not start and gives the reason.
+- [ ] A save made in a game (memory card) is still there after a restart, and goes to the save folder.
+- [ ] Where the engines cannot run (32-bit device, no Vulkan) the app says so clearly.
+
+## Notes
+- Starting point: local branch `trial/ps2` (submodule branch `ps2-trial`), a trial: each choice is looked at again, nothing is merged as is. Worth keeping from the fork: the older Vulkan device negotiation, the frame rate changed during a game.
+- Proposed default: ARMSX2 (made for ARM phones). It has no x86_64 build: only PCEE2 can be checked on the emulator.
+- Not looked at: whether both engines can share the memory cards, game titles by the serial read in the disc (ADR 049), `.cso` and `.bin`, multitap, rumble, which BIOS an engine picks among several regions.
+- Size: about 15 to 17 MB per engine in the 64-bit APK (compressed, resource files included).
