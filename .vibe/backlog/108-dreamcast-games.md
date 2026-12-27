@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in_progress
 ---
 # Dreamcast Games
 
@@ -18,3 +18,7 @@ OmniRetro plays Dreamcast games with the Flycast libretro core, like its other c
 - Not checked: speed on the Product Owner's Pixel 9a, which controller types the core offers, how it keeps VMU saves (files in its system folder, probably like Dolphin: ADR 058, ADR 046), the size of its states, the game titles (libretro database `Sega - Dreamcast`, serial read in the disc, ADR 049).
 - `.bin` is shared with Mega Drive, Atari 2600 and 7800, and `.chd`, `.cue` with PlayStation, Sega CD and PC Engine CD: the folder name decides (ADR 021).
 - Start from the work of items 105 (GameCube) and 034 (disc games); a trial APK for the Product Owner first is wise, as a Dreamcast is heavy for a phone.
+- Trial of 2026-12-27, local branch `trial/dreamcast` (app and LibretroDroid fork), not merged. On the emulator, with home-made programs in `.cdi`: starts without a BIOS, picture, touch controls, quick save, automatic save and resume work (states of 37 MB, not compressed), leaving takes 3 s; `kos-test` passes its 11 memory card checks. First trial APK given to the Product Owner, speed on the Pixel 9a not known yet.
+- Found in the trial: Flycast leaves a vertex array bound on OpenGL ES, so our fork drew nothing (black picture) until it set it aside; a controller port is empty until the app names its controller ("Controller"), like Dolphin.
+- Memory cards (Flycast source): one set shared by all games in the system folder (`dc/vmu_save_A1.bin`...), or per game in the save folder, named by the product number (`<number>.A1.bin`), 128 KB each. Batocera (its launcher source) keeps shared ones in `saves/dreamcast/flycast/vmu_save_A1.bin` by default, per game as an option.
+- Still to do or check: `.chd`, `.cue` and `.gdi` (several files), discs of a set, sound, titles by serial, saves in the save folder, 32-bit core, Vulkan. Once in the trial the game was back at the home screen after a start, not seen again in 4 starts, cause unknown.
