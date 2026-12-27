@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-27
+
 ### Added
 - **Memory card** in the PlayStation 2 settings: **One per game**, as before, or **Shared by all games**, the single card Batocera uses (`ps2/pcsx2/Mcd001.ps2`, or `ps2/Mcd001.ps2`), so the same save folder works with both. No card is deleted when you change it. With the shared card, a conflict or a restored previous save concerns every game.
 - **Copy saves…** in the PlayStation 2 settings, also offered when you change the memory card: the saves of the shared card go to the card of their game, or those of every game to the shared card. The cards they come from do not change, and the card written is first kept among the previous saves. When both sides have the same save, you choose which one to keep. The saves that could not be copied are named: no room left, a game that is not in the library, a damaged card.
@@ -241,7 +243,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/neolao/OmniRetro/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/neolao/OmniRetro/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/neolao/OmniRetro/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/neolao/OmniRetro/compare/v0.19.0...v0.20.0
