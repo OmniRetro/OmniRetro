@@ -34,7 +34,7 @@ class GameStatesTest {
     private fun dir(name: String): File = File(tmp.root, name).apply { mkdirs() }
 
     private fun states(coreId: String = "mgba") =
-        GameStates("game", coreId, compress = false, serializeTimeoutMs = 50L) {
+        GameStates("game", coreId, compress = false, comparedOf = { it }, serializeTimeoutMs = 50L) {
             NOW
         }
 
@@ -76,7 +76,8 @@ class GameStatesTest {
         runBlocking {
             val big = ByteArray(100_000)
             val plain = started()
-            val compressing = GameStates("game", "dolphin", compress = true, serializeTimeoutMs = 50L) { NOW }
+            val compressing =
+                GameStates("game", "dolphin", compress = true, comparedOf = { it }, serializeTimeoutMs = 50L) { NOW }
             compressing.start(FileFolder(dir("main")), null)
             plain.write(StateKind.Slot(1), png, ram, null) { big }
             compressing.write(StateKind.Slot(2), png, ram, null) { big }

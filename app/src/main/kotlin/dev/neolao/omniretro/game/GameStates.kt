@@ -52,12 +52,14 @@ sealed interface StateLoading {
 
 /**
  * The save states of one game screen: they go to the same folder as the save RAM. [coreId] is the core
- * that takes them; a state of another core is never loaded. With [compress] the state files are deflated. [clock] gives epoch milliseconds.
+ * that takes them; a state of another core is never loaded. With [compress] the state files are deflated.
+ * [comparedOf] gives, of the save RAM, what tells whether the player saved since a state (blocking). [clock] gives epoch milliseconds.
  */
 class GameStates(
     private val gameName: String,
     private val coreId: String,
     private val compress: Boolean,
+    private val comparedOf: (ByteArray) -> ByteArray,
     private val serializeTimeoutMs: Long = SERIALIZE_TIMEOUT_MS,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -68,13 +70,13 @@ class GameStates(
     val available: Boolean
         get() = folder != null
 
-    /** States go to [folder]; [savedRam] is the save RAM the game starts from, if any. */
+    /** States go to [folder]; [compared] is what `comparedOf` gave of the save RAM the game starts from, if any. */
     fun start(
         folder: Folder,
-        savedRam: ByteArray?,
+        compared: ByteArray?,
     ) {
         this.folder = folder
-        srmAtStart = hashOrNull(savedRam)
+        srmAtStart = hashOrNull(compared)
     }
 
     /** States are unavailable. */
@@ -134,7 +136,8 @@ class GameStates(
             if (state == null) {
                 return StateSaving.Failed(IOException("Timed out reading the state from the core"))
             }
-            val file = StateFile(coreId, clock(), srmAtStart, hashOrNull(saveRamNow), png, state, disc)
+            val compared = withContext(Dispatchers.IO) { saveRamNow?.let(comparedOf) }
+            val file = StateFile(coreId, clock(), srmAtStart, hashOrNull(compared), png, state, disc)
             val result =
                 withContext(Dispatchers.IO) { saveLock.withLock { writeState(target, gameName, kind, file, compress) } }
             if (result is SaveWrite.Failed) {

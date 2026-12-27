@@ -7,6 +7,10 @@ import java.io.IOException
 
 private const val SET_ASIDE_DIR = "set-aside"
 private const val BACKUPS_DIR = "backups"
+private const val CORE_SAVES_DIR = "core-saves"
+
+/** Where the emulators that keep their saves in files write them: `core-saves` under [filesDir], created. */
+fun coreSavesDirectory(filesDir: File): File = File(filesDir, CORE_SAVES_DIR).apply { mkdirs() }
 
 /** Where a session's bytes go when the save changed meanwhile: `set-aside/<system>` under [filesDir], created. */
 fun setAsideFolder(

@@ -1,6 +1,7 @@
 package dev.neolao.omniretro
 
 import dev.neolao.omniretro.folder.FOLDER_AUTHORITY_SUFFIX
+import dev.neolao.omniretro.game.GAME_PROCESS
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -80,6 +81,17 @@ class ManifestTest {
     @Test
     fun `manifest refuses Android backup`() {
         assertEquals("false", applicationAttribute(manifest(), "allowBackup"))
+    }
+
+    @Test
+    fun `the game screen runs in the process the app looks for`() {
+        val activities = manifest().getElementsByTagName("activity")
+        val game =
+            (0 until activities.length)
+                .map { activities.item(it) as Element }
+                .single { it.getAttributeNS(androidNs, "name") == ".game.GameActivity" }
+
+        assertEquals(GAME_PROCESS, game.getAttributeNS(androidNs, "process"))
     }
 
     @Test

@@ -16,6 +16,7 @@ import dev.neolao.omniretro.save.Ps2CardChoice
 import dev.neolao.omniretro.save.ps2SharedCardPath
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.ui.GroupNote
+import dev.neolao.omniretro.ui.ListRow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -23,17 +24,19 @@ import java.io.IOException
 
 private const val LOG_TAG = "OmniRetro"
 
-/** The memory card of the PlayStation 2 games: one each, or one for all, whose file is then named. */
+/** The memory card of the PlayStation 2 games: one each, or one for all, whose file is then named, and the copy of the saves to it. */
 @Composable
 fun Ps2CardRow() {
     val settings = Settings(LocalContext.current)
     var card by remember { mutableStateOf(settings.ps2CardChoice) }
+    var copying by remember { mutableStateOf(false) }
     ChoiceRow(
         title = stringResource(R.string.settings_ps2_card),
         values = Ps2CardChoice.entries,
         current = card,
         labelOf = { stringResource(labelOf(it)) },
         onPick = {
+            copying = it != card
             card = it
             settings.ps2CardChoice = it
         },
@@ -42,12 +45,26 @@ fun Ps2CardRow() {
     if (card == Ps2CardChoice.SHARED) {
         SharedCardNote()
     }
+    ListRow(
+        label = stringResource(R.string.settings_ps2_copy),
+        supporting = stringResource(copyDirectionOf(card)),
+        onClick = { copying = true },
+    )
+    if (copying) {
+        Ps2SaveCopyDialogs(to = card, onClose = { copying = false })
+    }
 }
 
 private fun labelOf(card: Ps2CardChoice): Int =
     when (card) {
         Ps2CardChoice.PER_GAME -> R.string.settings_ps2_card_per_game
         Ps2CardChoice.SHARED -> R.string.settings_ps2_card_shared
+    }
+
+private fun copyDirectionOf(card: Ps2CardChoice): Int =
+    when (card) {
+        Ps2CardChoice.PER_GAME -> R.string.settings_ps2_copy_per_game
+        Ps2CardChoice.SHARED -> R.string.settings_ps2_copy_shared
     }
 
 @Composable

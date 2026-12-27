@@ -51,9 +51,11 @@ import dev.neolao.omniretro.external.installedEmulatorPackages
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.TreeNode
 import dev.neolao.omniretro.game.CrashMarker
+import dev.neolao.omniretro.game.GAME_PROCESS
 import dev.neolao.omniretro.game.GameActivity
 import dev.neolao.omniretro.game.GameExit
 import dev.neolao.omniretro.game.clearCrashMarker
+import dev.neolao.omniretro.game.gameProcessRunning
 import dev.neolao.omniretro.game.readCrashMarker
 import dev.neolao.omniretro.game.showCrashScreen
 import dev.neolao.omniretro.game.supportsGles3
@@ -326,7 +328,7 @@ class MainActivity : ComponentActivity() {
             updates.send(UpdateEvent.PermissionChecked(canInstall()))
         }
         val marker = readCrashMarker(filesDir)
-        val running = gameProcessRunning()
+        val running = gameProcessRunning(this)
         if (showCrashScreen(marker, running, gameExits())) {
             crashed = marker
             return
@@ -337,18 +339,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun gameProcessRunning(): Boolean {
-        val processes = getSystemService(ActivityManager::class.java).runningAppProcesses.orEmpty()
-        return processes.any { it.processName.endsWith(":game") }
-    }
-
     /** The exits of game processes; null before Android 11, which keeps no exit records. */
     private fun gameExits(): List<GameExit>? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             return null
         }
         val exits = getSystemService(ActivityManager::class.java).getHistoricalProcessExitReasons(packageName, 0, 0)
-        return exits.filter { it.processName.endsWith(":game") }.map { GameExit(it.pid, it.reason) }
+        return exits.filter { it.processName.endsWith(GAME_PROCESS) }.map { GameExit(it.pid, it.reason) }
     }
 
     private fun dismissCrash() {
@@ -570,6 +567,7 @@ class MainActivity : ComponentActivity() {
                         opened.title,
                         opened.gameKey,
                         opened.displayName,
+                        opened.serial,
                     ),
                 )
             }

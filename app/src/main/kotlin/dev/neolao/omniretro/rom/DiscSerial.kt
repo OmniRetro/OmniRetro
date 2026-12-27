@@ -75,10 +75,16 @@ private fun bootSerial(
     return null
 }
 
+/** The one spelling of a Sony serial in the app, `SLES-54355`. */
+internal fun serialOf(
+    letters: String,
+    digits: String,
+): String = letters.uppercase() + "-" + digits
+
 private fun serialOfFileName(text: String): String? {
     val match = SERIAL_FILE.find(text) ?: return null
     val (letters, first, second) = match.destructured
-    return letters.uppercase() + "-" + first + second
+    return serialOf(letters, first + second)
 }
 
 /** `ULUS-10041` from the start of UMD_DATA.BIN, which reads `ULUS-10041|...`, the hyphen being optional. */
@@ -87,7 +93,7 @@ private fun pspSerial(image: DiscImage): String {
     val data = entries.firstOrNull { it.name.equals("UMD_DATA.BIN", ignoreCase = true) && !it.isFolder } ?: return ""
     val text = readIsoFile(image, data, MAX_TEXT_FILE)?.toString(Charsets.ISO_8859_1).orEmpty()
     val match = UMD_SERIAL.find(text.trim()) ?: return ""
-    return match.groupValues[1].uppercase() + "-" + match.groupValues[2]
+    return serialOf(match.groupValues[1], match.groupValues[2])
 }
 
 /** GameCube disc header: 6-character id at offset 0, then the magic. */

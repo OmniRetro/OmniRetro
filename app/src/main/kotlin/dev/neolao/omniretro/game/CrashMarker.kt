@@ -26,6 +26,8 @@ data class CrashMarker(
     val discFiles: List<DiscFile> = emptyList(),
     /** The disc entries of a disc game, one per disc in order; empty for another game or a marker written before it. */
     val discNames: List<String> = emptyList(),
+    /** The serial read in the disc, empty when none was read or for a marker written before it. */
+    val serial: String = "",
 ) {
     /** [gameTitle], or [saveBaseName] for a marker written before it. */
     val shownName: String
@@ -47,6 +49,7 @@ private const val DISC_PATH = "disc_path_"
 private const val DISC_URI = "disc_uri_"
 private const val DISC_NAME_COUNT = "disc_name_count"
 private const val DISC_NAME = "disc_name_"
+private const val SERIAL = "serial"
 
 fun crashMarkerFile(dir: File): File = File(dir, MARKER_NAME)
 
@@ -80,6 +83,7 @@ fun writeCrashMarker(
     for ((position, name) in marker.discNames.withIndex()) {
         properties.setProperty(DISC_NAME + position, name)
     }
+    properties.setProperty(SERIAL, marker.serial)
     val temp = File(dir, "$MARKER_NAME.tmp")
     try {
         temp.outputStream().use { properties.store(it, null) }
@@ -132,6 +136,7 @@ fun readCrashMarker(dir: File): CrashMarker? {
         properties.getProperty(GAME_TITLE),
         discFiles,
         discNames,
+        properties.getProperty(SERIAL).orEmpty(),
     )
 }
 

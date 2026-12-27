@@ -49,6 +49,14 @@ class CrashMarkerTest {
     }
 
     @Test
+    fun `the serial of the disc survives the marker, empty for a marker without one`() {
+        writeCrashMarker(temp.root, marker.copy(serial = "SLES-54355"))
+        assertEquals("SLES-54355", readCrashMarker(temp.root)?.serial)
+        writeCrashMarker(temp.root, marker)
+        assertEquals("", readCrashMarker(temp.root)?.serial)
+    }
+
+    @Test
     fun `reads back what was written, special characters included`() {
         writeCrashMarker(temp.root, marker)
 

@@ -5,7 +5,7 @@ import dev.neolao.omniretro.rom.PS2_SYSTEM
 import java.io.File
 import java.io.IOException
 
-private const val CARD_EXTENSION = ".ps2"
+internal const val CARD_EXTENSION = ".ps2"
 private const val CARD_MARK = "Sony PS2 Memory Card Format "
 private const val CARD_SECTOR_BYTES = 528
 
@@ -104,11 +104,16 @@ internal sealed class Ps2SaveData(
 
     override fun isWhole(save: SaveFiles): Boolean {
         val bytes = save.values.singleOrNull()
-        if (bytes == null || bytes.size < CARD_MIN_BYTES || bytes.size % CARD_SECTOR_BYTES != 0) {
-            return false
-        }
-        return String(bytes, 0, CARD_MARK.length, Charsets.ISO_8859_1) == CARD_MARK
+        return bytes != null && isFormattedCard(bytes)
     }
+}
+
+/** Whether [file] is a memory card a game or the console formatted, by its size and its first bytes. */
+internal fun isFormattedCard(file: ByteArray): Boolean {
+    if (file.size < CARD_MIN_BYTES || file.size % CARD_SECTOR_BYTES != 0) {
+        return false
+    }
+    return String(file, 0, CARD_MARK.length, Charsets.ISO_8859_1) == CARD_MARK
 }
 
 /** The card of the game whose saves are named [saveBaseName], named after it, in the save folder of the system. */
@@ -176,7 +181,8 @@ fun ps2SharedCardPath(root: SaveRoot): String? {
     return "$PS2_SYSTEM/${Ps2SharedCard.pathIn(systemFolder)}"
 }
 
-private fun folderOf(root: SaveRoot): Folder? =
+/** The folder [root] is; null when it cannot be reached. */
+internal fun folderOf(root: SaveRoot): Folder? =
     when (root) {
         is SaveRoot.AppStorage -> root.folder
         is SaveRoot.Chosen -> root.folder

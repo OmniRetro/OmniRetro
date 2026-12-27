@@ -185,3 +185,10 @@ class AppSaveData internal constructor(
         writeRecord(readRecord().copy(playedUnsaved = true))
     }
 }
+
+/** The saves of [layout] in the folder [coreSaves] of the app, with their record there. Throws [java.io.IOException]. */
+internal fun appSaveDataOf(
+    coreSaves: Folder,
+    layout: SaveDataLayout,
+    saveFolderId: () -> String,
+): AppSaveData = AppSaveData(layout.inCoreSaves(coreSaves), coreSaves, layout, saveFolderId)

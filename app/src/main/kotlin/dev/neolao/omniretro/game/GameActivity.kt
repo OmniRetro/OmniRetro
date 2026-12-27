@@ -136,8 +136,11 @@ import dev.neolao.omniretro.save.SaveDataLayout
 import dev.neolao.omniretro.save.SaveDataSession
 import dev.neolao.omniretro.save.SaveOpening
 import dev.neolao.omniretro.save.SaveRead
+import dev.neolao.omniretro.save.appSaveDataOf
 import dev.neolao.omniretro.save.backupsFolder
+import dev.neolao.omniretro.save.comparedSaves
 import dev.neolao.omniretro.save.convertDsv
+import dev.neolao.omniretro.save.coreSavesDirectory
 import dev.neolao.omniretro.save.findDsv
 import dev.neolao.omniretro.save.linkMemoryCard
 import dev.neolao.omniretro.save.memoryCardPathOf
@@ -334,6 +337,9 @@ class GameActivity : ComponentActivity() {
     private lateinit var system: String
     private lateinit var gameKey: String
 
+    /** The serial read in the disc, empty when none was read. */
+    private val serial: String get() = intent.getStringExtra(EXTRA_SERIAL).orEmpty()
+
     private val saveLayout: SaveDataLayout? by lazy {
         saveDataLayoutOf(
             system,
@@ -477,7 +483,13 @@ class GameActivity : ComponentActivity() {
         val core = coreOfIntent()
         if (name != null && aside != null && backups != null && core != null) {
             saves = GameSaves(saveFile, aside, backups)
-            states = GameStates(saveBaseName, stateOwnerOf(core, Process.is64Bit()), compress = hasLargeStates(core))
+            states =
+                GameStates(
+                    saveBaseName,
+                    stateOwnerOf(core, Process.is64Bit()),
+                    compress = hasLargeStates(core),
+                    comparedOf = { comparedSaves(it, saveLayout, serial) },
+                )
             loadSaveThenStart()
         } else {
             state = GameState.Error
@@ -526,14 +538,8 @@ class GameActivity : ComponentActivity() {
         return opening
     }
 
-    private fun appSaveData(layout: SaveDataLayout): AppSaveData {
-        val folder = FileFolder(coreSavesDirectory())
-        return AppSaveData(layout.inCoreSaves(folder), folder, layout, saveFolderId = {
-            Settings(this).saveFolderUri.orEmpty()
-        })
-    }
-
-    private fun coreSavesDirectory(): File = File(filesDir, "core-saves").apply { mkdirs() }
+    private fun appSaveData(layout: SaveDataLayout): AppSaveData =
+        appSaveDataOf(FileFolder(coreSavesDirectory(filesDir)), layout) { Settings(this).saveFolderUri.orEmpty() }
 
     private fun syncingSaveData(
         opening: SaveOpening.Ready,
@@ -726,20 +732,31 @@ class GameActivity : ComponentActivity() {
         } else {
             current.start(opening.saves, loaded)
         }
-        states?.start(opening.saves, loaded)
-        lifecycleScope.launch { resumeOrStart(opening, loaded) }
+        lifecycleScope.launch {
+            var compared = loaded
+            if (loaded != null) {
+                compared = withContext(Dispatchers.IO) { comparedSaves(loaded, saveLayout, serial) }
+            }
+            states?.start(opening.saves, compared)
+            resumeOrStart(opening, loaded, compared)
+        }
     }
 
     private suspend fun resumeOrStart(
         opening: SaveOpening.Ready,
         loaded: ByteArray?,
+        compared: ByteArray?,
     ) {
+        var saved = opening.read
+        if (compared != null) {
+            saved = SaveRead.Loaded(compared)
+        }
         val autosave = states?.read(StateKind.Auto) ?: StateRead.Missing
         val decision =
             if (intent.getBooleanExtra(EXTRA_FROM_AUTOSAVE, false)) {
-                decideRestart(autosave, opening.read)
+                decideRestart(autosave, saved)
             } else {
-                decideResume(Settings(this).resumeWhereLeft, autosave, opening.read)
+                decideResume(Settings(this).resumeWhereLeft, autosave, saved)
             }
         when (decision) {
             ResumeDecision.StartFromSave -> startGame(loaded)
@@ -1124,6 +1141,7 @@ class GameActivity : ComponentActivity() {
             gameTitle,
             discFilesOfIntent(),
             discNamesOfIntent(),
+            serial,
         )
 
     // Leaving for Home or opening the keyboard brings the bars back.
@@ -1369,7 +1387,7 @@ class GameActivity : ComponentActivity() {
         try {
             // The folders the core is given are the ones its memory card is linked in.
             val systemDirectory = systemDirectory(filesDir, core).apply { mkdirs() }
-            val coreSaves = coreSavesDirectory()
+            val coreSaves = coreSavesDirectory(filesDir)
             linkMemoryCardOf(core, systemDirectory, coreSaves)
             val discDescriptors = openDiscs()
             view =
@@ -3078,6 +3096,7 @@ class GameActivity : ComponentActivity() {
         private const val EXTRA_GAME_TITLE = "game_title"
         private const val EXTRA_GAME_KEY = "game_key"
         private const val EXTRA_ROM_NAME = "rom_name"
+        private const val EXTRA_SERIAL = "serial"
         private const val EXTRA_FROM_AUTOSAVE = "from_autosave"
 
         // The game process outlives a finishing screen when a new one already started in it.
@@ -3108,6 +3127,7 @@ class GameActivity : ComponentActivity() {
             gameTitle: String,
             gameKey: String?,
             romName: String,
+            serial: String,
         ): Intent =
             Intent(context, GameActivity::class.java)
                 .putExtra(EXTRA_GAME_KEY, gameKey)
@@ -3117,6 +3137,7 @@ class GameActivity : ComponentActivity() {
                 .putExtra(EXTRA_DISC_NAMES, disc.discNames.toTypedArray())
                 .putExtra(EXTRA_CORE, disc.core.name)
                 .putExtra(EXTRA_SYSTEM, disc.system)
+                .putExtra(EXTRA_SERIAL, serial)
                 .putExtra(EXTRA_GAME_NAME, saveBaseName)
                 .putExtra(EXTRA_GAME_TITLE, gameTitle)
 
@@ -3136,6 +3157,7 @@ class GameActivity : ComponentActivity() {
                 .putExtra(EXTRA_DISC_NAMES, marker.discNames.toTypedArray())
                 .putExtra(EXTRA_CORE, marker.core)
                 .putExtra(EXTRA_SYSTEM, marker.system)
+                .putExtra(EXTRA_SERIAL, marker.serial)
                 .putExtra(EXTRA_GAME_NAME, marker.saveBaseName)
                 .putExtra(EXTRA_GAME_TITLE, marker.gameTitle)
                 .putExtra(EXTRA_GAME_KEY, marker.gameKey)
