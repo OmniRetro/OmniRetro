@@ -16,4 +16,4 @@ Tools to go from one way of keeping PlayStation 2 saves to the other: take the s
 ## Notes
 - Both ways read and write the file system of a card (ADR 063).
 - Save states (`.p2s`) of PCSX2 are out of reach: they only work in the emulator that made them.
-- Checked with home-made cards on an emulator. Not checked: a card written by the app read by a real game, with either engine (left to the Product Owner), and the comparison with a reference tool.
+- Checked with home-made cards on an emulator; `validate_card.py` of mymc-py finds no error in the cards the app wrote (file system, error correction codes, list of saves). Not checked: a card written by the app read by a real game, with either engine (left to the Product Owner).
