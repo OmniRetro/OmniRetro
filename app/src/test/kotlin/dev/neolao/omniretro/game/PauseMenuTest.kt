@@ -35,6 +35,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             ),
         )
     }
@@ -48,6 +49,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             )[2]
         assertEquals(
             listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.TouchControls, PauseEntry.Recording),
@@ -61,6 +63,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             ).size,
         )
         assertEquals(
@@ -71,6 +74,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             ).last(),
         )
     }
@@ -84,6 +88,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             )
 
         assertEquals(
@@ -104,6 +109,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             ).flatten()
         assertFalse(entries.contains(PauseEntry.SwitchScreen))
     }
@@ -117,6 +123,7 @@ class PauseMenuTest {
                 discCount = 2,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             )
         val three =
             pauseGroups(
@@ -125,6 +132,7 @@ class PauseMenuTest {
                 discCount = 3,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             )
 
         assertEquals(
@@ -152,6 +160,7 @@ class PauseMenuTest {
                     discCount = count,
                     canRecalibrateTilt = false,
                     touchControls = true,
+                    companion = null,
                 ).flatten()
             assertFalse(entries.contains(PauseEntry.ChangeDisc))
         }
@@ -168,6 +177,7 @@ class PauseMenuTest {
                         discCount = discCount,
                         canRecalibrateTilt = true,
                         touchControls = touchControls,
+                        companion = null,
                     )[2]
                 assertEquals(PauseEntry.Recording, settings.last())
             }
@@ -210,6 +220,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = true,
                 touchControls = true,
+                companion = null,
             )
         val without =
             pauseGroups(
@@ -218,6 +229,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = false,
                 touchControls = true,
+                companion = null,
             )
 
         assertEquals(without[2].dropLast(1) + PauseEntry.RecalibrateTilt + PauseEntry.Recording, with[2])
@@ -233,6 +245,7 @@ class PauseMenuTest {
                 discCount = 0,
                 canRecalibrateTilt = true,
                 touchControls = false,
+                companion = null,
             )
         assertEquals(listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.Recording), entries[2])
     }
@@ -246,6 +259,7 @@ class PauseMenuTest {
                 discCount = 2,
                 canRecalibrateTilt = false,
                 touchControls = false,
+                companion = null,
             )
         assertEquals(
             listOf(
@@ -335,5 +349,31 @@ class PauseMenuTest {
         assertEquals(PauseWork(PauseEntry.SaveSlot, slot = 3), saveWork(StateKind.Slot(3)))
         assertEquals(PauseWork(PauseEntry.QuickLoad), loadWork(StateKind.Quick))
         assertEquals(PauseWork(PauseEntry.LoadSlot, slot = 1), loadWork(StateKind.Slot(1)))
+    }
+
+    private fun companionEntries(companion: CompanionPause?): List<PauseEntry> =
+        pauseGroups(
+            hasProfiles = false,
+            oneScreen = false,
+            discCount = 0,
+            canRecalibrateTilt = false,
+            touchControls = false,
+            companion = companion,
+        )[2] - listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.Recording)
+
+    @Test
+    fun `offers what the companion of the game allows`() {
+        val quiet = CompanionPause(isShown = true, hasCheats = false, cheatsAllowed = false, hasChanged = false)
+
+        assertEquals(emptyList<PauseEntry>(), companionEntries(null))
+        assertEquals(listOf(PauseEntry.CompanionShown), companionEntries(quiet))
+        assertEquals(
+            listOf(PauseEntry.CompanionShown, PauseEntry.CompanionCheats),
+            companionEntries(quiet.copy(hasCheats = true)),
+        )
+        assertEquals(
+            listOf(PauseEntry.CompanionShown, PauseEntry.CompanionUndo),
+            companionEntries(quiet.copy(hasChanged = true)),
+        )
     }
 }

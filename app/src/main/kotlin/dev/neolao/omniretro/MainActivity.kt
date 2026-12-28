@@ -40,6 +40,8 @@ import dev.neolao.omniretro.bios.preparePs2Bios
 import dev.neolao.omniretro.bios.ps2RegionOf
 import dev.neolao.omniretro.bios.systemDirectory
 import dev.neolao.omniretro.bios.usableBios
+import dev.neolao.omniretro.companion.COMPANION_CONSOLES
+import dev.neolao.omniretro.companion.findCompanionFile
 import dev.neolao.omniretro.cover.keptCoverOf
 import dev.neolao.omniretro.external.ExternalChoice
 import dev.neolao.omniretro.external.ExternalLaunch
@@ -142,6 +144,8 @@ private data class Opened(
     val gameKey: String? = null,
     /** The serial read in the game's disc, empty when none was read or the ROM is opened from outside the library. */
     val serial: String = "",
+    /** The document of the companion found beside the game, null without one. */
+    val companionUri: String? = null,
 )
 
 /** A launch waiting for the player's answer to the slow-console warning of [system]. */
@@ -558,6 +562,7 @@ class MainActivity : ComponentActivity() {
                         opened.title,
                         opened.gameKey,
                         opened.displayName,
+                        opened.companionUri,
                     ),
                 )
             }
@@ -672,7 +677,35 @@ class MainActivity : ComponentActivity() {
                     game.crc,
                 ) { Log.w(LOG_TAG, "Cannot read ROM ${game.fileName}", it) }
             }
-        return Opened(game.fileName, game.title, game.saveBaseName(), resolution, game.key.text, game.serial)
+        return Opened(
+            game.fileName,
+            game.title,
+            game.saveBaseName(),
+            resolution,
+            game.key.text,
+            game.serial,
+            companionUriOf(game, tree),
+        )
+    }
+
+    private fun companionUriOf(
+        game: Game,
+        tree: ReadTree,
+    ): String? {
+        val console = COMPANION_CONSOLES[game.system]
+        val treeUri = romFolderUriOf(game)
+        if (console == null || treeUri == null) {
+            return null
+        }
+        val siblings =
+            try {
+                siblingsOf(tree, game.path)
+            } catch (e: IOException) {
+                Log.w(LOG_TAG, "Cannot look for a companion beside ${game.path}", e)
+                return null
+            }
+        val companion = findCompanionFile(siblings, game.fileName, console.id, game.crc) { tree.open(it.id) }
+        return companion?.let { DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), it.id).toString() }
     }
 
     // A disc is too big to copy at each launch: the game process reads its files from their documents (null for a cartridge or a zipped disc).

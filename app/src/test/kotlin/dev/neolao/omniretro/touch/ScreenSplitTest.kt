@@ -330,4 +330,18 @@ class ScreenSplitTest {
         assertTrue(placement.picture.bottom <= highest)
         assertTrue(placement.picture.height < 360f / view.gameSize.aspect)
     }
+
+    @Test
+    fun `controls gathered at the bottom keep their size and leave the room under the picture free`() {
+        val pad = padOf("snes").orEmpty()
+        val content = ContentSize(411f, 900f)
+        val usual = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad)
+        val gathered = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f, controlsAtBottom = true), pad)
+
+        assertEquals(usual.picture, gathered.picture)
+        assertEquals(usual.rect(TouchControl.L).width, gathered.rect(TouchControl.L).width, DELTA)
+        assertTrue(usual.rect(TouchControl.L).top - usual.picture.bottom < 50f)
+        assertTrue(gathered.rect(TouchControl.L).top - gathered.picture.bottom > 200f)
+        assertTrue(gathered.controls.values.all { it.bounds.bottom <= content.height })
+    }
 }

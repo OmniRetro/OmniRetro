@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Companions** for Mega Drive and Super Nintendo games: a `.companion` file placed beside a game, with the same name, opens with it and shows a map, gauges or items under the picture, or beside it in landscape. Fold it with its bar or from the pause menu: OmniRetro remembers it for each game. A companion can also act on the game, such as changing the item you hold. It cheats only if you allow it in the pause menu, which also brings the game back to before its changes. It reaches neither the network nor your files. Anyone can make one: see https://game-companion.github.io/.
+
 ## [0.25.0] - 2026-12-28
 
 ### Added

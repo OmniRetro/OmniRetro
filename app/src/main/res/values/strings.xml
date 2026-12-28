@@ -696,4 +696,20 @@
     <string name="folder_browser_loading">Reading the folder…</string>
     <string name="folder_browser_empty">No folder here. You can still use this one.</string>
     <string name="folder_browser_unreadable">This folder cannot be read. Go back and choose another one.</string>
+    <string name="companion_damaged">The companion of this game is damaged. The game starts without it.</string>
+    <string name="companion_newer">The companion of this game needs a newer version of OmniRetro. The game starts without it.</string>
+    <string name="companion_other_version">This companion is made for another version of the game: what it shows may be wrong.</string>
+    <string name="companion_no_web_view">The companion cannot be shown: Android System WebView is missing or disabled on this device.</string>
+    <string name="companion_stopped">The companion stopped working. The game goes on without it.</string>
+    <string name="companion_cheats_refused">The companion wants to cheat. You can allow it in the pause menu.</string>
+    <string name="companion_no_state">The companion cannot change the game: OmniRetro could not keep its current state.</string>
+    <string name="companion_undone">The game is back to before the companion changed it.</string>
+    <string name="pause_companion_show">Show the companion</string>
+    <string name="pause_companion_hide">Hide the companion</string>
+    <string name="pause_companion_cheats_on">Companion cheats: On</string>
+    <string name="pause_companion_cheats_off">Companion cheats: Off</string>
+    <string name="pause_companion_undo">Undo the companion\'s changes</string>
+    <string name="pause_companion_undo_title">Go back?</string>
+    <string name="pause_companion_undo_message">The game goes back to where it was before the companion changed it for the first time. What you did since then will be lost.</string>
+    <string name="pause_companion_undo_confirm">Go back</string>
 </resources>

@@ -75,6 +75,18 @@ private val PROBE_SIZE: Int =
 /** True for a system whose dumps may carry a header the database leaves out, so a stored zip CRC cannot stand for the content. */
 fun mayHaveHeader(system: String): Boolean = system in HEADER_RULES
 
+/** The size of the copier header a file of [size] bytes of [system] starts with, 0 without one. */
+fun copierHeaderSize(
+    system: String,
+    size: Long,
+): Int {
+    val rule = HEADER_RULES[system]
+    if (rule is HeaderRule.Copier && rule.isHeader(rule.size, size)) {
+        return rule.size
+    }
+    return 0
+}
+
 /** The first bytes of [input], fewer when it ends sooner; read in a loop because a stream may return fewer than asked. */
 private fun readProbe(input: InputStream): ByteArray {
     val probe = ByteArray(PROBE_SIZE)

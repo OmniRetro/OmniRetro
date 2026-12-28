@@ -250,3 +250,8 @@ _Sources: `app/src/main/kotlin/dev/neolao/omniretro/settings/FolderBrowserActivi
 What the `drive` build does with the saves and save states of the save folder: before a game and when the library is back on screen, each side gets what changed on the other. Not in the released build.
 **Do not confuse with:** Syncthing or any other tool of the player that syncs the save folder itself; and "conflict", used for both, is a file changed on two devices since they last agreed.
 _Sources: `app/src/drive/kotlin/dev/neolao/omniretro/sync/SyncRun.kt`, `app/src/main/kotlin/dev/neolao/omniretro/sync/SaveSync.kt`_
+
+## Companion
+A file made by someone else (`.companion`) that shows information about a game beside its picture and can act on the game. The format belongs to the Game Companion project.
+**Do not confuse with:** the panel of the trials (item 114), its former name; and the pause panel, also called pause menu.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameCompanion.kt`_

@@ -117,6 +117,12 @@ class PauseActions(
     /** Whether the tilt drives this game under the touch controls, so it can be set to the way the phone is held. */
     val canRecalibrateTilt: Boolean,
     val onRecalibrateTilt: () -> Unit,
+    /** The companion of the game, null without one. */
+    val companion: CompanionPause?,
+    val onFoldCompanion: (Boolean) -> Unit,
+    val onAllowCompanionCheats: (Boolean) -> Unit,
+    /** Brings the game back to where it was before the companion changed it. */
+    val onUndoCompanion: () -> Unit,
     /** Whether a performance recording runs, which the entry then stops. */
     val recording: Boolean,
     val onRecording: () -> Unit,
@@ -205,6 +211,10 @@ fun PausePanel(actions: PauseActions) {
                         }
                         PauseEntry.TouchProfile -> screen = PauseScreen.Profiles
                         PauseEntry.RecalibrateTilt -> actions.onRecalibrateTilt()
+                        PauseEntry.CompanionShown -> actions.onFoldCompanion(actions.companion?.isShown == true)
+                        PauseEntry.CompanionCheats ->
+                            actions.onAllowCompanionCheats(actions.companion?.cheatsAllowed == false)
+                        PauseEntry.CompanionUndo -> screen = PauseScreen.ConfirmCompanionUndo
                         PauseEntry.Recording -> actions.onRecording()
                         PauseEntry.Restart -> screen = PauseScreen.ConfirmRestart
                         PauseEntry.Quit -> actions.onQuit()
@@ -244,6 +254,16 @@ fun PausePanel(actions: PauseActions) {
                     availability = availability(PauseEntry.Restart, actions.work),
                     onCancel = { screen = PauseScreen.Menu },
                     onConfirm = actions.onRestart,
+                )
+            PauseScreen.ConfirmCompanionUndo ->
+                ConfirmPage(
+                    title = stringResource(R.string.pause_companion_undo_title),
+                    message = stringResource(R.string.pause_companion_undo_message),
+                    confirm = stringResource(R.string.pause_companion_undo_confirm),
+                    confirmKind = ButtonKind.Destructive,
+                    availability = availability(PauseEntry.CompanionUndo, actions.work),
+                    onCancel = { screen = PauseScreen.Menu },
+                    onConfirm = actions.onUndoCompanion,
                 )
             is PauseScreen.Grid -> {
                 LaunchedEffect(Unit) { slots = actions.loadSlots().orEmpty() }
@@ -348,6 +368,7 @@ private fun Menu(
             discCount = actions.discs.size,
             canRecalibrateTilt = actions.canRecalibrateTilt,
             touchControls = !actions.television,
+            companion = actions.companion,
         )
     val columns = windowColumns(groups.size)
     MenuTitle(actions.gameTitle, actions.system)
@@ -458,10 +479,29 @@ private fun entryLabel(
         PauseEntry.TouchControls -> stringResource(R.string.pause_touch_controls)
         PauseEntry.TouchProfile -> stringResource(R.string.pause_touch_profile, actions.profiles?.usedName.orEmpty())
         PauseEntry.RecalibrateTilt -> stringResource(R.string.pause_recalibrate_tilt)
+        PauseEntry.CompanionShown -> companionShownLabel(actions.companion?.isShown == true)
+        PauseEntry.CompanionCheats -> companionCheatsLabel(actions.companion?.cheatsAllowed == true)
+        PauseEntry.CompanionUndo -> stringResource(R.string.pause_companion_undo)
         PauseEntry.Recording -> recordingLabel(actions.recording)
         PauseEntry.Restart -> stringResource(R.string.pause_restart)
         PauseEntry.Quit -> stringResource(R.string.pause_quit)
     }
+
+@Composable
+private fun companionShownLabel(shown: Boolean): String {
+    if (shown) {
+        return stringResource(R.string.pause_companion_hide)
+    }
+    return stringResource(R.string.pause_companion_show)
+}
+
+@Composable
+private fun companionCheatsLabel(allowed: Boolean): String {
+    if (allowed) {
+        return stringResource(R.string.pause_companion_cheats_on)
+    }
+    return stringResource(R.string.pause_companion_cheats_off)
+}
 
 @Composable
 private fun recordingLabel(recording: Boolean): String {

@@ -1,0 +1,16 @@
+# companion/
+
+Companions of the Game Companion format shown with a running game (item 121, ADR 067). Android types only in `CompanionView` and `CompanionArea`. `game/GameCompanion.kt` ties the page to the running game.
+
+- `CompanionMemory.kt` — `COMPANION_CONSOLES`, one row per system that can have companions (Mega Drive and Super Nintendo): id in the format, address, size and byte order of its main memory, and whether the core swaps its bytes. `offsetsOf` and `bytesAt` turn console addresses into what the core holds.
+- `CompanionManifest.kt` — `companion.json`: the games it names and its changes, each with the only places it may write. `jsonObjectOf` turns a stack overflow of the parser into bad text.
+- `CompanionFile.kt` — reads the zip in memory (8 MB a file, 32 MB together) into `CompanionReading`: `Ready`, `NewerFormat` or `Damaged`; `readManifestIn` stops at the description.
+- `FindCompanionFile.kt` — the companion of a game among its siblings: same file name first, then the CRC.
+- `CompanionCalls.kt` — a message of the page as a checked `CompanionCall`, or a refusal with a code of the format; `refusalOf` is the gate of a change (game running, cheats allowed).
+- `GameContent.kt` — bytes of the game file, counted after a copier header, like its CRC.
+- `CompanionWatches.kt` — what changed in the followed memory, at the rate of each watch.
+- `CompanionMessages.kt` — the messages sent to the page.
+- `CompanionPlacement.kt` — where it goes: under the picture in portrait, beside it in landscape, above the controls or between their two columns. `TouchLayout.controlsAtBottom` frees the room in portrait; on a small screen the controls may cover it.
+- `CompanionView.kt` — the isolated web view: serves the files with the isolation headers, refuses the rest, survives a crash of the page.
+- `game/GameCompanion.kt` — ties the page to the `CoreSession`: answers, refuses cheats until allowed, keeps the state before the first change, stops while the game is paused or the companion folded.
+- `CompanionArea.kt` — the page under the bar that folds it, and the button that shows it again; neither takes the gamepad focus.

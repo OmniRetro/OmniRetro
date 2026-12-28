@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class MeasuresSpotTest {
+class FreeSpotTest {
     private val content = Rect(0f, 0f, 360f, 640f)
     private val picture = Rect(0f, 0f, 360f, 270f)
 
@@ -13,7 +13,7 @@ class MeasuresSpotTest {
         controls: List<Rect>,
         picture: Rect = this.picture,
         content: Rect = this.content,
-    ) = measuresSpot(width = 100f, height = 20f, picture = picture, content = content, obstacles = controls)
+    ) = freeSpot(width = 100f, height = 20f, picture = picture, content = content, obstacles = controls)
 
     @Test
     fun `puts the line at the top left of the picture when nothing is there`() {

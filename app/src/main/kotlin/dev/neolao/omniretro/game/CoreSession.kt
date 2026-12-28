@@ -311,6 +311,19 @@ class CoreSession(
     suspend fun pictureCount(): PictureCount? =
         callOrNull("Cannot read the picture count") { LibretroDroidSession.pictureCount() }
 
+    /** A copy of the main memory of the console between two frames, as the core holds it. Null without an answer. */
+    suspend fun systemMemory(): ByteArray? =
+        callOrNull("Cannot read the console memory") { LibretroDroidSession.systemMemory() }
+
+    /** Writes each of [bytes] at its place of [offsets] in what [systemMemory] gives, all between two frames; false when nothing was written. */
+    suspend fun writeSystemMemory(
+        offsets: IntArray,
+        bytes: ByteArray,
+    ): Boolean =
+        callOrNull("Cannot write the console memory") {
+            LibretroDroidSession.writeSystemMemory(offsets, bytes)
+        } == true
+
     /** The core's name, version and the frame rate of the content in force. Null without an answer. */
     suspend fun coreFacts(): CoreFacts? = callOrNull("Cannot read the core facts") { LibretroDroidSession.coreFacts() }
 

@@ -27,6 +27,8 @@ const val MIN_SCALE = 0.75f
 data class TouchLayout(
     val pictureAspect: Float?,
     val keepClear: Boolean = false,
+    /** In portrait the default controls gather at the bottom, away from the picture, for what goes between them. */
+    val controlsAtBottom: Boolean = false,
 ) {
     companion object {
         val GBA = TouchLayout(pictureAspect = 3f / 2f, keepClear = false)
@@ -200,7 +202,7 @@ private fun splitPortrait(
     val aspect = layout.pictureAspect
     if (aspect == null) {
         val picture = Rect(0f, 0f, content.width, bottom - stackHeight(pad) * MIN_SCALE)
-        return portraitControls(picture, MIN_SCALE, content, insets, bottom, pad)
+        return portraitControls(picture, MIN_SCALE, content, insets, bottom, pad, layout.controlsAtBottom)
     }
     var pictureHeight = content.width / aspect
     if (layout.keepClear) {
@@ -209,7 +211,8 @@ private fun splitPortrait(
     val pictureWidth = pictureHeight * aspect
     val pictureLeft = (content.width - pictureWidth) / 2
     val picture = Rect(pictureLeft, 0f, pictureLeft + pictureWidth, pictureHeight)
-    return portraitControls(picture, (bottom - picture.bottom) / stackHeight(pad), content, insets, bottom, pad)
+    val wanted = (bottom - picture.bottom) / stackHeight(pad)
+    return portraitControls(picture, wanted, content, insets, bottom, pad, layout.controlsAtBottom)
 }
 
 private fun portraitControls(
@@ -219,6 +222,7 @@ private fun portraitControls(
     insets: Insets,
     bottom: Float,
     pad: List<TouchControl.Default>,
+    atBottom: Boolean,
 ): TouchPlacement {
     val left = MARGIN + insets.left
     val right = content.width - MARGIN - insets.right
@@ -240,7 +244,10 @@ private fun portraitControls(
             r = right - SHOULDER_WIDTH / 2 * scale,
             ab = right - faceSide(scale, pad) / 2,
         )
-    val top = minOf(picture.bottom, bottom - stackHeight(pad) * scale)
+    var top = bottom - stackHeight(pad) * scale
+    if (!atBottom) {
+        top = minOf(picture.bottom, top)
+    }
     return place(picture, scale, false, wanted < MIN_SCALE, columns, top, bottom, pad)
 }
 

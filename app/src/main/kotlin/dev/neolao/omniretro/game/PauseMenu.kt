@@ -20,6 +20,9 @@ enum class PauseEntry(
     TouchControls,
     TouchProfile,
     RecalibrateTilt(needsIdleCore = true),
+    CompanionShown,
+    CompanionCheats,
+    CompanionUndo(needsIdleCore = true),
     Recording(needsIdleCore = true),
     Restart(needsIdleCore = true),
     Quit(needsIdleCore = true),
@@ -29,6 +32,14 @@ enum class PauseEntry(
 data class PauseWork(
     val entry: PauseEntry,
     val slot: Int? = null,
+)
+
+/** The companion of the game for the pause menu: [hasChanged] tells whether it changed the game. */
+data class CompanionPause(
+    val isShown: Boolean,
+    val hasCheats: Boolean,
+    val cheatsAllowed: Boolean,
+    val hasChanged: Boolean,
 )
 
 enum class EntryAvailability { Ready, Busy, Refused }
@@ -84,7 +95,7 @@ fun slotAvailability(
 
 /**
  * The menu entries in groups: Resume; fast forward and states; settings (the touch profile only when [hasProfiles],
- * the screen switch only when [oneScreen], the disc change only from two discs, [discCount]; the tilt recalibration only when [canRecalibrateTilt]; without [touchControls], on a television, none of the touch entries); Restart and Quit.
+ * the screen switch only when [oneScreen], the disc change only from two discs, [discCount]; the tilt recalibration only when [canRecalibrateTilt]; without [touchControls], on a television, none of the touch entries; what the [companion] of the game allows); Restart and Quit.
  */
 fun pauseGroups(
     hasProfiles: Boolean,
@@ -92,6 +103,7 @@ fun pauseGroups(
     discCount: Int,
     canRecalibrateTilt: Boolean,
     touchControls: Boolean,
+    companion: CompanionPause?,
 ): List<List<PauseEntry>> {
     val settings = mutableListOf<PauseEntry>()
     if (oneScreen) {
@@ -108,6 +120,15 @@ fun pauseGroups(
         }
         if (canRecalibrateTilt) {
             settings.add(PauseEntry.RecalibrateTilt)
+        }
+    }
+    if (companion != null) {
+        settings.add(PauseEntry.CompanionShown)
+        if (companion.hasCheats) {
+            settings.add(PauseEntry.CompanionCheats)
+        }
+        if (companion.hasChanged) {
+            settings.add(PauseEntry.CompanionUndo)
         }
     }
     settings.add(PauseEntry.Recording)

@@ -72,6 +72,19 @@ import com.swordfish.libretrodroid.ShaderConfig
 import dev.neolao.omniretro.OmniRetroApplication
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.bios.systemDirectory
+import dev.neolao.omniretro.companion.COMPANION_CONSOLES
+import dev.neolao.omniretro.companion.CompanionArea
+import dev.neolao.omniretro.companion.CompanionConsole
+import dev.neolao.omniretro.companion.CompanionContent
+import dev.neolao.omniretro.companion.CompanionPlaces
+import dev.neolao.omniretro.companion.CompanionReading
+import dev.neolao.omniretro.companion.UNFOLD_BUTTON_SIZE
+import dev.neolao.omniretro.companion.UnfoldButton
+import dev.neolao.omniretro.companion.companionBesidePicture
+import dev.neolao.omniretro.companion.companionUnder
+import dev.neolao.omniretro.companion.gameContentOf
+import dev.neolao.omniretro.companion.isCovered
+import dev.neolao.omniretro.companion.readCompanion
 import dev.neolao.omniretro.display.ArcadeView
 import dev.neolao.omniretro.display.DS_SYSTEM
 import dev.neolao.omniretro.display.DisplaySettings
@@ -100,6 +113,7 @@ import dev.neolao.omniretro.gamepad.keyCodeOf
 import dev.neolao.omniretro.gamepad.readTriggers
 import dev.neolao.omniretro.library.GameKey
 import dev.neolao.omniretro.library.arcadeKey
+import dev.neolao.omniretro.library.gameKeyOf
 import dev.neolao.omniretro.options.CoreOption
 import dev.neolao.omniretro.options.DisplayOverrides
 import dev.neolao.omniretro.options.GameOverrides
@@ -298,6 +312,7 @@ class GameActivity : ComponentActivity() {
             }
             applyRumble()
             applyTilt()
+            applyCompanion()
             if (next == GameState.Running) {
                 listenToSound()
             } else {
@@ -384,6 +399,7 @@ class GameActivity : ComponentActivity() {
     private var gamepadPresent by mutableStateOf(false)
     private var vibrateOnTouch by mutableStateOf(true)
     private var showMeasures by mutableStateOf(false)
+    private var companion by mutableStateOf<GameCompanion?>(null)
     private var recording by mutableStateOf<PerformanceRecording?>(null)
 
     /** The game is on its way out, waiting for the report: a second press does not start a second wait. */
@@ -1081,6 +1097,7 @@ class GameActivity : ComponentActivity() {
         onScreen = false
         applyRumble()
         applyTilt()
+        applyCompanion()
         stopListeningToSound()
         saveTicker?.cancel()
         saveTicker = null
@@ -1125,6 +1142,7 @@ class GameActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         recording = null
+        closeCompanion()
         rewind?.close()
         val remaining = liveScreens.decrementAndGet()
         if (isFinishing) {
@@ -1186,6 +1204,7 @@ class GameActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         onScreen = true
+        applyCompanion()
         leaveSave.shown()
         val settings = Settings(this)
         vibrateOnTouch = settings.vibrateOnTouch
@@ -1259,6 +1278,10 @@ class GameActivity : ComponentActivity() {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
             rewind?.clear()
         }
+    }
+
+    private fun applyCompanion() {
+        companion?.isRunning = shownState == GameState.Running && onScreen
     }
 
     private fun applyRumble() {
@@ -1440,6 +1463,7 @@ class GameActivity : ComponentActivity() {
                 }
             }
         }
+        lifecycleScope.launch { openCompanion(view, File(romPath)) }
         lifecycleScope.launch {
             val error = view.errors.first()
             state = GameState.Error
@@ -1484,6 +1508,105 @@ class GameActivity : ComponentActivity() {
             }
         }
         return view
+    }
+
+    private suspend fun openCompanion(
+        view: CoreSession,
+        romFile: File,
+    ) {
+        val uri = intent.getStringExtra(EXTRA_COMPANION_URI)
+        val console = COMPANION_CONSOLES[system]
+        val crc = gameKeyOf(gameKey)?.crc
+        if (uri == null || console == null || crc == null) {
+            return
+        }
+        when (val reading = withContext(Dispatchers.IO) { readCompanionAt(Uri.parse(uri), console) }) {
+            is CompanionReading.Damaged -> {
+                Log.w(LOG_TAG, "Cannot open the companion of $saveBaseName", reading.cause)
+                toastLong(R.string.companion_damaged)
+            }
+            CompanionReading.NewerFormat -> toastLong(R.string.companion_newer)
+            is CompanionReading.Ready -> showCompanion(reading.companion, console, crc, view, romFile)
+        }
+    }
+
+    private fun readCompanionAt(
+        uri: Uri,
+        console: CompanionConsole,
+    ): CompanionReading {
+        try {
+            val input = contentResolver.openInputStream(uri)
+            if (input == null) {
+                return CompanionReading.Damaged(IOException("no document"))
+            }
+            return readCompanion(input, console)
+        } catch (e: IOException) {
+            return CompanionReading.Damaged(e)
+        } catch (e: SecurityException) {
+            return CompanionReading.Damaged(e)
+        }
+    }
+
+    private fun showCompanion(
+        content: CompanionContent,
+        console: CompanionConsole,
+        crc: Long,
+        view: CoreSession,
+        romFile: File,
+    ) {
+        if (!content.suits(console.id, crc)) {
+            toastLong(R.string.companion_other_version)
+        }
+        try {
+            companion =
+                GameCompanion(
+                    this,
+                    lifecycleScope,
+                    content,
+                    console,
+                    crc,
+                    view,
+                    { start, size -> gameContentOf(romFile, system, start, size) },
+                    gameKey,
+                    ::tellAboutCompanion,
+                    onGone = {
+                        closeCompanion()
+                        toastLong(R.string.companion_stopped)
+                    },
+                )
+            applyCompanion()
+        } catch (e: RuntimeException) {
+            // What Android throws when its web view is missing, disabled or being updated.
+            Log.w(LOG_TAG, "Cannot show a web view", e)
+            toastLong(R.string.companion_no_web_view)
+        }
+    }
+
+    private fun tellAboutCompanion(notice: CompanionNotice) {
+        when (notice) {
+            CompanionNotice.CheatsOff -> toastLong(R.string.companion_cheats_refused)
+            CompanionNotice.NoStateKept -> toastLong(R.string.companion_no_state)
+        }
+    }
+
+    private fun closeCompanion() {
+        companion?.close()
+        companion = null
+    }
+
+    private fun undoCompanion() {
+        stateAction(PauseWork(PauseEntry.CompanionUndo)) {
+            val view = retroView
+            val current = companion
+            val before = current?.stateBeforeChanges
+            val undone = view != null && before != null && restore(view, before, disc = null)
+            if (undone) {
+                current?.forgetChanges()
+                rewind?.clear()
+                rumbleState.clear()
+            }
+            afterStateAction(undone, getString(R.string.companion_undone), R.string.pause_load_failed)
+        }
     }
 
     /**
@@ -1592,12 +1715,14 @@ class GameActivity : ComponentActivity() {
             val arcade = arcade()
             val padId = padIdOf(ds, held, arcade)
             val size = gameSize(landscape)
+            val shownCompanion = companion?.takeIf { !it.isFolded }
             // A DS, a vertical WonderSwan and a vertical arcade game keep their picture clear of the controls below it in portrait; in landscape they are drawn over the picture.
             val touchLayout =
                 TouchLayout(
                     pictureAspect(display.aspect, size),
                     keepClear =
                         ds != null || held?.keepClear == true || arcade?.keepClear == true,
+                    controlsAtBottom = shownCompanion != null,
                 )
             // A system with no known pad has no touch controls: an empty pad draws and hits nothing.
             val pad = remember(padId) { padOf(padId).orEmpty() }
@@ -1623,7 +1748,7 @@ class GameActivity : ComponentActivity() {
                         .applyTo(defaultPlacement, area)
                 }
             val touch = touchInUse(gamepadPresent, television)
-            val slot =
+            val usualSlot =
                 pictureSlot(
                     touch,
                     placement.picture.asSlot(),
@@ -1632,6 +1757,16 @@ class GameActivity : ComponentActivity() {
                     placement.landscape,
                     display,
                 )
+            val contentRect = Rect(0f, 0f, content.width, content.height)
+            var controlBounds = emptyList<Rect>()
+            if (touch) {
+                controlBounds = placement.controls.values.map { it.bounds }
+            }
+            var beside: CompanionPlaces? = null
+            if (shownCompanion != null && placement.landscape) {
+                beside = companionBesidePicture(contentRect, controlBounds)
+            }
+            val slot = beside?.picture?.asSlot() ?: usualSlot
             val layout = pictureLayout(slot, LocalDensity.current.density, placement.landscape, size, display)
             if (view != null && state != GameState.Error) {
                 AndroidView(factory = { view.surface }, modifier = pictureModifier(layout.rect))
@@ -1652,9 +1787,19 @@ class GameActivity : ComponentActivity() {
                 }
             }
             val picture = layout.rect
+            val pictureDp = picture.inDp(LocalDensity.current.density)
+            var companionPlace = beside?.companion
+            if (shownCompanion != null && !placement.landscape) {
+                companionPlace = companionUnder(contentRect, pictureDp, controlBounds)
+            }
+            // The touch controls take every touch of the screen: the companion goes over them where it hides none.
+            val isBehindControls = companionPlace != null && isCovered(companionPlace, controlBounds)
+            if (isBehindControls) {
+                ShownCompanion(shownCompanion, companionPlace)
+            }
             var lowerScreen: Rect? = null
             if (ds != null) {
-                lowerScreen = lowerScreenRect(picture.inDp(LocalDensity.current.density), ds)
+                lowerScreen = lowerScreenRect(pictureDp, ds)
             }
             val onStylus = { event: StylusEvent -> sendStylus(view, picture, event) }
             if (touch && (state == GameState.Loading || state == GameState.Running)) {
@@ -1671,6 +1816,17 @@ class GameActivity : ComponentActivity() {
                 )
             } else if (ds != null && state == GameState.Running) {
                 StylusPad(lowerScreen, onStylus)
+            }
+            if (!isBehindControls) {
+                ShownCompanion(shownCompanion, companionPlace)
+            }
+            var unfoldPlace: Rect? = null
+            if (touch && companion?.isFolded == true && state == GameState.Running) {
+                unfoldPlace =
+                    freeSpot(UNFOLD_BUTTON_SIZE, UNFOLD_BUTTON_SIZE, pictureDp, contentRect, controlBounds)
+            }
+            if (unfoldPlace != null) {
+                UnfoldButton(unfoldPlace) { companion?.fold(folded = false) }
             }
             var fastForwardChip by remember { mutableStateOf(IntSize.Zero) }
             if (rewind?.rewinding == true) {
@@ -1690,19 +1846,18 @@ class GameActivity : ComponentActivity() {
                 rewind?.rewinding != true
             ) {
                 val density = LocalDensity.current.density
-                val obstacles = mutableListOf<Rect>()
-                if (touch) {
-                    placement.controls.values.mapTo(obstacles) { it.bounds }
+                val obstacles = controlBounds.toMutableList()
+                if (unfoldPlace != null) {
+                    obstacles += unfoldPlace
                 }
                 if (fastForward.on) {
                     val left = content.width - fastForwardChip.width / density
                     obstacles += Rect(left, 0f, content.width, fastForwardChip.height / density)
                 }
-                val contentRect = Rect(0f, 0f, content.width, content.height)
                 SpeedMeasures(
                     view,
                     core,
-                    picture.inDp(density),
+                    pictureDp,
                     contentRect,
                     obstacles,
                     showSpeed = showMeasures,
@@ -1779,6 +1934,22 @@ class GameActivity : ComponentActivity() {
                     )
             }
         }
+    }
+
+    @Composable
+    private fun ShownCompanion(
+        shown: GameCompanion?,
+        place: Rect?,
+    ) {
+        if (shown == null || place == null) {
+            return
+        }
+        // A television has no touch: the pause menu hides the companion there.
+        var onFold: (() -> Unit)? = { shown.fold(folded = true) }
+        if (television) {
+            onFold = null
+        }
+        CompanionArea(shown.name, shown.web, place, onFold)
     }
 
     /** Before the emulator view exists the controls are drawn but send nothing. */
@@ -2589,6 +2760,10 @@ class GameActivity : ComponentActivity() {
         onTouchEditing = { lockOrientation(it) },
         canRecalibrateTilt = tiltDrives(gamepadPresent, tiltControl()),
         onRecalibrateTilt = { recalibrateTilt() },
+        companion = companion?.pause,
+        onFoldCompanion = { companion?.fold(it) },
+        onAllowCompanionCheats = { companion?.allowCheats(it) },
+        onUndoCompanion = { undoCompanion() },
         recording = recording != null,
         onRecording = { toggleRecording() },
         onRestart = { restart() },
@@ -3221,6 +3396,7 @@ class GameActivity : ComponentActivity() {
         private const val EXTRA_GAME_KEY = "game_key"
         private const val EXTRA_ROM_NAME = "rom_name"
         private const val EXTRA_SERIAL = "serial"
+        private const val EXTRA_COMPANION_URI = "companion_uri"
         private const val EXTRA_FROM_AUTOSAVE = "from_autosave"
 
         // The game process outlives a finishing screen when a new one already started in it.
@@ -3233,10 +3409,12 @@ class GameActivity : ComponentActivity() {
             gameTitle: String,
             gameKey: String?,
             romName: String,
+            companionUri: String?,
         ): Intent =
             Intent(context, GameActivity::class.java)
                 .putExtra(EXTRA_GAME_KEY, gameKey)
                 .putExtra(EXTRA_ROM_NAME, romName)
+                .putExtra(EXTRA_COMPANION_URI, companionUri)
                 .putExtra(EXTRA_ROM_PATH, rom.file.absolutePath)
                 .putExtra(EXTRA_CORE, rom.core.name)
                 .putExtra(EXTRA_SYSTEM, rom.system)

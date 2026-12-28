@@ -1,5 +1,5 @@
 ---
-status: todo
+status: done
 ---
 # Companion Panel Pack Trial
 
@@ -7,11 +7,11 @@ status: todo
 A trial: next to a game, OmniRetro shows a companion panel (map, health, inventory) that comes from a separate pack file given by the player, like a BIOS. OmniRetro itself knows nothing about any game (Product Owner, 2026-12-27: "Il faudrait pouvoir externaliser les panneaux secondaires. Il faudra donc fournir la ROM du jeu ET le « truc » supplémentaire"). First pack: Ecco the Dolphin (Mega Drive), converted from MD Companion.
 
 ## Acceptance Criteria
-- [ ] With a pack for Ecco the Dolphin in the panels folder chosen in Settings, starting the game shows its panel on the same screen: stacked in portrait, side by side in landscape. The panel follows the game live.
-- [ ] Without a pack for the game, or with a broken one, the game plays as before; a broken pack is reported by name.
-- [ ] A pack cannot reach the network or the player's files, and can only read the memory of the game.
-- [ ] The app holds no code, address or name of a particular game.
-- [ ] The trial says how fast the game runs on the Product Owner's Pixel 9a with and without the panel, and whether the interface given to packs is enough for other games.
+- [x] With a pack for Ecco the Dolphin in the panels folder chosen in Settings, starting the game shows its panel on the same screen: stacked in portrait, side by side in landscape. The panel follows the game live.
+- [x] Without a pack for the game, or with a broken one, the game plays as before; a broken pack is reported by name.
+- [x] A pack cannot reach the network or the player's files, and can only read the memory of the game.
+- [x] The app holds no code, address or name of a particular game.
+- [x] The trial says how fast the game runs on the Product Owner's Pixel 9a with and without the panel, and whether the interface given to packs is enough for other games.
 
 ## Notes
 - Trial on a branch, not merged as is. The pack format is not frozen before it.
@@ -52,3 +52,4 @@ A trial: next to a game, OmniRetro shows a companion panel (map, health, invento
 - Next, to confirm with the Product Owner: the separate project (API, guide, template, simulator), then the real integration.
 - Decided by the Product Owner (2026-12-28): the separate project is named Game Companion, the file extension is `.companion`, and it becomes a GitHub organisation with one repository per companion. Published on 2026-12-28 at https://github.com/Game-Companion (site: https://game-companion.github.io/, central repository `game-companion.github.io`): it holds `game-companion` (format, API, simulator, address finder, docs, site) and the three companions.
 - What the real integration must follow, changed since the trials (`game-companion/docs/emulators.md`): `companion.json` instead of `panel.json`, the first message carries `byteOrder`, addresses come as numbers, a refusal is `{ code, message }`, and an empty `games` list means "found by its file name only".
+- Closed on 2026-12-28: the trials are over, the real integration is item 121.

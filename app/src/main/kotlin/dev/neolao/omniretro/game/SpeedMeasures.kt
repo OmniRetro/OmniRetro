@@ -25,7 +25,7 @@ private const val WINDOW_MILLIS = 2_000L
  * The line of measures over the game: "Recording" while [recording], then, with [showSpeed], the graphics API where
  * the player chooses it, the pictures per second and the time between two. The speed is read every 2 seconds while
  * the line is in the composition, so the caller keeps it out of it unless the game runs; it shows from the first
- * window. The line is put where [measuresSpot] says, [picture] and [content] in dp, nowhere when there is no room.
+ * window. The line is put where [freeSpot] says, [picture] and [content] in dp, nowhere when there is no room.
  */
 @Composable
 fun SpeedMeasures(
@@ -59,7 +59,7 @@ fun SpeedMeasures(
         content = { Chip(text, Modifier, MaterialTheme.typography.bodySmall) },
     ) { measurables, constraints ->
         val chip = measurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))
-        val spot = measuresSpot(chip.width / density, chip.height / density, picture, content, obstacles)
+        val spot = freeSpot(chip.width / density, chip.height / density, picture, content, obstacles)
         layout(constraints.maxWidth, constraints.maxHeight) {
             if (spot != null) {
                 chip.place((spot.left * density).toInt(), (spot.top * density).toInt())

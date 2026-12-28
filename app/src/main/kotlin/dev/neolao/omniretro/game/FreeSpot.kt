@@ -3,11 +3,11 @@ package dev.neolao.omniretro.game
 import dev.neolao.omniretro.touch.Rect
 
 /**
- * Where a line [width] by [height] goes over [picture]: the first free place of the top row, left, centre then right,
+ * Where something [width] by [height] goes over [picture]: the first free place of the top row, left, centre then right,
  * then of each row below down to the bottom of the picture. A place must lie inside [content] and clear of [obstacles];
  * null when there is none.
  */
-fun measuresSpot(
+fun freeSpot(
     width: Float,
     height: Float,
     picture: Rect,
