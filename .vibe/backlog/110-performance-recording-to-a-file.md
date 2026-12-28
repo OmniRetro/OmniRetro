@@ -15,5 +15,6 @@ For any console, the player starts a recording when a game slows down, stops it,
 - [ ] From the report, the user can open a new GitHub issue of the project already filled in, and nothing is sent without their action.
 
 ## Notes
+- The measuring lives in the `SpeedMeasures` composable (item 106, ADR 065): move it out of it here, so that the line and the recording share it.
 - The trial's report (`trial/Ps2Report.kt`, branch `trial/ps2`) shows what works: Android gives an app its own log lines and the reason its game process ended. The render messages of `GLThread` filled it: they must be left out.
 - To decide: whether the game's name is in the report (useful to reproduce, but public in an issue), where the file is kept, how a long report reaches GitHub (an address has a limited length, so the file is probably attached by hand).
