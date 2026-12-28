@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>html,body{margin:0;height:100%;background:#10131c;color:#dfe6ff;font:14px sans-serif;overflow:hidden}
+#top{display:flex;gap:10px;padding:6px 10px;align-items:center}.bar{flex:1;height:12px;border-radius:6px;background:#2a3044;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .1s}#life{background:linear-gradient(90deg,#e33,#fa5)}#air{background:linear-gradient(90deg,#28f,#5ef)}
+canvas{display:block;width:100%}</style></head><body>
+<div id="top"><span id="n">0</span><div class="bar"><i id="life"></i></div><div class="bar"><i id="air"></i></div><b id="pos"></b></div><canvas id="map"></canvas>
+<script>
+const c=document.getElementById('map'),g=c.getContext('2d'),$=i=>document.getElementById(i);let drawn=0,got=0,x=0,spent=0;
+function size(){c.width=innerWidth*devicePixelRatio;c.height=(innerHeight-32)*devicePixelRatio;c.style.height=(innerHeight-32)+'px'}size();onresize=size;
+function draw(m){const t0=performance.now(),s=24*devicePixelRatio/2,w=Math.ceil(c.width/s)+1,h=Math.ceil(c.height/s);x+=.35;const o=Math.floor(x),f=(x-o)*s;
+for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=m[((o+i)*131+j*977)&65535];g.fillStyle=v<120?'#12305a':v<200?'#1d4f86':'#2f8f6b';g.fillRect(i*s-f,j*s,s+1,s+1)}
+g.fillStyle='#ffd84a';g.beginPath();g.arc(c.width/2,c.height/2+Math.sin(x/4)*c.height/5,s,0,7);g.fill();
+$('life').style.width=(m[10]/2.55)+'%';$('air').style.width=(m[11]/2.55)+'%';$('pos').textContent=(m[12]*256+m[13])+' : '+(m[14]*256+m[15]);$('n').textContent=got;drawn++;spent+=performance.now()-t0}
+let last=null;onmessage=e=>{const b=atob(e.data),m=new Uint8Array(b.length);for(let i=0;i<b.length;i++)m[i]=b.charCodeAt(i);got++;if(!last)requestAnimationFrame(()=>{const d=last;last=null;draw(d)});last=m};
+setInterval(()=>{console.log('received '+(got-(window.g0||0))/5+'/s, drawn '+(drawn-(window.d0||0))/5+'/s, drawing '+(spent/Math.max(1,drawn)).toFixed(2)+' ms');window.g0=got;window.d0=drawn},5000);
+</script></body></html>

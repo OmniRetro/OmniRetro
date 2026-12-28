@@ -384,6 +384,7 @@ class GameActivity : ComponentActivity() {
     private var gamepadPresent by mutableStateOf(false)
     private var vibrateOnTouch by mutableStateOf(true)
     private var showMeasures by mutableStateOf(false)
+    private var trialPanel = "no panel"
     private var recording by mutableStateOf<PerformanceRecording?>(null)
 
     /** The game is on its way out, waiting for the report: a second press does not start a second wait. */
@@ -1657,6 +1658,18 @@ class GameActivity : ComponentActivity() {
                 lowerScreen = lowerScreenRect(picture.inDp(LocalDensity.current.density), ds)
             }
             val onStylus = { event: StylusEvent -> sendStylus(view, picture, event) }
+            val panel =
+                dev.neolao.omniretro.trial
+                    .panelStep(recording != null && state == GameState.Running)
+            trialPanel = panel.label
+            if (state == GameState.Running) {
+                val contentDp = Rect(0f, 0f, content.width, content.height)
+                val place =
+                    dev.neolao.omniretro.trial
+                        .panelPlace(contentDp, picture.inDp(LocalDensity.current.density))
+                dev.neolao.omniretro.trial
+                    .TrialPanel(panel, place)
+            }
             if (touch && (state == GameState.Loading || state == GameState.Running)) {
                 val sink = if (view != null) libretroSink(view) else noSink
                 TouchControls(
@@ -1709,7 +1722,14 @@ class GameActivity : ComponentActivity() {
                     recording = currentRecording != null,
                 )
                 if (currentRecording != null) {
-                    RecordingSampler(view, currentRecording, fastForward.on, pictureText(display, hdCapable))
+                    androidx.compose.runtime.key(panel) {
+                        RecordingSampler(
+                            view,
+                            currentRecording,
+                            fastForward.on,
+                            pictureText(display, hdCapable) + ", " + panel.label,
+                        )
+                    }
                 }
             }
             val s = state
@@ -2698,7 +2718,7 @@ class GameActivity : ComponentActivity() {
     private suspend fun writeReport(current: PerformanceRecording): ReportWrite? {
         val written =
             current.write(
-                pictureText(display, hdCapable),
+                pictureText(display, hdCapable) + ", " + trialPanel,
                 rewindOn = rewind != null,
                 askCore = state != GameState.Error,
             )
