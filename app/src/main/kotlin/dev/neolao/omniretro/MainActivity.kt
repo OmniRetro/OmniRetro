@@ -62,6 +62,7 @@ import dev.neolao.omniretro.game.supportsGles3
 import dev.neolao.omniretro.game.supportsVulkan
 import dev.neolao.omniretro.home.ACTION_PLAY_GAME
 import dev.neolao.omniretro.home.CrashDialog
+import dev.neolao.omniretro.home.HomeMessage
 import dev.neolao.omniretro.home.LibraryScreen
 import dev.neolao.omniretro.home.SHORTCUT_EXTRA_CRC
 import dev.neolao.omniretro.home.SHORTCUT_EXTRA_SYSTEM
@@ -69,6 +70,8 @@ import dev.neolao.omniretro.home.ShortcutLookup
 import dev.neolao.omniretro.home.SlowConsoleDialog
 import dev.neolao.omniretro.home.UpdateDialog
 import dev.neolao.omniretro.home.UpdateModel
+import dev.neolao.omniretro.home.afterBiosFolderChosen
+import dev.neolao.omniretro.home.homeMessageOf
 import dev.neolao.omniretro.home.lookupShortcutGame
 import dev.neolao.omniretro.home.pinGameShortcut
 import dev.neolao.omniretro.home.shortcutKeyOf
@@ -151,7 +154,7 @@ private class SlowWarning(
 class MainActivity : ComponentActivity() {
     private val unfocusedTabSteps = MutableSharedFlow<Int>(extraBufferCapacity = 1)
 
-    private var message by mutableStateOf<String?>(null)
+    private var message by mutableStateOf<HomeMessage?>(null)
     private var saveFolderVersion by mutableIntStateOf(0)
     private var theme by mutableStateOf(ThemeChoice.AUTOMATIC)
     private var romOpening: Job? = null
@@ -166,6 +169,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         app.keepBiosCurrent()
+        // Not tied to the started state: it keeps listening while the setup is on top.
+        lifecycleScope.launch { app.bios.folderChoices.collect { message = message.afterBiosFolderChosen() } }
         theme = Settings(this).theme
         if (shouldShowSetup(savedInstanceState == null, Settings(this).romFolderUris)) {
             startActivity(Intent(this, SetupActivity::class.java))
@@ -203,7 +208,7 @@ class MainActivity : ComponentActivity() {
                     ?.notice
                     ?.collectAsState()
                     ?.value
-            val shownMessage = message ?: syncNotice
+            val shownMessage = message?.text ?: syncNotice
             val dark = isDarkTheme(theme, isSystemInDarkTheme())
             EdgeToEdgeBars(dark)
             OmniRetroTheme(dark) {
@@ -284,7 +289,7 @@ class MainActivity : ComponentActivity() {
         val crc = shortcut.getStringExtra(SHORTCUT_EXTRA_CRC)
         val key = shortcutKeyOf(system, crc)
         if (key == null) {
-            message = getString(R.string.shortcut_invalid)
+            message = HomeMessage(getString(R.string.shortcut_invalid))
             return
         }
         val scansBefore = library.state.value.completedScans
@@ -297,7 +302,7 @@ class MainActivity : ComponentActivity() {
                     .first { it != ShortcutLookup.Wait }
             when (lookup) {
                 is ShortcutLookup.Found -> openGame(lookup.game)
-                else -> message = getString(R.string.shortcut_game_gone)
+                else -> message = HomeMessage(getString(R.string.shortcut_game_gone))
             }
         }
     }
@@ -317,7 +322,7 @@ class MainActivity : ComponentActivity() {
                     kept?.file,
                 )
             ) {
-                message = getString(R.string.shortcut_failed)
+                message = HomeMessage(getString(R.string.shortcut_failed))
             }
         }
     }
@@ -370,7 +375,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             val choice = withContext(Dispatchers.IO) { saveLock.withLock { chooseSaveFolder(this@MainActivity, tree) } }
             if (choice == FolderChoice.Refused) {
-                message = getString(R.string.folder_refused)
+                message = HomeMessage(getString(R.string.folder_refused))
                 return@launch
             }
             saveFolderVersion++
@@ -393,7 +398,7 @@ class MainActivity : ComponentActivity() {
             is ExternalChoice.Missing -> {
                 romOpening?.cancel()
                 val console = getString(SYSTEM_NAMES.getValue(game.system))
-                message = getString(R.string.external_missing, choice.emulator.label, console)
+                message = HomeMessage(getString(R.string.external_missing, choice.emulator.label, console))
             }
             is ExternalChoice.Launch -> openExternal(game, choice)
         }
@@ -416,10 +421,10 @@ class MainActivity : ComponentActivity() {
                 app.records.recordLaunch(game.key)
             } catch (e: ActivityNotFoundException) {
                 Log.w(LOG_TAG, "Cannot start ${choice.emulator.label}", e)
-                message = getString(R.string.external_failed, choice.emulator.label)
+                message = HomeMessage(getString(R.string.external_failed, choice.emulator.label))
             } catch (e: SecurityException) {
                 Log.w(LOG_TAG, "Cannot start ${choice.emulator.label}", e)
-                message = getString(R.string.external_failed, choice.emulator.label)
+                message = HomeMessage(getString(R.string.external_failed, choice.emulator.label))
             }
         }
     }
@@ -438,7 +443,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun gameGone() {
-        message = getString(R.string.game_unavailable)
+        message = HomeMessage(getString(R.string.game_unavailable))
         library.requestScan()
     }
 
@@ -571,7 +576,7 @@ class MainActivity : ComponentActivity() {
                     ),
                 )
             }
-            is RomResolution.Failure -> message = failureMessage(resolution)
+            is RomResolution.Failure -> message = homeMessageOf(resolution, failureMessage(resolution))
         }
     }
 

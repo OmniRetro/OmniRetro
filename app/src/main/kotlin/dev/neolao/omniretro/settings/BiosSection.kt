@@ -55,7 +55,7 @@ fun BiosFolderRow(
         removed = false
         scope.launch {
             when (withContext(Dispatchers.IO) { chooseBiosFolder(context, tree) }) {
-                BiosFolderResult.Done -> bios.requestRefresh()
+                BiosFolderResult.Done -> bios.folderChosen()
                 BiosFolderResult.NoAccess -> refusal = context.getString(R.string.settings_rom_folder_no_access)
             }
         }

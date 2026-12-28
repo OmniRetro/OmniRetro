@@ -1,7 +1,9 @@
 package dev.neolao.omniretro.bios
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -55,6 +57,17 @@ class Bios(
     private var again = false
     private val mutableState = MutableStateFlow(BiosState())
     val state: StateFlow<BiosState> = mutableState
+
+    private val mutableFolderChoices = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits each time the player picks a BIOS folder, to whoever collects at that moment. */
+    val folderChoices: SharedFlow<Unit> = mutableFolderChoices
+
+    /** A BIOS folder was picked: announces it, then refreshes. */
+    fun folderChosen() {
+        mutableFolderChoices.tryEmit(Unit)
+        requestRefresh()
+    }
 
     fun requestRefresh() {
         val start = synchronized(lock) { begin() }

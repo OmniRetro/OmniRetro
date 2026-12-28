@@ -1,14 +1,17 @@
 package dev.neolao.omniretro.bios
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -119,5 +122,29 @@ class BiosHolderTest {
 
         assertEquals(1, errors.size)
         assertEquals(1, state.lines.size)
+    }
+
+    @Test
+    fun `announces a chosen folder to a collector and starts a refresh`() {
+        val bios = bios()
+        val announced = scope.async(start = CoroutineStart.UNDISPATCHED) { bios.folderChoices.first() }
+
+        bios.folderChosen()
+
+        runBlocking { withTimeout(5000) { announced.await() } }
+        assertEquals(true, started.await(5, TimeUnit.SECONDS))
+    }
+
+    @Test
+    fun `announces nothing when only a refresh is requested`() {
+        val bios = bios()
+        val announced = scope.async(start = CoroutineStart.UNDISPATCHED) { bios.folderChoices.first() }
+
+        bios.requestRefresh()
+        bios.awaitIdle()
+
+        assertEquals(false, announced.isCompleted)
+        announced.cancel()
+        assertNull(errors.firstOrNull())
     }
 }

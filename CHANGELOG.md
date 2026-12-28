@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- The message saying that a game needs a BIOS goes away once you choose a BIOS folder. It stayed until the next game was started, as if your choice had not worked.
+
 ## [0.24.0] - 2026-12-28
 
 ### Added
