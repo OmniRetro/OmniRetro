@@ -18,7 +18,8 @@ Starts with a spike. Open questions: Citra libretro core availability and versio
 - 2026-12-28: the PO asked for a trial on their Pixel 9a. Engine: Azahar 2127.1.1, successor of Citra, whose project publishes an arm64 libretro core (39 MB, GPL-3.0; Vulkan 1.1 or OpenGL ES 3.2, own save states already compressed, games read in place). Branch `trial/3ds`, never merged as is; test build `essai-3ds-1`.
 - Checked on the Android 11 emulator with a copy of the core where two ARM instructions its translator does not know were neutralised, and the core's recompilers off: the free game Celeste Classic (`.3dsx`) plays with Vulkan in portrait and landscape; an encrypted game gives a message.
 - Not checked: a quick save (with Vulkan it crashes the software renderer of the emulator each time), OpenGL ES (the emulator stops at ES 3.0), the touch screen, a commercial game.
-- To do if it goes ahead: the save folder (saves are under `Azahar/`), screen layouts to choose as on the DS, the C-stick, game titles, the x86_64 exception and the tables of the tests.
+- 2026-12-28, result on the PO's Pixel 9a: a commercial game shows 60 images/s with Vulkan (screenshot, both screens right in portrait); the in-game save and the quick save work. Not reported yet: landscape, touch on the lower screen, OpenGL ES, leaving and resuming.
+- To do for the real integration: the save folder (saves are under `Azahar/`), screen layouts to choose as on the DS, the C-stick, game titles, the x86_64 exception and the tables of the tests.
 
 ## Blocked
-Waits for the result of `essai-3ds-1` on the PO's Pixel 9a with their own decrypted games.
+Waits for the PO's approval of the integration plan.
