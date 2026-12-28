@@ -25,7 +25,7 @@ Android 6 or later. No ads, no account. OmniRetro comes with no game and no BIOS
 - **One library**: choose your game folders, and OmniRetro finds the games, names them, sorts them by system and adds their box art.
 - **Pick up where you left off**: quit in the middle of a level and the game resumes right there. Add a quick save and four slots per game, and rewind on most systems.
 - **Touch controls that fit your thumbs**: each console has its own pad on the screen, and every button can be moved and resized. Tilt can steer too.
-- **Companions beside the game**: put a `.companion` file next to a Mega Drive or Super Nintendo game, with the same name, and it shows a map, gauges or your items while you play. Find or make one on [Game Companion](https://game-companion.github.io/).
+- **Companions beside the game**: put a `.companion` file next to its game, with the same name, and it shows a map, gauges or your items while you play. Find or make one on [Game Companion](https://game-companion.github.io/).
 - **Gamepads**: map each button per console, and play with up to four gamepads on home consoles.
 - **Android TV**: browse with the remote, play with a gamepad.
 - **Your saves are plain files**: they are named as RetroArch names them, in a folder you choose, so a tool like Syncthing can share them between devices. A save changed elsewhere while you play is never overwritten.
