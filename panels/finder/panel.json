@@ -1,0 +1,33 @@
+{
+  "api": 1,
+  "name": "F-Zero",
+  "author": "neolao",
+  "license": "MIT",
+  "credits": "Addresses from vinchinzu/retro_rl (MIT, https://github.com/vinchinzu/retro_rl), the F-Zero RAM Map of SnesLab (CC BY 4.0, https://www.sneslab.net/wiki/F-Zero_RAM_Map) and the F-Zero notes of smkdan (https://smkdan.eludevisibility.org/fzero.html)",
+  "games": [
+    { "console": "supernintendo", "crc": "AA0E31DE", "title": "F-Zero (USA)" },
+    { "console": "supernintendo", "crc": "F1D8F5DA", "title": "F-Zero (Europe)" },
+    { "console": "supernintendo", "crc": "61A8F2E3", "title": "F-Zero (USA, Europe) (Virtual Console, Classic Mini, Switch Online)" },
+    { "console": "supernintendo", "crc": "7681EFC1", "title": "F-Zero (Japan)" },
+    { "console": "supernintendo", "crc": "F3B356A7", "title": "F-Zero (Japan) (Virtual Console, Switch Online)" }
+  ],
+  "values": {
+    "state": { "at": "0x7E0054", "type": "u8", "max": 3 },
+    "stage": { "at": "0x7E0055", "type": "u8", "max": 3 },
+    "course": { "at": "0x7E00F2", "type": "u8", "max": 14 },
+    "points": { "at": "0x7E00AD", "type": "u8", "max": 60 },
+    "power": { "at": "0x7E00C9", "type": "s16", "max": 2048 },
+    "speed": { "at": "0x7E0002", "type": "u16", "max": 4500 },
+    "heading": { "at": "0x7E0BD1", "type": "u8", "max": 191 },
+    "boosts": { "at": "0x7E0CF3", "type": "u8", "max": 3 },
+    "lap": { "at": "0x7E0F53", "type": "u8", "max": 5 },
+    "rank": { "at": "0x7E11D6", "type": "u8", "max": 19 },
+    "race": { "at": "0x7E0053", "type": "u8", "max": 6 },
+    "league": { "at": "0x7E0090", "type": "u8", "max": 2 },
+    "point": { "at": "0x7E0D00", "type": "u8", "max": 60 },
+    "otherLap": { "at": "0x7E0D40", "type": "u8", "max": 60 },
+    "otherRank": { "at": "0x7E0DC8", "type": "u8", "max": 60 },
+    "safeRank": { "at": "0x7E005D", "type": "u8", "max": 20 },
+    "end": { "at": "0x7E00C3", "type": "u8", "max": 255 }
+  }
+}
