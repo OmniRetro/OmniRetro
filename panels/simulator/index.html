@@ -112,7 +112,7 @@ iframe{border:0;background:#000;resize:both;overflow:auto;width:411px;height:230
 <script>
 const $=(id)=>document.getElementById(id), TYPES={u8:1,s8:1,u16:2,s16:2,u32:4,s32:4}, BIG={megadrive:1,nintendo64:1,gamecube:1};
 // The same areas as the app: name, first address, size.
-const AREAS={megadrive:[["wram",0xFF0000,0x10000]]};
+const AREAS={megadrive:[["wram",0xFF0000,0x10000]],supernintendo:[["wram",0x7E0000,0x20000]]};
 let manifest,memory,area,port,watches=new Map(),frame=0,paused=false,start=0;
 const log=(t)=>{$("log").textContent+=t+"\n"};
 const problems=(m)=>{const p=[];if(m.api!==1)p.push('"api" must be 1');if(!m.name)p.push('"name" is missing');

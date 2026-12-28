@@ -19,7 +19,10 @@ class PanelConsole(
 
 /** By system. Genesis Plus GX swaps its work RAM on a little-endian device (`core/macros.h`). */
 val PANEL_CONSOLES =
-    mapOf("md" to PanelConsole("megadrive", listOf(MemoryArea("wram", 0xFF0000, 0x10000, swapped = true))))
+    mapOf(
+        "md" to PanelConsole("megadrive", listOf(MemoryArea("wram", 0xFF0000, 0x10000, swapped = true))),
+        "snes" to PanelConsole("supernintendo", listOf(MemoryArea("wram", 0x7E0000, 0x20000, swapped = false))),
+    )
 
 /** [size] bytes from the console address [address] of [area], in the order of the console, from what the core holds. */
 fun consoleBytes(

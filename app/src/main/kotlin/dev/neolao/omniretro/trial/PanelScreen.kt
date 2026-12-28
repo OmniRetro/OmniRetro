@@ -16,16 +16,30 @@ private const val CONTROLS_GAP_DP = 4f
 
 /** What the picture takes of the width in landscape. */
 private const val PICTURE_SHARE = 0.66f
+private const val SHARED_PICTURE = 0.6f
 
-/** In landscape the panel stands on the right of the picture, down to the first control there. */
+/** The part of the height that is enough for a panel above the controls. */
+private const val ENOUGH_HEIGHT = 0.45f
+
+/**
+ * In landscape the panel stands on the right, down to the first control there; when that leaves too little (a console with
+ * shoulder buttons), the picture and the panel share the room between the two columns of controls.
+ */
 fun besidePicture(
     content: Rect,
     controls: List<Rect>,
 ): Pair<SlotDp, Rect> {
     val left = content.width * PICTURE_SHARE
     val firstControl = controls.filter { it.right > left }.minOfOrNull { it.top } ?: content.height
-    val place = Rect(left, 0f, content.width, maxOf(firstControl, MIN_HEIGHT_DP))
-    return SlotDp(0f, 0f, left, content.height) to place
+    if (firstControl >= content.height * ENOUGH_HEIGHT) {
+        return SlotDp(0f, 0f, left, content.height) to Rect(left, 0f, content.width, firstControl - CONTROLS_GAP_DP)
+    }
+    val middle = content.width / 2
+    val start = controls.filter { it.center.x < middle }.maxOfOrNull { it.right } ?: 0f
+    val end = controls.filter { it.center.x >= middle }.minOfOrNull { it.left } ?: content.width
+    val room = end - start - 2 * CONTROLS_GAP_DP
+    val slot = SlotDp(start + CONTROLS_GAP_DP, 0f, room * SHARED_PICTURE, content.height)
+    return slot to Rect(slot.left + slot.width + CONTROLS_GAP_DP, 0f, end - CONTROLS_GAP_DP, content.height)
 }
 
 /** In portrait the panel goes under the picture, down to the first control; at least [MIN_HEIGHT_DP], behind the controls then. */

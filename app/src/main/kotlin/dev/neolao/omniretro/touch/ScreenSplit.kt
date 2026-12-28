@@ -190,6 +190,29 @@ fun splitScreen(
     return splitPortrait(content, insets, layout, pad)
 }
 
+/**
+ * The split for a game with a panel under its picture: in portrait the controls gather at the bottom at their full size, or
+ * smaller when they must, and leave the room between them and the picture to the panel.
+ */
+fun splitWithPanel(
+    content: ContentSize,
+    insets: Insets,
+    layout: TouchLayout,
+    pad: List<TouchControl.Default>,
+): TouchPlacement {
+    val usual = splitScreen(content, insets, layout, pad)
+    if (usual.landscape) {
+        return usual
+    }
+    val bottom = content.height - MARGIN - insets.bottom
+    val controlsTop = bottom - stackHeight(pad)
+    if (controlsTop <= usual.picture.bottom) {
+        return usual
+    }
+    val above = Rect(0f, 0f, content.width, controlsTop)
+    return portraitControls(above, 1f, content, insets, bottom, pad).copy(picture = usual.picture)
+}
+
 private fun splitPortrait(
     content: ContentSize,
     insets: Insets,

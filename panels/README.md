@@ -30,7 +30,7 @@ A zip file whose name ends with `.panel`, with these files at its top:
 - `type`: `u8`, `s8`, `u16`, `s16`, `u32` or `s32`, in the byte order of the console (`"endian": "big"` or `"little"` for an exception).
 - `shift`: for a number with binary decimals, how many bits they take. `max` is only used by the simulator.
 
-Consoles today: `megadrive` (work RAM, `0xFF0000` to `0xFFFFFF`).
+Consoles today: `megadrive` (work RAM, `0xFF0000` to `0xFFFFFF`) and `supernintendo` (work RAM, `0x7E0000` to `0x7FFFFF`).
 
 ## The API
 

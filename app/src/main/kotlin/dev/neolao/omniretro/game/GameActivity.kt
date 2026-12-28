@@ -212,6 +212,7 @@ import dev.neolao.omniretro.touch.padOf
 import dev.neolao.omniretro.touch.playedLayout
 import dev.neolao.omniretro.touch.profileOptions
 import dev.neolao.omniretro.touch.splitScreen
+import dev.neolao.omniretro.touch.splitWithPanel
 import dev.neolao.omniretro.touch.touchArea
 import dev.neolao.omniretro.touch.touchInUse
 import dev.neolao.omniretro.trial.PANEL_CONSOLES
@@ -1642,9 +1643,14 @@ class GameActivity : ComponentActivity() {
                 )
             // A system with no known pad has no touch controls: an empty pad draws and hits nothing.
             val pad = remember(padId) { padOf(padId).orEmpty() }
+            val hasPanel = panel != null
             val defaultPlacement =
-                remember(content, gestureInsets, touchLayout, pad) {
-                    splitScreen(content, gestureInsets, touchLayout, pad)
+                remember(content, gestureInsets, touchLayout, pad, hasPanel) {
+                    if (hasPanel) {
+                        splitWithPanel(content, gestureInsets, touchLayout, pad)
+                    } else {
+                        splitScreen(content, gestureInsets, touchLayout, pad)
+                    }
                 }
             val area = touchArea(content, gestureInsets)
             // padId is a key: two Nintendo DS screen layouts can share a default placement.
