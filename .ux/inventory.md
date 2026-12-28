@@ -62,6 +62,7 @@
 | `Choice` | `settings/DisplayControls.kt:243` | radio rows | selected |
 | `DisplayControls` | `settings/DisplayControls.kt:60` | console screen, pause Display | enabled/disabled HD quality, band width slider shown while side bands are on |
 | `AppButton`, `ListRow` | `ui/AppButton.kt`, `ui/Rows.kt` | every button and list row | title on up to two lines, enabled, disabled (dimmed), a row without action only informs, busy (spinner, taps ignored, focus kept, announced "In progress") |
+| `Chip` | `game/Chip.kt` | rewind and fast forward indicators, on-screen measures | a label over the picture, takes no touch, optional text style |
 | `BusyDialog` | `ui/Busy.kt` | copy of saves, config export and read | cannot be dismissed |
 | `ConfigUnreachableGroup` | `settings/ConfigUnreachableGroup.kt` | console screen without the config folder | error line under the group title |
 | `SliderRow` | `ui/SliderRow.kt` | touch editor size and opacity, side band width (console Display, pause Display, game options dialog) | enabled/disabled, stepped or continuous; says its name and value to TalkBack |

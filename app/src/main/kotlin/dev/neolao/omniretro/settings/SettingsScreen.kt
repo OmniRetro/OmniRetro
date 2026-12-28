@@ -84,6 +84,7 @@ fun SettingsScreen(
                 FastForwardSection()
                 RewindSection()
                 VibrationSection(vibrateOnTouch = !television)
+                MeasuresSection()
             }
             SettingsGroup(stringResource(R.string.settings_library)) {
                 CoversSection()

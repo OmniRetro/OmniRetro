@@ -38,6 +38,7 @@ private const val BIOS_FOLDER_KEY = "bios_folder_uri"
 private const val ROM_FOLDERS_KEY = "rom_folder_uris"
 private const val VIBRATE_ON_TOUCH_KEY = "vibrate_on_touch"
 private const val GAME_VIBRATION_KEY = "game_vibration"
+private const val SHOW_MEASURES_KEY = "show_measures"
 private const val DOWNLOAD_COVERS_KEY = "download_covers"
 private const val SCREEN_SCRAPER_MODE_KEY = "screenscraper_mode"
 
@@ -141,6 +142,11 @@ class Settings(
     var gameVibration: Boolean
         get() = boolean(GAME_VIBRATION_KEY, true)
         set(value) = store.set(GAME_VIBRATION_KEY, value.toString())
+
+    /** Whether a game shows the measurements (graphics API, pictures per second) over its picture. */
+    var showMeasures: Boolean
+        get() = boolean(SHOW_MEASURES_KEY, false)
+        set(value) = store.set(SHOW_MEASURES_KEY, value.toString())
 
     /** Whether the box art of the games is downloaded; off shows the placeholders only. */
     var downloadCovers: Boolean

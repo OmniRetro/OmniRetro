@@ -21,6 +21,7 @@ import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.VirtualFile
 import com.swordfish.libretrodroid.session.LibretroDroidSession
+import com.swordfish.libretrodroid.session.PictureCount
 import com.swordfish.libretrodroid.session.SessionConfig
 import dev.neolao.omniretro.bios.doesVulkan11
 import dev.neolao.omniretro.rom.Core
@@ -304,6 +305,10 @@ class CoreSession(
     /** Whether the core draws with Vulkan: it uses OpenGL ES when the device cannot. Null without an answer. */
     suspend fun isVulkanActive(): Boolean? =
         callOrNull("Cannot read the graphics API") { LibretroDroidSession.isVulkanActive() }
+
+    /** The new pictures the core gave so far with the time of the reading. Null without an answer. */
+    suspend fun pictureCount(): PictureCount? =
+        callOrNull("Cannot read the picture count") { LibretroDroidSession.pictureCount() }
 
     /** How many discs the core reports; 0 when it has no disk control or does not answer. */
     suspend fun discCount(): Int {

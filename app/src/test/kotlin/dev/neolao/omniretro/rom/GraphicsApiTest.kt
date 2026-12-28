@@ -56,4 +56,25 @@ class GraphicsApiTest {
         assertFalse(fallsBackToOpenGlEs(Core.ARMSX2))
         assertFalse(fallsBackToOpenGlEs(Core.PCEE2))
     }
+
+    @Test
+    fun `shows Vulkan for the GameCube core when it draws with Vulkan`() {
+        assertEquals(GraphicsApi.VULKAN, graphicsApiShown(Core.DOLPHIN, vulkanActive = true))
+    }
+
+    @Test
+    fun `shows OpenGL ES for the GameCube core when Vulkan is not in use`() {
+        assertEquals(GraphicsApi.OPENGL_ES, graphicsApiShown(Core.DOLPHIN, vulkanActive = false))
+    }
+
+    @Test
+    fun `shows no API for a console without a choice`() {
+        assertNull(graphicsApiShown(Core.PPSSPP, vulkanActive = false))
+        assertNull(graphicsApiShown(Core.ARMSX2, vulkanActive = true))
+    }
+
+    @Test
+    fun `shows no API when the core gives no answer`() {
+        assertNull(graphicsApiShown(Core.DOLPHIN, vulkanActive = null))
+    }
 }

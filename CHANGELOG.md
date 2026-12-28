@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Show measurements** in Settings, under Playing, off by default: a small line over the game gives the images per second and the time between two images, and whether OpenGL ES or Vulkan draws it on the consoles where you can choose. It moves out of the way of the touch buttons and is gone while the game is paused.
+
 ### Fixed
 - The message saying that a game needs a BIOS goes away once you choose a BIOS folder. It stayed until the next game was started, as if your choice had not worked.
 

@@ -22,6 +22,23 @@ fun graphicsApisOf(core: Core): List<GraphicsApi> {
     return listOf(GraphicsApi.OPENGL_ES)
 }
 
+/** Whether the player chooses the API of [core]. */
+fun offersGraphicsApiChoice(core: Core): Boolean = graphicsApisOf(core).size > 1
+
+/** The API to show for a game of [core]: only where the player chooses, the one in use ([vulkanActive], null if unknown). */
+fun graphicsApiShown(
+    core: Core,
+    vulkanActive: Boolean?,
+): GraphicsApi? {
+    if (!offersGraphicsApiChoice(core) || vulkanActive == null) {
+        return null
+    }
+    if (vulkanActive) {
+        return GraphicsApi.VULKAN
+    }
+    return GraphicsApi.OPENGL_ES
+}
+
 /** The choice whose id is [storedId] when [core] offers it, else the default. */
 fun chosenGraphicsApiOf(
     core: Core,

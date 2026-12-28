@@ -142,6 +142,10 @@
     <string name="settings_vibrate_on_touch">Vibrer au toucher</string>
     <string name="settings_game_vibration">Vibrations du jeu</string>
     <string name="settings_game_vibration_description">Fait vibrer la manette, ou le téléphone avec les commandes tactiles, quand le jeu le demande.</string>
+    <string name="settings_measures">Afficher les mesures</string>
+    <string name="settings_measures_description">Affiche sur le jeu le nombre d\'images par seconde et le temps entre deux images.</string>
+    <string name="speed_line">%1$d images/s · %2$.1f ms</string>
+    <string name="speed_line_idle">0 images/s</string>
     <string name="touch_dpad">Croix directionnelle</string>
     <string name="touch_a">Bouton A</string>
     <string name="touch_b">Bouton B</string>

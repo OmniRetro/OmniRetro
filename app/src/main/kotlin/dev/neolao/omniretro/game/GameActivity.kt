@@ -31,7 +31,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -55,10 +54,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -256,9 +257,6 @@ private const val SURFACE_POLL_MS = 10L
 private const val WIPE_WINDOW_MS = 10_000L
 private const val WIPE_CHECK_INTERVAL_MS = 2_000L
 
-// The indicator chip over the picture: the scrim colour, lighter than the menu's.
-private const val CHIP_SCRIM_ALPHA = 0.7f
-
 /** What a folder pick is for, remembered while the picker is on screen (it pauses the activity). */
 private enum class PickPurpose {
     /** The game has not started: the folder is where its save is read from. */
@@ -376,6 +374,7 @@ class GameActivity : ComponentActivity() {
     private val folderPicker = registerFolderPicker { onFolderPicked(it) }
     private var gamepadPresent by mutableStateOf(false)
     private var vibrateOnTouch by mutableStateOf(true)
+    private var showMeasures by mutableStateOf(false)
     private var touchLayoutVersion by mutableStateOf(0)
     private var areaLandscape = false
     private var shownDsScreen by mutableStateOf(DsScreen.TOP)
@@ -1173,6 +1172,7 @@ class GameActivity : ComponentActivity() {
         leaveSave.shown()
         val settings = Settings(this)
         vibrateOnTouch = settings.vibrateOnTouch
+        showMeasures = settings.showMeasures
         saveWrite = settings.saveWrite
         startSaveTicker(tickMillis(settings.saveWrite, settings.saveInterval))
         applyPadRouting(settings)
@@ -1655,13 +1655,32 @@ class GameActivity : ComponentActivity() {
             } else if (ds != null && state == GameState.Running) {
                 StylusPad(lowerScreen, onStylus)
             }
+            var fastForwardChip by remember { mutableStateOf(IntSize.Zero) }
             if (rewind?.rewinding == true) {
                 Chip(stringResource(R.string.rewind_indicator), Modifier.align(Alignment.TopEnd))
             } else if (fastForward.on && state == GameState.Running) {
                 Chip(
                     stringResource(R.string.fast_forward_indicator, fastForward.speed.factor),
-                    Modifier.align(Alignment.TopEnd),
+                    Modifier.align(Alignment.TopEnd).onSizeChanged { fastForwardChip = it },
                 )
+            }
+            val core = remember { coreOfIntent() }
+            if (view != null &&
+                core != null &&
+                showMeasures &&
+                state == GameState.Running &&
+                rewind?.rewinding != true
+            ) {
+                val density = LocalDensity.current.density
+                val obstacles = mutableListOf<Rect>()
+                if (touch) {
+                    placement.controls.values.mapTo(obstacles) { it.bounds }
+                }
+                if (fastForward.on) {
+                    val left = content.width - fastForwardChip.width / density
+                    obstacles += Rect(left, 0f, content.width, fastForwardChip.height / density)
+                }
+                SpeedMeasures(view, core, picture.inDp(density), Rect(0f, 0f, content.width, content.height), obstacles)
             }
             val s = state
             when (s) {
@@ -1729,22 +1748,6 @@ class GameActivity : ComponentActivity() {
                         actions = listOf(stringResource(R.string.close) to { dismissConflict() }),
                     )
             }
-        }
-    }
-
-    /** A chip over the picture; it takes no touch, so the controls under it keep working. */
-    @Composable
-    private fun Chip(
-        text: String,
-        modifier: Modifier,
-    ) {
-        Box(
-            modifier
-                .padding(8.dp)
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = CHIP_SCRIM_ALPHA), MaterialTheme.shapes.small)
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-        ) {
-            Text(text, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 
