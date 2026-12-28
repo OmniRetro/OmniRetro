@@ -217,6 +217,7 @@ import dev.neolao.omniretro.touch.touchArea
 import dev.neolao.omniretro.touch.touchInUse
 import dev.neolao.omniretro.trial.PANEL_CONSOLES
 import dev.neolao.omniretro.trial.PanelArea
+import dev.neolao.omniretro.trial.PanelChange
 import dev.neolao.omniretro.trial.PanelView
 import dev.neolao.omniretro.trial.besidePicture
 import dev.neolao.omniretro.trial.overlaps
@@ -241,6 +242,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONException
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -394,6 +396,10 @@ class GameActivity : ComponentActivity() {
     private var vibrateOnTouch by mutableStateOf(true)
     private var showMeasures by mutableStateOf(false)
     private var panel by mutableStateOf<PanelView?>(null)
+    private var panelCheats by mutableStateOf(false)
+
+    /** The state of the game before the panel changed it for the first time, null while it changed nothing. */
+    private var beforePanel by mutableStateOf<ByteArray?>(null)
     private var recording by mutableStateOf<PerformanceRecording?>(null)
 
     /** The game is on its way out, waiting for the report: a second press does not start a second wait. */
@@ -1137,6 +1143,7 @@ class GameActivity : ComponentActivity() {
         recording = null
         panel?.close()
         panel = null
+        beforePanel = null
         rewind?.close()
         val remaining = liveScreens.decrementAndGet()
         if (isFinishing) {
@@ -1525,7 +1532,58 @@ class GameActivity : ComponentActivity() {
             toastLong(R.string.panel_other_version)
         }
         val crc = intent.getStringExtra(EXTRA_GAME_KEY).orEmpty().takeLast(8)
-        panel = PanelView(this, lifecycleScope, pack, console, crc, view, File(romPath))
+        try {
+            panel =
+                PanelView(this, lifecycleScope, pack, console, crc, view, File(romPath)) { panelRefusal(view, it) }
+        } catch (e: IllegalArgumentException) {
+            Toast.makeText(this, getString(R.string.panel_broken, e.message), Toast.LENGTH_LONG).show()
+        } catch (e: JSONException) {
+            Toast.makeText(this, getString(R.string.panel_broken, e.message), Toast.LENGTH_LONG).show()
+        }
+        panelCheats = panelChoices().getBoolean(gameKey, false)
+    }
+
+    private fun panelChoices() = getSharedPreferences("panel-cheats", MODE_PRIVATE)
+
+    /** Why the panel may not do [change] now, null when it may. The game is kept as it is before the first one. */
+    private suspend fun panelRefusal(
+        view: CoreSession,
+        change: PanelChange,
+    ): String? {
+        if (state != GameState.Running) {
+            return "the game is paused"
+        }
+        if (change.isCheat && !panelCheats) {
+            toastLong(R.string.panel_cheats_are_off)
+            return "cheats are off"
+        }
+        if (beforePanel == null) {
+            beforePanel = view.serializeState()
+        }
+        if (beforePanel == null) {
+            toastLong(R.string.panel_no_backup)
+            return "the game could not be saved first"
+        }
+        return null
+    }
+
+    private fun togglePanelCheats() {
+        panelCheats = !panelCheats
+        panelChoices().edit().putBoolean(gameKey, panelCheats).apply()
+    }
+
+    private fun undoPanel() {
+        stateAction(PauseWork(PauseEntry.UndoPanel)) {
+            val view = retroView
+            val before = beforePanel
+            val undone = view != null && before != null && restore(view, before, disc = null)
+            if (undone) {
+                beforePanel = null
+                rewind?.clear()
+                rumbleState.clear()
+            }
+            afterStateAction(undone, getString(R.string.panel_undone), R.string.pause_load_failed)
+        }
     }
 
     /**
@@ -2660,6 +2718,10 @@ class GameActivity : ComponentActivity() {
         onTouchEditing = { lockOrientation(it) },
         canRecalibrateTilt = tiltDrives(gamepadPresent, tiltControl()),
         onRecalibrateTilt = { recalibrateTilt() },
+        panelCheats = panelCheats.takeIf { panel?.hasCheats == true },
+        onPanelCheats = { togglePanelCheats() },
+        panelChanged = beforePanel != null,
+        onUndoPanel = { undoPanel() },
         recording = recording != null,
         onRecording = { toggleRecording() },
         onRestart = { restart() },

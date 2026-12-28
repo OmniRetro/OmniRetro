@@ -20,6 +20,8 @@ enum class PauseEntry(
     TouchControls,
     TouchProfile,
     RecalibrateTilt(needsIdleCore = true),
+    PanelCheats,
+    UndoPanel(needsIdleCore = true),
     Recording(needsIdleCore = true),
     Restart(needsIdleCore = true),
     Quit(needsIdleCore = true),
@@ -92,6 +94,8 @@ fun pauseGroups(
     discCount: Int,
     canRecalibrateTilt: Boolean,
     touchControls: Boolean,
+    panelCheats: Boolean = false,
+    panelChanged: Boolean = false,
 ): List<List<PauseEntry>> {
     val settings = mutableListOf<PauseEntry>()
     if (oneScreen) {
@@ -109,6 +113,12 @@ fun pauseGroups(
         if (canRecalibrateTilt) {
             settings.add(PauseEntry.RecalibrateTilt)
         }
+    }
+    if (panelCheats) {
+        settings.add(PauseEntry.PanelCheats)
+    }
+    if (panelChanged) {
+        settings.add(PauseEntry.UndoPanel)
     }
     settings.add(PauseEntry.Recording)
     return listOf(

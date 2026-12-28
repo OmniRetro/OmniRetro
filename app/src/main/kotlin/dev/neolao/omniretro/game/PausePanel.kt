@@ -117,6 +117,12 @@ class PauseActions(
     /** Whether the tilt drives this game under the touch controls, so it can be set to the way the phone is held. */
     val canRecalibrateTilt: Boolean,
     val onRecalibrateTilt: () -> Unit,
+    /** Whether the panel of the game may cheat; null when it cannot. */
+    val panelCheats: Boolean?,
+    val onPanelCheats: () -> Unit,
+    /** Whether the panel changed the game, which the entry then takes back. */
+    val panelChanged: Boolean,
+    val onUndoPanel: () -> Unit,
     /** Whether a performance recording runs, which the entry then stops. */
     val recording: Boolean,
     val onRecording: () -> Unit,
@@ -205,6 +211,8 @@ fun PausePanel(actions: PauseActions) {
                         }
                         PauseEntry.TouchProfile -> screen = PauseScreen.Profiles
                         PauseEntry.RecalibrateTilt -> actions.onRecalibrateTilt()
+                        PauseEntry.PanelCheats -> actions.onPanelCheats()
+                        PauseEntry.UndoPanel -> actions.onUndoPanel()
                         PauseEntry.Recording -> actions.onRecording()
                         PauseEntry.Restart -> screen = PauseScreen.ConfirmRestart
                         PauseEntry.Quit -> actions.onQuit()
@@ -348,6 +356,8 @@ private fun Menu(
             discCount = actions.discs.size,
             canRecalibrateTilt = actions.canRecalibrateTilt,
             touchControls = !actions.television,
+            panelCheats = actions.panelCheats != null,
+            panelChanged = actions.panelChanged,
         )
     val columns = windowColumns(groups.size)
     MenuTitle(actions.gameTitle, actions.system)
@@ -458,10 +468,20 @@ private fun entryLabel(
         PauseEntry.TouchControls -> stringResource(R.string.pause_touch_controls)
         PauseEntry.TouchProfile -> stringResource(R.string.pause_touch_profile, actions.profiles?.usedName.orEmpty())
         PauseEntry.RecalibrateTilt -> stringResource(R.string.pause_recalibrate_tilt)
+        PauseEntry.PanelCheats -> panelCheatsLabel(actions.panelCheats == true)
+        PauseEntry.UndoPanel -> stringResource(R.string.pause_undo_panel)
         PauseEntry.Recording -> recordingLabel(actions.recording)
         PauseEntry.Restart -> stringResource(R.string.pause_restart)
         PauseEntry.Quit -> stringResource(R.string.pause_quit)
     }
+
+@Composable
+private fun panelCheatsLabel(allowed: Boolean): String {
+    if (allowed) {
+        return stringResource(R.string.pause_panel_cheats_on)
+    }
+    return stringResource(R.string.pause_panel_cheats_off)
+}
 
 @Composable
 private fun recordingLabel(recording: Boolean): String {

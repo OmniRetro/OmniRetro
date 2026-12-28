@@ -9,7 +9,7 @@ iframe{border:0;background:#000;resize:both;overflow:auto;width:411px;height:230
 <aside><h1>Panel simulator</h1>
 <p>Choose the folder of your panel (the one that holds <code>panel.json</code>). Choose it again after a change.</p>
 <input type="file" id="folder" webkitdirectory>
-<p><button id="pause">Pause</button> <label style="display:inline"><input type="checkbox" id="auto"> move the values</label></p>
+<p><button id="pause">Pause</button> <label style="display:inline"><input type="checkbox" id="auto"> move the values</label> <label><input type="checkbox" id="cheats"> Allow cheats</label></p>
 <div id="values"></div></aside>
 <main><div id="title">No panel</div><iframe id="panel" sandbox="allow-scripts"></iframe><div id="log"></div></main>
 <script id="gamejs" type="text/plain">// The panel API, version 1 (draft). A panel includes this file and only knows `game`.
@@ -42,6 +42,18 @@ iframe{border:0;background:#000;resize:both;overflow:auto;width:411px;height:230
     let result = view[read](0, !big);
     if (value.shift) result = result / 2 ** value.shift;
     return result;
+  }
+
+  function encode(number, value) {
+    const size = TYPES[value.type], signed = value.type[0] === "s";
+    const whole = Math.round(number * 2 ** (value.shift || 0));
+    const least = signed ? -(2 ** (8 * size - 1)) : 0;
+    if (!(whole >= least && whole < least + 2 ** (8 * size))) throw new Error(`${number} does not fit in ${value.type}`);
+    const big = value.endian ? value.endian === "big" : !!BIG_ENDIAN[info.console];
+    const view = new DataView(new ArrayBuffer(4));
+    view.setUint32(0, whole >>> 0, !big);
+    const start = big ? 4 - size : 0;
+    return btoa(String.fromCharCode(...new Uint8Array(view.buffer, start, size)));
   }
 
   function described(name) {
@@ -102,6 +114,15 @@ iframe{border:0;background:#000;resize:both;overflow:auto;width:411px;height:230
     watchMemory,
     /** Raw bytes of [address, size] ranges, once. */
     read: async (ranges) => split(await ask({ call: "read", ranges }), ranges),
+    /** Does the change `name` of panel.json: { value: number }, all between two frames. Fails when the player or the app refuses. */
+    change: async (name, numbers) => {
+      await started;
+      const writes = Object.entries(numbers).map(([key, number]) => {
+        const value = described(key);
+        return [value.at, encode(number, value)];
+      });
+      await ask({ call: "change", name, writes });
+    },
     /** Bytes of the file of the game. */
     rom: (start, size) => ask({ call: "rom", start, size }),
     /** "pause", "resume". */
@@ -126,7 +147,8 @@ const put=(v,x)=>{const size=TYPES[v.type],little=!(v.endian?v.endian==="big":BI
 const slice=(ranges)=>{const parts=ranges.map(([at,size])=>{at=+at;if(!(at>=area[1]&&at+size<=area[1]+area[2]))throw Error("Outside the memory: "+at.toString(16));return memory.subarray(at-area[1],at-area[1]+size)});
  let s="";for(const p of parts)for(const b of p)s+=String.fromCharCode(b);return btoa(s)};
 function answer(m){try{if(m.call==="watch"){slice(m.ranges);watches.set(m.watch,{ranges:m.ranges,every:1000/Math.min(60,m.rate),at:0,last:null});port.postMessage(JSON.stringify({answer:m.id,data:""}))}
- else if(m.call==="unwatch")watches.delete(m.watch);else if(m.call==="read")port.postMessage(JSON.stringify({answer:m.id,data:slice(m.ranges)}));
+ else if(m.call==="unwatch")watches.delete(m.watch);else if(m.call==="change"){const c=(manifest.changes||{})[m.name];if(!c)throw Error("Not in the changes of panel.json: "+m.name);if(c.cheat&&!$("cheats").checked)throw Error("cheats are off");const w=m.writes.map(([at,b])=>{b=atob(b);if(!c.values.some(n=>+manifest.values[n].at===+at&&TYPES[manifest.values[n].type]===b.length))throw Error("The change "+m.name+" does not name "+at);return[+at-area[1],b]});for(const[at,b]of w)for(let i=0;i<b.length;i++)memory[at+i]=b.charCodeAt(i);log("change "+m.name+": "+m.writes.length+" value(s)");port.postMessage(JSON.stringify({answer:m.id,data:""}))}
+ else if(m.call==="read")port.postMessage(JSON.stringify({answer:m.id,data:slice(m.ranges)}));
  else throw Error("Not in the simulator: "+m.call)}catch(e){log(e.message);port.postMessage(JSON.stringify({answer:m.id,error:e.message}))}}
 function sliders(){$("values").textContent="";for(const[name,v]of Object.entries(manifest.values||{})){const max=v.max??Math.min(65535,2**(8*TYPES[v.type]-(/^s/.test(v.type)?1:0))-1)/2**(v.shift>8?0:(v.shift||0));
  const l=document.createElement("label"),i=document.createElement("input");i.type="range";i.max=max;i.value=max*.6;i.dataset.max=max;const show=()=>{l.textContent=name+" = "+i.value+"  ("+v.at+", "+v.type+")";put(v,+i.value)};i.oninput=show;$("values").append(l,i);i.show=show;show()}}

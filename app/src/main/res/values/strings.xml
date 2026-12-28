@@ -148,6 +148,12 @@
     <string name="speed_line">%1$d fps · %2$.1f ms</string>
     <string name="speed_line_idle">0 fps</string>
     <string name="panel_other_version">This panel was made for another version of the game: what it shows may be wrong.</string>
+    <string name="pause_panel_cheats_on">Panel cheats: on</string>
+    <string name="pause_panel_cheats_off">Panel cheats: off</string>
+    <string name="pause_undo_panel">Go back to before the panel changes</string>
+    <string name="panel_undone">Game back to before the panel changes</string>
+    <string name="panel_cheats_are_off">Cheats are off for this game: turn them on in the pause menu, Panel cheats.</string>
+    <string name="panel_no_backup">The panel changed nothing: the game could not be saved first.</string>
     <string name="panel_broken">This panel cannot be used: %1$s</string>
     <string name="speed_recording">● Recording</string>
     <string name="settings_reports">Performance reports</string>

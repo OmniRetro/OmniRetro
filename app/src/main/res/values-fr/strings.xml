@@ -147,6 +147,12 @@
     <string name="speed_line">%1$d images/s · %2$.1f ms</string>
     <string name="speed_line_idle">0 images/s</string>
     <string name="panel_other_version">Ce panneau est fait pour une autre version du jeu : ses informations peuvent être fausses.</string>
+    <string name="pause_panel_cheats_on">Triches du panneau : activées</string>
+    <string name="pause_panel_cheats_off">Triches du panneau : désactivées</string>
+    <string name="pause_undo_panel">Revenir avant les changements du panneau</string>
+    <string name="panel_undone">Jeu revenu avant les changements du panneau</string>
+    <string name="panel_cheats_are_off">Les triches sont désactivées pour ce jeu : activez-les dans le menu de pause, Triches du panneau.</string>
+    <string name="panel_no_backup">Le panneau n\'a rien changé : le jeu n\'a pas pu être sauvegardé avant.</string>
     <string name="panel_broken">Ce panneau est inutilisable : %1$s</string>
     <string name="speed_recording">● Enregistrement</string>
     <string name="settings_reports">Rapports de performances</string>

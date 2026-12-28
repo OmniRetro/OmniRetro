@@ -318,6 +318,13 @@ class CoreSession(
     suspend fun systemMemory(): ByteArray? =
         callOrNull("Cannot read the memory") { LibretroDroidSession.systemMemory() }
 
+    /** Writes in the main memory, at offsets in the byte order of the core, all between two frames or nothing. */
+    suspend fun writeSystemMemory(
+        offsets: IntArray,
+        bytes: ByteArray,
+    ): Boolean =
+        callOrNull("Cannot write the memory") { LibretroDroidSession.writeSystemMemory(offsets, bytes) } == true
+
     /** How many discs the core reports; 0 when it has no disk control or does not answer. */
     suspend fun discCount(): Int {
         val count = callOrNull("Cannot read the disc count") { LibretroDroidSession.getAvailableDisks() }

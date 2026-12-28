@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Zelda</title><script src="game.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;box-sizing:border-box;padding:6px 8px;background:linear-gradient(#143a24,#0a1c14 70%);color:#f2f7e8;font:600 14px sans-serif;font-variant-numeric:tabular-nums;user-select:none}
+header{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 4px}header>*{margin:2px 10px 2px 2px;white-space:nowrap}
+header.low #life{color:#ff8f8f}
+button{border:0;border-radius:10px;color:inherit;font:inherit;background:#24543a}button:active{background:#3a7a56}
+#fill{min-height:36px;padding:0 12px;margin-left:auto;margin-right:2px;background:#8c2f39}
+#items{flex:1;min-height:0;display:grid;grid-gap:5px}
+#items button{min-width:0;min-height:0;padding:0 2px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;line-height:1.15}
+#items b{font-size:20px;line-height:1.15;font-weight:400}#items .held{background:#d9a520;color:#1c1400}
+#items span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#say{min-height:17px;font-size:12px;color:#c5dcb8}.asleep{opacity:.6}
+</style></head><body>
+<header id="top"><span id="life">❤ –</span><span id="magic">✨ –</span><span id="rupees">💎 –</span><span id="ammo"></span><button id="fill"></button></header>
+<div id="items"></div><div id="say"></div>
+<script src="items.js"></script><script src="panel.js"></script></body></html>

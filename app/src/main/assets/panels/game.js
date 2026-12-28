@@ -30,6 +30,18 @@
     return result;
   }
 
+  function encode(number, value) {
+    const size = TYPES[value.type], signed = value.type[0] === "s";
+    const whole = Math.round(number * 2 ** (value.shift || 0));
+    const least = signed ? -(2 ** (8 * size - 1)) : 0;
+    if (!(whole >= least && whole < least + 2 ** (8 * size))) throw new Error(`${number} does not fit in ${value.type}`);
+    const big = value.endian ? value.endian === "big" : !!BIG_ENDIAN[info.console];
+    const view = new DataView(new ArrayBuffer(4));
+    view.setUint32(0, whole >>> 0, !big);
+    const start = big ? 4 - size : 0;
+    return btoa(String.fromCharCode(...new Uint8Array(view.buffer, start, size)));
+  }
+
   function described(name) {
     const value = manifest.values && manifest.values[name];
     if (!value) throw new Error(`"${name}" is not in the values of panel.json`);
@@ -88,6 +100,15 @@
     watchMemory,
     /** Raw bytes of [address, size] ranges, once. */
     read: async (ranges) => split(await ask({ call: "read", ranges }), ranges),
+    /** Does the change `name` of panel.json: { value: number }, all between two frames. Fails when the player or the app refuses. */
+    change: async (name, numbers) => {
+      await started;
+      const writes = Object.entries(numbers).map(([key, number]) => {
+        const value = described(key);
+        return [value.at, encode(number, value)];
+      });
+      await ask({ call: "change", name, writes });
+    },
     /** Bytes of the file of the game. */
     rom: (start, size) => ask({ call: "rom", start, size }),
     /** "pause", "resume". */

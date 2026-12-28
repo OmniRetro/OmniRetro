@@ -49,11 +49,33 @@ const stop = await game.watch(["health"], (values, frame) => { … }, { rate: 30
 | `game.watchMemory(ranges, callback, { rate })` | the bytes of `[address, size]` ranges, all of the same frame, when one changed |
 | `game.read(ranges)` | the same, once |
 | `game.rom(start, size)` | bytes of the game file, 1 MB at most |
+| `game.change(name, { value: number })` | changes the game, see below |
 | `game.on("pause" or "resume", callback)` | what happens to the game |
 
-`rate` is how many times a second at most: 10 unless you say otherwise, 60 at most. A panel only reads: it cannot change the game, reach the network or open a file outside its pack.
+`rate` is how many times a second at most: 10 unless you say otherwise, 60 at most. A panel cannot reach the network or open a file outside its pack.
 
 The page is resized with its place: wide and low under the picture, narrow and tall beside it. Use `resize` or CSS to adapt.
+
+## Change the game
+
+A panel changes only what `panel.json` announces, by the names of `values`:
+
+```json
+"changes": {
+  "item": { "values": ["cursor", "held"] },
+  "hearts": { "values": ["heartsToFill"], "cheat": true }
+}
+```
+
+```js
+await game.change("item", { cursor: 2, held: 2 });
+```
+
+- Every number of one call is written between the same two frames.
+- `"cheat": true` is for what the game does not let the player do, such as filling the hearts. Cheats are off until the player turns them on for the game, in the pause menu.
+- The call fails (`error.message`) when the cheats are off, when the game is paused, or for a value the change does not name.
+- The app keeps the game as it was before the first change: the player can go back to it from the pause menu.
+- Write only when the game is ready for it: not in a menu or a dialogue.
 
 ## Try it
 

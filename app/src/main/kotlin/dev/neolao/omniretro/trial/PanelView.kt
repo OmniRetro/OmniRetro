@@ -21,11 +21,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -78,8 +81,15 @@ class PanelView(
     private val crc: String,
     private val session: CoreSession,
     private val rom: File,
+    /** Asked before each change; the reason of a refusal, null to go on. */
+    private val refusalOf: suspend (PanelChange) -> String?,
 ) {
     private val area = console.areas.single()
+    private val changes = changesOf(pack.manifest)
+    private val changing = Mutex()
+
+    /** Whether the pack can cheat, if the player lets it. */
+    val hasCheats = changes.values.any { it.isCheat }
     private val watches = LinkedHashMap<Int, Watch>()
     private var port: WebMessagePort? = null
     private val gameJs = context.assets.open("panels/game.js").use { it.readBytes() }
@@ -238,6 +248,12 @@ class PanelView(
                         }
                     }
                 }
+                "change" -> {
+                    val change =
+                        requireNotNull(changes[message.getString("name")]) { "not in the changes of panel.json" }
+                    val writes = writesOf(message.getJSONArray("writes"), change)
+                    scope.launch { answerChange(id, change, writes) }
+                }
                 "rom" -> {
                     val start = message.getLong("start")
                     val size = message.getInt("size")
@@ -250,6 +266,45 @@ class PanelView(
             refuse(id, e.message.orEmpty())
         } catch (e: IllegalArgumentException) {
             refuse(id, e.message.orEmpty())
+        }
+    }
+
+    private class Writes(
+        val offsets: IntArray,
+        val bytes: ByteArray,
+    )
+
+    private fun writesOf(
+        given: JSONArray,
+        change: PanelChange,
+    ): Writes {
+        require(given.length() <= MAX_RANGES) { "$MAX_RANGES values at most" }
+        val offsets = mutableListOf<Int>()
+        val out = ByteArrayOutputStream()
+        for (index in 0 until given.length()) {
+            val write = given.getJSONArray(index)
+            val address = java.lang.Long.decode(write.getString(0))
+            val bytes = Base64.decode(write.getString(1), Base64.DEFAULT)
+            require(address to bytes.size in change.places) { "this change does not name ${write.getString(0)}" }
+            offsets += coreOffsets(area, address, bytes.size)
+            out.write(bytes)
+        }
+        return Writes(offsets.toIntArray(), out.toByteArray())
+    }
+
+    /** One at a time: the state kept before the first change must not hold the second. */
+    private suspend fun answerChange(
+        id: Int,
+        change: PanelChange,
+        writes: Writes,
+    ) = changing.withLock {
+        val refusal = refusalOf(change)
+        if (refusal != null) {
+            refuse(id, refusal)
+        } else if (session.writeSystemMemory(writes.offsets, writes.bytes)) {
+            answer(id, ByteArray(0))
+        } else {
+            refuse(id, "the game does not answer")
         }
     }
 
