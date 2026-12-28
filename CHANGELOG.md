@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.25.0] - 2026-12-28
+
 ### Added
 - **Show measurements** in Settings, under Playing, off by default: a small line over the game gives the images per second and the time between two images, and whether OpenGL ES or Vulkan draws it on the consoles where you can choose. It moves out of the way of the touch buttons and is gone while the game is paused.
 - **Record performance** in the pause menu of any game: play until it slows down, then choose **Stop recording**, or quit. The report is a text file with your device, the emulator and its version, the options you changed, even while recording, the speed second by second with the slowest moments, the battery temperature and the messages of the emulator, without any account, key or folder. Find it in Settings, under **Performance reports**, to read it, share it, save a copy, delete it, or open a GitHub issue already filled in: nothing is sent without you.
@@ -255,7 +257,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.24.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.25.0...HEAD
+[0.25.0]: https://github.com/neolao/OmniRetro/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/neolao/OmniRetro/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/neolao/OmniRetro/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/neolao/OmniRetro/compare/v0.21.0...v0.22.0
