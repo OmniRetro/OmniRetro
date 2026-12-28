@@ -16,6 +16,9 @@ fun graphicsApisOf(core: Core): List<GraphicsApi> {
     if (core in PCSX2_CORES) {
         return listOf(GraphicsApi.VULKAN)
     }
+    if (core == Core.AZAHAR) {
+        return listOf(GraphicsApi.VULKAN, GraphicsApi.OPENGL_ES)
+    }
     if (core in VULKAN_CHOICE_CORES) {
         return listOf(GraphicsApi.OPENGL_ES, GraphicsApi.VULKAN)
     }

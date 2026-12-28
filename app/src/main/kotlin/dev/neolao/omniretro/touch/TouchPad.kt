@@ -147,6 +147,22 @@ private val DREAMCAST_PAD =
         TouchControl.Start,
     )
 
+private val THREE_DS_PAD =
+    listOf(
+        TouchControl.Dpad,
+        TouchControl.LeftStick,
+        TouchControl.A,
+        TouchControl.B,
+        TouchControl.X,
+        TouchControl.Y,
+        TouchControl.L,
+        TouchControl.R,
+        TouchControl.L2,
+        TouchControl.R2,
+        TouchControl.Start,
+        TouchControl.Select,
+    )
+
 private val SNES_PAD =
     listOf(
         TouchControl.Dpad,
@@ -192,6 +208,7 @@ fun padOf(padId: String): List<TouchControl.Default>? =
         "n64" -> N64_PAD
         "gamecube" -> GAMECUBE_PAD
         "dreamcast" -> DREAMCAST_PAD
+        "3ds" -> THREE_DS_PAD
         "sms", "gg", "ngp", "ngc" -> ONE_PILL_PAD
         "snes", "nds", NDS_STACKED, NDS_SIDE, NDS_HYBRID, NDS_ONE -> SNES_PAD
         "atari2600" -> ATARI_2600_PAD

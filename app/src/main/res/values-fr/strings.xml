@@ -374,6 +374,8 @@
     <string name="system_n64">Nintendo 64</string>
     <string name="system_psp">PSP</string>
     <string name="system_gamecube">GameCube</string>
+    <string name="system_3ds">Nintendo 3DS</string>
+    <string name="three_ds_encrypted">Ce jeu 3DS est chiffré : le moteur ne lit que les jeux déchiffrés.</string>
     <string name="system_dreamcast">Dreamcast</string>
     <string name="system_ps2">PlayStation 2</string>
     <string name="system_sms">Master System</string>

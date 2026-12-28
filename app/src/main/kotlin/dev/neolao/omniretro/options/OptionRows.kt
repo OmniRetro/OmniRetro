@@ -3,7 +3,7 @@ package dev.neolao.omniretro.options
 private const val RESTART_MARK = "(Restart)"
 
 /** Options that need a restart without saying it: the picture of Dolphin keeps the size it started with. */
-private val RESTART_KEYS = setOf("dolphin_efb_scale")
+private val RESTART_KEYS = setOf("dolphin_efb_scale", "citra_resolution_factor")
 
 /** Where an option's effective value comes from. */
 enum class OptionSource { Default, System, Game }

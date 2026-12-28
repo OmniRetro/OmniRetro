@@ -80,7 +80,7 @@ val packagedAbis =
     if (providers.gradleProperty("omniretro.32bit").isPresent) {
         listOf("armeabi-v7a")
     } else {
-        listOf("arm64-v8a", "x86_64")
+        listOf("arm64-v8a")
     }
 
 // The Google client of the drive flavor (README, "Google Drive build"); without it that build says it cannot sign in.

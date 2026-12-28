@@ -38,6 +38,7 @@ val CORE_REQUIREMENTS: Map<Core, List<CoreRequirement>> =
                 CoreRequirement.BundledAssets("dolphin.zip", "dolphin-emu", "2612", 3_401_072L),
             ),
         Core.FLYCAST to listOf(CoreRequirement.Process64Bit),
+        Core.AZAHAR to listOf(CoreRequirement.Process64Bit, CoreRequirement.Gles3),
         Core.ARMSX2 to
             listOf(
                 CoreRequirement.Process64Bit,

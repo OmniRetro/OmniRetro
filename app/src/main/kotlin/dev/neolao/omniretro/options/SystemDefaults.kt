@@ -24,6 +24,7 @@ val SYSTEM_OPTION_DEFAULTS: Map<String, Map<String, String>> =
         "psp" to mapOf("ppsspp_frame_duplication" to "enabled"),
         "gamecube" to mapOf("dolphin_osd_enabled" to "disabled"),
         "ps2" to mapOf("pcsx2_osd_messages" to "disabled", "pcsx2_memcard_slot2_enable" to "disabled"),
+        "3ds" to mapOf("citra_analog_function" to "c_stick"),
         "sms" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "gg" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "nds" to
@@ -56,6 +57,7 @@ private val HIDDEN_OPTION_PREFIXES: Map<String, List<String>> =
         "pcecd" to listOf("pce_fast_cdbios"),
         "psx" to listOf(PSX_MULTITAP_OPTION),
         "dreamcast" to listOf("reicast_per_content_vmus", "reicast_linked_vmu_storage"),
+        "3ds" to listOf("citra_layout_option", "citra_graphics_api", "citra_use_libretro_save_path"),
         "ws" to WONDERSWAN_HIDDEN,
         "wsc" to WONDERSWAN_HIDDEN,
     )

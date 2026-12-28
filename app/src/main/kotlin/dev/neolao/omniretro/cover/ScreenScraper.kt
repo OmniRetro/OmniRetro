@@ -111,6 +111,7 @@ private val SYSTEM_IDS =
         "ps2" to 58,
         "dreamcast" to 23,
         "segacd" to 20,
+        "3ds" to 17,
     )
 
 fun screenScraperSystemId(system: String): Int? = SYSTEM_IDS[system]

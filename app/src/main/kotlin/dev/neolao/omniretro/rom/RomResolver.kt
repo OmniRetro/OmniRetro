@@ -33,6 +33,7 @@ enum class Core(
     ARMSX2("armsx2", "libarmsx2_libretro_android.so"),
     PCEE2("pcee2", "libpcee2_libretro_android.so"),
     FLYCAST("flycast", "libflycast_libretro_android.so"),
+    AZAHAR("azahar", "libazahar_libretro_android.so"),
 }
 
 /** The kind of screen a system was played on; it decides the picture filter chosen by Auto. */
@@ -169,6 +170,18 @@ private val dreamcast =
         inPlaceExtensions = setOf("cdi", "gdi", "chd", "cue", "m3u"),
     )
 
+/** A game is up to 4 GB, so it is read in place. */
+private val threeDs =
+    Platform(
+        "3ds",
+        Core.AZAHAR,
+        ScreenKind.Handheld,
+        GameSize(400, 480),
+        "Nintendo_-_Nintendo_3DS",
+        inPlaceExtensions = setOf("3ds", "cci", "cxi", "3dsx", "zcci", "zcxi"),
+        changesDiscs = false,
+    )
+
 /** No extension places the discs: a `.chd`, `.cue`, `.m3u` or `.pbp` goes by its folder (see [folderSystemOf]). */
 private val psx =
     Platform(
@@ -275,6 +288,12 @@ private val PLATFORM_BY_EXTENSION =
         "rvz" to gamecube,
         "cdi" to dreamcast,
         "gdi" to dreamcast,
+        "3ds" to threeDs,
+        "cci" to threeDs,
+        "cxi" to threeDs,
+        "3dsx" to threeDs,
+        "zcci" to threeDs,
+        "zcxi" to threeDs,
     )
 
 private val PLATFORMS: List<Platform> = PLATFORM_BY_EXTENSION.values.distinct() + ps2 + psx + segaCd + pceCd + arcade

@@ -228,6 +228,10 @@ import dev.neolao.omniretro.touch.profileOptions
 import dev.neolao.omniretro.touch.splitScreen
 import dev.neolao.omniretro.touch.touchArea
 import dev.neolao.omniretro.touch.touchInUse
+import dev.neolao.omniretro.trial.ThreeDsView
+import dev.neolao.omniretro.trial.isEncryptedThreeDsGame
+import dev.neolao.omniretro.trial.threeDsStartOptions
+import dev.neolao.omniretro.trial.threeDsView
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.EdgeToEdgeBars
@@ -248,7 +252,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
+import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
@@ -408,6 +414,7 @@ class GameActivity : ComponentActivity() {
     private var areaLandscape = false
     private var shownDsScreen by mutableStateOf(DsScreen.TOP)
     private var appliedDsView: DsView? = null
+    private var appliedThreeDsView: ThreeDsView? = null
     private var appliedWonderSwan: WonderSwanView? = null
     private var orientationBeforeEdit = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     private var fastForward by mutableStateOf(FastForward(FastForwardSpeed.X2))
@@ -1400,6 +1407,10 @@ class GameActivity : ComponentActivity() {
         return opened
     }
 
+    // The stream is not closed: that would close the descriptor the core reads.
+    private fun isEncryptedGame(files: List<Pair<String, ParcelFileDescriptor>>): Boolean =
+        files.any { (_, descriptor) -> isEncryptedThreeDsGame(FileInputStream(descriptor.fileDescriptor).channel) }
+
     private fun coreOfIntent(): Core? = intent.getStringExtra(EXTRA_CORE)?.let { Core.valueOf(it) }
 
     private fun buildRetroView(
@@ -1421,18 +1432,32 @@ class GameActivity : ComponentActivity() {
         appliedDsView = startView
         val startWonderSwan = wonderSwan()
         appliedWonderSwan = startWonderSwan
-        val appValues = appOptions(startView, startWonderSwan)
+        val threeDs = threeDsView(system, areaLandscape)
+        appliedThreeDsView = threeDs
+        val vulkanChosen = Settings(this).graphicsApi(core) == GraphicsApi.VULKAN
+        var threeDsOptions = emptyMap<String, String>()
+        if (threeDs != null) {
+            threeDsOptions =
+                threeDs.coreOptions +
+                threeDsStartOptions(vulkanChosen, Locale.getDefault().language, systemOptionValues)
+        }
+        val appValues = appOptions(startView, startWonderSwan) + threeDsOptions
         val variables =
             startVariables(startOptionValues(catalog, system, core, systemOptionValues, overrides, appValues))
         val view: CoreSession
         val rumbleCollected = collectsRumble(core, enabled = Settings(this).gameVibration)
-        val vulkanChosen = Settings(this).graphicsApi(core) == GraphicsApi.VULKAN
         try {
             // The folders the core is given are the ones its memory card is linked in.
             val systemDirectory = systemDirectory(filesDir, core).apply { mkdirs() }
             val coreSaves = coreSavesDirectory(filesDir)
             linkMemoryCardOf(core, systemDirectory, coreSaves)
             val discDescriptors = openDiscs()
+            if (threeDs != null && isEncryptedGame(discDescriptors)) {
+                discDescriptors.forEach { it.second.close() }
+                toastLong(R.string.three_ds_encrypted)
+                state = GameState.Error
+                return null
+            }
             view =
                 CoreSession(
                     context = this,
@@ -1711,6 +1736,7 @@ class GameActivity : ComponentActivity() {
             val landscape = content.width > content.height
             SideEffect { areaLandscape = landscape }
             val ds = dsView(landscape)
+            val threeDs = threeDsView(system, landscape)
             val held = wonderSwan()
             val arcade = arcade()
             val padId = padIdOf(ds, held, arcade)
@@ -1721,7 +1747,7 @@ class GameActivity : ComponentActivity() {
                 TouchLayout(
                     pictureAspect(display.aspect, size),
                     keepClear =
-                        ds != null || held?.keepClear == true || arcade?.keepClear == true,
+                        ds != null || threeDs != null || held?.keepClear == true || arcade?.keepClear == true,
                     controlsAtBottom = shownCompanion != null,
                 )
             // A system with no known pad has no touch controls: an empty pad draws and hits nothing.
@@ -1776,6 +1802,12 @@ class GameActivity : ComponentActivity() {
                         pushDsView(view, ds)
                     }
                 }
+                LaunchedEffect(view, threeDs, started) {
+                    if (started && threeDs != null && threeDs != appliedThreeDsView) {
+                        threeDs.coreOptions.forEach { (key, value) -> changeOption(view, key, value) }
+                        appliedThreeDsView = threeDs
+                    }
+                }
                 LaunchedEffect(view, held, started) {
                     if (started) {
                         pushWonderSwan(view, held)
@@ -1801,6 +1833,9 @@ class GameActivity : ComponentActivity() {
             if (ds != null) {
                 lowerScreen = lowerScreenRect(pictureDp, ds)
             }
+            if (threeDs != null) {
+                lowerScreen = threeDs.lowerScreenIn(pictureDp)
+            }
             val onStylus = { event: StylusEvent -> sendStylus(view, picture, event) }
             if (touch && (state == GameState.Loading || state == GameState.Running)) {
                 val sink = if (view != null) libretroSink(view) else noSink
@@ -1814,7 +1849,7 @@ class GameActivity : ComponentActivity() {
                     lowerScreen,
                     onStylus,
                 )
-            } else if (ds != null && state == GameState.Running) {
+            } else if ((ds != null || threeDs != null) && state == GameState.Running) {
                 StylusPad(lowerScreen, onStylus)
             }
             if (!isBehindControls) {
@@ -2260,6 +2295,10 @@ class GameActivity : ComponentActivity() {
         val ds = dsView(landscape)
         if (ds != null) {
             return dsGameSize(ds)
+        }
+        val threeDs = threeDsView(system, landscape)
+        if (threeDs != null) {
+            return threeDs.size
         }
         val held = wonderSwan()
         if (held != null) {

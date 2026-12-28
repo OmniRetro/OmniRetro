@@ -70,6 +70,7 @@ internal val BUTTON_LABELS_BY_SYSTEM: Map<String, Map<PadButton, String>> =
         "psp" to PSP_LABELS,
         "n64" to NINTENDO_64_LABELS,
         "gamecube" to GAMECUBE_LABELS,
+        "3ds" to mapOf(PadButton.L2 to "ZL", PadButton.R2 to "ZR"),
         "dreamcast" to DREAMCAST_LABELS,
         "sms" to MASTER_SYSTEM_LABELS,
         "gg" to MASTER_SYSTEM_LABELS,
