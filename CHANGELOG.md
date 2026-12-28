@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-28
+
 ### Added
 - Dreamcast games (`.cdi`, `.gdi`, `.chd`, `.cue`, `.m3u`) run on a 64-bit device, from a ROM folder named like the console ("Dreamcast", "DC") for `.chd`, `.cue` and `.m3u`. They have sound, rumble, touch controls, up to four gamepads, save states, their title and cover (a `.cdi` keeps its file name), and **Change disc**. No BIOS is needed; yours is used if you have `dc_boot.bin`. **Memory card**, in the Dreamcast settings, gives each game its own card in your save folder, or one shared by all games, the one Batocera uses. There is no rewind.
 
@@ -246,7 +248,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.23.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.24.0...HEAD
+[0.24.0]: https://github.com/neolao/OmniRetro/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/neolao/OmniRetro/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/neolao/OmniRetro/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/neolao/OmniRetro/compare/v0.20.0...v0.21.0
