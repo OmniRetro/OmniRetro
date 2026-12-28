@@ -214,6 +214,12 @@ import dev.neolao.omniretro.touch.profileOptions
 import dev.neolao.omniretro.touch.splitScreen
 import dev.neolao.omniretro.touch.touchArea
 import dev.neolao.omniretro.touch.touchInUse
+import dev.neolao.omniretro.trial.PANEL_CONSOLES
+import dev.neolao.omniretro.trial.PanelArea
+import dev.neolao.omniretro.trial.PanelView
+import dev.neolao.omniretro.trial.besidePicture
+import dev.neolao.omniretro.trial.searchPanel
+import dev.neolao.omniretro.trial.underPicture
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.EdgeToEdgeBars
@@ -384,7 +390,7 @@ class GameActivity : ComponentActivity() {
     private var gamepadPresent by mutableStateOf(false)
     private var vibrateOnTouch by mutableStateOf(true)
     private var showMeasures by mutableStateOf(false)
-    private var trialPanel = "no panel"
+    private var panel by mutableStateOf<PanelView?>(null)
     private var recording by mutableStateOf<PerformanceRecording?>(null)
 
     /** The game is on its way out, waiting for the report: a second press does not start a second wait. */
@@ -1126,6 +1132,8 @@ class GameActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         recording = null
+        panel?.close()
+        panel = null
         rewind?.close()
         val remaining = liveScreens.decrementAndGet()
         if (isFinishing) {
@@ -1441,6 +1449,7 @@ class GameActivity : ComponentActivity() {
                 }
             }
         }
+        lifecycleScope.launch { openPanel(view, romPath) }
         lifecycleScope.launch {
             val error = view.errors.first()
             state = GameState.Error
@@ -1485,6 +1494,19 @@ class GameActivity : ComponentActivity() {
             }
         }
         return view
+    }
+
+    private suspend fun openPanel(
+        view: CoreSession,
+        romPath: String,
+    ) {
+        val crc = intent.getStringExtra(EXTRA_GAME_KEY).orEmpty().takeLast(8)
+        val search = withContext(Dispatchers.IO) { searchPanel(this@GameActivity, system, crc) } ?: return
+        for (problem in search.broken) {
+            Toast.makeText(this, getString(R.string.panel_broken, problem), Toast.LENGTH_LONG).show()
+        }
+        val pack = search.pack ?: return
+        panel = PanelView(this, lifecycleScope, pack, PANEL_CONSOLES.getValue(system), crc, view, File(romPath))
     }
 
     /**
@@ -1633,7 +1655,17 @@ class GameActivity : ComponentActivity() {
                     placement.landscape,
                     display,
                 )
-            val layout = pictureLayout(slot, LocalDensity.current.density, placement.landscape, size, display)
+            val shownPanel = panel
+            val contentDp = Rect(0f, 0f, content.width, content.height)
+            val panelObstacles = if (touch) placement.controls.values.map { it.bounds } else emptyList()
+            var besidePlace: Rect? = null
+            var pictureRoom = slot
+            if (shownPanel != null && placement.landscape) {
+                val (room, place) = besidePicture(contentDp, panelObstacles)
+                pictureRoom = room
+                besidePlace = place
+            }
+            val layout = pictureLayout(pictureRoom, LocalDensity.current.density, placement.landscape, size, display)
             if (view != null && state != GameState.Error) {
                 AndroidView(factory = { view.surface }, modifier = pictureModifier(layout.rect))
                 val started = state.hasStarted()
@@ -1653,23 +1685,17 @@ class GameActivity : ComponentActivity() {
                 }
             }
             val picture = layout.rect
+            if (shownPanel != null) {
+                val place =
+                    besidePlace ?: underPicture(contentDp, picture.inDp(LocalDensity.current.density), panelObstacles)
+                PanelArea(shownPanel, place)
+                SideEffect { shownPanel.running = state == GameState.Running }
+            }
             var lowerScreen: Rect? = null
             if (ds != null) {
                 lowerScreen = lowerScreenRect(picture.inDp(LocalDensity.current.density), ds)
             }
             val onStylus = { event: StylusEvent -> sendStylus(view, picture, event) }
-            val panel =
-                dev.neolao.omniretro.trial
-                    .panelStep(recording != null && state == GameState.Running)
-            trialPanel = panel.label
-            if (state == GameState.Running) {
-                val contentDp = Rect(0f, 0f, content.width, content.height)
-                val place =
-                    dev.neolao.omniretro.trial
-                        .panelPlace(contentDp, picture.inDp(LocalDensity.current.density))
-                dev.neolao.omniretro.trial
-                    .TrialPanel(panel, place)
-            }
             if (touch && (state == GameState.Loading || state == GameState.Running)) {
                 val sink = if (view != null) libretroSink(view) else noSink
                 TouchControls(
@@ -1722,14 +1748,7 @@ class GameActivity : ComponentActivity() {
                     recording = currentRecording != null,
                 )
                 if (currentRecording != null) {
-                    androidx.compose.runtime.key(panel) {
-                        RecordingSampler(
-                            view,
-                            currentRecording,
-                            fastForward.on,
-                            pictureText(display, hdCapable) + ", " + panel.label,
-                        )
-                    }
+                    RecordingSampler(view, currentRecording, fastForward.on, pictureText(display, hdCapable))
                 }
             }
             val s = state
@@ -2718,7 +2737,7 @@ class GameActivity : ComponentActivity() {
     private suspend fun writeReport(current: PerformanceRecording): ReportWrite? {
         val written =
             current.write(
-                pictureText(display, hdCapable) + ", " + trialPanel,
+                pictureText(display, hdCapable),
                 rewindOn = rewind != null,
                 askCore = state != GameState.Error,
             )

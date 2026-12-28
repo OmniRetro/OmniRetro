@@ -146,6 +146,10 @@
     <string name="settings_measures_description">Affiche sur le jeu le nombre d\'images par seconde et le temps entre deux images.</string>
     <string name="speed_line">%1$d images/s · %2$.1f ms</string>
     <string name="speed_line_idle">0 images/s</string>
+    <string name="settings_panels_folder">Dossier des panneaux</string>
+    <string name="settings_panels_folder_none">Aucun dossier de panneaux. Sélectionnez pour en choisir un.</string>
+    <string name="settings_panels_folder_note">Un panneau (.zip) affiche des informations en direct à côté de son jeu.</string>
+    <string name="panel_broken">Le panneau %1$s est inutilisable</string>
     <string name="speed_recording">● Enregistrement</string>
     <string name="settings_reports">Rapports de performances</string>
     <plurals name="settings_reports_count">

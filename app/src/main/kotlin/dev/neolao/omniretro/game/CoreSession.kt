@@ -314,6 +314,10 @@ class CoreSession(
     /** The core's name, version and the frame rate of the content in force. Null without an answer. */
     suspend fun coreFacts(): CoreFacts? = callOrNull("Cannot read the core facts") { LibretroDroidSession.coreFacts() }
 
+    /** A copy of the main memory of the console, in the byte order of the core. Null without an answer. */
+    suspend fun systemMemory(): ByteArray? =
+        callOrNull("Cannot read the memory") { LibretroDroidSession.systemMemory() }
+
     /** How many discs the core reports; 0 when it has no disk control or does not answer. */
     suspend fun discCount(): Int {
         val count = callOrNull("Cannot read the disc count") { LibretroDroidSession.getAvailableDisks() }

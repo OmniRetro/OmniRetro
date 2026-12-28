@@ -1,0 +1,10 @@
+{
+  "api": 1,
+  "name": "My panel",
+  "author": "Your name",
+  "license": "MIT",
+  "games": [{ "console": "megadrive", "crc": "00000000" }],
+  "values": {
+    "health": { "at": "0xFF1000", "type": "u16", "max": 100 }
+  }
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Panel simulator</title>
+<style>
+body{margin:0;font:15px sans-serif;background:#1a1927;color:#eceaf7;display:grid;grid-template-columns:340px 1fr;height:100vh}
+aside{padding:16px;overflow:auto;background:#25243a}main{padding:16px;display:flex;flex-direction:column;gap:10px}
+iframe{border:0;background:#000;resize:both;overflow:auto;width:411px;height:230px}label{display:block;margin:12px 0 2px}input[type=range]{width:100%}
+#log{font:12px monospace;white-space:pre-wrap;color:#ffb3b3;overflow:auto}button{padding:6px 12px}
+</style></head><body>
+<aside><h1>Panel simulator</h1>
+<p>Choose the folder of your panel (the one that holds <code>panel.json</code>). Choose it again after a change.</p>
+<input type="file" id="folder" webkitdirectory>
+<p><button id="pause">Pause</button> <label style="display:inline"><input type="checkbox" id="auto"> move the values</label></p>
+<div id="values"></div></aside>
+<main><div id="title">No panel</div><iframe id="panel" sandbox="allow-scripts"></iframe><div id="log"></div></main>
+<script id="gamejs" type="text/plain">// The panel API, version 1 (draft). A panel includes this file and only knows `game`.
+// The host (an emulator, the simulator) only answers raw requests; the named values are computed here.
+(() => {
+  const TYPES = { u8: 1, s8: 1, u16: 2, s16: 2, u32: 4, s32: 4 };
+  const BIG_ENDIAN = { megadrive: true, nintendo64: true, gamecube: true };
+  let port = null, manifest = null, info = null, next = 1;
+  const waiting = new Map(), watches = new Map(), listeners = {};
+  let begin;
+  const started = new Promise((resolve) => { begin = resolve; });
+
+  const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  const post = (message) => port.postMessage(JSON.stringify(message));
+  async function ask(message) {
+    await started;
+    const id = next++;
+    return new Promise((resolve, reject) => { waiting.set(id, { resolve, reject }); post({ ...message, id }); });
+  }
+
+  function split(data, ranges) {
+    let at = 0;
+    return ranges.map(([, size]) => data.subarray(at, (at += size)));
+  }
+
+  function decode(data, value) {
+    const big = value.endian ? value.endian === "big" : !!BIG_ENDIAN[info.console];
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const read = { u8: "getUint8", s8: "getInt8", u16: "getUint16", s16: "getInt16", u32: "getUint32", s32: "getInt32" }[value.type];
+    let result = view[read](0, !big);
+    if (value.shift) result = result / 2 ** value.shift;
+    return result;
+  }
+
+  function described(name) {
+    const value = manifest.values && manifest.values[name];
+    if (!value) throw new Error(`"${name}" is not in the values of panel.json`);
+    if (!TYPES[value.type]) throw new Error(`"${name}" has an unknown type: ${value.type}`);
+    return value;
+  }
+
+  function receive(message) {
+    if (message.answer) {
+      const asked = waiting.get(message.answer);
+      waiting.delete(message.answer);
+      if (message.error) asked.reject(new Error(message.error));
+      else asked.resolve(bytes(message.data));
+    } else if (message.watch) {
+      const watch = watches.get(message.watch);
+      if (watch) watch(bytes(message.data), message.frame);
+    } else if (message.event) {
+      for (const listener of listeners[message.event] || []) listener(message.detail);
+    }
+  }
+
+  addEventListener("message", (event) => {
+    if (port || !event.ports[0]) return;
+    const hello = JSON.parse(event.data);
+    if (hello.api !== 1) return;
+    port = event.ports[0];
+    port.onmessage = (e) => receive(JSON.parse(e.data));
+    manifest = hello.manifest;
+    info = Object.freeze({ api: 1, console: hello.console, crc: hello.crc, areas: hello.areas, host: hello.host });
+    begin();
+  });
+
+  async function watchMemory(ranges, callback, options = {}) {
+    await started;
+    const id = next++;
+    watches.set(id, (data, frame) => callback(split(data, ranges), frame));
+    await ask({ call: "watch", watch: id, ranges, rate: options.rate || 10 });
+    return () => { watches.delete(id); post({ call: "unwatch", watch: id }); };
+  }
+
+  window.game = Object.freeze({
+    /** What runs: { api, console, crc, areas, host }. */
+    info: async () => { await started; return info; },
+    /** Calls back with every named value at first, then each time one of them changed. Returns a function that stops. */
+    watch: async (names, callback, options) => {
+      await started;
+      const values = names.map(described);
+      const ranges = values.map((value) => [value.at, TYPES[value.type]]);
+      return watchMemory(ranges, (parts, frame) => {
+        const result = {};
+        names.forEach((name, i) => { result[name] = decode(parts[i], values[i]); });
+        callback(result, frame);
+      }, options);
+    },
+    /** Raw bytes of [address, size] ranges, all of the same frame, each time one of them changed. */
+    watchMemory,
+    /** Raw bytes of [address, size] ranges, once. */
+    read: async (ranges) => split(await ask({ call: "read", ranges }), ranges),
+    /** Bytes of the file of the game. */
+    rom: (start, size) => ask({ call: "rom", start, size }),
+    /** "pause", "resume". */
+    on: (event, listener) => { (listeners[event] = listeners[event] || []).push(listener); },
+  });
+})();
+</script>
+<script>
+const $=(id)=>document.getElementById(id), TYPES={u8:1,s8:1,u16:2,s16:2,u32:4,s32:4}, BIG={megadrive:1,nintendo64:1,gamecube:1};
+// The same areas as the app: name, first address, size.
+const AREAS={megadrive:[["wram",0xFF0000,0x10000]]};
+let manifest,memory,area,port,watches=new Map(),frame=0,paused=false,start=0;
+const log=(t)=>{$("log").textContent+=t+"\n"};
+const problems=(m)=>{const p=[];if(m.api!==1)p.push('"api" must be 1');if(!m.name)p.push('"name" is missing');
+ const c=m.games&&m.games[0]&&m.games[0].console;if(!AREAS[c])p.push('"games" needs a known console: '+Object.keys(AREAS).join(", "));
+ for(const g of m.games||[])if(!/^[0-9A-Fa-f]{8}$/.test(g.crc||""))p.push('"crc" must be 8 hexadecimal digits: '+g.crc);
+ if(AREAS[c])for(const[n,v]of Object.entries(m.values||{})){if(!TYPES[v.type])p.push(n+': unknown type '+v.type);
+  else if(!AREAS[c].some(([,a,s])=>+v.at>=a&&+v.at+TYPES[v.type]<=a+s))p.push(n+': address '+v.at+' outside the memory of the console')}
+ return p};
+const put=(v,x)=>{const size=TYPES[v.type],little=!(v.endian?v.endian==="big":BIG[manifest.games[0].console]);x=Math.round(x*2**(v.shift||0));
+ for(let i=0;i<size;i++)memory[+v.at-area[1]+(little?i:size-1-i)]=Math.floor(x/256**i)&255};
+const slice=(ranges)=>{const parts=ranges.map(([at,size])=>{at=+at;if(!(at>=area[1]&&at+size<=area[1]+area[2]))throw Error("Outside the memory: "+at.toString(16));return memory.subarray(at-area[1],at-area[1]+size)});
+ let s="";for(const p of parts)for(const b of p)s+=String.fromCharCode(b);return btoa(s)};
+function answer(m){try{if(m.call==="watch"){slice(m.ranges);watches.set(m.watch,{ranges:m.ranges,every:1000/Math.min(60,m.rate),at:0,last:null});port.postMessage(JSON.stringify({answer:m.id,data:""}))}
+ else if(m.call==="unwatch")watches.delete(m.watch);else if(m.call==="read")port.postMessage(JSON.stringify({answer:m.id,data:slice(m.ranges)}));
+ else throw Error("Not in the simulator: "+m.call)}catch(e){log(e.message);port.postMessage(JSON.stringify({answer:m.id,error:e.message}))}}
+function sliders(){$("values").textContent="";for(const[name,v]of Object.entries(manifest.values||{})){const max=v.max??Math.min(65535,2**(8*TYPES[v.type]-(/^s/.test(v.type)?1:0))-1)/2**(v.shift>8?0:(v.shift||0));
+ const l=document.createElement("label"),i=document.createElement("input");i.type="range";i.max=max;i.value=max*.6;i.dataset.max=max;const show=()=>{l.textContent=name+" = "+i.value+"  ("+v.at+", "+v.type+")";put(v,+i.value)};i.oninput=show;$("values").append(l,i);i.show=show;show()}}
+async function load(files){const byName={};for(const f of files)byName[f.webkitRelativePath.split("/").slice(1).join("/")||f.name]=f;$("log").textContent="";
+ if(!byName["panel.json"]||!byName["index.html"])return log("panel.json and index.html are needed at the top of the folder");
+ try{manifest=JSON.parse(await byName["panel.json"].text())}catch(e){return log("panel.json: "+e.message)}
+ const p=problems(manifest);if(p.length)return log(p.join("\n"));
+ area=AREAS[manifest.games[0].console][0];memory=new Uint8Array(area[2]);watches.clear();sliders();$("title").textContent=manifest.name;
+ // Every file goes inside the page: the panel has no address to load anything from.
+ let html=await byName["index.html"].text();const url=async(f)=>new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result);d.readAsDataURL(f)});
+ html=html.replace(/<script\s+src="game\.js"><\/script>/,()=>"<script>"+$("gamejs").textContent.split("<\\/script").join("</"+"script")+"</"+"script>");
+ for(const[n,f]of Object.entries(byName))if(n!=="index.html"&&html.includes('"'+n+'"'))html=html.split('"'+n+'"').join('"'+await url(f)+'"');
+ const csp='<meta http-equiv="Content-Security-Policy" content="default-src data: blob: \'unsafe-inline\'; connect-src data: blob:">';
+ const frameEl=$("panel");frameEl.onload=()=>{const c=new MessageChannel();port=c.port1;port.onmessage=(e)=>answer(JSON.parse(e.data));
+  frameEl.contentWindow.postMessage(JSON.stringify({api:1,manifest,console:manifest.games[0].console,crc:manifest.games[0].crc,areas:AREAS[manifest.games[0].console].map(([name,at,size])=>({name,at,size})),host:"simulator"}),"*",[c.port2])};
+ frameEl.srcdoc=csp+html}
+$("folder").onchange=(e)=>load([...e.target.files]).catch((error)=>log(error.message));
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume":"Pause";if(port)port.postMessage(JSON.stringify({event:paused?"pause":"resume"}))};
+setInterval(()=>{if(paused||!port)return;frame++;const now=performance.now();if($("auto").checked)[...$("values").querySelectorAll("input")].forEach((i,k)=>{i.value=i.dataset.max*(.5+.5*Math.sin(now/1500+k));i.show()});
+ for(const[id,w]of watches){if(now<w.at)continue;w.at=now+w.every;const d=slice(w.ranges);if(d!==w.last){w.last=d;port.postMessage(JSON.stringify({watch:id,frame,data:d}))}}},16);
+</script></body></html>
