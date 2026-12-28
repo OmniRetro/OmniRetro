@@ -3,8 +3,4 @@
 <script src="game.js"></script>
 <style>body { margin: 0; padding: 16px; background: #111; color: #eee; font: 24px sans-serif }</style>
 <p>Health: <b id="health">?</b></p>
-<script>
-  game.watch(["health"], (values) => {
-    document.getElementById("health").textContent = values.health;
-  });
-</script>
+<script src="panel.js"></script>

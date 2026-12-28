@@ -36,16 +36,28 @@ private const val HOST = "panel.invalid"
 private const val MAX_RATE = 60
 private const val MAX_RANGES = 256
 private const val MAX_ROM_READ = 1024 * 1024
-private const val POLICY =
-    "default-src 'self' 'unsafe-inline' data: blob:; connect-src 'self' data: blob:; form-action 'none'; frame-src 'none'"
 
-// The policy does not cover WebRTC, which could reach the network: it is taken away before the page runs, in its frames too.
-private const val PRELUDE =
-    "<script>(()=>{const cut=(w)=>{for(const n of ['RTCPeerConnection','webkitRTCPeerConnection'])" +
-        "Object.defineProperty(w,n,{value:undefined,configurable:false,writable:false})};cut(window);" +
-        "const p=HTMLIFrameElement.prototype;for(const n of ['contentWindow','contentDocument'])" +
-        "Object.defineProperty(p,n,{get:()=>null,configurable:false});" +
-        "Object.defineProperty(p,'srcdoc',{set:()=>{},configurable:false});window.open=()=>null})()</script>"
+// The sandbox gives every page an origin of its own: a page cannot take anything from the window of a page inside it.
+// Scripts come only from the files of the pack, never from the text of a page.
+private const val POLICY =
+    "sandbox allow-scripts; default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
+        "object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"
+
+// The policy does not cover WebRTC, which could reach the network: every script file starts by taking it away from the
+// page that runs it. On the first line, without a line break, so that the line numbers of the errors stay right.
+private const val NO_WEBRTC =
+    "for(const n of['RTCPeerConnection','webkitRTCPeerConnection'])Object.defineProperty(globalThis,n,{value:undefined});"
+private const val SCRIPT = "text/javascript"
+
+private val HEADERS =
+    mapOf(
+        "Content-Security-Policy" to POLICY,
+        "X-DNS-Prefetch-Control" to "off",
+        // A script under another name would not start by taking WebRTC away: only the script type may run.
+        "X-Content-Type-Options" to "nosniff",
+        // In the sandbox the page has no origin: without this it could not fetch the files of its own pack.
+        "Access-Control-Allow-Origin" to "*",
+    )
 
 private var suffixSet = false
 
@@ -154,17 +166,17 @@ class PanelView(
                 ByteArrayInputStream(ByteArray(0)),
             )
         }
-        if (typeOf(path) == "text/html") {
-            bytes = PRELUDE.toByteArray() + bytes
+        val type = typeOf(path)
+        if (type == SCRIPT) {
+            bytes = NO_WEBRTC.toByteArray() + bytes
         }
-        val headers = mapOf("Content-Security-Policy" to POLICY, "X-DNS-Prefetch-Control" to "off")
-        return WebResourceResponse(typeOf(path), "utf-8", 200, "OK", headers, ByteArrayInputStream(bytes))
+        return WebResourceResponse(type, "utf-8", 200, "OK", HEADERS, ByteArrayInputStream(bytes))
     }
 
     private fun typeOf(path: String): String =
         when (path.substringAfterLast('.').lowercase()) {
             "html" -> "text/html"
-            "js" -> "text/javascript"
+            "js", "mjs" -> SCRIPT
             "css" -> "text/css"
             "json" -> "application/json"
             "svg" -> "image/svg+xml"
@@ -200,7 +212,7 @@ class PanelView(
                 .put("crc", crc)
                 .put("areas", areas)
                 .put("host", "OmniRetro")
-        view.postWebMessage(WebMessage(hello.toString(), arrayOf(theirs)), Uri.parse("https://$HOST"))
+        view.postWebMessage(WebMessage(hello.toString(), arrayOf(theirs)), Uri.EMPTY)
     }
 
     private fun receive(text: String) {

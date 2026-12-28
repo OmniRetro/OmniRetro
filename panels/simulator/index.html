@@ -136,7 +136,8 @@ async function load(files){const byName={};for(const f of files)byName[f.webkitR
  const p=problems(manifest);if(p.length)return log(p.join("\n"));
  area=AREAS[manifest.games[0].console][0];memory=new Uint8Array(area[2]);watches.clear();sliders();$("title").textContent=manifest.name;
  // Every file goes inside the page: the panel has no address to load anything from.
- let html=await byName["index.html"].text();const url=async(f)=>new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result);d.readAsDataURL(f)});
+ let html=await byName["index.html"].text();if(/<script(?![^>]*\ssrc=)[^>]*>|<[a-z][^>]*\son[a-z]+\s*=/i.test(html))log("A script inside index.html does not run in the app: put it in a file of the pack");
+ const url=async(f)=>new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result);d.readAsDataURL(f)});
  html=html.replace(/<script\s+src="game\.js"><\/script>/,()=>"<script>"+$("gamejs").textContent.split("<\\/script").join("</"+"script")+"</"+"script>");
  for(const[n,f]of Object.entries(byName))if(n!=="index.html"&&html.includes('"'+n+'"'))html=html.split('"'+n+'"').join('"'+await url(f)+'"');
  const csp='<meta http-equiv="Content-Security-Policy" content="default-src data: blob: \'unsafe-inline\'; connect-src data: blob:">';

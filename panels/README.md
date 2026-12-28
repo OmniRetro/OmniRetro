@@ -12,6 +12,10 @@ A zip file whose name ends with `.panel`, with these files at its top:
 - `index.html`: the page. It includes the API with `<script src="game.js"></script>`; the file is given by the app, do not put it in the pack.
 - any image, font, style or script the page uses.
 
+Scripts are files of the pack (`<script src="panel.js"></script>`): a script written inside the page, `onclick="…"` or `eval` does not run. The page has no storage (`localStorage`, cookies): it starts afresh with each game.
+
+To read the pixels of an image of the pack from a canvas, load it with `crossorigin` (`<img src="tiles.png" crossorigin>`).
+
 ```json
 {
   "api": 1,
