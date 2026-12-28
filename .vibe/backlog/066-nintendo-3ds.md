@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: in_progress
 ---
 # Nintendo 3DS
 
@@ -21,5 +21,13 @@ Starts with a spike. Open questions: Citra libretro core availability and versio
 - 2026-12-28, result on the PO's Pixel 9a: a commercial game shows 60 images/s with Vulkan (screenshot, both screens right in portrait); the in-game save, the quick save and touch on the lower screen work. Not reported yet: landscape, OpenGL ES, leaving and resuming.
 - To do for the real integration: the save folder (saves are under `Azahar/`), screen layouts to choose as on the DS, the C-stick, game titles, the x86_64 exception and the tables of the tests.
 
-## Blocked
-Waits for the PO's approval of the integration plan.
+## Approved plan
+Approved by the PO on 2026-12-28, without a release:
+1. Console "Nintendo 3DS" in the library for decrypted games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.zcci`, `.zcxi`), no BIOS, Vulkan by default, OpenGL ES as a choice.
+2. In-game saves in a 3DS subfolder of the save folder, with an identical copy in the app, as for PSP and GameCube.
+3. Screen layout chosen separately for portrait and landscape: stacked, side by side, one big and one small, one screen.
+4. C-stick by touch and gamepad.
+5. Titles and covers if a reliable name database exists, otherwise the file name.
+6. Clear messages: an encrypted game says to decrypt it with GodMode9; a device that cannot run the core is told.
+
+Left out: `.cia`, rewind, stereoscopic 3D, game updates and DLC. To look into: bringing over the saves made in the trial app.
