@@ -77,4 +77,10 @@ class GraphicsApiTest {
     fun `shows no API when the core gives no answer`() {
         assertNull(graphicsApiShown(Core.DOLPHIN, vulkanActive = null))
     }
+
+    @Test
+    fun `tells the API in use from the core answer`() {
+        assertEquals(GraphicsApi.VULKAN, graphicsApiInUse(vulkanActive = true))
+        assertEquals(GraphicsApi.OPENGL_ES, graphicsApiInUse(vulkanActive = false))
+    }
 }

@@ -20,6 +20,7 @@ enum class PauseEntry(
     TouchControls,
     TouchProfile,
     RecalibrateTilt(needsIdleCore = true),
+    Recording(needsIdleCore = true),
     Restart(needsIdleCore = true),
     Quit(needsIdleCore = true),
 }
@@ -109,6 +110,7 @@ fun pauseGroups(
             settings.add(PauseEntry.RecalibrateTilt)
         }
     }
+    settings.add(PauseEntry.Recording)
     return listOf(
         listOf(PauseEntry.Resume),
         listOf(

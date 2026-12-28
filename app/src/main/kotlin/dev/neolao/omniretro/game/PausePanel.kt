@@ -117,6 +117,9 @@ class PauseActions(
     /** Whether the tilt drives this game under the touch controls, so it can be set to the way the phone is held. */
     val canRecalibrateTilt: Boolean,
     val onRecalibrateTilt: () -> Unit,
+    /** Whether a performance recording runs, which the entry then stops. */
+    val recording: Boolean,
+    val onRecording: () -> Unit,
     val onRestart: () -> Unit,
     val onQuit: () -> Unit,
     /** A television has no touch controls to set. */
@@ -202,6 +205,7 @@ fun PausePanel(actions: PauseActions) {
                         }
                         PauseEntry.TouchProfile -> screen = PauseScreen.Profiles
                         PauseEntry.RecalibrateTilt -> actions.onRecalibrateTilt()
+                        PauseEntry.Recording -> actions.onRecording()
                         PauseEntry.Restart -> screen = PauseScreen.ConfirmRestart
                         PauseEntry.Quit -> actions.onQuit()
                     }
@@ -454,9 +458,18 @@ private fun entryLabel(
         PauseEntry.TouchControls -> stringResource(R.string.pause_touch_controls)
         PauseEntry.TouchProfile -> stringResource(R.string.pause_touch_profile, actions.profiles?.usedName.orEmpty())
         PauseEntry.RecalibrateTilt -> stringResource(R.string.pause_recalibrate_tilt)
+        PauseEntry.Recording -> recordingLabel(actions.recording)
         PauseEntry.Restart -> stringResource(R.string.pause_restart)
         PauseEntry.Quit -> stringResource(R.string.pause_quit)
     }
+
+@Composable
+private fun recordingLabel(recording: Boolean): String {
+    if (recording) {
+        return stringResource(R.string.pause_stop_recording)
+    }
+    return stringResource(R.string.pause_record)
+}
 
 /** The explanation kept right under Quick load while it cannot be used. */
 @Composable

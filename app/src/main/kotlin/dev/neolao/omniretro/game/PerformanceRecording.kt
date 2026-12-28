@@ -1,0 +1,182 @@
+package dev.neolao.omniretro.game
+
+import android.content.Context
+import dev.neolao.omniretro.options.CoreOption
+import dev.neolao.omniretro.report.Conditions
+import dev.neolao.omniretro.report.GameInfo
+import dev.neolao.omniretro.report.PerformanceReport
+import dev.neolao.omniretro.report.ReportFiles
+import dev.neolao.omniretro.report.ReportWrite
+import dev.neolao.omniretro.report.reportFileName
+import dev.neolao.omniretro.report.reportText
+import dev.neolao.omniretro.report.reportsDirOf
+import dev.neolao.omniretro.rom.graphicsApiInUse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private val FILE_DATE = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT)
+private val READABLE_DATE = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT)
+
+/** What the core said about itself the last time it was asked; null for what it never said. */
+private data class CoreReading(
+    val name: String? = null,
+    val version: String? = null,
+    val graphicsApi: String? = null,
+    val framesPerSecond: Double? = null,
+    val declared: List<CoreOption> = emptyList(),
+    val current: Map<String, String> = emptyMap(),
+)
+
+/**
+ * One performance recording of a game (ADR 066): the seconds measured, the settings that changed meanwhile, and the
+ * report file written again each time the game stops running. Everything but the file work runs on the main thread.
+ */
+class PerformanceRecording private constructor(
+    private val context: Context,
+    private val session: CoreSession,
+    private val system: String,
+    private val gameTitle: String,
+) {
+    private val startedAt = Date()
+    private val fileName = reportFileName(FILE_DATE.format(startedAt))
+    private val files = ReportFiles(reportsDirOf(context.filesDir))
+    private val log = SpeedLog()
+    private val changes = SettingsChangeLog()
+    private val thermal = HighestThermalStatus()
+    private val batteryStartCelsius = batteryCelsius(context)
+    private val device = deviceInfo(context)
+    private val console = englishSystemName(context, system)
+    private val writes = ReportWrites()
+    private var reading = CoreReading()
+
+    /**
+     * Measuring starts again, at the first second of play or after a pause: the settings are looked at, so that a change
+     * made meanwhile is dated right.
+     */
+    suspend fun startMeasuring(
+        picture: String,
+        fastForward: Boolean,
+    ) {
+        log.begin(fastForward)
+        readCore()
+        lookAtSettings(picture)
+    }
+
+    /** One more second played; null when the core gave no speed for it. */
+    fun addSample(
+        imagesPerSecond: Int?,
+        fastForwardAtEnd: Boolean,
+    ) {
+        log.add(imagesPerSecond, fastForwardAtEnd)
+        recordThermalStatus()
+    }
+
+    /**
+     * Writes the report as it stands, the file work off the main thread; null when the recording has [end]ed. With
+     * [askCore] false the core is not asked, which an engine that failed cannot answer: the last reading is used.
+     */
+    suspend fun write(
+        picture: String,
+        rewindOn: Boolean,
+        askCore: Boolean,
+    ): ReportWrite? =
+        writes.write {
+            if (askCore) {
+                readCore()
+            }
+            lookAtSettings(picture)
+            recordThermalStatus()
+            val report = report(picture, rewindOn, engineLog())
+            withContext(Dispatchers.IO) { files.write(fileName, reportText(report)) }
+        }
+
+    /** Waits for the write in progress; no write follows. Whether the last write succeeded. */
+    suspend fun end(): Boolean = writes.end()
+
+    private fun report(
+        picture: String,
+        rewindOn: Boolean,
+        engineMessages: List<String>,
+    ): PerformanceReport {
+        val game =
+            GameInfo(
+                gameTitle,
+                console,
+                reading.name,
+                reading.version,
+                reading.graphicsApi,
+                reading.framesPerSecond,
+            )
+        val conditions =
+            Conditions(
+                screenRefreshRateHz = screenRefreshRateHz(context),
+                picture = picture,
+                rewindOn = rewindOn,
+                batterySaverOn = batterySaverOn(context),
+                batteryStartCelsius = batteryStartCelsius,
+                batteryEndCelsius = batteryCelsius(context),
+                highestThermalStatus = thermal.name(),
+            )
+        return PerformanceReport(
+            READABLE_DATE.format(startedAt),
+            device,
+            game,
+            conditions,
+            log.samples,
+            changedOptions(reading.declared, reading.current),
+            changes.changes,
+            engineMessages,
+        )
+    }
+
+    /** Asks the core again; what it does not answer keeps its last reading. */
+    private suspend fun readCore() {
+        var next = reading
+        val facts = session.coreFacts()
+        if (facts != null) {
+            next =
+                next.copy(
+                    name = facts.name,
+                    version = facts.version,
+                    framesPerSecond = facts.framesPerSecond.takeIf { it > 0 },
+                )
+        }
+        val vulkanActive = session.isVulkanActive()
+        if (vulkanActive != null) {
+            next = next.copy(graphicsApi = graphicsApiInUse(vulkanActive).label)
+        }
+        val variables = session.variables()
+        if (variables.isNotEmpty()) {
+            next = next.copy(declared = declaredOptions(variables), current = currentValues(variables))
+        }
+        reading = next
+    }
+
+    private fun lookAtSettings(picture: String) {
+        changes.look(log.secondCount, trackedSettings(reading.declared, reading.current, picture))
+    }
+
+    private fun recordThermalStatus() {
+        val status = thermalStatus(context)
+        if (status != null) {
+            thermal.record(status)
+        }
+    }
+
+    companion object {
+        /** Starts a recording of [gameTitle], reading the core now: call it while the core is idle. */
+        suspend fun start(
+            context: Context,
+            session: CoreSession,
+            system: String,
+            gameTitle: String,
+        ): PerformanceRecording {
+            val recording = PerformanceRecording(context.applicationContext, session, system, gameTitle)
+            recording.readCore()
+            return recording
+        }
+    }
+}

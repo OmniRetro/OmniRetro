@@ -18,7 +18,13 @@ class PauseMenuTest {
                     PauseEntry.SaveSlot,
                     PauseEntry.LoadSlot,
                 ),
-                listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.TouchControls, PauseEntry.TouchProfile),
+                listOf(
+                    PauseEntry.Display,
+                    PauseEntry.GameOptions,
+                    PauseEntry.TouchControls,
+                    PauseEntry.TouchProfile,
+                    PauseEntry.Recording,
+                ),
                 listOf(PauseEntry.Restart, PauseEntry.Quit),
             )
         assertEquals(
@@ -43,7 +49,10 @@ class PauseMenuTest {
                 canRecalibrateTilt = false,
                 touchControls = true,
             )[2]
-        assertEquals(listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.TouchControls), settings)
+        assertEquals(
+            listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.TouchControls, PauseEntry.Recording),
+            settings,
+        )
         assertEquals(
             4,
             pauseGroups(
@@ -78,7 +87,13 @@ class PauseMenuTest {
             )
 
         assertEquals(
-            listOf(PauseEntry.SwitchScreen, PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.TouchControls),
+            listOf(
+                PauseEntry.SwitchScreen,
+                PauseEntry.Display,
+                PauseEntry.GameOptions,
+                PauseEntry.TouchControls,
+                PauseEntry.Recording,
+            ),
             withSwitch[2],
         )
         assertEquals(4, withSwitch.size)
@@ -119,6 +134,7 @@ class PauseMenuTest {
                 PauseEntry.Display,
                 PauseEntry.GameOptions,
                 PauseEntry.TouchControls,
+                PauseEntry.Recording,
             ),
             two[2],
         )
@@ -139,6 +155,28 @@ class PauseMenuTest {
                 ).flatten()
             assertFalse(entries.contains(PauseEntry.ChangeDisc))
         }
+    }
+
+    @Test
+    fun `recording is the last settings entry whatever the console offers`() {
+        for (touchControls in listOf(true, false)) {
+            for (discCount in listOf(0, 2)) {
+                val settings =
+                    pauseGroups(
+                        hasProfiles = true,
+                        oneScreen = true,
+                        discCount = discCount,
+                        canRecalibrateTilt = true,
+                        touchControls = touchControls,
+                    )[2]
+                assertEquals(PauseEntry.Recording, settings.last())
+            }
+        }
+    }
+
+    @Test
+    fun `recording is busy while its own work runs`() {
+        assertEquals(EntryAvailability.Busy, availability(PauseEntry.Recording, PauseWork(PauseEntry.Recording)))
     }
 
     @Test
@@ -182,8 +220,7 @@ class PauseMenuTest {
                 touchControls = true,
             )
 
-        assertEquals(PauseEntry.RecalibrateTilt, with[2].last())
-        assertEquals(without[2] + PauseEntry.RecalibrateTilt, with[2])
+        assertEquals(without[2].dropLast(1) + PauseEntry.RecalibrateTilt + PauseEntry.Recording, with[2])
         assertFalse(without.flatten().contains(PauseEntry.RecalibrateTilt))
     }
 
@@ -197,7 +234,7 @@ class PauseMenuTest {
                 canRecalibrateTilt = true,
                 touchControls = false,
             )
-        assertEquals(listOf(PauseEntry.Display, PauseEntry.GameOptions), entries[2])
+        assertEquals(listOf(PauseEntry.Display, PauseEntry.GameOptions, PauseEntry.Recording), entries[2])
     }
 
     @Test
@@ -211,7 +248,13 @@ class PauseMenuTest {
                 touchControls = false,
             )
         assertEquals(
-            listOf(PauseEntry.SwitchScreen, PauseEntry.ChangeDisc, PauseEntry.Display, PauseEntry.GameOptions),
+            listOf(
+                PauseEntry.SwitchScreen,
+                PauseEntry.ChangeDisc,
+                PauseEntry.Display,
+                PauseEntry.GameOptions,
+                PauseEntry.Recording,
+            ),
             groups[2],
         )
         assertEquals(4, groups.size)
@@ -237,6 +280,7 @@ class PauseMenuTest {
                 PauseEntry.LoadSlot,
                 PauseEntry.ChangeDisc,
                 PauseEntry.RecalibrateTilt,
+                PauseEntry.Recording,
                 PauseEntry.Restart,
                 PauseEntry.Quit,
             )

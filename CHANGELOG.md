@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Show measurements** in Settings, under Playing, off by default: a small line over the game gives the images per second and the time between two images, and whether OpenGL ES or Vulkan draws it on the consoles where you can choose. It moves out of the way of the touch buttons and is gone while the game is paused.
+- **Record performance** in the pause menu of any game: play until it slows down, then choose **Stop recording**, or quit. The report is a text file with your device, the emulator and its version, the options you changed, even while recording, the speed second by second with the slowest moments, the battery temperature and the messages of the emulator, without any account, key or folder. Find it in Settings, under **Performance reports**, to read it, share it, save a copy, delete it, or open a GitHub issue already filled in: nothing is sent without you.
 
 ### Fixed
 - The message saying that a game needs a BIOS goes away once you choose a BIOS folder. It stayed until the next game was started, as if your choice had not worked.

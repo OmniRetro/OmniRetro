@@ -15,7 +15,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.FileProvider
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.key
@@ -35,6 +34,7 @@ import dev.neolao.omniretro.share.decodeConfig
 import dev.neolao.omniretro.share.encodeConfig
 import dev.neolao.omniretro.share.exportFileName
 import dev.neolao.omniretro.share.planImport
+import dev.neolao.omniretro.sharedFileUri
 import dev.neolao.omniretro.ui.BusyDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -266,7 +266,7 @@ private fun writeConfigFile(
         dir.mkdirs()
         val file = File(dir, exportFileName(game.title))
         file.writeText(encodeConfig(config))
-        return FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+        return sharedFileUri(context, file)
     } catch (_: IOException) {
         return null
     }

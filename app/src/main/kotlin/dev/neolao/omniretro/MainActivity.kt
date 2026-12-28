@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import dev.neolao.omniretro.bios.BIOS_CATALOG
 import dev.neolao.omniretro.bios.BiosGate
@@ -920,7 +919,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         // shortcut: Android 6 installer may reject content URIs, upgrade if a player on API 23 reports it
-        val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", updates.apk)
+        val uri = sharedFileUri(this, updates.apk)
         val intent =
             Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")

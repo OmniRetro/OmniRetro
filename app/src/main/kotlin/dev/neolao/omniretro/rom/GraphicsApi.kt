@@ -33,6 +33,11 @@ fun graphicsApiShown(
     if (!offersGraphicsApiChoice(core) || vulkanActive == null) {
         return null
     }
+    return graphicsApiInUse(vulkanActive)
+}
+
+/** The API a core draws with when [vulkanActive] says whether it uses Vulkan. */
+fun graphicsApiInUse(vulkanActive: Boolean): GraphicsApi {
     if (vulkanActive) {
         return GraphicsApi.VULKAN
     }

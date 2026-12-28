@@ -38,9 +38,11 @@ private sealed interface SettingsPage {
     ) : SettingsPage
 
     data object BiosFiles : SettingsPage
+
+    data object Reports : SettingsPage
 }
 
-/** Every setting, in one scrolling column; a console and the BIOS files open their own screen. */
+/** Every setting, in one scrolling column; a console, the BIOS files and the performance reports open their own screen. */
 @Composable
 fun SettingsScreen(
     theme: ThemeChoice,
@@ -68,6 +70,10 @@ fun SettingsScreen(
             BiosScreen(onBack = { opened = null }, modifier)
             return
         }
+        SettingsPage.Reports -> {
+            ReportsScreen(onBack = { opened = null }, modifier)
+            return
+        }
         null -> {}
     }
     Column(modifier.verticalScroll(scrollState)) {
@@ -85,6 +91,13 @@ fun SettingsScreen(
                 RewindSection()
                 VibrationSection(vibrateOnTouch = !television)
                 MeasuresSection()
+                ReportsSection(
+                    onOpen = {
+                        lastOpened = SettingsPage.Reports
+                        opened = SettingsPage.Reports
+                    },
+                    modifier = Modifier.startFocus(enabled = lastOpened == SettingsPage.Reports),
+                )
             }
             SettingsGroup(stringResource(R.string.settings_library)) {
                 CoversSection()

@@ -18,16 +18,14 @@ import dev.neolao.omniretro.R
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.graphicsApiShown
 import dev.neolao.omniretro.touch.Rect
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 private const val WINDOW_MILLIS = 2_000L
 
 /**
- * The line of measures over the game: the graphics API where the player chooses it, the pictures per second and the
- * time between two. It reads the core every 2 seconds while it is in the composition, so the caller keeps it out
- * of it unless the game runs; it shows from the first window. It is put where [measuresSpot] says, [picture] and
- * [content] in dp, nowhere when there is no room.
+ * The line of measures over the game: "Recording" while [recording], then, with [showSpeed], the graphics API where
+ * the player chooses it, the pictures per second and the time between two. The speed is read every 2 seconds while
+ * the line is in the composition, so the caller keeps it out of it unless the game runs; it shows from the first
+ * window. The line is put where [measuresSpot] says, [picture] and [content] in dp, nowhere when there is no room.
  */
 @Composable
 fun SpeedMeasures(
@@ -36,35 +34,26 @@ fun SpeedMeasures(
     picture: Rect,
     content: Rect,
     obstacles: List<Rect>,
+    showSpeed: Boolean,
+    recording: Boolean,
 ) {
     var speed by remember(session) { mutableStateOf<GameSpeed?>(null) }
     var api by remember(session) { mutableStateOf<String?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(session, lifecycle) {
+    LaunchedEffect(session, lifecycle, showSpeed) {
         // The engine stops when the player leaves the app: that time is not the game's.
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             speed = null
-            api = graphicsApiShown(core, session.isVulkanActive())?.label
-            // The first step after a start waits for the engine.
-            session.frames.first()
-            var last = session.pictureCount()
-            while (true) {
-                delay(WINDOW_MILLIS)
-                val now = session.pictureCount()
-                speed = gameSpeed(last, now)
-                last = now
+            if (showSpeed) {
+                api = graphicsApiShown(core, session.isVulkanActive())?.label
+                speedsEvery(session, WINDOW_MILLIS).collect { speed = it }
             }
         }
     }
-    val measured = speed ?: return
-    val millis = measured.millisPerPicture
-    val line =
-        if (millis == null) {
-            stringResource(R.string.speed_line_idle)
-        } else {
-            stringResource(R.string.speed_line, measured.picturesPerSecond, millis)
-        }
-    val text = listOfNotNull(api, line).joinToString(" · ")
+    val text = measuresLine(recordingText(recording), api, speedText(speed))
+    if (text.isEmpty()) {
+        return
+    }
     val density = LocalDensity.current.density
     Layout(
         content = { Chip(text, Modifier, MaterialTheme.typography.bodySmall) },
@@ -77,4 +66,24 @@ fun SpeedMeasures(
             }
         }
     }
+}
+
+@Composable
+private fun recordingText(recording: Boolean): String? {
+    if (!recording) {
+        return null
+    }
+    return stringResource(R.string.speed_recording)
+}
+
+@Composable
+private fun speedText(speed: GameSpeed?): String? {
+    if (speed == null) {
+        return null
+    }
+    val millis = speed.millisPerPicture
+    if (millis == null) {
+        return stringResource(R.string.speed_line_idle)
+    }
+    return stringResource(R.string.speed_line, speed.picturesPerSecond, millis)
 }

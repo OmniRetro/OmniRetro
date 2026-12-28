@@ -146,6 +146,25 @@
     <string name="settings_measures_description">Affiche sur le jeu le nombre d\'images par seconde et le temps entre deux images.</string>
     <string name="speed_line">%1$d images/s · %2$.1f ms</string>
     <string name="speed_line_idle">0 images/s</string>
+    <string name="speed_recording">● Enregistrement</string>
+    <string name="settings_reports">Rapports de performances</string>
+    <plurals name="settings_reports_count">
+        <item quantity="one">%1$d rapport</item>
+        <item quantity="other">%1$d rapports</item>
+    </plurals>
+    <string name="settings_reports_none">Aucun</string>
+    <string name="reports_empty">Aucun rapport. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances ».</string>
+    <string name="reports_share">Partager</string>
+    <string name="reports_save_copy">Enregistrer une copie</string>
+    <string name="reports_open_issue">Ouvrir un ticket GitHub</string>
+    <string name="reports_issue_explanation">Votre navigateur s\'ouvre avec un résumé, nom du jeu compris. Rien n\'est publié sans vous. Enregistrez d\'abord une copie, puis joignez-la au ticket.</string>
+    <string name="reports_delete">Supprimer</string>
+    <string name="reports_delete_title">Supprimer ce rapport ?</string>
+    <string name="reports_delete_failed">Le rapport n\'a pas pu être supprimé.</string>
+    <string name="reports_unreadable">Ce rapport ne peut pas être lu.</string>
+    <string name="reports_copy_saved">Copie enregistrée.</string>
+    <string name="reports_copy_failed">La copie n\'a pas pu être enregistrée.</string>
+    <string name="reports_no_browser">Aucune application ne peut ouvrir cette page.</string>
     <string name="touch_dpad">Croix directionnelle</string>
     <string name="touch_a">Bouton A</string>
     <string name="touch_b">Bouton B</string>
@@ -447,6 +466,10 @@
     <string name="tilt_touch_only">L\'inclinaison ne fonctionne qu\'avec les commandes tactiles</string>
     <string name="tilt_degrees">%1$d°</string>
     <string name="pause_recalibrate_tilt">Recalibrer l\'inclinaison</string>
+    <string name="pause_record">Enregistrer les performances</string>
+    <string name="pause_stop_recording">Arrêter l\'enregistrement</string>
+    <string name="recording_failed">Le rapport de performances n\'a pas pu être écrit.</string>
+    <string name="recording_saved">Rapport enregistré. Vous le trouverez dans les réglages, sous « Rapports de performances ».</string>
     <string name="pause_tilt_recalibrated">Inclinaison réglée sur la position actuelle du téléphone</string>
     <string name="console_held_horizontally">Horizontalement</string>
     <string name="console_held_vertically">Verticalement</string>

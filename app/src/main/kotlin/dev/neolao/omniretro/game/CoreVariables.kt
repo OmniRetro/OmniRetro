@@ -9,9 +9,12 @@ fun startVariables(changed: Map<String, String>): Array<Variable> =
     changed.map { (key, value) -> Variable(key, value, "") }.toTypedArray()
 
 /** The options the running core declares. */
-suspend fun declaredOptions(core: CoreSession): List<CoreOption> {
+suspend fun declaredOptions(core: CoreSession): List<CoreOption> = declaredOptions(core.variables())
+
+/** The options declared by [variables], as the core gave them: each value is the current one. */
+fun declaredOptions(variables: Array<Variable>): List<CoreOption> {
     val options = mutableListOf<CoreOption>()
-    for (variable in core.variables()) {
+    for (variable in variables) {
         val key = variable.key
         val value = variable.value
         if (key != null && value != null) {

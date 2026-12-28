@@ -147,6 +147,25 @@
     <string name="settings_measures_description">Shows over the game the number of images per second (fps) and the time between two images.</string>
     <string name="speed_line">%1$d fps · %2$.1f ms</string>
     <string name="speed_line_idle">0 fps</string>
+    <string name="speed_recording">● Recording</string>
+    <string name="settings_reports">Performance reports</string>
+    <plurals name="settings_reports_count">
+        <item quantity="one">%1$d report</item>
+        <item quantity="other">%1$d reports</item>
+    </plurals>
+    <string name="settings_reports_none">None</string>
+    <string name="reports_empty">No report yet. During a game, open the pause menu and choose Record performance.</string>
+    <string name="reports_share">Share</string>
+    <string name="reports_save_copy">Save a copy</string>
+    <string name="reports_open_issue">Open a GitHub issue</string>
+    <string name="reports_issue_explanation">Your browser opens with a summary, the name of the game included. Nothing is published without you. Save a copy first, then attach it to the issue.</string>
+    <string name="reports_delete">Delete</string>
+    <string name="reports_delete_title">Delete this report?</string>
+    <string name="reports_delete_failed">The report could not be deleted.</string>
+    <string name="reports_unreadable">This report cannot be read.</string>
+    <string name="reports_copy_saved">Copy saved.</string>
+    <string name="reports_copy_failed">The copy could not be saved.</string>
+    <string name="reports_no_browser">No app can open this page.</string>
     <string name="touch_dpad">D-pad</string>
     <string name="touch_a">A button</string>
     <string name="touch_b">B button</string>
@@ -448,6 +467,10 @@
     <string name="tilt_touch_only">Tilt works with the touch controls only</string>
     <string name="tilt_degrees">%1$d°</string>
     <string name="pause_recalibrate_tilt">Recalibrate tilt</string>
+    <string name="pause_record">Record performance</string>
+    <string name="pause_stop_recording">Stop recording</string>
+    <string name="recording_failed">The performance report could not be written.</string>
+    <string name="recording_saved">Report saved. Find it in the settings, under Performance reports.</string>
     <string name="pause_tilt_recalibrated">Tilt set to the way you hold the phone</string>
     <string name="console_held_horizontally">Horizontally</string>
     <string name="console_held_vertically">Vertically</string>

@@ -114,6 +114,7 @@ import dev.neolao.omniretro.options.multitapCoreOptions
 import dev.neolao.omniretro.options.optionRows
 import dev.neolao.omniretro.options.startOptionValues
 import dev.neolao.omniretro.options.withOption
+import dev.neolao.omniretro.report.ReportWrite
 import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.DiscFile
@@ -230,6 +231,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -257,6 +259,8 @@ private const val SURFACE_POLL_MS = 10L
 private const val WIPE_WINDOW_MS = 10_000L
 private const val WIPE_CHECK_INTERVAL_MS = 2_000L
 
+private const val REPORT_WAIT_MILLIS = 4_000L
+
 /** What a folder pick is for, remembered while the picker is on screen (it pauses the activity). */
 private enum class PickPurpose {
     /** The game has not started: the folder is where its save is read from. */
@@ -280,13 +284,18 @@ class GameActivity : ComponentActivity() {
         get() = shownState
         set(next) {
             val view = retroView
-            if (view != null && releasesPad(shownState, next)) {
+            val before = shownState
+            val stopsRunning = releasesPad(before, next)
+            if (view != null && stopsRunning) {
                 releaseGamepad(view)
             }
-            if (view != null && shownState != next) {
+            if (view != null && before != next) {
                 view.running = next.runsEngine()
             }
             shownState = next
+            if (stopsRunning) {
+                writeReportSoFar()
+            }
             applyRumble()
             applyTilt()
             if (next == GameState.Running) {
@@ -375,6 +384,10 @@ class GameActivity : ComponentActivity() {
     private var gamepadPresent by mutableStateOf(false)
     private var vibrateOnTouch by mutableStateOf(true)
     private var showMeasures by mutableStateOf(false)
+    private var recording by mutableStateOf<PerformanceRecording?>(null)
+
+    /** The game is on its way out, waiting for the report: a second press does not start a second wait. */
+    private var leaving = false
     private var touchLayoutVersion by mutableStateOf(0)
     private var areaLandscape = false
     private var shownDsScreen by mutableStateOf(DsScreen.TOP)
@@ -463,11 +476,11 @@ class GameActivity : ComponentActivity() {
                         return
                     }
                     if (state is GameState.SaveRejected) {
-                        finish()
+                        leaveGame()
                         return
                     }
                     closing = true
-                    saveThen { finish() }
+                    saveThen { leaveGame() }
                 }
             },
         )
@@ -961,7 +974,7 @@ class GameActivity : ComponentActivity() {
             return
         }
         states?.moveTo(opening.saves)
-        saveThen { if (closing) finish() }
+        saveThen { if (closing) leaveGame() }
     }
 
     /** [resume] is the autosave to go back to once the game rendered its first frame. */
@@ -1072,6 +1085,9 @@ class GameActivity : ComponentActivity() {
         saveTicker?.cancel()
         saveTicker = null
         rewind?.stop()
+        if (state == GameState.Running) {
+            writeReportSoFar()
+        }
         if (!isFinishing) {
             // Leaving the screen drops a pending close: a later Retry only saves. Picking a folder is not leaving.
             if (pendingPick == null) {
@@ -1108,6 +1124,7 @@ class GameActivity : ComponentActivity() {
     // Each game gets a fresh process: no core state or cache from the previous one.
     override fun onDestroy() {
         super.onDestroy()
+        recording = null
         rewind?.close()
         val remaining = liveScreens.decrementAndGet()
         if (isFinishing) {
@@ -1665,9 +1682,10 @@ class GameActivity : ComponentActivity() {
                 )
             }
             val core = remember { coreOfIntent() }
+            val currentRecording = recording
             if (view != null &&
                 core != null &&
-                showMeasures &&
+                (showMeasures || currentRecording != null) &&
                 state == GameState.Running &&
                 rewind?.rewinding != true
             ) {
@@ -1680,7 +1698,19 @@ class GameActivity : ComponentActivity() {
                     val left = content.width - fastForwardChip.width / density
                     obstacles += Rect(left, 0f, content.width, fastForwardChip.height / density)
                 }
-                SpeedMeasures(view, core, picture.inDp(density), Rect(0f, 0f, content.width, content.height), obstacles)
+                val contentRect = Rect(0f, 0f, content.width, content.height)
+                SpeedMeasures(
+                    view,
+                    core,
+                    picture.inDp(density),
+                    contentRect,
+                    obstacles,
+                    showSpeed = showMeasures,
+                    recording = currentRecording != null,
+                )
+                if (currentRecording != null) {
+                    RecordingSampler(view, currentRecording, fastForward.on, pictureText(display, hdCapable))
+                }
             }
             val s = state
             when (s) {
@@ -1722,7 +1752,7 @@ class GameActivity : ComponentActivity() {
                         actions =
                             listOf(
                                 stringResource(R.string.save_play_without_saving) to { playWithoutSaving() },
-                                stringResource(R.string.game_back) to { finish() },
+                                stringResource(R.string.game_back) to { leaveGame() },
                             ),
                     )
                 GameState.SaveWriteFailed -> SaveWriteFailedScreen()
@@ -1733,7 +1763,7 @@ class GameActivity : ComponentActivity() {
                             listOf(
                                 stringResource(R.string.save_choose_folder) to { pickFolder(PickPurpose.Start) },
                                 stringResource(R.string.save_play_without_saving) to { playWithoutSaving() },
-                                stringResource(R.string.game_back) to { finish() },
+                                stringResource(R.string.game_back) to { leaveGame() },
                             ),
                     )
                 is GameState.SaveRejected -> SaveRejectedScreen(s)
@@ -1796,13 +1826,13 @@ class GameActivity : ComponentActivity() {
         }
 
     private fun retrySave() {
-        saveThen { if (closing) finish() }
+        saveThen { if (closing) leaveGame() }
     }
 
     @Composable
     private fun SaveWriteFailedScreen() {
         val retry = stringResource(R.string.save_retry) to { retrySave() }
-        val quit = stringResource(R.string.save_quit_anyway) to { finish() }
+        val quit = stringResource(R.string.save_quit_anyway) to { leaveGame() }
         val choose = stringResource(R.string.save_choose_folder) to { pickFolder(PickPurpose.MoveSession) }
         SaveProblemScreen(
             message = stringResource(R.string.save_write_failed, gameTitle),
@@ -1823,7 +1853,7 @@ class GameActivity : ComponentActivity() {
             message = stringResource(message, gameTitle, fileSize, coreSize),
             actions =
                 listOf(
-                    stringResource(R.string.save_quit) to { finish() },
+                    stringResource(R.string.save_quit) to { leaveGame() },
                     stringResource(R.string.save_play_without_this) to { runAgain() },
                 ),
         )
@@ -1831,7 +1861,7 @@ class GameActivity : ComponentActivity() {
 
     private fun dismissConflict() {
         if (closing) {
-            finish()
+            leaveGame()
         } else {
             runAgain()
         }
@@ -2559,6 +2589,8 @@ class GameActivity : ComponentActivity() {
         onTouchEditing = { lockOrientation(it) },
         canRecalibrateTilt = tiltDrives(gamepadPresent, tiltControl()),
         onRecalibrateTilt = { recalibrateTilt() },
+        recording = recording != null,
+        onRecording = { toggleRecording() },
         onRestart = { restart() },
         onQuit = { quitWhenIdle() },
         television = television,
@@ -2577,7 +2609,7 @@ class GameActivity : ComponentActivity() {
             return
         }
         closing = true
-        val saving = saveThen { finish() }
+        val saving = saveThen { leaveGame() }
         if (saving == null) {
             return
         }
@@ -2588,6 +2620,92 @@ class GameActivity : ComponentActivity() {
                 pauseWork = null
             }
         }
+    }
+
+    /**
+     * Every way out of the game screen: the game process is killed right after, so the report being written is waited
+     * for, 4 seconds at most, and a report that could not be written is told.
+     */
+    private fun leaveGame() {
+        val current = recording
+        if (current == null) {
+            finish()
+            return
+        }
+        if (leaving) {
+            return
+        }
+        leaving = true
+        lifecycleScope.launch {
+            val saved = withTimeoutOrNull(REPORT_WAIT_MILLIS) { current.end() }
+            if (saved == true) {
+                toast(R.string.recording_saved)
+            } else {
+                toast(R.string.recording_failed)
+            }
+            finish()
+        }
+    }
+
+    private fun toggleRecording() {
+        val current = recording
+        if (current == null) {
+            startRecording()
+        } else {
+            stopRecording(current)
+        }
+    }
+
+    private fun startRecording() {
+        val view = retroView
+        if (view == null) {
+            return
+        }
+        stateAction(PauseWork(PauseEntry.Recording)) {
+            recording = PerformanceRecording.start(this, view, system, gameTitle)
+            runAgain()
+        }
+    }
+
+    /** Writes the report and ends the recording; a failure keeps it running, so that stopping can be tried again. */
+    private fun stopRecording(current: PerformanceRecording) {
+        stateAction(PauseWork(PauseEntry.Recording)) {
+            val written = writeReport(current)
+            if (written is ReportWrite.Failed) {
+                pauseError = getString(R.string.recording_failed)
+                return@stateAction
+            }
+            current.end()
+            recording = null
+            toast(R.string.recording_saved)
+        }
+    }
+
+    /** Writes the report again, as the game stops running; a failure is told, there is no panel to show it in. */
+    private fun writeReportSoFar() {
+        val current = recording
+        if (current == null) {
+            return
+        }
+        lifecycleScope.launch {
+            if (writeReport(current) is ReportWrite.Failed) {
+                toast(R.string.recording_failed)
+            }
+        }
+    }
+
+    /** An engine in the error state cannot answer: the report keeps what was read before. */
+    private suspend fun writeReport(current: PerformanceRecording): ReportWrite? {
+        val written =
+            current.write(
+                pictureText(display, hdCapable),
+                rewindOn = rewind != null,
+                askCore = state != GameState.Error,
+            )
+        if (written is ReportWrite.Failed) {
+            Log.w(LOG_TAG, "Cannot write the performance report", written.cause)
+        }
+        return written
     }
 
     /** Runs one state action at a time, [work] showing in the panel meanwhile; its failure text stays there. */
@@ -2785,7 +2903,7 @@ class GameActivity : ComponentActivity() {
         ) {
             val message = if (incompleteGame) R.string.game_incomplete else R.string.game_error
             Text(stringResource(message), style = MaterialTheme.typography.titleMedium)
-            AppButton(ButtonKind.Primary, { finish() }, Modifier.padding(top = 16.dp)) {
+            AppButton(ButtonKind.Primary, { leaveGame() }, Modifier.padding(top = 16.dp)) {
                 Text(stringResource(R.string.game_back))
             }
         }

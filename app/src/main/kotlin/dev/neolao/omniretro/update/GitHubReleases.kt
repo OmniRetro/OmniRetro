@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.update
 
+import dev.neolao.omniretro.PROJECT_REPOSITORY
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -10,7 +11,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val LATEST_URL = "https://api.github.com/repos/neolao/OmniRetro/releases/latest"
+private const val LATEST_URL = "https://api.github.com/repos/$PROJECT_REPOSITORY/releases/latest"
 private const val TIMEOUT_MS = 15_000
 private const val BUFFER_BYTES = 64 * 1024
 

@@ -20,6 +20,7 @@ import com.swordfish.libretrodroid.RetroException
 import com.swordfish.libretrodroid.ShaderConfig
 import com.swordfish.libretrodroid.Variable
 import com.swordfish.libretrodroid.VirtualFile
+import com.swordfish.libretrodroid.session.CoreFacts
 import com.swordfish.libretrodroid.session.LibretroDroidSession
 import com.swordfish.libretrodroid.session.PictureCount
 import com.swordfish.libretrodroid.session.SessionConfig
@@ -309,6 +310,9 @@ class CoreSession(
     /** The new pictures the core gave so far with the time of the reading. Null without an answer. */
     suspend fun pictureCount(): PictureCount? =
         callOrNull("Cannot read the picture count") { LibretroDroidSession.pictureCount() }
+
+    /** The core's name, version and the frame rate of the content in force. Null without an answer. */
+    suspend fun coreFacts(): CoreFacts? = callOrNull("Cannot read the core facts") { LibretroDroidSession.coreFacts() }
 
     /** How many discs the core reports; 0 when it has no disk control or does not answer. */
     suspend fun discCount(): Int {
