@@ -6,7 +6,7 @@ A panel is a small web page shown beside a game. It reads live data of the game:
 
 ## A pack
 
-A `.zip` with these files at its top:
+A zip file whose name ends with `.panel`, with these files at its top:
 
 - `panel.json`: which game it is for, and where its values are.
 - `index.html`: the page. It includes the API with `<script src="game.js"></script>`; the file is given by the app, do not put it in the pack.
@@ -55,6 +55,8 @@ The page is resized with its place: wide and low under the picture, narrow and t
 
 1. Copy `template/`.
 2. Open `simulator/index.html` in a browser on a computer and choose your folder. It checks `panel.json`, shows the page and gives a slider for each value.
-3. Zip the files, put the zip in the panels folder chosen in OmniRetro, start the game.
+3. Zip the files, name the zip `anything.panel`, put it in the same folder as the game, start the game.
+
+The `crc` finds the game whatever the names are. A pack with the same name as the game (`My game.md`, `My game.panel`) is used even for another version of it, a translation for example.
 
 Never put pictures or parts of a game in a pack: read them from the player's own game with `game.rom`.

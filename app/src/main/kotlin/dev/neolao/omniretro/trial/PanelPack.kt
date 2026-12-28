@@ -1,6 +1,6 @@
 package dev.neolao.omniretro.trial
 
-import dev.neolao.omniretro.folder.ReadTree
+import dev.neolao.omniretro.folder.TreeNode
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -17,34 +17,48 @@ class PanelPack(
     val files: Map<String, ByteArray>,
 )
 
-/** What the panels folder holds for a game: the first pack that names it, and why other packs could not be read. */
+const val PANEL_EXTENSION = ".panel"
+
+/** The pack to use for a game: the file [nodeId]; [otherVersion] when its manifest does not name this version of the game. */
+class PanelChoice(
+    val fileName: String,
+    val nodeId: String,
+    val otherVersion: Boolean,
+)
+
+/** The choice, null without a pack for the game, and why the packs left aside could not be read. */
 class PanelSearch(
-    val pack: PanelPack?,
+    val choice: PanelChoice?,
     val broken: List<String>,
 )
 
-/** Looks in [folder] for the pack of the game [crc] of [console]. Blocking. */
-fun findPanel(
-    folder: ReadTree,
+/**
+ * The pack beside the game [gameFileName] among its [siblings]: the one with the same name, which the player put there for
+ * this game, else the first that names the game [crc] of [console]. Blocking.
+ */
+fun findPanelBeside(
+    siblings: List<TreeNode>,
+    gameFileName: String,
     console: String,
     crc: String,
+    open: (TreeNode) -> InputStream,
 ): PanelSearch {
     val broken = mutableListOf<String>()
-    for (node in folder.children(folder.rootId).sortedBy { it.name }) {
-        if (node.isFolder || !node.name.endsWith(".zip", ignoreCase = true)) {
-            continue
-        }
+    val sameName = gameFileName.substringBeforeLast('.') + PANEL_EXTENSION
+    val packs = siblings.filter { !it.isFolder && it.name.endsWith(PANEL_EXTENSION, ignoreCase = true) }
+    for (node in packs.sortedWith(compareBy({ !it.name.equals(sameName, ignoreCase = true) }, { it.name }))) {
+        val named: Boolean
         try {
-            val pack = readPack(node.name, folder.open(node.id))
-            if (isFor(pack.manifest, console, crc)) {
-                return PanelSearch(pack, broken)
-            }
+            named = isFor(readPack(node.name, open(node)).manifest, console, crc)
         } catch (e: IOException) {
             broken += "${node.name}: ${e.message}"
+            continue
         } catch (e: JSONException) {
             broken += "${node.name}: ${e.message}"
-        } catch (e: IllegalArgumentException) {
-            broken += "${node.name}: ${e.message}"
+            continue
+        }
+        if (named || node.name.equals(sameName, ignoreCase = true)) {
+            return PanelSearch(PanelChoice(node.name, node.id, otherVersion = !named), broken)
         }
     }
     return PanelSearch(null, broken)

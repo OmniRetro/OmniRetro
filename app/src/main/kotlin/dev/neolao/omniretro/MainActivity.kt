@@ -109,6 +109,10 @@ import dev.neolao.omniretro.settings.readPs2BiosFolder
 import dev.neolao.omniretro.settings.rememberFolderPicker
 import dev.neolao.omniretro.settings.romFolderId
 import dev.neolao.omniretro.settings.shouldShowSetup
+import dev.neolao.omniretro.trial.PANEL_CONSOLES
+import dev.neolao.omniretro.trial.PanelExtras
+import dev.neolao.omniretro.trial.findPanelBeside
+import dev.neolao.omniretro.trial.withPanel
 import dev.neolao.omniretro.ui.EdgeToEdgeBars
 import dev.neolao.omniretro.ui.OmniRetroTheme
 import dev.neolao.omniretro.ui.SYSTEM_NAMES
@@ -142,6 +146,7 @@ private data class Opened(
     val gameKey: String? = null,
     /** The serial read in the game's disc, empty when none was read or the ROM is opened from outside the library. */
     val serial: String = "",
+    val panel: PanelExtras? = null,
 )
 
 /** A launch waiting for the player's answer to the slow-console warning of [system]. */
@@ -551,14 +556,15 @@ class MainActivity : ComponentActivity() {
             is RomResolution.Prepared -> {
                 onPrepared()
                 startActivity(
-                    GameActivity.intent(
-                        this@MainActivity,
-                        resolution,
-                        opened.saveBaseName,
-                        opened.title,
-                        opened.gameKey,
-                        opened.displayName,
-                    ),
+                    GameActivity
+                        .intent(
+                            this@MainActivity,
+                            resolution,
+                            opened.saveBaseName,
+                            opened.title,
+                            opened.gameKey,
+                            opened.displayName,
+                        ).withPanel(opened.panel),
                 )
             }
             is RomResolution.Disc -> {
@@ -672,7 +678,39 @@ class MainActivity : ComponentActivity() {
                     game.crc,
                 ) { Log.w(LOG_TAG, "Cannot read ROM ${game.fileName}", it) }
             }
-        return Opened(game.fileName, game.title, game.saveBaseName(), resolution, game.key.text, game.serial)
+        return Opened(
+            game.fileName,
+            game.title,
+            game.saveBaseName(),
+            resolution,
+            game.key.text,
+            game.serial,
+            panelBeside(game, tree),
+        )
+    }
+
+    private fun panelBeside(
+        game: Game,
+        tree: ReadTree,
+    ): PanelExtras? {
+        val console = PANEL_CONSOLES[game.system]
+        val treeUri = romFolderUriOf(game)
+        if (console == null || treeUri == null) {
+            return null
+        }
+        try {
+            val siblings = siblingsOf(tree, game.path)
+            val crc = game.key.text.takeLast(8)
+            val search = findPanelBeside(siblings, game.fileName, console.id, crc) { tree.open(it.id) }
+            val uri =
+                search.choice?.let {
+                    DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), it.nodeId).toString()
+                }
+            return PanelExtras(search.choice?.fileName, uri, search.choice?.otherVersion == true, search.broken)
+        } catch (e: IOException) {
+            Log.w(LOG_TAG, "Cannot look for a panel beside ${game.path}", e)
+            return null
+        }
     }
 
     // A disc is too big to copy at each launch: the game process reads its files from their documents (null for a cartridge or a zipped disc).

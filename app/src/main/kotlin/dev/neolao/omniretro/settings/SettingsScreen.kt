@@ -123,8 +123,6 @@ fun SettingsScreen(
             SettingsGroup(stringResource(R.string.settings_folders)) {
                 GroupSubtitle(stringResource(R.string.settings_save_folder))
                 SaveFolderSection(onChosenChange = {})
-                dev.neolao.omniretro.trial
-                    .PanelsFolderSection()
                 GroupSubtitle(stringResource(R.string.settings_config_folder))
                 ConfigFolderSection(onChanged = { configVersion += 1 })
                 GroupSubtitle(stringResource(R.string.settings_bios_folder))

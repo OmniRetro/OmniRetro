@@ -218,7 +218,9 @@ import dev.neolao.omniretro.trial.PANEL_CONSOLES
 import dev.neolao.omniretro.trial.PanelArea
 import dev.neolao.omniretro.trial.PanelView
 import dev.neolao.omniretro.trial.besidePicture
-import dev.neolao.omniretro.trial.searchPanel
+import dev.neolao.omniretro.trial.overlaps
+import dev.neolao.omniretro.trial.panel
+import dev.neolao.omniretro.trial.readPack
 import dev.neolao.omniretro.trial.underPicture
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
@@ -1500,13 +1502,29 @@ class GameActivity : ComponentActivity() {
         view: CoreSession,
         romPath: String,
     ) {
-        val crc = intent.getStringExtra(EXTRA_GAME_KEY).orEmpty().takeLast(8)
-        val search = withContext(Dispatchers.IO) { searchPanel(this@GameActivity, system, crc) } ?: return
-        for (problem in search.broken) {
+        val found = intent.panel()
+        for (problem in found.broken) {
             Toast.makeText(this, getString(R.string.panel_broken, problem), Toast.LENGTH_LONG).show()
         }
-        val pack = search.pack ?: return
-        panel = PanelView(this, lifecycleScope, pack, PANEL_CONSOLES.getValue(system), crc, view, File(romPath))
+        val uri = found.uri ?: return
+        val console = PANEL_CONSOLES[system] ?: return
+        val pack =
+            withContext(Dispatchers.IO) {
+                try {
+                    contentResolver.openInputStream(Uri.parse(uri))?.let { readPack(found.fileName.orEmpty(), it) }
+                } catch (e: IOException) {
+                    Log.w(LOG_TAG, "Cannot read the panel", e)
+                    null
+                }
+            }
+        if (pack == null) {
+            return
+        }
+        if (found.otherVersion) {
+            toastLong(R.string.panel_other_version)
+        }
+        val crc = intent.getStringExtra(EXTRA_GAME_KEY).orEmpty().takeLast(8)
+        panel = PanelView(this, lifecycleScope, pack, console, crc, view, File(romPath))
     }
 
     /**
@@ -1685,11 +1703,16 @@ class GameActivity : ComponentActivity() {
                 }
             }
             val picture = layout.rect
+            var panelPlace: Rect? = null
             if (shownPanel != null) {
-                val place =
+                panelPlace =
                     besidePlace ?: underPicture(contentDp, picture.inDp(LocalDensity.current.density), panelObstacles)
-                PanelArea(shownPanel, place)
                 SideEffect { shownPanel.running = state == GameState.Running }
+            }
+            // Over the touch controls, which take every touch, only where it hides none of them.
+            val panelOnTop = panelPlace != null && panelObstacles.none { overlaps(it, panelPlace) }
+            if (shownPanel != null && panelPlace != null && !panelOnTop) {
+                PanelArea(shownPanel, panelPlace)
             }
             var lowerScreen: Rect? = null
             if (ds != null) {
@@ -1710,6 +1733,9 @@ class GameActivity : ComponentActivity() {
                 )
             } else if (ds != null && state == GameState.Running) {
                 StylusPad(lowerScreen, onStylus)
+            }
+            if (shownPanel != null && panelPlace != null && panelOnTop) {
+                PanelArea(shownPanel, panelPlace)
             }
             var fastForwardChip by remember { mutableStateOf(IntSize.Zero) }
             if (rewind?.rewinding == true) {

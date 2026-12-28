@@ -147,10 +147,8 @@
     <string name="settings_measures_description">Shows over the game the number of images per second (fps) and the time between two images.</string>
     <string name="speed_line">%1$d fps · %2$.1f ms</string>
     <string name="speed_line_idle">0 fps</string>
-    <string name="settings_panels_folder">Panels folder</string>
-    <string name="settings_panels_folder_none">No panels folder. Select to choose one.</string>
-    <string name="settings_panels_folder_note">A panel (.zip) shows live information beside its game.</string>
-    <string name="panel_broken">The panel %1$s cannot be used</string>
+    <string name="panel_other_version">This panel was made for another version of the game: what it shows may be wrong.</string>
+    <string name="panel_broken">This panel cannot be used: %1$s</string>
     <string name="speed_recording">● Recording</string>
     <string name="settings_reports">Performance reports</string>
     <plurals name="settings_reports_count">
