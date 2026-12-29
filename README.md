@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="site/images/landscape.webp" width="69%" alt="The city-building game uCity in landscape, with the touch controls on each side of the picture">
-  <img src="site/images/home-en.webp" width="14%" alt="The OmniRetro home screen: recent games and favorites as large cards">
+  <img src="site/images/home-en.webp" width="14%" alt="The OmniRetro home screen: recent games and favorites as large covers">
 </p>
 
 Android 6 or later. No ads, no account. OmniRetro comes with no game and no BIOS file: use your own.
@@ -272,7 +272,7 @@ A fixed debug key can also sign local debug builds: give the Gradle properties `
 
 ### Website
 
-The site is made from `site/` and published on GitHub Pages at each change of it, of the app's texts, and after each release. Its version, download links and list of consoles are filled in by the build: only the texts (`site/texts/`, one file per language) and the screenshots (`site/images/`) are written by hand. To see it locally:
+The site is made from `site/` and published on GitHub Pages at each change of it, of the app's texts, and after each release. Its version, download links and list of consoles are filled in by the build: only the texts (`site/texts/`, one file per language) and the pictures (`site/images/`) are made by hand. Each console needs its picture in `site/images/consoles/`, named after its `system_` text in the app (`gba.webp`): without it, the site is not built. To see it locally:
 
 1. `gh release view --json tagName,assets > /tmp/release.json`
 2. `python3 site/build.py /tmp/release.json /tmp/site`
@@ -302,6 +302,6 @@ No additional documentation yet.
 
 Games run on [libretro](https://www.libretro.com/) emulators through [LibretroDroid](https://github.com/Swordfish90/LibretroDroid); [the list of emulators](app/src/main/jniLibs/README.md) gives the version and licence of each. Box art comes from the [libretro thumbnails](https://github.com/libretro-thumbnails/libretro-thumbnails). Game titles come from [libretro-database](https://github.com/libretro/libretro-database) (No-Intro and Redump lists, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)); the lists made from it in [`gamedb`](tools/gamedb/README.md) keep that licence.
 
-Games shown: [uCity](https://github.com/AntonioND/ucity) by Antonio Niño Díaz (GPLv3+, media CC BY-SA 4.0) and [Miniplanets](https://github.com/sikthehedgehog/miniplanets) by Javier Degirolmo (zlib license). The library also lists Nova the Squirrel and Libbet and the Magic Floor, both free software.
+Games shown, all free software: [uCity](https://github.com/AntonioND/ucity) by Antonio Niño Díaz (GPLv3+, media CC BY-SA 4.0), [Miniplanets](https://github.com/sikthehedgehog/miniplanets) and [Dragon's Castle](https://github.com/sikthehedgehog/dragon) by Javier Degirolmo (zlib), [Tobu Tobu Girl](https://github.com/SimonLarsen/tobutobugirl-dx) by Tangram Games (MIT, images CC BY 4.0), [Shock Lobster](https://github.com/tbsp/shock-lobster) by Dave VanEe (zlib), [Skyland](https://github.com/evanbowman/skyland-beta) by Evan Bowman (MPL 2.0), [Thwaite](https://github.com/pinobatch/thwaite-nes) by Damian Yerrick (GPLv3+), [PSPixel Dungeon](https://github.com/Vladiksson/PSPixelDungeon) by Vladiksson, after Pixel Dungeon by Watabou (GPLv3), and [Stargunner](https://github.com/Tixul/Stargunner) by Tixul (MIT). Their covers were put together for these captures from the pictures of the games, under the same licences.
 
 Console names belong to their owners. OmniRetro is not affiliated with them.
