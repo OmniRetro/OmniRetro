@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-29
+
 ### Added
 - **Companions for Game Boy and Game Boy Color games**: put a `.companion` file next to its game, with the same name, as for the Mega Drive and the Super Nintendo.
 
@@ -291,7 +293,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/neolao/OmniRetro/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/neolao/OmniRetro/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/neolao/OmniRetro/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/neolao/OmniRetro/compare/v0.26.0...v0.27.0
