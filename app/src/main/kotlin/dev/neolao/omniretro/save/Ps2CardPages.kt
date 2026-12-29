@@ -32,14 +32,14 @@ internal class Ps2CardPages(
 ) {
     val clusterCount = raw.size / (RAW_PAGE_BYTES * PAGES_PER_CLUSTER)
 
-    /** Throws [Ps2CardDamagedException] when the cluster is out of the card or does not match its codes. */
+    /** Throws [MemoryCardDamagedException] when the cluster is out of the card or does not match its codes. */
     fun readCluster(cluster: Int): ByteArray {
         requireOnCard(cluster)
         val bytes = ByteArray(CARD_CLUSTER_BYTES)
         for (page in 0 until PAGES_PER_CLUSTER) {
             val start = pageStart(cluster, page)
             if (!isErased(start) && !matchesCodes(start)) {
-                throw Ps2CardDamagedException("Cluster $cluster of the memory card does not match its codes")
+                throw MemoryCardDamagedException("Cluster $cluster of the memory card does not match its codes")
             }
             raw.copyInto(bytes, page * PAGE_BYTES, start, start + PAGE_BYTES)
         }
@@ -63,7 +63,7 @@ internal class Ps2CardPages(
 
     private fun requireOnCard(cluster: Int) {
         if (cluster !in 0 until clusterCount) {
-            throw Ps2CardDamagedException("Cluster $cluster is out of the memory card")
+            throw MemoryCardDamagedException("Cluster $cluster is out of the memory card")
         }
     }
 

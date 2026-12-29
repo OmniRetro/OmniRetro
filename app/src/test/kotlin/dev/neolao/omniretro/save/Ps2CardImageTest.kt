@@ -131,7 +131,7 @@ class Ps2CardImageTest {
         val lastUsed = 41 + 1 + 2 + 2
         card[lastUsed * CLUSTER_RAW_BYTES + 100] = 77
 
-        assertThrows(Ps2CardDamagedException::class.java) { Ps2CardImage(card).saves() }
+        assertThrows(MemoryCardDamagedException::class.java) { Ps2CardImage(card).saves() }
     }
 
     @Test
@@ -139,9 +139,9 @@ class Ps2CardImageTest {
         val interrupted = ps2TestCard()
         Ps2CardPages(interrupted).writeCluster(1022 * 8, ByteArray(1024).also { it[0] = 3 })
 
-        assertThrows(Ps2CardDamagedException::class.java) { Ps2CardImage(ByteArray(8_650_752) { -1 }) }
-        assertThrows(Ps2CardDamagedException::class.java) { Ps2CardImage(ByteArray(10)) }
-        assertThrows(Ps2CardDamagedException::class.java) { Ps2CardImage(interrupted) }
+        assertThrows(MemoryCardDamagedException::class.java) { Ps2CardImage(ByteArray(8_650_752) { -1 }) }
+        assertThrows(MemoryCardDamagedException::class.java) { Ps2CardImage(ByteArray(10)) }
+        assertThrows(MemoryCardDamagedException::class.java) { Ps2CardImage(interrupted) }
     }
 
     @Test
@@ -153,7 +153,7 @@ class Ps2CardImageTest {
         saves.copyInto(saves, 512 + 16, 16, 20)
         pages.writeCluster(42, saves)
 
-        assertThrows(Ps2CardDamagedException::class.java) { Ps2CardImage(card) }
+        assertThrows(MemoryCardDamagedException::class.java) { Ps2CardImage(card) }
     }
 
     @Test
@@ -173,7 +173,7 @@ class Ps2CardImageTest {
                 image.saves().forEach { it.files }
                 image.put(added)
                 image.clear()
-            } catch (e: Ps2CardDamagedException) {
+            } catch (e: MemoryCardDamagedException) {
                 refused++
             }
         }
@@ -188,7 +188,7 @@ class Ps2CardImageTest {
         byteArrayOf(0, 0, 0, 0x80.toByte()).copyInto(table)
         pages.writeCluster(9, table)
 
-        assertThrows(Ps2CardDamagedException::class.java) { Ps2CardImage(card).saves() }
+        assertThrows(MemoryCardDamagedException::class.java) { Ps2CardImage(card).saves() }
     }
 
     private fun ByteArray.freeEntries(): Int =

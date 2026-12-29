@@ -11,7 +11,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.save.MemoryCardChoice
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.save.sharedCardName
@@ -27,7 +26,7 @@ private const val LOG_TAG = "OmniRetro"
 
 /**
  * The memory card of the games of [system], one of [dev.neolao.omniretro.save.MEMORY_CARD_SYSTEMS]: one each, or one for all, whose file is
- * then named; on PlayStation 2, also the copy of the saves to it.
+ * then named; also the copy of the saves to it.
  */
 @Composable
 fun MemoryCardRow(system: String) {
@@ -49,25 +48,24 @@ fun MemoryCardRow(system: String) {
     if (card == MemoryCardChoice.SHARED) {
         SharedCardNote(system)
     }
-    if (system == PS2_SYSTEM) {
-        CopySaves(card, open = isCopyOpen, onOpenChange = { isCopyOpen = it })
-    }
+    CopySaves(system, card, open = isCopyOpen, onOpenChange = { isCopyOpen = it })
 }
 
 /** The row that starts the copy of the saves to [card], and its dialogs while [open]. */
 @Composable
 private fun CopySaves(
+    system: String,
     card: MemoryCardChoice,
     open: Boolean,
     onOpenChange: (Boolean) -> Unit,
 ) {
     ListRow(
-        label = stringResource(R.string.settings_ps2_copy),
+        label = stringResource(R.string.settings_card_copy),
         supporting = stringResource(copyDirectionOf(card)),
         onClick = { onOpenChange(true) },
     )
     if (open) {
-        Ps2SaveCopyDialogs(to = card, onClose = { onOpenChange(false) })
+        MemoryCardCopyDialogs(system, to = card, onClose = { onOpenChange(false) })
     }
 }
 
@@ -79,8 +77,8 @@ private fun labelOf(card: MemoryCardChoice): Int =
 
 private fun copyDirectionOf(card: MemoryCardChoice): Int =
     when (card) {
-        MemoryCardChoice.PER_GAME -> R.string.settings_ps2_copy_per_game
-        MemoryCardChoice.SHARED -> R.string.settings_ps2_copy_shared
+        MemoryCardChoice.PER_GAME -> R.string.settings_card_copy_per_game
+        MemoryCardChoice.SHARED -> R.string.settings_card_copy_shared
     }
 
 @Composable

@@ -58,7 +58,7 @@ internal sealed interface SaveDataLayout {
 }
 
 /** The consoles whose games play with one memory card file, chosen by [MemoryCardChoice]. */
-val MEMORY_CARD_SYSTEMS: Set<String> = setOf(PS2_SYSTEM, DREAMCAST_SYSTEM)
+val MEMORY_CARD_SYSTEMS: Set<String> = MEMORY_CARD_CONSOLES.keys
 
 /**
  * The layout of [system] for the game whose saves are named [saveBaseName]; null when its emulator keeps its saves in the save RAM

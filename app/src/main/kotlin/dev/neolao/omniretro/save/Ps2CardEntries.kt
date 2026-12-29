@@ -115,19 +115,19 @@ internal fun isConsoleSettings(name: String): Boolean = CONSOLE_SETTINGS.matches
 /** A save of a memory card: one [folder] of its root. */
 internal class Ps2CardSave(
     val folder: Ps2CardFolder,
-) {
-    val name: String = folder.entry.name
+) : MemoryCardSave {
+    override val name: String = folder.entry.name
+
+    override val description = ""
 
     /** The serial of the disc that made the save, as the library reads it (`SLES-54355`); null when its name has none. */
     val serial: String? = SAVE_SERIAL.find(name)?.let { serialOf(it.groupValues[1], it.groupValues[2]) }
 
     /** When the save was last written, in milliseconds since 1970. */
-    val modified: Long = maxOf(folder.entry.modified, folder.items.maxOfOrNull { it.entry.modified } ?: 0L)
+    override val modified: Long = maxOf(folder.entry.modified, folder.items.maxOfOrNull { it.entry.modified } ?: 0L)
 
     /** Its files by path. */
-    val files: SaveFiles by lazy { filesOf(folder, "") }
-
-    fun hasSameFilesAs(other: Ps2CardSave): Boolean = digestOf(files) == digestOf(other.files)
+    override val files: SaveFiles by lazy { filesOf(folder, "") }
 }
 
 private fun filesOf(

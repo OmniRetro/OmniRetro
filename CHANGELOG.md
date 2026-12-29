@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Copy your Dreamcast saves between memory cards**, as on PlayStation 2: when you change **Memory card** in **Settings** > **Systems** > **Dreamcast**, or at any time with **Copy saves…**. A Dreamcast save does not say which game made it, so the app proposes a game for each save and you check the list before anything is copied. The cards copied from do not change, and the card written is first kept among the previous saves. A Dreamcast card is small: the saves that find no room are named and stay where they are.
+
 ## [0.30.0] - 2026-12-29
 
 ### Added

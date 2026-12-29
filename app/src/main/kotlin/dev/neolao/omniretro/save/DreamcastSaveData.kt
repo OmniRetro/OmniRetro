@@ -3,16 +3,11 @@ package dev.neolao.omniretro.save
 import dev.neolao.omniretro.folder.Folder
 import dev.neolao.omniretro.rom.DREAMCAST_SYSTEM
 
-private const val CARD_BYTES = 128 * 1024
-
-/** The last of the 256 blocks of a card describes it; a formatted card has 16 bytes 0x55 there. */
-private const val ROOT_BLOCK_OFFSET = 255 * 512
-private const val FORMAT_MARK_BYTES = 16
-private const val FORMAT_MARK = 0x55.toByte()
-
 /** The first card of the first controller of Flycast, the one its games save on, by the name it gives it. */
 private const val FIRST_CARD_BASE_NAME = "vmu_save_A1"
 internal const val FLYCAST_FIRST_CARD = "$FIRST_CARD_BASE_NAME.bin"
+
+internal const val DREAMCAST_GAME_CARD_SUFFIX = ".A1.bin"
 
 /** Where Batocera keeps the cards of Flycast, in the save folder of the system. */
 private const val BATOCERA_CARD_FOLDER = "flycast"
@@ -31,14 +26,13 @@ internal sealed class DreamcastSaveData(
     cardName: String,
     appFolder: String,
 ) : MemoryCardSaveData(DREAMCAST_SYSTEM, cardName, appFolder) {
-    override fun isFormatted(card: ByteArray): Boolean =
-        card.size == CARD_BYTES && (0 until FORMAT_MARK_BYTES).all { card[ROOT_BLOCK_OFFSET + it] == FORMAT_MARK }
+    override fun isFormatted(card: ByteArray): Boolean = isFormattedVmuCard(card)
 }
 
 /** The card of the game whose saves are named [saveBaseName], named after it, in the save folder of the system. */
 internal data class DreamcastGameCard(
     val saveBaseName: String,
-) : DreamcastSaveData(cardName = "$saveBaseName.A1.bin", appFolder = DREAMCAST_SYSTEM) {
+) : DreamcastSaveData(cardName = saveBaseName + DREAMCAST_GAME_CARD_SUFFIX, appFolder = DREAMCAST_SYSTEM) {
     override val recordName = "dreamcast-$saveBaseName.txt"
 
     override fun inSaveFolder(systemFolder: Folder): Folder = systemFolder

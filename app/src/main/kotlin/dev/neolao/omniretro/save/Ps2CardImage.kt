@@ -1,13 +1,7 @@
 package dev.neolao.omniretro.save
 
-import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-
-/** The card is damaged, or of a kind the app does not know. */
-internal class Ps2CardDamagedException(
-    message: String,
-) : IOException(message)
 
 private const val PAGE_LENGTH_OFFSET = 0x28
 private const val PAGES_PER_CLUSTER_OFFSET = 0x2A
@@ -32,11 +26,11 @@ private const val MAX_DEPTH = 8
 
 /**
  * The file system of a formatted PlayStation 2 memory card, read from the bytes of its `.ps2` file and changed in memory. Format:
- * "PlayStation 2 Memory Card File System", Ross Ridge. Every function throws [Ps2CardDamagedException] when what it reads makes no sense.
+ * "PlayStation 2 Memory Card File System", Ross Ridge. Every function throws [MemoryCardDamagedException] when what it reads makes no sense.
  */
 internal class Ps2CardImage(
     file: ByteArray,
-) {
+) : MemoryCardImage<Ps2CardSave> {
     private val raw = file.copyOf()
     private val pages = Ps2CardPages(raw)
     private val firstDataCluster: Int
@@ -49,13 +43,13 @@ internal class Ps2CardImage(
 
     init {
         if (!isFormattedCard(file)) {
-            throw Ps2CardDamagedException("Not a formatted memory card")
+            throw MemoryCardDamagedException("Not a formatted memory card")
         }
         val header = littleEndian(pages.readCluster(0))
         val pagesPerBlock = header.getShort(PAGES_PER_BLOCK_OFFSET).toInt()
         val clusterBytes = header.getShort(PAGE_LENGTH_OFFSET) * header.getShort(PAGES_PER_CLUSTER_OFFSET)
         if (clusterBytes != CARD_CLUSTER_BYTES || pagesPerBlock < 2) {
-            throw Ps2CardDamagedException("Memory card of an unknown geometry")
+            throw MemoryCardDamagedException("Memory card of an unknown geometry")
         }
         val clustersPerBlock = pagesPerBlock * CARD_ENTRY_BYTES / CARD_CLUSTER_BYTES
         val backupBlock = header.getInt(BACKUP_BLOCK_OFFSET)
@@ -69,7 +63,7 @@ internal class Ps2CardImage(
                 minOf(backupBlock, backupStateBlock) * clustersPerBlock - firstDataCluster,
             )
         if (firstDataCluster < 1 || dataClusters !in 1..pages.clusterCount - firstDataCluster) {
-            throw Ps2CardDamagedException("Memory card with an impossible size")
+            throw MemoryCardDamagedException("Memory card with an impossible size")
         }
         tableClusters = tableClustersIn(header)
         table = readTable()
@@ -77,7 +71,7 @@ internal class Ps2CardImage(
     }
 
     /** Every save but the settings of the console. */
-    fun saves(): List<Ps2CardSave> =
+    override fun saves(): List<Ps2CardSave> =
         readRoot()
             .drop(SELF_AND_PARENT)
             .filter { it.isSave() }
@@ -86,7 +80,7 @@ internal class Ps2CardImage(
     private fun Ps2CardEntry.isSave(): Boolean = exists && isFolder && !isConsoleSettings(name)
 
     /** Writes [save], in place of the one of the same name if any; false, and nothing changes, when the card has no room for it. */
-    fun put(save: Ps2CardSave): Boolean {
+    override fun put(save: Ps2CardSave): Boolean {
         val root = readRoot()
         val replaced = root.indexOfFirst { it.isSaveNamed(save.name) }
         val reusable = root.indices.firstOrNull { it >= SELF_AND_PARENT && !root[it].exists }
@@ -116,7 +110,7 @@ internal class Ps2CardImage(
     }
 
     /** Frees every save but the settings of the console. */
-    fun clear() {
+    override fun clear() {
         for ((index, entry) in readRoot().withIndex()) {
             if (index >= SELF_AND_PARENT && entry.isSave()) {
                 free(entry)
@@ -125,7 +119,7 @@ internal class Ps2CardImage(
         }
     }
 
-    fun toBytes(): ByteArray {
+    override fun toBytes(): ByteArray {
         for ((index, cluster) in tableClusters.withIndex()) {
             val bytes = ByteArray(CARD_CLUSTER_BYTES)
             littleEndian(bytes).asIntBuffer().put(table, index * ENTRIES_PER_TABLE_CLUSTER, ENTRIES_PER_TABLE_CLUSTER)
@@ -141,14 +135,14 @@ internal class Ps2CardImage(
     private fun requireNoPendingRepair(cluster: Int) {
         val state = littleEndian(pages.readCluster(cluster)).getInt(0)
         if (state != -1 && state != 0) {
-            throw Ps2CardDamagedException("The last writing to the memory card was interrupted")
+            throw MemoryCardDamagedException("The last writing to the memory card was interrupted")
         }
     }
 
     private fun tableClustersIn(header: ByteBuffer): List<Int> {
         val count = (dataClusters + ENTRIES_PER_TABLE_CLUSTER - 1) / ENTRIES_PER_TABLE_CLUSTER
         if (count > TABLE_LIST_SIZE * ENTRIES_PER_TABLE_CLUSTER) {
-            throw Ps2CardDamagedException("Memory card with too large an allocation table")
+            throw MemoryCardDamagedException("Memory card with too large an allocation table")
         }
         return List(count) {
             val list = header.getInt(TABLE_LIST_OFFSET + it / ENTRIES_PER_TABLE_CLUSTER * Int.SIZE_BYTES)
@@ -176,7 +170,7 @@ internal class Ps2CardImage(
         var cluster = first
         while (true) {
             if (cluster !in 0 until dataClusters || !isUsed(cluster) || chain.size == dataClusters) {
-                throw Ps2CardDamagedException("Broken chain of clusters from $first")
+                throw MemoryCardDamagedException("Broken chain of clusters from $first")
             }
             chain.add(cluster)
             if (table[cluster] == CHAIN_END) {
@@ -192,7 +186,7 @@ internal class Ps2CardImage(
     ): ByteArray {
         val chain = chainFrom(first)
         if (size < 0 || size > chain.size.toLong() * CARD_CLUSTER_BYTES) {
-            throw Ps2CardDamagedException("A file or folder is longer than its clusters")
+            throw MemoryCardDamagedException("A file or folder is longer than its clusters")
         }
         val bytes = ByteArray(size)
         for (index in 0 until clustersOf(size)) {
@@ -208,7 +202,7 @@ internal class Ps2CardImage(
         count: Int,
     ): List<Ps2CardEntry> {
         if (count !in SELF_AND_PARENT..dataClusters * ENTRIES_PER_CLUSTER) {
-            throw Ps2CardDamagedException("A folder has an impossible length")
+            throw MemoryCardDamagedException("A folder has an impossible length")
         }
         val bytes = readChain(first, count * CARD_ENTRY_BYTES)
         return List(count) {
@@ -220,7 +214,7 @@ internal class Ps2CardImage(
     private fun readRoot(): List<Ps2CardEntry> {
         val self = Ps2CardEntry(readChain(rootCluster, CARD_ENTRY_BYTES))
         if (!self.isFolder || self.name != ".") {
-            throw Ps2CardDamagedException("The memory card has no root folder")
+            throw MemoryCardDamagedException("The memory card has no root folder")
         }
         return readEntries(rootCluster, self.length)
     }
@@ -247,7 +241,7 @@ internal class Ps2CardImage(
             return
         }
         if (depth > MAX_DEPTH) {
-            throw Ps2CardDamagedException("The folders of the memory card are too deep")
+            throw MemoryCardDamagedException("The folders of the memory card are too deep")
         }
         for (item in readEntries(entry.cluster, entry.length).drop(SELF_AND_PARENT)) {
             markEntry(item, seen, depth + 1)
@@ -260,7 +254,7 @@ internal class Ps2CardImage(
     ) {
         for (cluster in chain) {
             if (seen[cluster]) {
-                throw Ps2CardDamagedException("Cluster $cluster of the memory card is used twice")
+                throw MemoryCardDamagedException("Cluster $cluster of the memory card is used twice")
             }
             seen[cluster] = true
         }
@@ -279,7 +273,7 @@ internal class Ps2CardImage(
             return readFolder(entry)
         }
         if (!entry.isFile) {
-            throw Ps2CardDamagedException("${entry.name} is neither a file nor a folder")
+            throw MemoryCardDamagedException("${entry.name} is neither a file nor a folder")
         }
         if (entry.length == 0) {
             return Ps2CardFile(entry, ByteArray(0))

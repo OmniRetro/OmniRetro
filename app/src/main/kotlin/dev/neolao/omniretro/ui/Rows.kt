@@ -35,7 +35,7 @@ val ROW_MIN_HEIGHT = 64.dp
 private const val DISABLED_ALPHA = 0.38f
 
 /** So a long title stays whole at a large font size. */
-private const val LABEL_MAX_LINES = 2
+private const val LABEL_MAX_LINES = 4
 
 @Composable
 private fun RowTexts(
