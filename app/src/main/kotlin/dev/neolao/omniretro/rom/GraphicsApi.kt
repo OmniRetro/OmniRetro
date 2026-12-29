@@ -9,7 +9,7 @@ enum class GraphicsApi(
     VULKAN("vulkan", "Vulkan"),
 }
 
-private val VULKAN_CHOICE_CORES = setOf(Core.DOLPHIN)
+private val VULKAN_CHOICE_CORES = setOf(Core.DOLPHIN, Core.FLYCAST)
 
 /** The choices of [core], the default first. */
 fun graphicsApisOf(core: Core): List<GraphicsApi> {
