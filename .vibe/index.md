@@ -42,7 +42,7 @@
 - File I/O runs on `Dispatchers.IO` under one save lock; failures are sealed result types, not exceptions.
 - Every resolved dependency, build tools included, is locked in `*.lockfile`; patched versions are forced over vulnerable bundled ones from `gradle/security-overrides.properties` (applied in `settings.gradle.kts`), and GitHub Actions runs the checks (Android lint limited to NewApi, so a call above minSdk 23 fails CI), an OSV scan over the lockfiles, and builds APKs (debug artifact on main, signed release on v* tags from secrets, via `.github/scripts/signing-key.sh`, described by its CHANGELOG section through `.github/scripts/release-notes.sh`, whose shell tests run in CI).
 - User-facing text lives in `res/values` (English) and `res/values-fr` (French); pure code receives text from its caller; `TranslationsTest` fails on a missing French entry, a placeholder mismatch or a plain-text literal in a Kotlin UI call (ADR 037).
-- Unit tests live in `app/src/test/kotlin/` (`app/src/testDrive/kotlin/` for the `drive` flavor), JUnit 4; screens are checked on an emulator, not by tests.
+- Unit tests live in `app/src/test/kotlin/` (`app/src/testDrive/kotlin/` for the `drive` flavor), JUnit 4; the C++ tests of our LibretroDroid fork live in its `libretrodroid/src/test/cpp/` and run on the computer with `run.sh`, in CI too; screens are checked on an emulator, not by tests.
 
 ## Other context files
 - [`models.md`](models.md) — data models

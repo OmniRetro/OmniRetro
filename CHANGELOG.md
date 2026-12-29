@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Dreamcast: newer version of the Flycast emulator.
 
 ### Fixed
+- A Dreamcast game no longer stops now and then as it starts.
 - GameCube: a device without Vulkan 1.1 says again that the game runs with OpenGL ES when you chose Vulkan.
 
 ## [0.30.0] - 2026-12-29

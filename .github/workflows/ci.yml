@@ -41,6 +41,7 @@ jobs:
           tools/cores/fetch-cores-test.sh
           tools/cores/fetch-cores.sh --check
           python3 -m unittest discover site
+          third_party/LibretroDroid/libretrodroid/src/test/cpp/run.sh
       - name: Lint
         run: ./gradlew ktlintCheck
       - name: Unit tests
