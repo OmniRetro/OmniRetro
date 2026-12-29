@@ -8,15 +8,23 @@ import org.junit.Test
 
 class GraphicsApiTest {
     @Test
-    fun `offers a choice for the GameCube and 3DS cores only`() {
+    fun `offers a choice for the GameCube, Dreamcast and 3DS cores only`() {
         val offered = Core.entries.filter { graphicsApisOf(it).size > 1 }
-        assertEquals(listOf(Core.DOLPHIN, Core.AZAHAR), offered)
+        assertEquals(listOf(Core.DOLPHIN, Core.FLYCAST, Core.AZAHAR), offered)
     }
 
     @Test
     fun `uses OpenGL ES until Vulkan is chosen`() {
         assertEquals(GraphicsApi.OPENGL_ES, chosenGraphicsApiOf(Core.DOLPHIN, storedId = null))
         assertEquals(GraphicsApi.VULKAN, chosenGraphicsApiOf(Core.DOLPHIN, storedId = GraphicsApi.VULKAN.id))
+    }
+
+    @Test
+    fun `draws the Dreamcast core with OpenGL ES until Vulkan is chosen, and again when Vulkan does not work`() {
+        assertEquals(GraphicsApi.OPENGL_ES, chosenGraphicsApiOf(Core.FLYCAST, storedId = null))
+        assertEquals(GraphicsApi.VULKAN, chosenGraphicsApiOf(Core.FLYCAST, storedId = GraphicsApi.VULKAN.id))
+        assertEquals(GraphicsApi.OPENGL_ES, graphicsApiUsed(Core.FLYCAST, GraphicsApi.VULKAN, vulkanSupported = false))
+        assertTrue(fallsBackToOpenGlEs(Core.FLYCAST))
     }
 
     @Test
@@ -123,6 +131,22 @@ class GraphicsApiTest {
     fun `keeps the stored choice when the device does Vulkan`() {
         assertEquals(GraphicsApi.VULKAN, graphicsApiUsed(Core.AZAHAR, GraphicsApi.VULKAN, vulkanSupported = true))
         assertEquals(GraphicsApi.OPENGL_ES, graphicsApiUsed(Core.AZAHAR, GraphicsApi.OPENGL_ES, vulkanSupported = true))
+    }
+
+    @Test
+    fun `tells a player who chose Vulkan that the device cannot use it`() {
+        for (core in listOf(Core.DOLPHIN, Core.FLYCAST)) {
+            assertTrue(core.id, isVulkanChoiceRefused(core, GraphicsApi.VULKAN, vulkanSupported = false))
+            assertFalse(core.id, isVulkanChoiceRefused(core, GraphicsApi.VULKAN, vulkanSupported = true))
+            assertFalse(core.id, isVulkanChoiceRefused(core, GraphicsApi.OPENGL_ES, vulkanSupported = false))
+        }
+    }
+
+    @Test
+    fun `refuses no choice when Vulkan is the default of the core or its only API`() {
+        for (core in listOf(Core.AZAHAR, Core.ARMSX2)) {
+            assertFalse(core.id, isVulkanChoiceRefused(core, GraphicsApi.VULKAN, vulkanSupported = false))
+        }
     }
 
     @Test

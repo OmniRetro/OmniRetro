@@ -141,6 +141,7 @@ import dev.neolao.omniretro.rom.fallsBackToOpenGlEs
 import dev.neolao.omniretro.rom.gameSizeOf
 import dev.neolao.omniretro.rom.graphicsApiCoreOptions
 import dev.neolao.omniretro.rom.graphicsApiUsed
+import dev.neolao.omniretro.rom.isVulkanChoiceRefused
 import dev.neolao.omniretro.rom.screenOf
 import dev.neolao.omniretro.save.AppSaveData
 import dev.neolao.omniretro.save.DiscSaveTakeover
@@ -1471,7 +1472,10 @@ class GameActivity : ComponentActivity() {
         appliedDsView = startView?.view
         val startWonderSwan = wonderSwan()
         appliedWonderSwan = startWonderSwan
-        val graphicsApi = graphicsApiUsed(core, Settings(this).graphicsApi(core), supportsVulkan(this))
+        val pickedApi = Settings(this).graphicsApi(core)
+        val vulkanSupported = supportsVulkan(this)
+        val graphicsApi = graphicsApiUsed(core, pickedApi, vulkanSupported)
+        val vulkanRefused = isVulkanChoiceRefused(core, pickedApi, vulkanSupported)
         val appValues = appOptions(startView, startWonderSwan) + graphicsApiCoreOptions(core, graphicsApi)
         val variables =
             startVariables(startOptionValues(catalog, system, core, systemOptionValues, overrides, appValues))
@@ -1545,7 +1549,8 @@ class GameActivity : ComponentActivity() {
                 rewind?.stop()
                 return@launch
             }
-            if (vulkanChosen && view.isVulkanActive() == false) {
+            val vulkanNotUsed = vulkanChosen && view.isVulkanActive() == false
+            if (vulkanRefused || vulkanNotUsed) {
                 toastLong(vulkanUnavailableMessage(core))
             }
             if (system == ARCADE_SYSTEM) {

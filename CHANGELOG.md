@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Copy your Dreamcast saves between memory cards**, as on PlayStation 2: when you change **Memory card** in **Settings** > **Systems** > **Dreamcast**, or at any time with **Copy saves…**. A Dreamcast save does not say which game made it, so the app proposes a game for each save and you check the list before anything is copied. The cards copied from do not change, and the card written is first kept among the previous saves. A Dreamcast card is small: the saves that find no room are named and stay where they are.
+- **Dreamcast games can be drawn with Vulkan**: **Graphics** in **Settings** > **Systems** > **Dreamcast** offers **OpenGL ES** (the default) or **Vulkan**, from the next start of a game. Try it if a game is badly drawn or slow. A device that cannot use it runs the game with OpenGL ES and says so. Your quick saves and save slots work with both.
+
+### Changed
+- Dreamcast: newer version of the Flycast emulator.
+
+### Fixed
+- GameCube: a device without Vulkan 1.1 says again that the game runs with OpenGL ES when you chose Vulkan.
 
 ## [0.30.0] - 2026-12-29
 

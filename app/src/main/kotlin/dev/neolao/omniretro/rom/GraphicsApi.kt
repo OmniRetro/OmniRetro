@@ -1,6 +1,6 @@
 package dev.neolao.omniretro.rom
 
-/** ADR 059. [label] is a brand name, never translated. */
+/** ADR 059 and 077. [label] is a brand name, never translated. */
 enum class GraphicsApi(
     val id: String,
     val label: String,
@@ -9,7 +9,7 @@ enum class GraphicsApi(
     VULKAN("vulkan", "Vulkan"),
 }
 
-private val VULKAN_CHOICE_CORES = setOf(Core.DOLPHIN)
+private val VULKAN_CHOICE_CORES = setOf(Core.DOLPHIN, Core.FLYCAST)
 
 /** The choices of [core], the default first. */
 fun graphicsApisOf(core: Core): List<GraphicsApi> {
@@ -38,6 +38,16 @@ fun graphicsApiUsed(
         return GraphicsApi.OPENGL_ES
     }
     return chosen
+}
+
+/** Whether the player picked Vulkan for [core] on a device that cannot use it. Where Vulkan is the default, nobody picked it. */
+fun isVulkanChoiceRefused(
+    core: Core,
+    chosen: GraphicsApi,
+    vulkanSupported: Boolean,
+): Boolean {
+    val vulkanIsDefault = graphicsApisOf(core).first() == GraphicsApi.VULKAN
+    return chosen == GraphicsApi.VULKAN && !vulkanIsDefault && !vulkanSupported
 }
 
 /** The API to show for a game of [core]: only where the player chooses, the one in use ([vulkanActive], null if unknown). */
