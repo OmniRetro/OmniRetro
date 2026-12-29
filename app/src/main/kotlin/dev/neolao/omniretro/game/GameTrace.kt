@@ -6,6 +6,7 @@ import dev.neolao.omniretro.report.GameFacts
 import dev.neolao.omniretro.report.JournalEvent
 import dev.neolao.omniretro.report.JournalStep
 import dev.neolao.omniretro.report.JournalWriter
+import dev.neolao.omniretro.report.LOGCAT_FORMAT
 import dev.neolao.omniretro.report.exceptionFileText
 import dev.neolao.omniretro.report.factsText
 import dev.neolao.omniretro.report.journalLine
@@ -22,7 +23,7 @@ private const val EXCEPTION_NAME = "game-exception.txt"
 private const val REPORTED_NAME = "game-crash-report.txt"
 private const val ENGINE_LOG_NAME = "game-engine.log"
 private const val ENGINE_LOG_KILOBYTES = "1024"
-private const val START_STEPS = 30
+private const val MAX_START_STEPS = 30
 
 /** The files the game process leaves next to the crash marker for the crash report (ADR 069). */
 data class GameTraceFiles(
@@ -68,12 +69,12 @@ fun gameTraceFiles(dir: File) =
 class GameTrace(
     dir: File,
     val launchId: String,
-    private val diagnostic: Boolean,
+    val diagnostic: Boolean,
 ) {
     private val files = gameTraceFiles(dir)
     private val started = SystemClock.elapsedRealtime()
     private val journal = JournalWriter(launchId)
-    private val firstEvents = mutableListOf<JournalEvent>()
+    private val startSteps = mutableListOf<JournalEvent>()
 
     @Volatile
     private var logKeeper: Process? = null
@@ -103,8 +104,7 @@ class GameTrace(
     private fun keepEngineLog(): Process =
         ProcessBuilder(
             "logcat",
-            "-v",
-            "threadtime",
+            *LOGCAT_FORMAT,
             "-f",
             files.engineLog.path,
             "-r",
@@ -127,13 +127,13 @@ class GameTrace(
     }
 
     /** The first things the game did, for the report of a diagnostic; empty without one. Main thread, like [event]. */
-    fun startSteps(): List<JournalEvent> = firstEvents.toList()
+    fun startSteps(): List<JournalEvent> = startSteps.toList()
 
     /** Notes one thing the game did, with the time since the launch. */
     fun event(text: String) {
         val millis = SystemClock.elapsedRealtime() - started
-        if (diagnostic && firstEvents.size < START_STEPS) {
-            firstEvents.add(JournalEvent(millis, text))
+        if (diagnostic && startSteps.size < MAX_START_STEPS) {
+            startSteps.add(JournalEvent(millis, text))
         }
         val line = journalLine(millis, text)
         submit("write the journal") { appendToJournal(line) }

@@ -1,6 +1,6 @@
 ---
 date: 2026-12-29
-status: accepted
+status: superseded by 071
 ---
 # The Nintendo 3DS Core Is A Pre-release
 

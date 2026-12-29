@@ -23,7 +23,7 @@ class ThreeDsExecutable(
     val productCode: String,
     val saysEncrypted: Boolean,
     internal val programId: ByteArray,
-    internal val start: Long,
+    internal val headerOffset: Long,
 )
 
 /**
@@ -45,10 +45,7 @@ fun threeDsExecutableOf(
     val code = String(header, PRODUCT_CODE_OFFSET, PRODUCT_CODE_SIZE, Charsets.ISO_8859_1).trimEnd('\u0000')
     val saysEncrypted = header[EXECUTABLE_FLAGS].toInt() and NO_CRYPTO == 0
     val programId = header.copyOfRange(PROGRAM_ID_OFFSET, PROGRAM_ID_OFFSET + ID_SIZE)
-    var productCode = ""
-    if (PRODUCT_CODE.matches(code)) {
-        productCode = code
-    }
+    val productCode = if (PRODUCT_CODE.matches(code)) code else ""
     return ThreeDsExecutable(productCode, saysEncrypted, programId, executableStart)
 }
 
@@ -65,7 +62,7 @@ fun isEncryptedThreeDsGame(
         return false
     }
     // In clear, the extended header repeats the program id of the header, which it cannot do once encrypted.
-    val repeatedId = readAt(executable.start + JUMP_ID_OFFSET, ID_SIZE)
+    val repeatedId = readAt(executable.headerOffset + JUMP_ID_OFFSET, ID_SIZE)
     val hasProgramId = executable.programId.any { it != 0.toByte() }
     return !hasProgramId || !executable.programId.contentEquals(repeatedId)
 }

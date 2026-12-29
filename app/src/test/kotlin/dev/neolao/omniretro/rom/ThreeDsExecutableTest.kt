@@ -80,7 +80,6 @@ class ThreeDsExecutableTest {
         assertEquals(false, isEncrypted("Game.3ds", cartridge(1, ncch(0xFF))))
     }
 
-    /** An executable marked encrypted, its program id at 0x118 and [repeated] where the extended header repeats it. */
     private fun markedEncrypted(repeated: ByteArray): ByteArray {
         val bytes = ncch(0x00).copyOf(0x400)
         PROGRAM_ID.copyInto(bytes, 0x118)

@@ -331,7 +331,6 @@ class GameActivity : ComponentActivity() {
         }
     private val launchId = UUID.randomUUID().toString()
 
-    /** Started with a diagnostic from the menu of the game: recorded from its loading on. */
     private val diagnostic: Boolean
         get() = intent.getBooleanExtra(EXTRA_DIAGNOSTIC, false)
 
@@ -504,6 +503,10 @@ class GameActivity : ComponentActivity() {
             gameTitle = title
         }
         system = intent.getStringExtra(EXTRA_SYSTEM).orEmpty()
+        if (diagnostic) {
+            // Before the core: a game that fails while it loads must find it.
+            openRecording()
+        }
         saveFile = saveFileName(saveBaseName, system)
         hideSystemBars()
         setContent {
@@ -1142,7 +1145,10 @@ class GameActivity : ComponentActivity() {
         if (state == GameState.Running) {
             writeReportSoFar()
         }
-        if (!isFinishing) {
+        if (isFinishing) {
+            // Quit: Android may kill this process before onDestroy, which is not a stop of the game.
+            clearOwnCrashMarker(filesDir, launchId)
+        } else {
             // Leaving the screen drops a pending close: a later Retry only saves. Picking a folder is not leaving.
             if (pendingPick == null) {
                 closing = false
@@ -1503,8 +1509,9 @@ class GameActivity : ComponentActivity() {
         factsKeeper = GameFactsKeeper(trace, view, core.libraryFileName, graphicsApi.label)
         trace.event(gameLoadedEvent(core.id, graphicsApi.label))
         refreshFacts()
-        if (diagnostic) {
-            lifecycleScope.launch { beginRecording(view) }
+        val currentRecording = recording
+        if (currentRecording != null) {
+            lifecycleScope.launch { currentRecording.watch(view) }
         }
         if (rumbleCollected) {
             lifecycleScope.launch {
@@ -2910,14 +2917,16 @@ class GameActivity : ComponentActivity() {
             return
         }
         stateAction(PauseWork(PauseEntry.Recording)) {
-            beginRecording(view)
+            openRecording().watch(view)
             runAgain()
         }
     }
 
-    private suspend fun beginRecording(view: CoreSession) {
-        recording = PerformanceRecording.start(this, view, system, gameTitle, trace)
+    private fun openRecording(): PerformanceRecording {
+        val opened = PerformanceRecording(this, system, gameTitle, trace)
+        recording = opened
         trace.event(RECORDING_STARTED_EVENT)
+        return opened
     }
 
     /** Writes the report and ends the recording; a failure keeps it running, so that stopping can be tried again. */
@@ -3553,8 +3562,8 @@ class GameActivity : ComponentActivity() {
             putExtra(EXTRA_DISC_PATHS, files.map { it.virtualPath }.toTypedArray())
                 .putExtra(EXTRA_DISC_URIS, files.map { it.documentUri }.toTypedArray())
 
-        /** [game], an intent of [intent] or [discIntent], started with a diagnostic. */
-        fun withDiagnostic(game: Intent): Intent = game.putExtra(EXTRA_DIAGNOSTIC, true)
+        /** [gameIntent], made by [intent] or [discIntent], started with a diagnostic. */
+        fun withDiagnostic(gameIntent: Intent): Intent = gameIntent.putExtra(EXTRA_DIAGNOSTIC, true)
 
         /** Starts the crashed game again, from its autosave when there is one. */
         fun restartIntent(

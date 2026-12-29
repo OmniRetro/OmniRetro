@@ -197,7 +197,7 @@ data class GameExit(
 )
 
 /**
- * A marker with no game process left means the game screen died without closing.
+ * A marker once the game process is gone (see [waitsForGameEnd]) means the game screen died without closing.
  * [gameExits] are the exit records of game processes, null when the system keeps none (before Android 11).
  * When the record of the marker's own process is there, only the reasons of [exitReasonOf] count:
  * a force stop or an update of the app leaves the marker behind without any crash.
@@ -205,10 +205,9 @@ data class GameExit(
  */
 fun showCrashScreen(
     marker: CrashMarker?,
-    gameProcessRunning: Boolean,
     gameExits: List<GameExit>?,
 ): Boolean {
-    if (marker == null || gameProcessRunning) {
+    if (marker == null) {
         return false
     }
     if (gameExits == null) {

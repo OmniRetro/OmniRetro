@@ -6,6 +6,7 @@ set -eu
 
 # The release tag, not a commit of ours: the core refuses the save states of any other revision (ADR 071).
 version=2127.1.1
+revision=5f885223e336d9059835cc37255a3999f7dcb042
 
 here=$(cd "$(dirname "$0")" && pwd)
 ndk="$ANDROID_HOME/ndk/29.0.14206865"
@@ -15,6 +16,10 @@ trap 'rm -rf "$work"' EXIT
 
 git clone -q --depth 1 -b "$version" https://github.com/azahar-emu/azahar.git "$work"
 cd "$work"
+if [ "$(git rev-parse HEAD)" != "$revision" ]; then
+    echo "The tag $version is no longer $revision" >&2
+    exit 1
+fi
 git submodule update -q --init --recursive --depth 1 --jobs 8
 # Not committed, so that the revision written in the core stays the one of the tag.
 git apply "$here/azahar.patch"

@@ -36,13 +36,13 @@ private data class CoreReading(
  * One performance recording of a game (ADR 066): the seconds measured, the settings that changed meanwhile, and the
  * report file written again each time the game stops running. Everything but the file work runs on the main thread.
  */
-class PerformanceRecording private constructor(
-    private val context: Context,
-    private val session: CoreSession,
-    private val system: String,
+class PerformanceRecording(
+    context: Context,
+    system: String,
     private val gameTitle: String,
     private val trace: GameTrace,
 ) {
+    private val context = context.applicationContext
     private val startedAtMillis = System.currentTimeMillis()
     private val fileName = performanceReportFileName(fileStamp(startedAtMillis))
     private val files = ReportFiles(reportsDirOf(context.filesDir))
@@ -53,9 +53,22 @@ class PerformanceRecording private constructor(
     private val device = deviceInfo(context)
     private val console = englishSystemName(context, system)
     private val writes = ReportWrites()
+    private var session: CoreSession? = null
     private var reading = CoreReading()
     private var tracedSamples = 0
     private var tracedChanges = 0
+
+    init {
+        trace.startRecording(
+            recordingStartLines(trace.launchId, readableDate(startedAtMillis), fileName, batteryStartCelsius),
+        )
+    }
+
+    /** The core is there: reads it now. Call it while the core is idle or still loading. */
+    suspend fun watch(session: CoreSession) {
+        this.session = session
+        readCore()
+    }
 
     /**
      * Measuring starts again, at the first second of play or after a pause: the settings are looked at, so that a change
@@ -77,7 +90,7 @@ class PerformanceRecording private constructor(
     ) {
         log.add(imagesPerSecond, fastForwardAtEnd)
         recordThermalStatus()
-        if (log.secondCount - tracedSamples >= secondsBetweenTraces(log.secondCount)) {
+        if (log.secondCount - tracedSamples >= secondsBetweenTraces(log.secondCount, trace.diagnostic)) {
             traceProgress()
         }
     }
@@ -124,13 +137,7 @@ class PerformanceRecording private constructor(
         tracedChanges = seen.size
     }
 
-    private fun startTrace() {
-        trace.startRecording(
-            recordingStartLines(trace.launchId, readableDate(startedAtMillis), fileName, batteryStartCelsius),
-        )
-    }
-
-    /** With a diagnostic, everything the engine said since the launch; else what the log of the device still holds. */
+    /** With a diagnostic, the log kept since the launch, cut in its middle; else what the log of the device still holds. */
     private suspend fun engineMessagesNow(): List<String> {
         val kept = withContext(Dispatchers.IO) { trace.engineLogLines() }
         if (kept.isEmpty()) {
@@ -178,6 +185,10 @@ class PerformanceRecording private constructor(
 
     /** Asks the core again; what it does not answer keeps its last reading. */
     private suspend fun readCore() {
+        val session = this.session
+        if (session == null) {
+            return
+        }
         var next = reading
         val facts = session.coreFacts()
         if (facts != null) {
@@ -207,23 +218,6 @@ class PerformanceRecording private constructor(
         val status = thermalStatus(context)
         if (status != null) {
             thermal.record(status)
-        }
-    }
-
-    companion object {
-        /** Starts a recording of [gameTitle], reading the core now: call it while the core is idle or still loading. */
-        suspend fun start(
-            context: Context,
-            session: CoreSession,
-            system: String,
-            gameTitle: String,
-            trace: GameTrace,
-        ): PerformanceRecording {
-            val recording =
-                PerformanceRecording(context.applicationContext, session, system, gameTitle, trace)
-            recording.startTrace()
-            recording.readCore()
-            return recording
         }
     }
 }

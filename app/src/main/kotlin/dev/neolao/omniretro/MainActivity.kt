@@ -406,7 +406,7 @@ class MainActivity : ComponentActivity() {
                 }
             return
         }
-        if (marker != null && showCrashScreen(marker, running, gameExits())) {
+        if (marker != null && showCrashScreen(marker, gameExits())) {
             crashed = marker
             app.crashReporter.report(marker)
             return
@@ -470,9 +470,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openGame(game: Game) {
-        val storedId = Settings(this).externalEmulator(game.system)
-        val choice = externalChoiceOf(game.system, storedId, installedEmulatorPackages(this))
-        when (choice) {
+        when (val choice = externalChoiceFor(game)) {
             ExternalChoice.BuiltIn -> openBuiltIn(game, diagnostic = false)
             is ExternalChoice.Missing -> {
                 romOpening?.cancel()
@@ -491,9 +489,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Another emulator app cannot be recorded. */
-    private fun canDiagnose(game: Game): Boolean {
+    private fun canDiagnose(game: Game): Boolean = externalChoiceFor(game) == ExternalChoice.BuiltIn
+
+    private fun externalChoiceFor(game: Game): ExternalChoice {
         val storedId = Settings(this).externalEmulator(game.system)
-        return externalChoiceOf(game.system, storedId, installedEmulatorPackages(this)) == ExternalChoice.BuiltIn
+        return externalChoiceOf(game.system, storedId, installedEmulatorPackages(this))
     }
 
     private fun startGame(

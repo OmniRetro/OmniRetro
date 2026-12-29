@@ -60,8 +60,9 @@ class RecordingTraceTest {
 
     @Test
     fun `the start of a recording is handed over each second, the rest every ten seconds`() {
-        assertEquals(1, secondsBetweenTraces(measured = 0))
-        assertEquals(1, secondsBetweenTraces(measured = 59))
-        assertEquals(10, secondsBetweenTraces(measured = 60))
+        assertEquals(1, secondsBetweenTraces(measured = 0, diagnostic = true))
+        assertEquals(1, secondsBetweenTraces(measured = 59, diagnostic = true))
+        assertEquals(10, secondsBetweenTraces(measured = 60, diagnostic = true))
+        assertEquals(10, secondsBetweenTraces(measured = 0, diagnostic = false))
     }
 }
