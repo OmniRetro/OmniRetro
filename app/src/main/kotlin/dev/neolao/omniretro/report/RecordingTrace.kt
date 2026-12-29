@@ -3,6 +3,16 @@ package dev.neolao.omniretro.report
 /** How often, in seconds, the game process hands the seconds measured by a performance recording to its file. */
 const val RECORDING_TRACE_SECONDS = 10
 
+private const val CLOSELY_TRACED_SECONDS = 60
+
+/** Each second at first, as a game that stops at its start leaves nothing else; then every [RECORDING_TRACE_SECONDS]. */
+fun secondsBetweenTraces(measured: Int): Int {
+    if (measured < CLOSELY_TRACED_SECONDS) {
+        return 1
+    }
+    return RECORDING_TRACE_SECONDS
+}
+
 private const val START_TAG = "start"
 private const val SAMPLE_TAG = "S"
 private const val CHANGE_TAG = "C"

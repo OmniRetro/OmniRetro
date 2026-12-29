@@ -221,4 +221,38 @@ class EngineLogTest {
             tombstoneEngineMessages(logs, 17056),
         )
     }
+
+    @Test
+    fun `a diagnostic keeps every message of the engine and the warnings of the others`() {
+        val lines =
+            listOf(
+                line("I", "Libretro Core", "Loading /storage/emulated/0/Games/toad.3ds"),
+                line("D", "libretrodroid", "debug"),
+                line("W", "vulkan", "driver warning"),
+                line("I", "ViewRootImpl", "noise"),
+                line("E", "vulkan", "other process", pid = 1),
+            )
+        val kept =
+            listOf(
+                "I Libretro Core: Loading <folder>/toad.3ds",
+                "D libretrodroid: debug",
+                "W vulkan: driver warning",
+            )
+        assertEquals(kept, diagnosticMessages(lines, 17056))
+    }
+
+    @Test
+    fun `a long diagnostic keeps its first and its last messages`() {
+        val messages = diagnosticMessages((1..1000).map { line("I", "Libretro Core", "m$it") }, 17056)
+        assertEquals(401, messages.size)
+        assertEquals("I Libretro Core: m1", messages.first())
+        assertEquals("... 600 messages left out ...", messages[150])
+        assertEquals("I Libretro Core: m751", messages[151])
+        assertEquals("I Libretro Core: m1000", messages.last())
+    }
+
+    @Test
+    fun `a diagnostic without any line has no message`() {
+        assertEquals(emptyList<String>(), diagnosticMessages(emptyList(), 17056))
+    }
 }

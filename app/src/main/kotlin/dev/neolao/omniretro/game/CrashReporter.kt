@@ -17,6 +17,7 @@ import dev.neolao.omniretro.report.WrittenCrashReport
 import dev.neolao.omniretro.report.crashEngineMessages
 import dev.neolao.omniretro.report.crashReportFileName
 import dev.neolao.omniretro.report.crashReportText
+import dev.neolao.omniretro.report.diagnosticMessages
 import dev.neolao.omniretro.report.exitReasonName
 import dev.neolao.omniretro.report.fileStamp
 import dev.neolao.omniretro.report.importanceName
@@ -50,6 +51,8 @@ private class Evidence(
     val journal: String?,
     val recording: String?,
     val exception: String?,
+    /** The log a diagnostic kept, empty without one. */
+    val engineLog: List<String>,
 )
 
 private fun readEvidence(files: GameTraceFiles) =
@@ -58,6 +61,7 @@ private fun readEvidence(files: GameTraceFiles) =
         textOrNull(files.journal),
         textOrNull(files.recording),
         textOrNull(files.exception),
+        files.engineLogLines(),
     )
 
 private fun textOrNull(file: File): String? {
@@ -159,7 +163,7 @@ class CrashReporter(
                 journal = journal,
                 recording = recording,
                 recordingReportWritten = recording != null && reports.read(recording.fileName) != null,
-                engineMessages = engineMessagesOf(marker.pid, tombstone),
+                engineMessages = engineMessagesOf(marker.pid, evidence.engineLog, tombstone),
             )
         val nameMillis = stoppedAtMillis ?: writtenAtMillis
         val name = crashReportFileName(fileStamp(nameMillis))
@@ -225,8 +229,13 @@ class CrashReporter(
 
     private suspend fun engineMessagesOf(
         pid: Int,
+        keptLog: List<String>,
         tombstone: Tombstone?,
     ): List<String> {
+        val kept = diagnosticMessages(keptLog, pid)
+        if (kept.isNotEmpty()) {
+            return kept
+        }
         val lines = logLines()
         if (lines != null) {
             val fromDevice = crashEngineMessages(lines, pid)

@@ -1,14 +1,15 @@
 package dev.neolao.omniretro.game
 
 import android.content.Context
+import android.os.Process
 import dev.neolao.omniretro.options.CoreOption
 import dev.neolao.omniretro.report.Conditions
 import dev.neolao.omniretro.report.GameInfo
 import dev.neolao.omniretro.report.PerformanceReport
 import dev.neolao.omniretro.report.RECORDING_END_LINE
-import dev.neolao.omniretro.report.RECORDING_TRACE_SECONDS
 import dev.neolao.omniretro.report.ReportFiles
 import dev.neolao.omniretro.report.ReportWrite
+import dev.neolao.omniretro.report.diagnosticMessages
 import dev.neolao.omniretro.report.fileStamp
 import dev.neolao.omniretro.report.performanceReportFileName
 import dev.neolao.omniretro.report.performanceReportText
@@ -16,6 +17,7 @@ import dev.neolao.omniretro.report.readableDate
 import dev.neolao.omniretro.report.recordingProgressLines
 import dev.neolao.omniretro.report.recordingStartLines
 import dev.neolao.omniretro.report.reportsDirOf
+import dev.neolao.omniretro.report.secondsBetweenTraces
 import dev.neolao.omniretro.rom.graphicsApiInUse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -75,7 +77,7 @@ class PerformanceRecording private constructor(
     ) {
         log.add(imagesPerSecond, fastForwardAtEnd)
         recordThermalStatus()
-        if (log.secondCount - tracedSamples >= RECORDING_TRACE_SECONDS) {
+        if (log.secondCount - tracedSamples >= secondsBetweenTraces(log.secondCount)) {
             traceProgress()
         }
     }
@@ -95,7 +97,7 @@ class PerformanceRecording private constructor(
             }
             lookAtSettings(picture)
             recordThermalStatus()
-            val report = report(picture, rewindOn, engineLog())
+            val report = report(picture, rewindOn, engineMessagesNow())
             withContext(Dispatchers.IO) { files.write(fileName, performanceReportText(report)) }
         }
 
@@ -126,6 +128,15 @@ class PerformanceRecording private constructor(
         trace.startRecording(
             recordingStartLines(trace.launchId, readableDate(startedAtMillis), fileName, batteryStartCelsius),
         )
+    }
+
+    /** With a diagnostic, everything the engine said since the launch; else what the log of the device still holds. */
+    private suspend fun engineMessagesNow(): List<String> {
+        val kept = withContext(Dispatchers.IO) { trace.engineLogLines() }
+        if (kept.isEmpty()) {
+            return engineLog()
+        }
+        return diagnosticMessages(kept, Process.myPid())
     }
 
     private fun report(
@@ -161,6 +172,7 @@ class PerformanceRecording private constructor(
             changedOptions(reading.declared, reading.current),
             changes.changes,
             engineMessages,
+            trace.startSteps(),
         )
     }
 
@@ -199,7 +211,7 @@ class PerformanceRecording private constructor(
     }
 
     companion object {
-        /** Starts a recording of [gameTitle], reading the core now: call it while the core is idle. */
+        /** Starts a recording of [gameTitle], reading the core now: call it while the core is idle or still loading. */
         suspend fun start(
             context: Context,
             session: CoreSession,
@@ -209,8 +221,8 @@ class PerformanceRecording private constructor(
         ): PerformanceRecording {
             val recording =
                 PerformanceRecording(context.applicationContext, session, system, gameTitle, trace)
-            recording.readCore()
             recording.startTrace()
+            recording.readCore()
             return recording
         }
     }

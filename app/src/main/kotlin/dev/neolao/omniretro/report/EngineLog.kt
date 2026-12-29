@@ -5,8 +5,9 @@ private val KEPT_TAGS = setOf("Libretro Core", "libretrodroid")
 private val KEPT_LEVELS = setOf("W", "E", "F")
 private const val FIRST_MESSAGES = 50
 private const val LAST_MESSAGES = 150
-private const val MAX_MESSAGES = FIRST_MESSAGES + LAST_MESSAGES
 private const val MAX_MESSAGE_LENGTH = 300
+private const val FIRST_DIAGNOSTIC_MESSAGES = 150
+private const val LAST_DIAGNOSTIC_MESSAGES = 250
 
 /** The tags a crash report keeps for the dead process: the engine, its C library and the Android runtime. */
 private val CRASH_TAGS = KEPT_TAGS + setOf("libc", "AndroidRuntime")
@@ -22,7 +23,7 @@ private val FILE_NAME = Regex("""[^/]*\.[A-Za-z0-9]{1,5}""")
 /**
  * The warnings and errors of the engine in [logLines], the output of `logcat -v threadtime`, written by the process
  * [processId]: `W message`, a repeated message kept once at its first place with its count, folder paths hidden.
- * Past [MAX_MESSAGES] messages, the first and the last ones are kept.
+ * Past [FIRST_MESSAGES] and [LAST_MESSAGES] messages together, the first and the last ones are kept.
  */
 fun engineMessages(
     logLines: List<String>,
@@ -35,12 +36,42 @@ fun engineMessages(
             counts[message] = (counts[message] ?: 0) + 1
         }
     }
-    val messages = counts.map { (message, count) -> countedText(message, count) }
-    if (messages.size <= MAX_MESSAGES) {
+    return firstAndLast(counts.map { (message, count) -> countedText(message, count) }, FIRST_MESSAGES, LAST_MESSAGES)
+}
+
+private fun firstAndLast(
+    messages: List<String>,
+    first: Int,
+    last: Int,
+): List<String> {
+    if (messages.size <= first + last) {
         return messages
     }
-    val leftOut = messages.size - FIRST_MESSAGES - LAST_MESSAGES
-    return messages.take(FIRST_MESSAGES) + "... $leftOut messages left out ..." + messages.takeLast(LAST_MESSAGES)
+    val leftOut = messages.size - first - last
+    return messages.take(first) + "... $leftOut messages left out ..." + messages.takeLast(last)
+}
+
+/**
+ * What a diagnostic keeps of [logLines], the log written since the launch of the process [processId]: every message of
+ * the engine and the warnings and errors of everything else (a graphics driver), in order, `I tag: message`, folder
+ * paths hidden. The start matters as much as the end: the first and the last ones are kept when there are too many.
+ */
+fun diagnosticMessages(
+    logLines: List<String>,
+    processId: Int,
+): List<String> {
+    val messages = mutableListOf<String>()
+    for (line in logLines) {
+        val match = LOG_LINE.matchEntire(line)
+        if (match != null) {
+            val (pid, level, tag, text) = match.destructured
+            val wanted = tag in CRASH_TAGS || level in KEPT_LEVELS
+            if (pid == processId.toString() && wanted && text.isNotBlank()) {
+                messages.add("$level $tag: ${truncated(hidePathsAndAddresses(text))}")
+            }
+        }
+    }
+    return firstAndLast(messages, FIRST_DIAGNOSTIC_MESSAGES, LAST_DIAGNOSTIC_MESSAGES)
 }
 
 /**

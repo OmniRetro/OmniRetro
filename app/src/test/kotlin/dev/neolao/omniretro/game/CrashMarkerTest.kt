@@ -146,8 +146,22 @@ class CrashMarkerTest {
     }
 
     @Test
-    fun `shows no crash screen after a normal kill of the game process`() {
-        assertFalse(screenAfterExit(2))
+    fun `shows the crash screen after a game in sight ended by itself, by a signal or for lack of memory`() {
+        assertTrue(screenAfterExit(1))
+        assertTrue(screenAfterExit(2))
+        assertTrue(screenAfterExit(3))
+    }
+
+    @Test
+    fun `shows no crash screen after an update of the app`() {
+        assertFalse(screenAfterExit(16))
+    }
+
+    @Test
+    fun `looks again only while the process of a marked game is still there`() {
+        assertTrue(waitsForGameEnd(launched, gameProcessRunning = true))
+        assertFalse(waitsForGameEnd(launched, gameProcessRunning = false))
+        assertFalse(waitsForGameEnd(null, gameProcessRunning = true))
     }
 
     @Test

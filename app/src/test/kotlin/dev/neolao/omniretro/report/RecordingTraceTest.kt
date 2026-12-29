@@ -57,4 +57,11 @@ class RecordingTraceTest {
         assertNull(parseRecordingTrace(launchHeader("L1"), "L1"))
         assertNull(parseRecordingTrace("", "L1"))
     }
+
+    @Test
+    fun `the start of a recording is handed over each second, the rest every ten seconds`() {
+        assertEquals(1, secondsBetweenTraces(measured = 0))
+        assertEquals(1, secondsBetweenTraces(measured = 59))
+        assertEquals(10, secondsBetweenTraces(measured = 60))
+    }
 }

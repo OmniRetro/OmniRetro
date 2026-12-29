@@ -8,15 +8,22 @@ private const val MEDIA_UNIT = 0x200L
 private const val EXECUTABLE_MAGIC = "NCCH"
 private const val EXECUTABLE_HEADER_SIZE = 0x190
 private const val EXECUTABLE_FLAGS = 0x18F
+private const val PROGRAM_ID_OFFSET = 0x118
+
+// In the extended header that follows the header: the first contents an encrypted game encrypts.
+private const val JUMP_ID_OFFSET = 0x3C8
+private const val ID_SIZE = 8
 private const val NO_CRYPTO = 0x04
 private const val PRODUCT_CODE_OFFSET = 0x150
 private const val PRODUCT_CODE_SIZE = 16
 private val PRODUCT_CODE = Regex("[A-Z]{3}-[A-Z]-[0-9A-Z]{4}")
 
-/** What the first executable header of a 3DS game says: its [productCode] (`CTR-P-BP4J`, empty when it holds none that looks like one) and whether the console's keys still encrypt it. */
+/** What the first executable header of a 3DS game says: its [productCode] (`CTR-P-BP4J`, empty when it holds none that looks like one) and whether it [saysEncrypted]: it may be wrong, see [isEncryptedThreeDsGame]. */
 class ThreeDsExecutable(
     val productCode: String,
-    val isEncrypted: Boolean,
+    val saysEncrypted: Boolean,
+    internal val programId: ByteArray,
+    internal val start: Long,
 )
 
 /**
@@ -36,18 +43,32 @@ fun threeDsExecutableOf(
         return null
     }
     val code = String(header, PRODUCT_CODE_OFFSET, PRODUCT_CODE_SIZE, Charsets.ISO_8859_1).trimEnd('\u0000')
-    val isEncrypted = header[EXECUTABLE_FLAGS].toInt() and NO_CRYPTO == 0
+    val saysEncrypted = header[EXECUTABLE_FLAGS].toInt() and NO_CRYPTO == 0
+    val programId = header.copyOfRange(PROGRAM_ID_OFFSET, PROGRAM_ID_OFFSET + ID_SIZE)
+    var productCode = ""
     if (PRODUCT_CODE.matches(code)) {
-        return ThreeDsExecutable(code, isEncrypted)
+        productCode = code
     }
-    return ThreeDsExecutable("", isEncrypted)
+    return ThreeDsExecutable(productCode, saysEncrypted, programId, executableStart)
 }
 
-/** True when the executable of the game is encrypted, which the core cannot read; false for a game [threeDsExecutableOf] does not read. */
+/**
+ * True when the executable of the game is encrypted, which the core cannot read; false for a game [threeDsExecutableOf]
+ * does not read. Its header is not trusted alone: some tools decrypt a game and leave it marked as encrypted.
+ */
 fun isEncryptedThreeDsGame(
     fileName: String,
     readAt: (offset: Long, length: Int) -> ByteArray,
-): Boolean = threeDsExecutableOf(fileName, readAt)?.isEncrypted == true
+): Boolean {
+    val executable = threeDsExecutableOf(fileName, readAt)
+    if (executable == null || !executable.saysEncrypted) {
+        return false
+    }
+    // In clear, the extended header repeats the program id of the header, which it cannot do once encrypted.
+    val repeatedId = readAt(executable.start + JUMP_ID_OFFSET, ID_SIZE)
+    val hasProgramId = executable.programId.any { it != 0.toByte() }
+    return !hasProgramId || !executable.programId.contentEquals(repeatedId)
+}
 
 /** Where the executable the image holds starts; null for a file that is neither a cartridge image nor an executable. */
 private fun executableStartOf(

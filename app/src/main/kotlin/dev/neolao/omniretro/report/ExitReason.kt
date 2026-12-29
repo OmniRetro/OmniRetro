@@ -9,21 +9,30 @@ enum class StopKind(
     NATIVE("native crash"),
     EXCEPTION("Kotlin exception"),
     FROZEN("frozen"),
+    ENDED("ended by itself"),
+    KILLED("killed by a signal"),
+    OUT_OF_MEMORY("killed for lack of memory"),
     UNKNOWN("unknown"),
 }
 
-/** The exit reasons of Android (`ApplicationExitInfo`) that mean the game stopped unexpectedly. */
+/**
+ * The exit reasons of Android (`ApplicationExitInfo`) that mean a game in sight stopped unexpectedly. The first three are
+ * also those of a normal end, which a game never leaves with its crash marker.
+ */
 enum class ExitReason(
     val code: Int,
     val androidName: String,
     val stopKind: StopKind,
 ) {
+    EXIT_SELF(1, "the process ended by itself", StopKind.ENDED),
+    SIGNALED(2, "killed by a signal", StopKind.KILLED),
+    LOW_MEMORY(3, "killed by Android for lack of memory", StopKind.OUT_OF_MEMORY),
     CRASH(4, "Java exception", StopKind.EXCEPTION),
     CRASH_NATIVE(5, "native crash", StopKind.NATIVE),
     ANR(6, "application not responding", StopKind.FROZEN),
 }
 
-/** The unexpected stop that [code] stands for; null for any other reason (a force stop, a normal kill). */
+/** The unexpected stop that [code] stands for; null for any other reason (a force stop, an update of the app). */
 fun exitReasonOf(code: Int): ExitReason? = ExitReason.entries.firstOrNull { it.code == code }
 
 fun exitReasonName(code: Int): String {

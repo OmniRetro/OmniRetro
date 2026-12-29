@@ -7,7 +7,7 @@ import org.junit.Test
 class ExitReasonTest {
     @Test
     fun `pins the Android exit reason codes`() {
-        assertEquals(listOf(4, 5, 6), ExitReason.entries.map { it.code })
+        assertEquals(listOf(1, 2, 3, 4, 5, 6), ExitReason.entries.map { it.code })
     }
 
     @Test
@@ -18,6 +18,9 @@ class ExitReasonTest {
 
     @Test
     fun `names the exit reasons in words`() {
+        assertEquals("the process ended by itself", exitReasonName(1))
+        assertEquals("killed by a signal", exitReasonName(2))
+        assertEquals("killed by Android for lack of memory", exitReasonName(3))
         assertEquals("Java exception", exitReasonName(4))
         assertEquals("native crash", exitReasonName(5))
         assertEquals("application not responding", exitReasonName(6))
@@ -30,6 +33,9 @@ class ExitReasonTest {
         assertEquals(StopKind.EXCEPTION, stopKindOf(reason = null, exceptionFound = true))
         assertEquals(StopKind.NATIVE, stopKindOf(reason = 5, exceptionFound = false))
         assertEquals(StopKind.FROZEN, stopKindOf(reason = 6, exceptionFound = false))
+        assertEquals(StopKind.ENDED, stopKindOf(reason = 1, exceptionFound = false))
+        assertEquals(StopKind.KILLED, stopKindOf(reason = 2, exceptionFound = false))
+        assertEquals(StopKind.OUT_OF_MEMORY, stopKindOf(reason = 3, exceptionFound = false))
         assertEquals(StopKind.UNKNOWN, stopKindOf(reason = null, exceptionFound = false))
         assertEquals(StopKind.UNKNOWN, stopKindOf(reason = 10, exceptionFound = false))
     }

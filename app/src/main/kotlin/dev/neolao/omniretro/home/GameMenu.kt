@@ -48,6 +48,8 @@ class GameMenuActions(
     val onChooseCover: (() -> Unit)?,
     /** Null when no custom cover is set. */
     val onRemoveCover: (() -> Unit)?,
+    /** Null when the console is played in another emulator app, which cannot be recorded. */
+    val onDiagnose: (() -> Unit)?,
     /** Null when the launcher cannot pin a shortcut: the entry is then not shown. */
     val onAddToHome: (() -> Unit)?,
     val onDismiss: () -> Unit,
@@ -144,6 +146,12 @@ fun GameMenu(
                 MenuEntry(stringResource(R.string.game_menu_remove_cover)) {
                     actions.onDismiss()
                     removeCover()
+                }
+            }
+            actions.onDiagnose?.let { diagnose ->
+                MenuEntry(stringResource(R.string.game_menu_diagnose)) {
+                    actions.onDismiss()
+                    diagnose()
                 }
             }
         }

@@ -88,7 +88,10 @@ fun reportHeader(lines: List<String>): ReportHeader? {
     return null
 }
 
-/** [startedAt] is already formatted by the caller; [engineMessages] come from [engineMessages]. */
+/**
+ * [startedAt] is already formatted by the caller; [engineMessages] come from [engineMessages], or from
+ * [diagnosticMessages] with a diagnostic, which alone has [startSteps]: what the game did since its launch.
+ */
 data class PerformanceReport(
     val startedAt: String,
     val device: DeviceInfo,
@@ -98,6 +101,7 @@ data class PerformanceReport(
     val options: List<ChangedOption>,
     val changes: List<SettingChange>,
     val engineMessages: List<String>,
+    val startSteps: List<JournalEvent> = emptyList(),
 )
 
 /** The report as plain English text: sections separated by a blank line, one fact per line. */
@@ -106,6 +110,9 @@ fun performanceReportText(report: PerformanceReport): String {
     sections.add(headerLines(report))
     sections.add(deviceLines(report.device))
     sections.add(engineLines(report.game))
+    if (report.startSteps.isNotEmpty()) {
+        sections.add(startLines(report.startSteps))
+    }
     sections.add(conditionLines(report.conditions))
     sections.add(speedLines(report.samples, report.game.announcedFramesPerSecond))
     if (report.samples.isNotEmpty()) {
@@ -141,6 +148,9 @@ private fun engineLines(game: GameInfo) =
         "Version: ${orUnknown(game.engineVersion)}",
         "Graphics API: ${orUnknown(game.graphicsApi)}",
     )
+
+private fun startLines(steps: List<JournalEvent>): List<String> =
+    listOf("Start of the game") + steps.map { "${decimal(it.millis / 1000.0).padStart(7)} s  ${safeText(it.text)}" }
 
 private fun conditionLines(conditions: Conditions) =
     listOf(

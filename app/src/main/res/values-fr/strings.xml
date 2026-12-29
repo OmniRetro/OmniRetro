@@ -157,7 +157,7 @@
         <item quantity="other">%1$d rapports</item>
     </plurals>
     <string name="settings_reports_none">Aucun</string>
-    <string name="reports_empty">Aucun rapport. Un rapport de plantage est écrit quand un jeu s\'arrête de façon inattendue. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances » pour obtenir un rapport de performances.</string>
+    <string name="reports_empty">Aucun rapport. Un rapport de plantage est écrit quand un jeu s\'arrête de façon inattendue. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances » pour obtenir un rapport de performances. Pour enregistrer aussi le démarrage, maintenez un jeu dans la bibliothèque et choisissez « Lancer avec diagnostic ».</string>
     <string name="reports_kind_crash">Plantage</string>
     <string name="reports_kind_performance">Performances</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -617,6 +617,7 @@
     <string name="game_menu_restore_save">Restaurer la sauvegarde précédente</string>
     <string name="game_menu_export_config">Exporter la configuration</string>
     <string name="game_menu_import_config">Importer la configuration</string>
+    <string name="game_menu_diagnose">Lancer avec diagnostic</string>
     <string name="game_menu_add_to_home">Ajouter à l\'écran d\'accueil</string>
     <string name="shortcut_game_gone">Ce jeu n\'est plus dans votre bibliothèque.</string>
     <string name="shortcut_invalid">Ce raccourci ne peut pas ouvrir de jeu.</string>

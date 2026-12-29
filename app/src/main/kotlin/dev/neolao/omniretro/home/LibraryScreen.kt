@@ -89,6 +89,8 @@ fun LibraryScreen(
     missing: MissingCovers,
     onOpenRom: () -> Unit,
     onLaunch: (Game) -> Unit,
+    canDiagnose: (Game) -> Boolean,
+    onDiagnose: (Game) -> Unit,
     onToggleFavorite: (Game) -> Unit,
     onAddToHome: (Game) -> Unit,
     states: GameStatesSource,
@@ -204,9 +206,14 @@ fun LibraryScreen(
         if (customCovers[game.key] != null) {
             removeCover = { coverPicker.remove(game) }
         }
+        var diagnose: (() -> Unit)? = null
+        if (remember(game) { canDiagnose(game) }) {
+            diagnose = { onDiagnose(game) }
+        }
         val actions =
             GameMenuActions(
                 onPlay = { onLaunch(game) },
+                onDiagnose = diagnose,
                 onToggleFavorite = { onToggleFavorite(game) },
                 onSaveStates = { statesGame = game },
                 onRestoreSave = { backupsGame = game },
