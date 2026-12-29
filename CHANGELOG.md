@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-29
+
 ### Added
 - **Copy your Dreamcast saves between memory cards**, as on PlayStation 2: when you change **Memory card** in **Settings** > **Systems** > **Dreamcast**, or at any time with **Copy saves…**. A Dreamcast save does not say which game made it, so the app proposes a game for each save and you check the list before anything is copied. The cards copied from do not change, and the card written is first kept among the previous saves. A Dreamcast card is small: the saves that find no room are named and stay where they are.
 - **Dreamcast games can be drawn with Vulkan**: **Graphics** in **Settings** > **Systems** > **Dreamcast** offers **OpenGL ES** (the default) or **Vulkan**, from the next start of a game. Try it if a game is badly drawn or slow. A device that cannot use it runs the game with OpenGL ES and says so. Your quick saves and save slots work with both.
@@ -304,7 +306,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.27.0...v0.28.0
