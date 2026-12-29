@@ -35,6 +35,12 @@ gradle/, gradlew          Gradle wrapper
 - Two flavors (ADR 044): `standard`, the one released, and `drive`, which adds Google Drive sync (`assembleDriveDebug`); `assembleDebug` builds both
 - Requires JDK 17 and the Android SDK (`ANDROID_HOME`) with NDK 27.0.12077973 and CMake 3.22.1, and the `third_party/LibretroDroid` submodule checked out (`git submodule update --init --recursive`).
 
+## Backlog <!-- keep -->
+
+GitHub board: https://github.com/orgs/OmniRetro/projects/1
+
+Items are issues of this repo, in the order of the board (since 2026-12-29). `.vibe/backlog/done/` keeps the items before that, under their own numbers: "item 119" is a file or a former file, `#1` an issue.
+
 ## Development workflow (Vibe Coding)
 
 The user is the **Product Owner only**: they describe requirements and evaluate outcomes, they never write or manually test code. Features and fixes go through `/vibe:feature` and `/vibe:fix` — tests first (red), minimum implementation (green), real runtime check, refactor, lint. A bug is reproduced by a failing test before it is fixed.
