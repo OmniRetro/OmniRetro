@@ -26,7 +26,7 @@ The dates in the table are those of the 64-bit files. The `armeabi-v7a` files of
 | Flycast | `libflycast_libretro_android.so` | Dreamcast | GPL-2.0 (its libretro info file); libretro buildbot nightly of 2026-12-27, not LemuroidCores; no `armeabi-v7a` file: the one of the buildbot crashed at the start of a game in the only 32-bit test we have (ADR 064) |
 | ARMSX2 | `libarmsx2_libretro_android.so` | PlayStation 2 | GPL-3.0 (its libretro info file); libretro nightly of 2026-12-26, not LemuroidCores; `arm64-v8a` only: no other is built |
 | PCEE2 | `libpcee2_libretro_android.so` | PlayStation 2, when chosen | GPL-3.0 (its libretro info file); not LemuroidCores; no `armeabi-v7a` file: none is built |
-| Azahar | `libazahar_libretro_android.so` | Nintendo 3DS | GPL-3.0 (the licence of its repository); official release 2127.1.1, unmodified, not LemuroidCores; `arm64-v8a` only: no other is built |
+| Azahar | `libazahar_libretro_android.so` | Nintendo 3DS | GPL-3.0 (the licence of its repository); official pre-release 2128.0-alpha1 (why: ADR 070), unmodified, not LemuroidCores; `arm64-v8a` only: no other is built |
 
 A core of a new system is added here and to `Core` in `rom/RomResolver.kt`; `KnownSystemsTest` fails when a known system has no core in one of the three folders (Dolphin, Flycast and PCEE2: the two 64-bit ones; ARMSX2 and Azahar: `arm64-v8a` only).
 
