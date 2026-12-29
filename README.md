@@ -3,12 +3,12 @@
 <p align="center"><b>Your retro games from 27 systems in one Android library, on a phone, a handheld or a TV, with every emulator included.</b></p>
 
 <p align="center">
-  <a href="https://github.com/neolao/OmniRetro/releases/latest"><img src="https://img.shields.io/github/v/release/neolao/OmniRetro?style=for-the-badge&label=Download&color=6A3DE8" alt="Download the latest release"></a>
+  <a href="https://github.com/OmniRetro/OmniRetro/releases/latest"><img src="https://img.shields.io/github/v/release/OmniRetro/OmniRetro?style=for-the-badge&label=Download&color=6A3DE8" alt="Download the latest release"></a>
 </p>
 
 <p align="center">
-  <a href="https://neolao.github.io/OmniRetro/">Website</a> ·
-  <a href="https://neolao.github.io/OmniRetro/fr/">Site en français</a> ·
+  <a href="https://omniretro.github.io/">Website</a> ·
+  <a href="https://omniretro.github.io/fr/">Site en français</a> ·
   <a href="CHANGELOG.md">What's new</a> ·
   <a href="#help">Help</a>
 </p>
@@ -69,7 +69,7 @@ A cartridge game can also stay in a `.zip`.
 
 ## Get started
 
-1. On your Android device, open the [latest release](https://github.com/neolao/OmniRetro/releases/latest) and download the `.apk` file **without** `-32bit` in its name. If Android refuses to install it, as on some TVs, take the one ending in `-32bit`.
+1. On your Android device, open the [latest release](https://github.com/OmniRetro/OmniRetro/releases/latest) and download the `.apk` file **without** `-32bit` in its name. If Android refuses to install it, as on some TVs, take the one ending in `-32bit`.
 2. Open the file. Android asks once for the permission to install apps from your browser.
 3. Open OmniRetro. A short setup asks for three folders, and each step can be skipped:
    - **your ROM folders**, where your games are, subfolders included;
@@ -124,7 +124,7 @@ Most games need none. These do, and the file goes in your BIOS folder or in a RO
 
 - **No game shows up?** Check the folder in **Settings**, then choose **Rescan**. For a disc game, check [the name of its folder](#name-the-folders-of-disc-and-arcade-games).
 - **A game does not start?** The message says what is missing, such as a BIOS, a disc file or an arcade romset.
-- **Something else?** [Open an issue](https://github.com/neolao/OmniRetro/issues) with your device, its Android version, the console and what happened. Please do not attach games or BIOS files.
+- **Something else?** [Open an issue](https://github.com/OmniRetro/OmniRetro/issues) with your device, its Android version, the console and what happened. Please do not attach games or BIOS files.
 
 ## Every feature in detail
 
@@ -272,7 +272,7 @@ A fixed debug key can also sign local debug builds: give the Gradle properties `
 
 ### Website
 
-The site is made from `site/` and published on GitHub Pages at each change of it, of the app's texts, and after each release. Its version, download links and list of consoles are filled in by the build: only the texts (`site/texts/`, one file per language) and the pictures (`site/images/`) are made by hand. Each console needs its picture in `site/images/consoles/`, named after its `system_` text in the app (`gba.webp`): without it, the site is not built. To see it locally:
+The site, <https://omniretro.github.io/>, is made from `site/` and published by the repository [omniretro.github.io](https://github.com/OmniRetro/omniretro.github.io) every six hours, or at once with `gh workflow run site.yml -R OmniRetro/omniretro.github.io`. Its version, download links and list of consoles are filled in by the build: only the texts (`site/texts/`, one file per language) and the pictures (`site/images/`) are made by hand. Each console needs its picture in `site/images/consoles/`, named after its `system_` text in the app (`gba.webp`): without it, the site is not built. To see it locally:
 
 1. `gh release view --json tagName,assets > /tmp/release.json`
 2. `python3 site/build.py /tmp/release.json /tmp/site`

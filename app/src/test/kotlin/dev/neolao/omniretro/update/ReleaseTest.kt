@@ -16,7 +16,7 @@ class ReleaseTest {
 
     private fun asset(
         name: String,
-        url: String = "https://github.com/neolao/OmniRetro/releases/download/v0.3.0/$name",
+        url: String = "https://github.com/OmniRetro/OmniRetro/releases/download/v0.3.0/$name",
         size: Long = 12345,
     ) = """{"name":"$name","browser_download_url":"$url","size":$size}"""
 
@@ -27,7 +27,7 @@ class ReleaseTest {
             Release(
                 Version(0, 3, 0),
                 "Fixes",
-                "https://github.com/neolao/OmniRetro/releases/download/v0.3.0/OmniRetro-v0.3.0.apk",
+                "https://github.com/OmniRetro/OmniRetro/releases/download/v0.3.0/OmniRetro-v0.3.0.apk",
                 12345,
             ),
             release,

@@ -37,7 +37,7 @@ class IssueLinkTest {
         val url = issueUrl("performance-20261228-101530.txt", text)
         assertTrue(
             url.startsWith(
-                "https://github.com/neolao/OmniRetro/issues/new?title=Performance%3A%20Zelda%20%28Nintendo%2064%29&body=",
+                "https://github.com/OmniRetro/OmniRetro/issues/new?title=Performance%3A%20Zelda%20%28Nintendo%2064%29&body=",
             ),
         )
         val (title, body) = parts(url)

@@ -14,8 +14,8 @@ from string import Template
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO = "https://github.com/neolao/OmniRetro"
-SITE = "https://neolao.github.io/OmniRetro/"
+REPO = "https://github.com/OmniRetro/OmniRetro"
+SITE = "https://omniretro.github.io/"
 # Language: the folder of its page and of its texts in the app.
 LANGUAGES = {"en": ("", "values"), "fr": ("fr/", "values-fr")}
 FONTS = ("lexend_regular.ttf", "lexend_bold.ttf")
