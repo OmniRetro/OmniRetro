@@ -286,7 +286,9 @@ private class CardCopy<S : MemoryCardSave>(
         for (card in gameCardNamesIn(console, systemFolder)) {
             val saves = savesOf(console.gameCard(card), findings)
             val (own, foreign) = saves.partition { save -> gamesOf(save).any { it.saveBaseName == card } }
-            saves.forEach { findings.cardOf[it] = card }
+            for (save in saves) {
+                findings.cardOf[save] = card
+            }
             others += foreign
             for (save in own) {
                 val known = chosen[save.name]
