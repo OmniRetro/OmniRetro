@@ -32,5 +32,5 @@ flowchart LR
 
 The diagram shows the checks a game goes through before the core starts, where its saves are kept, and what the screen layout decides.
 **Reason:** Same guarantees as the other consoles, with a save folder in the core's own layout.
-**Limits:** No half-written save can be told from a whole one, so none is held back. Every save of the console is read at each start: the time it takes with large extra data is not measured. No rewind, no stereoscopic 3D, no update nor DLC (item 123 for the DLC).
+**Limits:** OpenGL ES works but is too slow to play on the Product Owner's Pixel 9a (2026-12-29), so a device without Vulkan 1.1 will probably be too slow as well. No half-written save can be told from a whole one, so none is held back. Every save of the console is read at each start: the time it takes with large extra data is not measured. No rewind, no stereoscopic 3D, no update nor DLC (item 123 for the DLC).
 **Rejected alternatives:** decrypting games in the app: it needs the keys of a console, which the app must not ship; the external app Azahar alone: no save folder, no touch layouts, no save states of the app; a copy of the Nintendo DS screen code for the 3DS: two sets of settings to keep the same.

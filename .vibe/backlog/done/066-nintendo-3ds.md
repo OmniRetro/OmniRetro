@@ -36,3 +36,4 @@ Left out: `.cia`, rewind, stereoscopic 3D, game updates and DLC. To look into: b
 - 2026-12-29: integrated (ADR 068). The saves made in the trial app stay in the app's own folder and are copied to the save folder at the first launch of a build installed over it (seen on the emulator with saves made by hand).
 - For the PO's phone, the emulator being unable to show them: the big picture in landscape at full speed, OpenGL ES, leaving and resuming, a save written by a real game, the C-stick in a game that uses it.
 - System files: none is asked for, so there is no missing file to name.
+- 2026-12-29, `essai-3ds-2` on the PO's Pixel 9a: everything works. OpenGL ES works too but is too slow to play; Vulkan stays the default.
