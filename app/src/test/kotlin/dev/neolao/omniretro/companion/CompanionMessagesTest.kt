@@ -24,6 +24,20 @@ class CompanionMessagesTest {
     }
 
     @Test
+    fun `names each area of the memory of the console`() {
+        val manifest = CompanionManifest.of(JSONObject("""{ "api": 1, "games": [] }"""))
+
+        val hello = JSONObject(CompanionMessages.hello(manifest, COMPANION_CONSOLES.getValue("gbc"), 1))
+
+        assertEquals("gameboycolor", hello.getString("console"))
+        assertMessage(
+            """{ "areas": [{ "name": "work RAM, banks 0 and 1", "at": 49152, "size": 8192 },
+              { "name": "work RAM, banks 2 to 7", "at": 65536, "size": 24576 }] }""",
+            JSONObject().put("areas", hello.getJSONArray("areas")).toString(),
+        )
+    }
+
+    @Test
     fun `gives bytes as base64 text`() {
         assertMessage("""{ "answer": 3, "data": "5wM=" }""", CompanionMessages.answer(3, byteArrayOf(0xE7.toByte(), 3)))
         assertMessage("""{ "answer": 3, "data": "" }""", CompanionMessages.answer(3))

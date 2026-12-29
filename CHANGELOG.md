@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Companions for Game Boy and Game Boy Color games**: put a `.companion` file next to its game, with the same name, as for the Mega Drive and the Super Nintendo.
+
+### Fixed
+- When a game with a companion does not start, its error message is no longer hidden behind the companion.
+
 ## [0.29.0] - 2026-12-29
 
 ### Added

@@ -1782,7 +1782,8 @@ class GameActivity : ComponentActivity() {
             val arcade = arcade()
             val padId = padIdOf(ds, held, arcade)
             val size = gameSize(landscape)
-            val shownCompanion = companion?.takeIf { !it.isFolded }
+            // The error message has no background: over the page of a companion it could not be read.
+            val shownCompanion = companion?.takeIf { !it.isFolded && state != GameState.Error }
             // A two-screen console, a vertical WonderSwan and a vertical arcade game keep their picture clear of the controls below it in portrait; in landscape they are drawn over the picture.
             val touchLayout =
                 TouchLayout(

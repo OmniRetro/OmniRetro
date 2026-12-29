@@ -18,14 +18,17 @@ object CompanionMessages {
         if (console.isBigEndian) {
             byteOrder = "big"
         }
-        val memory = JSONObject().put("name", "work RAM").put("at", console.at).put("size", console.size)
+        val areas = JSONArray()
+        for (area in console.areas) {
+            areas.put(JSONObject().put("name", area.name).put("at", area.at).put("size", area.size))
+        }
         return JSONObject()
             .put("api", COMPANION_API)
             .put("manifest", manifest.json)
             .put("console", console.id)
             .put("crc", "%08X".format(crc))
             .put("byteOrder", byteOrder)
-            .put("areas", JSONArray().put(memory))
+            .put("areas", areas)
             .put("host", HOST_NAME)
             .toString()
     }

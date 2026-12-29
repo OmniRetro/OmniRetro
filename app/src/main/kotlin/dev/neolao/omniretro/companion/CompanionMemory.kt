@@ -6,23 +6,35 @@ data class MemoryPlace(
     val size: Int,
 )
 
+/** [size] bytes of the memory of a console from the address [at], under the [name] the companion format gives them. */
+class MemoryArea(
+    val name: String,
+    val at: Long,
+    val size: Int,
+) {
+    fun holds(place: MemoryPlace): Boolean =
+        place.size > 0 && place.address in at until at + size && place.size <= at + size - place.address
+}
+
 /**
- * A console whose games can have a companion: its [id] in the companion format, and its main memory, [size] bytes from
- * the address [at]. [swapped]: the core holds each pair of bytes the other way round.
+ * A console whose games can have a companion: its [id] in the companion format, and the [areas] of its main memory, which
+ * the core holds one after the other. [swapped]: the core holds each pair of bytes the other way round.
  */
 class CompanionConsole(
     val id: String,
     val isBigEndian: Boolean,
-    val at: Long,
-    val size: Int,
-    private val swapped: Boolean,
+    val areas: List<MemoryArea>,
+    private val swapped: Boolean = false,
 ) {
-    fun holds(place: MemoryPlace): Boolean =
-        place.size > 0 && place.address in at until at + size && place.size <= at + size - place.address
+    val size: Int = areas.sumOf { it.size }
+
+    fun holds(place: MemoryPlace): Boolean = areas.any { it.holds(place) }
 
     /** Where the core holds each byte of [place], which must be in the memory. */
     fun offsetsOf(place: MemoryPlace): IntArray {
-        val from = (place.address - at).toInt()
+        val area = areas.first { it.holds(place) }
+        val offsetOfArea = areas.takeWhile { it != area }.sumOf { it.size }
+        val from = offsetOfArea + (place.address - area.at).toInt()
         if (swapped) {
             return IntArray(place.size) { (from + it) xor 1 }
         }
@@ -46,16 +58,31 @@ class CompanionConsole(
     }
 }
 
-/** By system. Genesis Plus GX swaps the main memory of the Mega Drive on a little-endian device (its `core/macros.h`). */
+private const val WORK_RAM = "work RAM"
+
+/**
+ * By system. Genesis Plus GX swaps the main memory of the Mega Drive on a little-endian device (its `core/macros.h`). The
+ * addresses are those of `format/consoles.json` in the Game Companion repository.
+ */
 val COMPANION_CONSOLES: Map<String, CompanionConsole> =
     mapOf(
-        "md" to CompanionConsole("megadrive", isBigEndian = true, at = 0xFF0000, size = 0x10000, swapped = true),
-        "snes" to
+        "md" to
             CompanionConsole(
-                "supernintendo",
+                "megadrive",
+                isBigEndian = true,
+                listOf(MemoryArea(WORK_RAM, 0xFF0000, 0x10000)),
+                swapped = true,
+            ),
+        "snes" to
+            CompanionConsole("supernintendo", isBigEndian = false, listOf(MemoryArea(WORK_RAM, 0x7E0000, 0x20000))),
+        "gb" to CompanionConsole("gameboy", isBigEndian = false, listOf(MemoryArea(WORK_RAM, 0xC000, 0x2000))),
+        "gbc" to
+            CompanionConsole(
+                "gameboycolor",
                 isBigEndian = false,
-                at = 0x7E0000,
-                size = 0x20000,
-                swapped = false,
+                listOf(
+                    MemoryArea("work RAM, banks 0 and 1", 0xC000, 0x2000),
+                    MemoryArea("work RAM, banks 2 to 7", 0x10000, 0x6000),
+                ),
             ),
     )

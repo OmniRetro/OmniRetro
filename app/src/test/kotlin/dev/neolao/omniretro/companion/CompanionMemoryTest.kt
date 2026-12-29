@@ -2,6 +2,7 @@ package dev.neolao.omniretro.companion
 
 import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,6 +10,7 @@ import org.junit.Test
 class CompanionMemoryTest {
     private val megaDrive = COMPANION_CONSOLES.getValue("md")
     private val superNintendo = COMPANION_CONSOLES.getValue("snes")
+    private val gameBoyColor = COMPANION_CONSOLES.getValue("gbc")
     private val memory = byteArrayOf(0, 1, 2, 3, 4, 5, 6, 7)
 
     @Test
@@ -44,9 +46,38 @@ class CompanionMemoryTest {
     }
 
     @Test
+    fun `the Game Boy Color holds its banks in two areas, and nothing between them`() {
+        for (address in listOf(0xC000L, 0xDFFF, 0x10000, 0x15FFF)) {
+            assertTrue("$address", gameBoyColor.holds(MemoryPlace(address, 1)))
+        }
+        for (address in listOf(0xBFFFL, 0xE000, 0xFFFF, 0x16000)) {
+            assertFalse("$address", gameBoyColor.holds(MemoryPlace(address, 1)))
+        }
+        assertFalse(gameBoyColor.holds(MemoryPlace(0xDFFF, 2)))
+        assertFalse(gameBoyColor.holds(MemoryPlace(0xC000, 0x8000)))
+    }
+
+    @Test
+    fun `each bank of the Game Boy Color is read where the core holds it`() {
+        val banks = ByteArray(0x8000) { (it / 0x1000).toByte() }
+        val places = listOf(0xC000L, 0xD000, 0x10000, 0x11000, 0x15FFF).map { MemoryPlace(it, 1) }
+
+        assertArrayEquals(byteArrayOf(0, 1, 2, 3, 7), gameBoyColor.bytesAt(places, banks))
+    }
+
+    @Test
+    fun `the Game Boy has the first two banks only`() {
+        val gameBoy = COMPANION_CONSOLES.getValue("gb")
+
+        assertEquals("gameboy", gameBoy.id)
+        assertTrue(gameBoy.holds(MemoryPlace(0xC000, 0x2000)))
+        assertFalse(gameBoy.holds(MemoryPlace(0x10000, 1)))
+    }
+
+    @Test
     fun `a write goes where a read of the same place finds it`() {
         for (console in listOf(megaDrive, superNintendo)) {
-            val place = MemoryPlace(console.at + 3, 2)
+            val place = MemoryPlace(console.areas.first().at + 3, 2)
             val written = memory.copyOf()
             val offsets = console.offsetsOf(place)
             written[offsets[0]] = 70
@@ -54,5 +85,10 @@ class CompanionMemoryTest {
 
             assertArrayEquals(byteArrayOf(70, 71), console.bytesAt(listOf(place), written))
         }
+    }
+
+    @Test
+    fun `a write in a bank of the Game Boy Color goes where the core holds that bank`() {
+        assertArrayEquals(intArrayOf(0x3003, 0x3004), gameBoyColor.offsetsOf(MemoryPlace(0x11003, 2)))
     }
 }

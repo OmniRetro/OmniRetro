@@ -1,5 +1,5 @@
 ---
-status: todo
+status: in_progress
 depends_on: [124]
 ---
 # Companion for uCity on Game Boy Color
@@ -15,6 +15,6 @@ uCity is a free city-building game for the Game Boy Color (GPLv3), already shown
 
 ## Notes
 Game: https://github.com/AntonioND/ucity (code GPLv3+, media CC BY-SA 4.0): the licence of the companion must fit if it reuses tiles or code.
-To check first, not verified: whether Gambatte and mGBA both give access to all the work RAM of the console (32 KB in banks, of which the game sees 8 KB at a time), and where uCity keeps the map, the budget and the population.
+Checked in game on 2026-12-29: Gambatte and mGBA both give the 32 KB of the Game Boy Color, banks in order, and the 8 KB of the Game Boy (ADR 074). uCity keeps its map in banks 1 to 5.
 Places to extend: `COMPANION_CONSOLES` in `app/src/main/kotlin/dev/neolao/omniretro/companion/CompanionMemory.kt`; `format/consoles.json` and `docs/format.md` in the Game Companion repository.
-Open question: whether the original Game Boy is added at the same time.
+The original Game Boy is added at the same time.
