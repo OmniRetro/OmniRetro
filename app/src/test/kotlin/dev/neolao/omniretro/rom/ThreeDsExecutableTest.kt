@@ -80,6 +80,28 @@ class ThreeDsExecutableTest {
         assertEquals(false, isEncrypted("Game.3ds", cartridge(1, ncch(0xFF))))
     }
 
+    private fun markedEncrypted(repeated: ByteArray): ByteArray {
+        val bytes = ncch(0x00).copyOf(0x400)
+        PROGRAM_ID.copyInto(bytes, 0x118)
+        repeated.copyInto(bytes, 0x3C8)
+        return bytes
+    }
+
+    @Test
+    fun `a game marked encrypted whose contents are in clear is not`() {
+        val decrypted = markedEncrypted(repeated = PROGRAM_ID)
+        assertEquals(false, isEncrypted("Game.3ds", cartridge(1, decrypted)))
+        assertEquals(false, isEncrypted("Game.cxi", decrypted))
+    }
+
+    @Test
+    fun `a game marked encrypted whose contents are unreadable, empty or cut is encrypted`() {
+        val scrambled = markedEncrypted(repeated = ByteArray(8) { 0x5A })
+        assertEquals(true, isEncrypted("Game.3ds", cartridge(1, scrambled)))
+        assertEquals(true, isEncrypted("Game.cxi", ncch(0x00).copyOf(0x400)))
+        assertEquals(true, isEncrypted("Game.cxi", markedEncrypted(repeated = PROGRAM_ID).copyOf(0x3CF)))
+    }
+
     @Test
     fun `the executable is read where the first partition says it is`() {
         val file = ByteArray(0x200 + 2 * 0x200 + ncchSize)
@@ -136,13 +158,13 @@ class ThreeDsExecutableTest {
             requests.add(offset to length)
             source(offset, length)
         }
-        assertEquals(listOf(0L to 0x124, 0x200L to 0x190), requests)
+        assertEquals(listOf(0L to 0x124, 0x200L to 0x190, 0x5C8L to 8), requests)
     }
 
     @Test
     fun `a file on disk is judged through the file reader`() {
         val file = tmp.newFile("Game.3ds")
-        file.writeBytes(cartridge(1, ncch(0x00)))
+        file.writeBytes(cartridge(1, ncch(0x00).copyOf(0x400)))
         val encrypted =
             isEncryptedThreeDsGame(file.name) { offset, length ->
                 readAt({ FileInputStream(file) }, offset, length) ?: ByteArray(0)
@@ -162,7 +184,7 @@ class ThreeDsExecutableTest {
         val executable = threeDsExecutableOf("Game.3ds", reader(cartridge(1, ncchWithCode("CTR-P-AMKE", flags = 0x00))))
 
         assertEquals("CTR-P-AMKE", executable?.productCode)
-        assertEquals(true, executable?.isEncrypted)
+        assertEquals(true, executable?.saysEncrypted)
     }
 
     @Test
@@ -188,5 +210,9 @@ class ThreeDsExecutableTest {
         for (name in listOf("Game.3dsx", "Game.zcci", "Game.zcxi", "Game.cia")) {
             assertEquals(name, null, productCode(name, cartridge(1, ncchWithCode("CTR-P-BP4J"))))
         }
+    }
+
+    private companion object {
+        val PROGRAM_ID = byteArrayOf(0x00, 0x10, 0x0B, 0x00, 0x00, 0x00, 0x04, 0x00)
     }
 }

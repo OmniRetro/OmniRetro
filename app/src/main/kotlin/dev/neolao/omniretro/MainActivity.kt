@@ -63,6 +63,7 @@ import dev.neolao.omniretro.game.showCrashScreen
 import dev.neolao.omniretro.game.supportsGles3
 import dev.neolao.omniretro.game.supportsGles32
 import dev.neolao.omniretro.game.supportsVulkan
+import dev.neolao.omniretro.game.waitsForGameEnd
 import dev.neolao.omniretro.home.ACTION_PLAY_GAME
 import dev.neolao.omniretro.home.CrashDialog
 import dev.neolao.omniretro.home.HomeMessage
@@ -129,6 +130,7 @@ import dev.neolao.omniretro.update.deviceAbi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -144,6 +146,7 @@ import android.provider.Settings as AndroidSettings
 private const val LIBRARY_STATE = "library"
 private const val VIEWED_REPORT_KEY = "viewed_report"
 private const val LOG_TAG = "OmniRetro"
+private const val GAME_END_POLL_MILLIS = 500L
 
 private data class Opened(
     val displayName: String,
@@ -158,6 +161,8 @@ private data class Opened(
     val serial: String = "",
     /** The document of the companion found beside the game, null without one. */
     val companionUri: String? = null,
+    /** Whether the game is recorded from its loading on. */
+    val diagnostic: Boolean = false,
 )
 
 /** A launch waiting for the player's answer to the slow-console warning of [system]. */
@@ -175,6 +180,9 @@ class MainActivity : ComponentActivity() {
     private var romOpening: Job? = null
     private var slowWarning by mutableStateOf<SlowWarning?>(null)
     private var crashed by mutableStateOf<CrashMarker?>(null)
+
+    /** Looks again while the process of a game that left the screen is still ending; null or cancelled out of sight. */
+    private var gameEndWatch: Job? = null
     private var viewedReportName by mutableStateOf<String?>(null)
     private val updates: UpdateModel by viewModels()
     private val states by lazy { LibraryStates(this) }
@@ -258,6 +266,8 @@ class MainActivity : ComponentActivity() {
                             missing = app.missingCovers,
                             onOpenRom = { picker.launch(arrayOf("*/*")) },
                             onLaunch = ::openGame,
+                            canDiagnose = ::canDiagnose,
+                            onDiagnose = { openBuiltIn(it, diagnostic = true) },
                             onToggleFavorite = { app.records.toggleFavorite(it.key) },
                             onAddToHome = ::addToHome,
                             states = states,
@@ -376,9 +386,27 @@ class MainActivity : ComponentActivity() {
         if (updates.state is UpdateState.PermissionNeeded) {
             updates.send(UpdateEvent.PermissionChecked(canInstall()))
         }
+        lookForStoppedGame()
+    }
+
+    override fun onPause() {
+        gameEndWatch?.cancel()
+        super.onPause()
+    }
+
+    private fun lookForStoppedGame() {
         val marker = readCrashMarker(filesDir)
         val running = gameProcessRunning(this)
-        if (marker != null && showCrashScreen(marker, running, gameExits())) {
+        if (waitsForGameEnd(marker, running)) {
+            gameEndWatch?.cancel()
+            gameEndWatch =
+                lifecycleScope.launch {
+                    delay(GAME_END_POLL_MILLIS)
+                    lookForStoppedGame()
+                }
+            return
+        }
+        if (marker != null && showCrashScreen(marker, gameExits())) {
             crashed = marker
             app.crashReporter.report(marker)
             return
@@ -442,16 +470,40 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openGame(game: Game) {
-        val storedId = Settings(this).externalEmulator(game.system)
-        val choice = externalChoiceOf(game.system, storedId, installedEmulatorPackages(this))
-        when (choice) {
-            ExternalChoice.BuiltIn -> open(onPrepared = { app.records.recordLaunch(game.key) }) { prepareGame(game) }
+        when (val choice = externalChoiceFor(game)) {
+            ExternalChoice.BuiltIn -> openBuiltIn(game, diagnostic = false)
             is ExternalChoice.Missing -> {
                 romOpening?.cancel()
                 val console = getString(SYSTEM_NAMES.getValue(game.system))
                 message = HomeMessage(getString(R.string.external_missing, choice.emulator.label, console))
             }
             is ExternalChoice.Launch -> openExternal(game, choice)
+        }
+    }
+
+    private fun openBuiltIn(
+        game: Game,
+        diagnostic: Boolean,
+    ) {
+        open(onPrepared = { app.records.recordLaunch(game.key) }) { prepareGame(game)?.copy(diagnostic = diagnostic) }
+    }
+
+    /** Another emulator app cannot be recorded. */
+    private fun canDiagnose(game: Game): Boolean = externalChoiceFor(game) == ExternalChoice.BuiltIn
+
+    private fun externalChoiceFor(game: Game): ExternalChoice {
+        val storedId = Settings(this).externalEmulator(game.system)
+        return externalChoiceOf(game.system, storedId, installedEmulatorPackages(this))
+    }
+
+    private fun startGame(
+        opened: Opened,
+        intent: Intent,
+    ) {
+        if (opened.diagnostic) {
+            startActivity(GameActivity.withDiagnostic(intent))
+        } else {
+            startActivity(intent)
         }
     }
 
@@ -602,7 +654,8 @@ class MainActivity : ComponentActivity() {
         when (val resolution = opened.resolution) {
             is RomResolution.Prepared -> {
                 onPrepared()
-                startActivity(
+                startGame(
+                    opened,
                     GameActivity.intent(
                         this@MainActivity,
                         resolution,
@@ -616,7 +669,8 @@ class MainActivity : ComponentActivity() {
             }
             is RomResolution.Disc -> {
                 onPrepared()
-                startActivity(
+                startGame(
+                    opened,
                     GameActivity.discIntent(
                         this@MainActivity,
                         resolution,

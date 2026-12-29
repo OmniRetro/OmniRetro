@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.game
 
+import dev.neolao.omniretro.report.LOGCAT_FORMAT
 import dev.neolao.omniretro.report.engineMessages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -24,7 +25,7 @@ internal suspend fun logLines(): List<String>? =
     coroutineScope {
         val logcat =
             try {
-                ProcessBuilder("logcat", "-d", "-v", "threadtime").redirectErrorStream(true).start()
+                ProcessBuilder("logcat", "-d", *LOGCAT_FORMAT).redirectErrorStream(true).start()
             } catch (_: IOException) {
                 return@coroutineScope null
             }

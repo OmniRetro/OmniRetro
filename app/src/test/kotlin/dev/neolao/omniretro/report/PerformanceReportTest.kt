@@ -24,6 +24,20 @@ class PerformanceReportTest {
     private fun run(vararg values: Int) = values.mapIndexed { second, value -> SpeedSample(second, value, false) }
 
     @Test
+    fun `tells the steps of the start of a diagnostic after the engine`() {
+        val report = report(samples = run(60))
+        val started = listOf(JournalEvent(412, "Game loaded"), JournalEvent(12_100, "First image"))
+        val text = performanceReportText(report.copy(startSteps = started))
+        val section = "Start of the game\n    0.4 s  Game loaded\n   12.1 s  First image"
+        assertTrue(text.contains("\n\n$section\n\nConditions\n"))
+    }
+
+    @Test
+    fun `has no section for the start without a diagnostic`() {
+        assertFalse(performanceReportText(report(samples = run(60))).contains("Start of the game"))
+    }
+
+    @Test
     fun `writes the whole report`() {
         val samples = run(60, 60, 59, 60, 60, 60, 60, 60, 60, 60, 41) + SpeedSample(11, 60, true)
         val text =

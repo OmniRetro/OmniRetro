@@ -256,6 +256,11 @@ A file made by someone else (`.companion`) that shows information about a game b
 **Do not confuse with:** the panel of the trials (item 114), its former name; and the pause panel, also called pause menu.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameCompanion.kt`_
 
+## Diagnostic
+A way to start a game, "Start with diagnostic" in the menu of the game: the performance recording is on from the loading and the log of the engine is kept from the start. It leaves a performance report, or a crash report if the game stops unexpectedly.
+**Do not confuse with:** Record performance, which starts from the pause menu and misses the start of the game.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameTrace.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PerformanceRecording.kt`_
+
 ## Crash report
 A text file in English, written by itself the first time the library sees that a game stopped unexpectedly, and listed with the performance reports in Settings > Reports (the 20 newest kept). It says what stopped the game and where, the engine, the device, the last things done in the game, the options changed, the last messages of the engine and, if a performance recording had started, what it measured. The message that tells the stop offers "View report" once it is written.
 **Do not confuse with:** a performance report (item 110), which the player asks for with Record performance.

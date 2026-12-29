@@ -125,13 +125,12 @@ class CrashMarkerTest {
     private val launched = marker.copy(pid = 4242)
 
     @Test
-    fun `shows the crash screen only for a marker with no game process`() {
-        assertTrue(showCrashScreen(marker, gameProcessRunning = false, gameExits = null))
-        assertFalse(showCrashScreen(marker, gameProcessRunning = true, gameExits = null))
-        assertFalse(showCrashScreen(null, gameProcessRunning = false, gameExits = null))
+    fun `shows the crash screen only for a marker`() {
+        assertTrue(showCrashScreen(marker, gameExits = null))
+        assertFalse(showCrashScreen(null, gameExits = null))
     }
 
-    private fun screenAfterExit(reason: Int) = showCrashScreen(launched, false, listOf(GameExit(4242, reason)))
+    private fun screenAfterExit(reason: Int) = showCrashScreen(launched, listOf(GameExit(4242, reason)))
 
     @Test
     fun `shows the crash screen after a java crash, a native crash or an ANR`() {
@@ -146,18 +145,32 @@ class CrashMarkerTest {
     }
 
     @Test
-    fun `shows no crash screen after a normal kill of the game process`() {
-        assertFalse(screenAfterExit(2))
+    fun `shows the crash screen after a game in sight ended by itself, by a signal or for lack of memory`() {
+        assertTrue(screenAfterExit(1))
+        assertTrue(screenAfterExit(2))
+        assertTrue(screenAfterExit(3))
+    }
+
+    @Test
+    fun `shows no crash screen after an update of the app`() {
+        assertFalse(screenAfterExit(16))
+    }
+
+    @Test
+    fun `looks again only while the process of a marked game is still there`() {
+        assertTrue(waitsForGameEnd(launched, gameProcessRunning = true))
+        assertFalse(waitsForGameEnd(launched, gameProcessRunning = false))
+        assertFalse(waitsForGameEnd(null, gameProcessRunning = true))
     }
 
     @Test
     fun `shows the crash screen when only the exit of an earlier game process is recorded`() {
-        assertTrue(showCrashScreen(launched, false, listOf(GameExit(1111, 10))))
+        assertTrue(showCrashScreen(launched, listOf(GameExit(1111, 10))))
     }
 
     @Test
     fun `shows the crash screen when no exit is recorded yet`() {
-        assertTrue(showCrashScreen(launched, false, emptyList()))
+        assertTrue(showCrashScreen(launched, emptyList()))
     }
 
     @Test
@@ -174,7 +187,7 @@ class CrashMarkerTest {
         file.writeText(file.readLines().filterNot { it.startsWith("pid") }.joinToString("\n"))
 
         assertEquals(0, readCrashMarker(temp.root)?.pid)
-        assertTrue(showCrashScreen(readCrashMarker(temp.root), false, listOf(GameExit(1111, 10))))
+        assertTrue(showCrashScreen(readCrashMarker(temp.root), listOf(GameExit(1111, 10))))
     }
 
     @Test

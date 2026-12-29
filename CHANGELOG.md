@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Start with diagnostic**, in the menu of a game (hold it in the library): it records from the very start, which **Record performance** in the pause menu always misses. The report, in **Settings** > **Reports**, tells the steps of the start, the speed and the messages of the emulator, and you get one even when the game stops at once.
+
+### Fixed
+- Nintendo 3DS: Captain Toad: Treasure Tracker no longer stops as soon as it starts with Vulkan. OmniRetro is back to the stable version of the Azahar emulator, with the fix this game needs. **Before you update, save inside each 3DS game**: the quick saves, save slots and automatic resume made with 0.28.0 cannot be read. Those made with 0.27.0 should be readable again. Saves made inside the games are kept.
+- Nintendo 3DS: a decrypted game whose file still says it is encrypted now starts. Your file is not changed.
+- A game that Android closes, or that takes a moment to close after it stopped, now shows the message and leaves a crash report like the others.
+
 ## [0.28.0] - 2026-12-29
 
 ### Added

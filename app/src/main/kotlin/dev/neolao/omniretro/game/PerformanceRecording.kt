@@ -1,14 +1,15 @@
 package dev.neolao.omniretro.game
 
 import android.content.Context
+import android.os.Process
 import dev.neolao.omniretro.options.CoreOption
 import dev.neolao.omniretro.report.Conditions
 import dev.neolao.omniretro.report.GameInfo
 import dev.neolao.omniretro.report.PerformanceReport
 import dev.neolao.omniretro.report.RECORDING_END_LINE
-import dev.neolao.omniretro.report.RECORDING_TRACE_SECONDS
 import dev.neolao.omniretro.report.ReportFiles
 import dev.neolao.omniretro.report.ReportWrite
+import dev.neolao.omniretro.report.diagnosticMessages
 import dev.neolao.omniretro.report.fileStamp
 import dev.neolao.omniretro.report.performanceReportFileName
 import dev.neolao.omniretro.report.performanceReportText
@@ -16,6 +17,7 @@ import dev.neolao.omniretro.report.readableDate
 import dev.neolao.omniretro.report.recordingProgressLines
 import dev.neolao.omniretro.report.recordingStartLines
 import dev.neolao.omniretro.report.reportsDirOf
+import dev.neolao.omniretro.report.secondsBetweenTraces
 import dev.neolao.omniretro.rom.graphicsApiInUse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -34,13 +36,13 @@ private data class CoreReading(
  * One performance recording of a game (ADR 066): the seconds measured, the settings that changed meanwhile, and the
  * report file written again each time the game stops running. Everything but the file work runs on the main thread.
  */
-class PerformanceRecording private constructor(
-    private val context: Context,
-    private val session: CoreSession,
-    private val system: String,
+class PerformanceRecording(
+    context: Context,
+    system: String,
     private val gameTitle: String,
     private val trace: GameTrace,
 ) {
+    private val context = context.applicationContext
     private val startedAtMillis = System.currentTimeMillis()
     private val fileName = performanceReportFileName(fileStamp(startedAtMillis))
     private val files = ReportFiles(reportsDirOf(context.filesDir))
@@ -51,9 +53,22 @@ class PerformanceRecording private constructor(
     private val device = deviceInfo(context)
     private val console = englishSystemName(context, system)
     private val writes = ReportWrites()
+    private var session: CoreSession? = null
     private var reading = CoreReading()
     private var tracedSamples = 0
     private var tracedChanges = 0
+
+    init {
+        trace.startRecording(
+            recordingStartLines(trace.launchId, readableDate(startedAtMillis), fileName, batteryStartCelsius),
+        )
+    }
+
+    /** The core is there: reads it now. Call it while the core is idle or still loading. */
+    suspend fun watch(session: CoreSession) {
+        this.session = session
+        readCore()
+    }
 
     /**
      * Measuring starts again, at the first second of play or after a pause: the settings are looked at, so that a change
@@ -75,7 +90,7 @@ class PerformanceRecording private constructor(
     ) {
         log.add(imagesPerSecond, fastForwardAtEnd)
         recordThermalStatus()
-        if (log.secondCount - tracedSamples >= RECORDING_TRACE_SECONDS) {
+        if (log.secondCount - tracedSamples >= secondsBetweenTraces(log.secondCount, trace.diagnostic)) {
             traceProgress()
         }
     }
@@ -95,7 +110,7 @@ class PerformanceRecording private constructor(
             }
             lookAtSettings(picture)
             recordThermalStatus()
-            val report = report(picture, rewindOn, engineLog())
+            val report = report(picture, rewindOn, engineMessagesNow())
             withContext(Dispatchers.IO) { files.write(fileName, performanceReportText(report)) }
         }
 
@@ -122,10 +137,13 @@ class PerformanceRecording private constructor(
         tracedChanges = seen.size
     }
 
-    private fun startTrace() {
-        trace.startRecording(
-            recordingStartLines(trace.launchId, readableDate(startedAtMillis), fileName, batteryStartCelsius),
-        )
+    /** With a diagnostic, the log kept since the launch, cut in its middle; else what the log of the device still holds. */
+    private suspend fun engineMessagesNow(): List<String> {
+        val kept = withContext(Dispatchers.IO) { trace.engineLogLines() }
+        if (kept.isEmpty()) {
+            return engineLog()
+        }
+        return diagnosticMessages(kept, Process.myPid())
     }
 
     private fun report(
@@ -161,11 +179,16 @@ class PerformanceRecording private constructor(
             changedOptions(reading.declared, reading.current),
             changes.changes,
             engineMessages,
+            trace.startSteps(),
         )
     }
 
     /** Asks the core again; what it does not answer keeps its last reading. */
     private suspend fun readCore() {
+        val session = this.session
+        if (session == null) {
+            return
+        }
         var next = reading
         val facts = session.coreFacts()
         if (facts != null) {
@@ -195,23 +218,6 @@ class PerformanceRecording private constructor(
         val status = thermalStatus(context)
         if (status != null) {
             thermal.record(status)
-        }
-    }
-
-    companion object {
-        /** Starts a recording of [gameTitle], reading the core now: call it while the core is idle. */
-        suspend fun start(
-            context: Context,
-            session: CoreSession,
-            system: String,
-            gameTitle: String,
-            trace: GameTrace,
-        ): PerformanceRecording {
-            val recording =
-                PerformanceRecording(context.applicationContext, session, system, gameTitle, trace)
-            recording.readCore()
-            recording.startTrace()
-            return recording
         }
     }
 }
