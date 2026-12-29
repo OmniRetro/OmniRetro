@@ -1,7 +1,7 @@
 # Ubiquitous Language
 
 ## ROM
-A game file (`.gba`, `.nes`, `.sfc`/`.smc`, `.gb`, `.gbc`, `.md`/`.gen`/`.smd`, `.sms`, `.gg`, `.nds`, `.a26`, `.a78`, `.lnx`/`.lyx`, `.z64`/`.n64`/`.v64`, the PSP `.iso`/`.cso`/`.pbp`, a `.bin` under a Mega Drive, Atari 2600 or Atari 7800 folder, a `.chd`, `.cue` or `.m3u` disc game under a PlayStation, Sega CD or PC Engine CD folder (a `.pbp` under a PlayStation folder), a `.zip` holding one, or an arcade romset zip), picked by the user or found in a ROM folder. It is copied into the app's cache before a core runs it, except a bare disc image (a `.chd`, a PSP `.iso` or `.cso`), read in place.
+A game file (`.gba`, `.nes`, `.sfc`/`.smc`, `.gb`, `.gbc`, `.md`/`.gen`/`.smd`, `.sms`, `.gg`, `.nds`, `.a26`, `.a78`, `.lnx`/`.lyx`, `.z64`/`.n64`/`.v64`, the PSP `.iso`/`.cso`/`.pbp`, a `.bin` under a Mega Drive, Atari 2600 or Atari 7800 folder, a `.chd`, `.cue` or `.m3u` disc game under a PlayStation, Sega CD or PC Engine CD folder (a `.pbp` under a PlayStation folder), a `.zip` holding one, an arcade romset zip, or a 3DS `.cia` that holds a game), picked by the user or found in a ROM folder. It is copied into the app's cache before a core runs it, except a bare disc image (a `.chd`, a PSP `.iso` or `.cso`), read in place.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/RomResolver.kt`, `app/src/main/kotlin/dev/neolao/omniretro/MainActivity.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/ArcadeLaunch.kt`_
 
 ## Core
@@ -81,7 +81,7 @@ A snapshot of the whole emulator at one moment, with a screenshot and the time i
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/state/StateFile.kt`, `app/src/main/kotlin/dev/neolao/omniretro/state/StateStore.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameStates.kt`_
 
 ## Game menu
-The menu a long press on a game opens in the library (also the Y button of a gamepad or the MENU key of a remote on the selected game): play it, add it to or remove it from the favorites, or open its Save states screen to see and delete its states. Later items add a home shortcut and a reset of the game's own settings to it.
+The menu a long press on a game opens in the library (also the Y button of a gamepad or the MENU key of a remote on the selected game): play it, add it to or remove it from the favorites, open its Save states screen to see and delete its states, or, for a 3DS game, its Updates and DLC screen (see Add-on). Later items add a home shortcut and a reset of the game's own settings to it.
 **Do not confuse with:** the pause panel, the in-game menu opened by Back while playing.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/GameMenu.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/LibraryNavigation.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/SaveStatesScreen.kt`_
 
@@ -260,6 +260,10 @@ _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameCompanion.kt`_
 A way to start a game, "Start with diagnostic" in the menu of the game: the performance recording is on from the loading and the log of the engine is kept from the start. It leaves a performance report, or a crash report if the game stops unexpectedly.
 **Do not confuse with:** Record performance, which starts from the pause menu and misses the start of the game.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameTrace.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PerformanceRecording.kt`_
+
+## Add-on (3DS update or DLC)
+An update or a DLC of a Nintendo 3DS game, added from a `.cia` file the player picks in the game menu's "Updates and DLC" screen: the app installs its contents where the core reads them. A `.cia` that holds a game is not an add-on: it is a ROM, read in place (ADR 078).
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/CiaFile.kt`, `app/src/main/kotlin/dev/neolao/omniretro/save/CiaInstall.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/AddOnsScreen.kt`_
 
 ## Crash report
 A text file in English, written by itself the first time the library sees that a game stopped unexpectedly, and listed with the performance reports in Settings > Reports (the 20 newest kept). It says what stopped the game and where, the engine, the device, the last things done in the game, the options changed, the last messages of the engine and, if a performance recording had started, what it measured. The message that tells the stop offers "View report" once it is written.

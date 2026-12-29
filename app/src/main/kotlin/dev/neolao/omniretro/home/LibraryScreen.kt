@@ -52,6 +52,7 @@ import dev.neolao.omniretro.library.GameKey
 import dev.neolao.omniretro.library.GameRecords
 import dev.neolao.omniretro.library.LibraryState
 import dev.neolao.omniretro.library.key
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.SettingsScreen
 import dev.neolao.omniretro.settings.ThemeChoice
@@ -99,6 +100,7 @@ fun LibraryScreen(
     coverSearch: CoverSearch,
     onFetchCover: (GameKey) -> Unit,
     backups: GameBackupsSource,
+    addOns: AddOnsSource,
     saveFolderVersion: Int,
     onChooseSaveFolder: () -> Unit,
     theme: ThemeChoice,
@@ -141,6 +143,7 @@ fun LibraryScreen(
     var openedMenu by remember { mutableStateOf<OpenedMenu?>(null) }
     var statesGame by remember { mutableStateOf<Game?>(null) }
     var backupsGame by remember { mutableStateOf<Game?>(null) }
+    var addOnsKey by rememberSaveable { mutableStateOf<String?>(null) }
     var coverSearchGame by remember { mutableStateOf<Game?>(null) }
     val configShare = rememberConfigShare(state.games)
     val coverPicker = rememberCoverPicker(covers)
@@ -172,6 +175,11 @@ fun LibraryScreen(
     val openedBackups = backupsGame
     if (openedBackups != null) {
         SaveBackupsScreen(openedBackups, backups, saveFolderVersion, onChooseSaveFolder) { backupsGame = null }
+        return
+    }
+    val openedAddOns = state.games.firstOrNull { it.key.text == addOnsKey }
+    if (openedAddOns != null) {
+        AddOnsScreen(openedAddOns, addOns) { addOnsKey = null }
         return
     }
     BackHandler(enabled = tab != LibraryTab.Home) {
@@ -206,13 +214,19 @@ fun LibraryScreen(
         if (customCovers[game.key] != null) {
             removeCover = { coverPicker.remove(game) }
         }
+        val playedHere = remember(game) { canDiagnose(game) }
         var diagnose: (() -> Unit)? = null
-        if (remember(game) { canDiagnose(game) }) {
+        if (playedHere) {
             diagnose = { onDiagnose(game) }
+        }
+        var addOnsEntry: (() -> Unit)? = null
+        if (playedHere && pickerAvailable && game.system == THREE_DS_SYSTEM) {
+            addOnsEntry = { addOnsKey = game.key.text }
         }
         val actions =
             GameMenuActions(
                 onPlay = { onLaunch(game) },
+                onAddOns = addOnsEntry,
                 onDiagnose = diagnose,
                 onToggleFavorite = { onToggleFavorite(game) },
                 onSaveStates = { statesGame = game },

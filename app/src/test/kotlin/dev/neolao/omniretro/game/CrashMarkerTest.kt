@@ -40,6 +40,24 @@ class CrashMarkerTest {
     }
 
     @Test
+    fun `the part of a file a disc game reads survives the marker, a marker without it reads the whole file`() {
+        val files = listOf(DiscFile("/disc/G.cxi", "content://tree/document/G.cia", 0x2C40, 0x1234))
+        writeCrashMarker(temp.root, marker.copy(romPath = "/disc/G.cxi", discFiles = files))
+        assertEquals(files, readCrashMarker(temp.root)?.discFiles)
+
+        val old =
+            crashMarkerFile(temp.root).readLines().filterNot {
+                it.startsWith("disc_offset_") ||
+                    it.startsWith("disc_length_")
+            }
+        crashMarkerFile(temp.root).writeText(old.joinToString("\n"))
+        assertEquals(
+            listOf(DiscFile("/disc/G.cxi", "content://tree/document/G.cia")),
+            readCrashMarker(temp.root)?.discFiles,
+        )
+    }
+
+    @Test
     fun `the disc names of a disc game survive the marker in order, none for a marker without them`() {
         val names = listOf("G (Disc 2).cue", "Dr. G\u00e9 (Disc 1).chd")
         writeCrashMarker(temp.root, marker.copy(discNames = names))

@@ -170,7 +170,7 @@ private val dreamcast =
         inPlaceExtensions = setOf("cdi", "gdi", "chd", "cue", "m3u"),
     )
 
-/** A 3DS game is up to 4 GB, so it is read in place; a zipped one is copied like any zipped ROM. */
+/** A 3DS game is up to 4 GB, so it is read in place; a zipped one is copied like any zipped ROM, and a `.cia` is only read in place (see [ciaLaunchOf]). */
 private val threeDs =
     Platform(
         THREE_DS_SYSTEM,
@@ -178,7 +178,7 @@ private val threeDs =
         ScreenKind.Handheld,
         GameSize(400, 480),
         "Nintendo_-_Nintendo_3DS",
-        inPlaceExtensions = setOf("3ds", "cci", "cxi", "3dsx", "zcci", "zcxi"),
+        inPlaceExtensions = setOf("3ds", "cci", "cxi", "cia", "3dsx", "zcci", "zcxi"),
         changesDiscs = false,
     )
 
@@ -295,6 +295,7 @@ private val PLATFORM_BY_EXTENSION =
         "3ds" to threeDs,
         "cci" to threeDs,
         "cxi" to threeDs,
+        "cia" to threeDs,
         "3dsx" to threeDs,
         "zcci" to threeDs,
         "zcxi" to threeDs,
@@ -357,6 +358,9 @@ private fun platformPlayedAs(
     listedSystem: String?,
 ): Platform? {
     val extension = extensionOf(fileName)
+    if (isCia(fileName)) {
+        return null
+    }
     if (!isSharedExtension(extension)) {
         return PLATFORM_BY_EXTENSION[extension]
     }

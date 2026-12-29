@@ -34,7 +34,18 @@ fun readAt(
     }
 }
 
-private fun skipTo(
+/** A reader over [open] that gives nothing instead of failing when the file ends before the bytes asked. */
+@Throws(IOException::class)
+fun endTolerant(open: OpenFile): (offset: Long, length: Int) -> ByteArray =
+    { offset, length ->
+        try {
+            readAt(open, offset, length) ?: ByteArray(0)
+        } catch (e: EOFException) {
+            ByteArray(0)
+        }
+    }
+
+internal fun skipTo(
     input: InputStream,
     offset: Long,
 ): Boolean {

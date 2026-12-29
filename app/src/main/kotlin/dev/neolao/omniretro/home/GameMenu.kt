@@ -48,6 +48,8 @@ class GameMenuActions(
     val onChooseCover: (() -> Unit)?,
     /** Null when no custom cover is set. */
     val onRemoveCover: (() -> Unit)?,
+    /** Null unless the game is a 3DS one played here and the file picker exists. */
+    val onAddOns: (() -> Unit)?,
     /** Null when the console is played in another emulator app, which cannot be recorded. */
     val onDiagnose: (() -> Unit)?,
     /** Null when the launcher cannot pin a shortcut: the entry is then not shown. */
@@ -146,6 +148,12 @@ fun GameMenu(
                 MenuEntry(stringResource(R.string.game_menu_remove_cover)) {
                     actions.onDismiss()
                     removeCover()
+                }
+            }
+            actions.onAddOns?.let { addOns ->
+                MenuEntry(stringResource(R.string.game_menu_add_ons)) {
+                    actions.onDismiss()
+                    addOns()
                 }
             }
             actions.onDiagnose?.let { diagnose ->

@@ -24,10 +24,15 @@ class ThreeDsExecutable(
     val saysEncrypted: Boolean,
     internal val programId: ByteArray,
     internal val headerOffset: Long,
-)
+) {
+    /** The title id of the game: the program id of its executable. */
+    val titleId: Long
+        get() = programId.foldRight(0L) { byte, id -> id * 256 + (byte.toLong() and 0xFF) }
+}
 
 /**
- * The executable of the 3DS game called [fileName]: a cartridge image (`.3ds`, `.cci`) or an executable (`.cxi`). [readAt] gives up to
+ * The executable of the 3DS game called [fileName]: a cartridge image (`.3ds`, `.cci`), an executable (`.cxi`) or the first content of a
+ * game `.cia`, which is encrypted when it has no `NCCH` mark (see [isEncryptedCia]). [readAt] gives up to
  * `length` bytes of the file from `offset`, fewer at its end. Null for any other file, a truncated or odd one included: the core decides.
  */
 fun threeDsExecutableOf(
@@ -38,7 +43,15 @@ fun threeDsExecutableOf(
     if (executableStart == null) {
         return null
     }
-    val header = readAt(executableStart, EXECUTABLE_HEADER_SIZE)
+    return executableAt(executableStart, readAt)
+}
+
+/** The executable whose header is at [start], or null when there is no `NCCH` header. */
+internal fun executableAt(
+    start: Long,
+    readAt: (offset: Long, length: Int) -> ByteArray,
+): ThreeDsExecutable? {
+    val header = readAt(start, EXECUTABLE_HEADER_SIZE)
     if (header.size < EXECUTABLE_HEADER_SIZE || !hasMagic(header, EXECUTABLE_MAGIC)) {
         return null
     }
@@ -46,19 +59,40 @@ fun threeDsExecutableOf(
     val saysEncrypted = header[EXECUTABLE_FLAGS].toInt() and NO_CRYPTO == 0
     val programId = header.copyOfRange(PROGRAM_ID_OFFSET, PROGRAM_ID_OFFSET + ID_SIZE)
     val productCode = if (PRODUCT_CODE.matches(code)) code else ""
-    return ThreeDsExecutable(productCode, saysEncrypted, programId, executableStart)
+    return ThreeDsExecutable(productCode, saysEncrypted, programId, start)
 }
 
 /**
  * True when the executable of the game is encrypted, which the core cannot read; false for a game [threeDsExecutableOf]
- * does not read. Its header is not trusted alone: some tools decrypt a game and leave it marked as encrypted.
+ * does not read. For a `.cia` it is true when any of its contents is encrypted, and false when it holds no game. Its header is not trusted alone: some tools decrypt a game and leave it marked as encrypted.
  */
 fun isEncryptedThreeDsGame(
     fileName: String,
     readAt: (offset: Long, length: Int) -> ByteArray,
 ): Boolean {
+    if (isCia(fileName)) {
+        return isEncryptedGameCia(readAt)
+    }
     val executable = threeDsExecutableOf(fileName, readAt)
-    if (executable == null || !executable.saysEncrypted) {
+    if (executable == null) {
+        return false
+    }
+    return isEncryptedExecutable(executable, readAt)
+}
+
+private fun isEncryptedGameCia(readAt: (Long, Int) -> ByteArray): Boolean {
+    val cia = ciaGameOf(UNKNOWN_SIZE, readAt)
+    if (cia == null) {
+        return false
+    }
+    return isEncryptedCia(cia, readAt)
+}
+
+internal fun isEncryptedExecutable(
+    executable: ThreeDsExecutable,
+    readAt: (offset: Long, length: Int) -> ByteArray,
+): Boolean {
+    if (!executable.saysEncrypted) {
         return false
     }
     // In clear, the extended header repeats the program id of the header, which it cannot do once encrypted.
@@ -75,6 +109,9 @@ private fun executableStartOf(
     val extension = extensionOf(fileName)
     if (extension == "cxi") {
         return 0L
+    }
+    if (extension == "cia") {
+        return ciaGameOf(UNKNOWN_SIZE, readAt)?.mainContent?.offset
     }
     if (extension != "3ds" && extension != "cci") {
         return null

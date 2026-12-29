@@ -6,11 +6,16 @@ import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.GDI
 import dev.neolao.omniretro.rom.Platform
 import dev.neolao.omniretro.rom.SERIAL_SYSTEMS
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
+import dev.neolao.omniretro.rom.UNKNOWN_SIZE
 import dev.neolao.omniretro.rom.ZipGame
+import dev.neolao.omniretro.rom.ciaGameOf
 import dev.neolao.omniretro.rom.contentCrc
+import dev.neolao.omniretro.rom.endTolerant
 import dev.neolao.omniretro.rom.extensionOf
 import dev.neolao.omniretro.rom.folderNamesOf
 import dev.neolao.omniretro.rom.inArcadeFolder
+import dev.neolao.omniretro.rom.isCia
 import dev.neolao.omniretro.rom.isDiscSheet
 import dev.neolao.omniretro.rom.isZip
 import dev.neolao.omniretro.rom.mayHaveHeader
@@ -223,11 +228,28 @@ private fun readEntry(
         return tree.open(node.id).use { readZip(it, node, folderNames, isArcadeGame) }
     }
     val platform = platformOf(node.name, folderNames)
+    if (isCia(node.name)) {
+        return readCia(tree, node)
+    }
     if (isDiscSheet(node.name)) {
         return tree.open(node.id).use { readSheet(it, node, platform?.system) }
     }
     val crc = tree.open(node.id).use { contentCrc(it, platform?.system) }
     return LibraryEntry(node.size, node.lastModified, crc, platform?.system, node.name)
+}
+
+/** The entry of a `.cia`: a game is listed with the CRC of the whole file; an update, a DLC, a system title or a damaged one has no system. */
+private fun readCia(
+    tree: ReadTree,
+    node: TreeNode,
+): LibraryEntry {
+    val size = if (node.size > 0) node.size else UNKNOWN_SIZE
+    val cia = ciaGameOf(size, endTolerant { tree.open(node.id) })
+    if (cia == null) {
+        return LibraryEntry(node.size, node.lastModified, 0, null, node.name)
+    }
+    val crc = tree.open(node.id).use { contentCrc(it, THREE_DS_SYSTEM) }
+    return LibraryEntry(node.size, node.lastModified, crc, THREE_DS_SYSTEM, node.name)
 }
 
 /** The entry of a `.cue` or `.m3u`: its CRC is the one of the sheet itself, whose bins and discs are never read. */
@@ -288,12 +310,12 @@ private fun readZip(
     return LibraryEntry(node.size, node.lastModified, 0, null, node.name)
 }
 
-/** The platform of a zip entry; a zipped disc sheet is not a game, its files are not read from a zip. */
+/** The platform of a zip entry; a zipped disc sheet or `.cia` is not a game, its files are not read from a zip. */
 private fun zipEntryPlatform(
     entry: ZipEntry,
     folderNames: List<String>,
 ): Platform? {
-    if (isDiscSheet(entry.name)) {
+    if (isDiscSheet(entry.name) || isCia(entry.name)) {
         return null
     }
     return platformOf(entry.name, folderNames)

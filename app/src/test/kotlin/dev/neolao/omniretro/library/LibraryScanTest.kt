@@ -1,8 +1,15 @@
 package dev.neolao.omniretro.library
 
 import dev.neolao.omniretro.rom.RomResolution
+import dev.neolao.omniretro.rom.TEST_DLC_ID
+import dev.neolao.omniretro.rom.TEST_GAME_ID
+import dev.neolao.omniretro.rom.TEST_UPDATE_ID
+import dev.neolao.omniretro.rom.TestContent
+import dev.neolao.omniretro.rom.ciaBytes
+import dev.neolao.omniretro.rom.gameCia
 import dev.neolao.omniretro.rom.gameCubeHeader
 import dev.neolao.omniretro.rom.isoVolume
+import dev.neolao.omniretro.rom.ncchContent
 import dev.neolao.omniretro.rom.prepareRom
 import dev.neolao.omniretro.rom.rawFrames
 import dev.neolao.omniretro.rom.resourceBytes
@@ -1488,5 +1495,78 @@ class LibraryScanTest {
         assertEquals(cueCrcOf("FILE \"a.bin\" BINARY\n"), entryOf(first, "PlayStation/a.cue").crc)
         assertEquals(null, entryOf(first, "PlayStation/a.cue").serial)
         assertEquals("SLUS-01234", entryOf(second, "PlayStation/a.cue").serial)
+    }
+
+    @Test
+    fun `lists a game cia with its product code and the crc of the whole file`() {
+        val bytes = gameCia("CTR-P-AMKE")
+        val tree = FakeReadTree().apply { put("3DS/Mario Kart.cia", bytes) }
+
+        val entry = entryOf(scanDiscs(tree), "3DS/Mario Kart.cia")
+
+        assertEquals("3ds", entry.system)
+        assertEquals("CTR-P-AMKE", entry.serial)
+        assertEquals(CRC32().apply { update(bytes) }.value, entry.crc)
+    }
+
+    @Test
+    fun `lists a game cia whose provider gives no size`() {
+        val tree =
+            FakeReadTree().apply {
+                put("3DS/Game.cia", gameCia())
+                reportedSizes["3DS/Game.cia"] = 0L
+            }
+
+        assertEquals("3ds", entryOf(scanDiscs(tree), "3DS/Game.cia").system)
+    }
+
+    @Test
+    fun `a game cia without its first content has no system`() {
+        val noMain =
+            ciaBytes(
+                TEST_GAME_ID,
+                listOf(TestContent(0, ncchContent(), present = false), TestContent(1, ncchContent())),
+            )
+        val tree = FakeReadTree().apply { put("3DS/Game.cia", noMain) }
+
+        assertEquals(null, entryOf(scanDiscs(tree), "3DS/Game.cia").system)
+    }
+
+    @Test
+    fun `indexes an update, a DLC, a system title and a damaged cia without a system, and reads them once`() {
+        val tree =
+            FakeReadTree().apply {
+                put("3DS/Update.cia", ciaBytes(TEST_UPDATE_ID, listOf(TestContent(0, ncchContent()))))
+                put("3DS/Dlc.cia", ciaBytes(TEST_DLC_ID, listOf(TestContent(0, ncchContent()))))
+                put("3DS/System.cia", ciaBytes(0x0004001000000001L, listOf(TestContent(0, ncchContent()))))
+                put("3DS/Broken.cia", gameCia().copyOf(0x3000))
+            }
+
+        val first = scanDiscs(tree)
+        tree.opened.clear()
+        scan(first, "roms" to tree)
+
+        for (name in listOf("Update", "Dlc", "System", "Broken")) {
+            assertEquals(name, null, entryOf(first, "3DS/$name.cia").system)
+        }
+        assertEquals(emptyList<String>(), tree.opened)
+        assertEquals(
+            emptyList<String>(),
+            visibleGames(
+                first,
+                emptyMap(),
+                emptyMap(),
+                listOf("3ds"),
+            ) { _, _, _ -> false }.map {
+                it.title
+            },
+        )
+    }
+
+    @Test
+    fun `a cia inside a zip is not a game`() {
+        val tree = FakeReadTree().apply { put("3DS/Games.zip", zipOf("Game.cia" to gameCia())) }
+
+        assertEquals(null, entryOf(scanDiscs(tree), "3DS/Games.zip").system)
     }
 }

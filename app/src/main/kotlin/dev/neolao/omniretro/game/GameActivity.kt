@@ -18,7 +18,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.util.Log
 import android.view.KeyEvent
@@ -1426,26 +1425,39 @@ class GameActivity : ComponentActivity() {
     /** One entry per disc, in disc order, as the sheet spells it; empty for a copied game. */
     private fun discNamesOfIntent(): List<String> = intent.getStringArrayExtra(EXTRA_DISC_NAMES).orEmpty().toList()
 
-    /** The files of a disc game, as the intent carries them; empty for a copied game. */
+    /** The files of a disc game, as the intent carries them; empty for a copied game. A length of -1 is the rest of the file. */
     private fun discFilesOfIntent(): List<DiscFile> {
         val paths = intent.getStringArrayExtra(EXTRA_DISC_PATHS).orEmpty()
         val uris = intent.getStringArrayExtra(EXTRA_DISC_URIS).orEmpty()
-        return paths.zip(uris).map { (path, uri) -> DiscFile(path, uri) }
+        val offsets = intent.getLongArrayExtra(EXTRA_DISC_OFFSETS) ?: LongArray(0)
+        val lengths = intent.getLongArrayExtra(EXTRA_DISC_LENGTHS) ?: LongArray(0)
+        return paths.indices.map { position ->
+            val length = lengths.getOrElse(position) { WHOLE_FILE }
+            DiscFile(
+                paths[position],
+                uris[position],
+                offsets.getOrElse(position) { 0L },
+                length.takeIf {
+                    it !=
+                        WHOLE_FILE
+                },
+            )
+        }
     }
 
     /** The files of a disc game opened read-only from their documents, in order; fails with an exception when one cannot be opened. */
-    private fun openDiscs(): List<Pair<String, ParcelFileDescriptor>> {
-        val opened = ArrayList<Pair<String, ParcelFileDescriptor>>()
+    private fun openDiscs(): List<DiscDescriptor> {
+        val opened = ArrayList<DiscDescriptor>()
         try {
             for (file in discFilesOfIntent()) {
                 val descriptor = contentResolver.openFileDescriptor(Uri.parse(file.documentUri), "r")
                 if (descriptor == null) {
                     throw IOException("Cannot open the disc file ${file.documentUri}")
                 }
-                opened += file.virtualPath to descriptor
+                opened += DiscDescriptor(file.virtualPath, descriptor, file.offset, file.length)
             }
         } catch (failure: Exception) {
-            opened.forEach { it.second.close() }
+            opened.forEach { it.descriptor.close() }
             throw failure
         }
         return opened
@@ -1487,14 +1499,14 @@ class GameActivity : ComponentActivity() {
             val systemDirectory = systemDirectory(filesDir, core).apply { mkdirs() }
             val coreSaves = coreSavesDirectory(filesDir)
             linkMemoryCardOf(core, systemDirectory, coreSaves)
-            val discDescriptors = openDiscs()
+            val discFiles = openDiscs()
             view =
                 CoreSession(
                     context = this,
                     lifecycle = lifecycle,
                     coreFilePath = File(applicationInfo.nativeLibraryDir, core.libraryFileName).absolutePath,
                     gameFilePath = romPath,
-                    discDescriptors = discDescriptors,
+                    discFiles = discFiles,
                     systemDirectory = systemDirectory.absolutePath,
                     savesDirectory = coreSaves.absolutePath,
                     saveRam = saveRam,
@@ -3508,6 +3520,9 @@ class GameActivity : ComponentActivity() {
         private const val EXTRA_ROM_PATH = "rom_path"
         private const val EXTRA_DISC_PATHS = "disc_paths"
         private const val EXTRA_DISC_URIS = "disc_uris"
+        private const val EXTRA_DISC_OFFSETS = "disc_offsets"
+        private const val EXTRA_DISC_LENGTHS = "disc_lengths"
+        private const val WHOLE_FILE = -1L
         private const val EXTRA_DISC_NAMES = "disc_names"
         private const val EXTRA_CORE = "core"
         private const val EXTRA_SYSTEM = "system"
@@ -3567,6 +3582,8 @@ class GameActivity : ComponentActivity() {
         private fun Intent.putDiscFiles(files: List<DiscFile>): Intent =
             putExtra(EXTRA_DISC_PATHS, files.map { it.virtualPath }.toTypedArray())
                 .putExtra(EXTRA_DISC_URIS, files.map { it.documentUri }.toTypedArray())
+                .putExtra(EXTRA_DISC_OFFSETS, files.map { it.offset }.toLongArray())
+                .putExtra(EXTRA_DISC_LENGTHS, files.map { it.length ?: WHOLE_FILE }.toLongArray())
 
         /** [gameIntent], made by [intent] or [discIntent], started with a diagnostic. */
         fun withDiagnostic(gameIntent: Intent): Intent = gameIntent.putExtra(EXTRA_DIAGNOSTIC, true)

@@ -2,10 +2,12 @@ package dev.neolao.omniretro.rom
 
 import java.io.IOException
 
-/** One file of a disc game: the core reads the document [documentUri] under [virtualPath]. */
+/** One file of a disc game: the core reads the document [documentUri] under [virtualPath], all of it or the [length] bytes from [offset]. */
 data class DiscFile(
     val virtualPath: String,
     val documentUri: String,
+    val offset: Long = 0,
+    val length: Long? = null,
 )
 
 /** The `.m3u` the app writes for a set of discs: [text] lists the disc entries, one per line, to be sent as [virtualPath]. */
@@ -164,4 +166,30 @@ private fun generatedM3uOf(
         return null
     }
     return DiscM3u("$DISC_FOLDER$setName.$M3U", entries.joinToString("") { "$it\n" })
+}
+
+/**
+ * The launch [resolution] with a game `.cia` shown to the core as the `.cxi` of its first content, the only part of the file the
+ * core can read; [readAt] reads the file. Any other launch is returned as it is. A `.cia` that holds no game is Unsupported, a damaged
+ * one Unreadable.
+ */
+fun ciaLaunchOf(
+    resolution: RomResolution.Disc,
+    readAt: (offset: Long, length: Int) -> ByteArray,
+): RomResolution {
+    val file = resolution.files.singleOrNull()
+    if (file == null || !isCia(file.virtualPath)) {
+        return resolution
+    }
+    val cia = ciaOf(UNKNOWN_SIZE, readAt)
+    if (cia == null) {
+        return RomResolution.Failure.Unreadable(file.virtualPath)
+    }
+    val main = cia.mainContent
+    if (main == null || !cia.isGame) {
+        return RomResolution.Failure.Unsupported(file.virtualPath)
+    }
+    val name = baseNameOf(file.virtualPath) + ".cxi"
+    val part = DiscFile(name, file.documentUri, main.offset, main.size)
+    return resolution.copy(files = listOf(part), discNames = listOf(name))
 }

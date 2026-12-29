@@ -43,21 +43,12 @@ class ThreeDsExecutableTest {
     private fun productCode(
         name: String,
         bytes: ByteArray,
-    ) = threeDsExecutableOf(name, reader(bytes))?.productCode
-
-    private fun reader(bytes: ByteArray): (Long, Int) -> ByteArray =
-        { offset, length ->
-            if (offset >= bytes.size) {
-                ByteArray(0)
-            } else {
-                bytes.copyOfRange(offset.toInt(), minOf(bytes.size.toLong(), offset + length).toInt())
-            }
-        }
+    ) = threeDsExecutableOf(name, readerOf(bytes))?.productCode
 
     private fun isEncrypted(
         name: String,
         bytes: ByteArray,
-    ) = isEncryptedThreeDsGame(name, reader(bytes))
+    ) = isEncryptedThreeDsGame(name, readerOf(bytes))
 
     @Test
     fun `a cartridge image whose executable is not marked decrypted is encrypted`() {
@@ -153,7 +144,7 @@ class ThreeDsExecutableTest {
     @Test
     fun `only the headers are read`() {
         val requests = mutableListOf<Pair<Long, Int>>()
-        val source = reader(cartridge(1, ncch(0x00)))
+        val source = readerOf(cartridge(1, ncch(0x00)))
         isEncryptedThreeDsGame("Game.3ds") { offset, length ->
             requests.add(offset to length)
             source(offset, length)
@@ -181,7 +172,8 @@ class ThreeDsExecutableTest {
 
     @Test
     fun `reads the product code of an encrypted game`() {
-        val executable = threeDsExecutableOf("Game.3ds", reader(cartridge(1, ncchWithCode("CTR-P-AMKE", flags = 0x00))))
+        val executable =
+            threeDsExecutableOf("Game.3ds", readerOf(cartridge(1, ncchWithCode("CTR-P-AMKE", flags = 0x00))))
 
         assertEquals("CTR-P-AMKE", executable?.productCode)
         assertEquals(true, executable?.saysEncrypted)
@@ -214,5 +206,55 @@ class ThreeDsExecutableTest {
 
     private companion object {
         val PROGRAM_ID = byteArrayOf(0x00, 0x10, 0x0B, 0x00, 0x00, 0x00, 0x04, 0x00)
+    }
+
+    @Test
+    fun `reads the executable of a game cia from its first content`() {
+        val executable = threeDsExecutableOf("Game.cia", readerOf(gameCia("CTR-P-AMKE")))
+
+        assertEquals("CTR-P-AMKE", executable?.productCode)
+        assertEquals(false, executable?.saysEncrypted)
+        assertEquals(TEST_GAME_ID, executable?.titleId)
+    }
+
+    @Test
+    fun `gives no executable for an update, a DLC or a damaged cia`() {
+        val update = ciaBytes(TEST_UPDATE_ID, listOf(TestContent(0, ncchContent())))
+        val dlc = ciaBytes(TEST_DLC_ID, listOf(TestContent(0, ncchContent())))
+        val truncated = gameCia().copyOf(0x2C80 + 0x120)
+
+        assertEquals(null, threeDsExecutableOf("Update.cia", readerOf(update)))
+        assertEquals(null, threeDsExecutableOf("Dlc.cia", readerOf(dlc)))
+        assertEquals(null, threeDsExecutableOf("Game.cia", readerOf(truncated)))
+    }
+
+    @Test
+    fun `a game cia whose first content has no NCCH mark is encrypted`() {
+        val locked = ciaBytes(TEST_GAME_ID, listOf(TestContent(0, ByteArray(0x400) { it.toByte() })))
+
+        assertEquals(true, isEncrypted("Game.cia", locked))
+    }
+
+    @Test
+    fun `a game cia is judged on its executable like a cartridge image`() {
+        assertEquals(false, isEncrypted("Game.cia", gameCia(flags = 0x04)))
+        assertEquals(true, isEncrypted("Game.cia", gameCia(flags = 0x00).also { it[0x2C80 + 0x3CF] = 0x55 }))
+        assertEquals(false, isEncrypted("Game.cia", gameCia(flags = 0x00)))
+    }
+
+    @Test
+    fun `a game cia without its first content is not said encrypted`() {
+        val noMain =
+            ciaBytes(
+                TEST_GAME_ID,
+                listOf(TestContent(0, ByteArray(0x400), present = false), TestContent(1, ncchContent())),
+            )
+
+        assertEquals(false, isEncrypted("Game.cia", noMain))
+    }
+
+    @Test
+    fun `a damaged cia is not said encrypted`() {
+        assertEquals(false, isEncrypted("Game.cia", ByteArray(100)))
     }
 }

@@ -5,7 +5,7 @@ import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 import java.io.IOException
 
 private val SDMC_ID = "0".repeat(32)
-private val SDMC_PATH = listOf("Azahar", "sdmc", "Nintendo 3DS", SDMC_ID, SDMC_ID)
+internal val SDMC_PATH = listOf("Azahar", "sdmc", "Nintendo 3DS", SDMC_ID, SDMC_ID)
 private const val TITLE_SAVE_FOLDER = "data"
 private val HEX_ID = Regex("[0-9A-Fa-f]{8}")
 

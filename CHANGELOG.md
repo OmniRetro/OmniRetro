@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Nintendo 3DS games in `.cia` files**: put them in a ROM folder, they are listed and start like the others. Only decrypted files work.
+- **Updates and DLC of your Nintendo 3DS games**: long press a game, then **Updates and DLC**, to add the `.cia` file of an update or a DLC, see what is added and its size, or remove it. Your saves do not change. What you add stays in the app: it is not copied to your save folder.
+
 ## [0.31.0] - 2026-12-29
 
 ### Added

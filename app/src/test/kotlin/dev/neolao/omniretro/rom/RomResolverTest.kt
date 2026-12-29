@@ -995,17 +995,21 @@ class RomResolverTest {
 
     @Test
     fun `a 3DS game is placed by its extension on the azahar core, whatever its folder`() {
-        for (name in listOf("Game.3ds", "Game.cci", "Game.cxi", "Game.3dsx", "Game.zcci", "Game.zcxi", "GAME.3DS")) {
+        for (name in listOf(
+            "Game.3ds",
+            "Game.cci",
+            "Game.cxi",
+            "Game.cia",
+            "Game.3dsx",
+            "Game.zcci",
+            "Game.zcxi",
+            "GAME.3DS",
+        )) {
             assertEquals(name, "3ds", platformOf(name, emptyList())?.system)
             assertEquals(name, Core.AZAHAR, platformOf(name, listOf("ROMs", "Games"))?.core)
         }
         assertEquals("azahar", Core.AZAHAR.id)
         assertEquals("libazahar_libretro_android.so", Core.AZAHAR.libraryFileName)
-    }
-
-    @Test
-    fun `a 3DS cia is not placed`() {
-        assertNull(platformOf("Game.cia", emptyList()))
     }
 
     @Test
@@ -1017,7 +1021,7 @@ class RomResolverTest {
 
     @Test
     fun `a 3DS game is launched in place for each of its extensions`() {
-        for (name in listOf("Game.3ds", "Game.cci", "Game.cxi", "Game.3dsx", "Game.zcci", "Game.zcxi")) {
+        for (name in listOf("Game.3ds", "Game.cci", "Game.cxi", "Game.cia", "Game.3dsx", "Game.zcci", "Game.zcxi")) {
             val files = listOf(DiscFile(name, "content://tree/document/T"))
             assertEquals(
                 name,
@@ -1033,6 +1037,18 @@ class RomResolverTest {
         assertEquals(Core.AZAHAR, (resolution as RomResolution.Prepared).core)
         assertEquals("3ds", resolution.system)
         assertEquals(false, readsInPlace("3ds", "Game.zip"))
+    }
+
+    @Test
+    fun `a cia inside a zip is no game`() {
+        val resolution = resolve("Games.zip", zipOf("Game.cia" to romBytes), listedSystem = "3ds")
+
+        assertEquals(RomResolution.Failure.Unsupported("Games.zip"), resolution)
+    }
+
+    @Test
+    fun `a cia that is not read in place is not copied`() {
+        assertEquals(RomResolution.Failure.Unsupported("Game.cia"), resolve("Game.cia", romBytes, listedSystem = null))
     }
 
     @Test

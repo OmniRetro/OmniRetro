@@ -350,4 +350,50 @@ class DiscLaunchTest {
         assertEquals(listOf("Other.m3u"), skipped)
         assertEquals(listOf("G (Disc 1).chd"), (result as RomResolution.Disc).discNames)
     }
+
+    private fun ciaLaunch(
+        name: String,
+        bytes: ByteArray,
+    ): RomResolution {
+        val resolution = discResolution("3ds", name) { "content://d/$name" }!!
+        return ciaLaunchOf(resolution, readerOf(bytes))
+    }
+
+    @Test
+    fun `a game cia is shown to the core as the cxi of its first content`() {
+        val launch = ciaLaunch("Game.cia", gameCia())
+
+        val file = DiscFile("Game.cxi", "content://d/Game.cia", offset = 0x2C80, length = 0x400)
+        assertEquals(RomResolution.Disc(listOf(file), Core.AZAHAR, "3ds", listOf("Game.cxi")), launch)
+    }
+
+    @Test
+    fun `a cia that is not a game is not launched`() {
+        val update = ciaBytes(TEST_UPDATE_ID, listOf(TestContent(0, ncchContent())))
+
+        assertEquals(RomResolution.Failure.Unsupported("Update.cia"), ciaLaunch("Update.cia", update))
+    }
+
+    @Test
+    fun `a game cia without its first content is not launched`() {
+        val noMain =
+            ciaBytes(
+                TEST_GAME_ID,
+                listOf(TestContent(0, ncchContent(), present = false), TestContent(1, ncchContent())),
+            )
+
+        assertEquals(RomResolution.Failure.Unsupported("Game.cia"), ciaLaunch("Game.cia", noMain))
+    }
+
+    @Test
+    fun `a damaged cia is unreadable`() {
+        assertEquals(RomResolution.Failure.Unreadable("Game.cia"), ciaLaunch("Game.cia", gameCia().copyOf(0x2200)))
+    }
+
+    @Test
+    fun `a launch that is no cia is left as it is`() {
+        val resolution = discResolution("3ds", "Game.3ds") { "content://d/Game.3ds" }!!
+
+        assertEquals(resolution, ciaLaunchOf(resolution, readerOf(ByteArray(0))))
+    }
 }

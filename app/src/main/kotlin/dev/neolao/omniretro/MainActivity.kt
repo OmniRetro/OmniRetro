@@ -97,8 +97,10 @@ import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.rom.Ps2BiosProblem
 import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
+import dev.neolao.omniretro.rom.ciaLaunchOf
 import dev.neolao.omniretro.rom.corePackagedIn
 import dev.neolao.omniretro.rom.discLaunch
+import dev.neolao.omniretro.rom.endTolerant
 import dev.neolao.omniretro.rom.isEncryptedThreeDsGame
 import dev.neolao.omniretro.rom.prepareRom
 import dev.neolao.omniretro.rom.readAt
@@ -106,7 +108,9 @@ import dev.neolao.omniretro.rom.readsInPlace
 import dev.neolao.omniretro.rom.sheetReferences
 import dev.neolao.omniretro.rom.withCore
 import dev.neolao.omniretro.save.FolderChoice
+import dev.neolao.omniretro.save.coreSavesDirectory
 import dev.neolao.omniretro.save.gameName
+import dev.neolao.omniretro.save.repairInstallation
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.settings.FolderRole
 import dev.neolao.omniretro.settings.PS2_REFUSAL_TEXTS
@@ -276,6 +280,7 @@ class MainActivity : ComponentActivity() {
                             coverSearch = app.coverSearch,
                             onFetchCover = app.coverFetcher::request,
                             backups = backups,
+                            addOns = app.addOns,
                             saveFolderVersion = saveFolderVersion,
                             onChooseSaveFolder = { folderPicker.launch(FolderRole.Save) },
                             theme = theme,
@@ -716,9 +721,34 @@ class MainActivity : ComponentActivity() {
                 ?: preparePs2BiosOrFail(opened, core, system)
                 ?: encryptionFailure(opened.displayName, resolution)
         if (failure == null) {
-            return opened.copy(resolution = resolution)
+            return opened.copy(resolution = threeDsLaunch(opened.displayName, resolution))
         }
         return opened.copy(resolution = failure)
+    }
+
+    /** Repairs an interrupted installation of an update or DLC before a 3DS game starts, and shows a game `.cia` to the core as its executable. */
+    private fun threeDsLaunch(
+        fileName: String,
+        resolution: RomResolution,
+    ): RomResolution {
+        if (resolution !is RomResolution.Disc || resolution.system != THREE_DS_SYSTEM) {
+            return resolution
+        }
+        try {
+            repairInstallation(coreSavesDirectory(filesDir))
+        } catch (e: IOException) {
+            Log.w(LOG_TAG, "Cannot repair the installation of an update or DLC", e)
+        }
+        try {
+            val game = resolution.files.first()
+            return ciaLaunchOf(resolution, endTolerant { openDocument(Uri.parse(game.documentUri)) })
+        } catch (e: IOException) {
+            Log.w(LOG_TAG, "Cannot prepare the 3DS game $fileName", e)
+            return RomResolution.Failure.Unreadable(fileName)
+        } catch (e: SecurityException) {
+            Log.w(LOG_TAG, "Cannot prepare the 3DS game $fileName", e)
+            return RomResolution.Failure.Unreadable(fileName)
+        }
     }
 
     private fun isPackaged(core: Core): Boolean = corePackagedIn(File(applicationInfo.nativeLibraryDir))(core)

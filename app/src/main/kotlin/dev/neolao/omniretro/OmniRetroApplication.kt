@@ -247,6 +247,9 @@ class OmniRetroApplication :
         )
     }
 
+    /** The updates and DLC added to 3DS games; the installation under way lives here, not in a screen. */
+    val addOns by lazy { LibraryAddOns(this) }
+
     /** The favorites and launch history, kept in their own preferences file apart from the rebuildable index. */
     val records: GameRecordStore by lazy {
         val preferences = getSharedPreferences(RECORDS_FILE, MODE_PRIVATE)

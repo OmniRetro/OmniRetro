@@ -22,6 +22,8 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/rom/RomResolver.kt`
 |---|---|---|
 | virtualPath | String | path the core sees, under `/disc/`, named as the sheet spells it |
 | documentUri | String | the ROM-folder document read in place (a file URI for a generated `.m3u`) |
+| offset | Long | where the part of the document shown to the core starts; 0 but for a game `.cia` (ADR 078) |
+| length | Long? | the size of that part; null up to the end of the document |
 `DiscM3u(virtualPath, text)` is the `.m3u` the app generates for several discs with no player `.m3u`. Defined in: `app/src/main/kotlin/dev/neolao/omniretro/rom/DiscLaunch.kt`
 
 ## DiscSet

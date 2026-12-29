@@ -48,6 +48,8 @@ private const val GAME_TITLE = "game_title"
 private const val DISC_COUNT = "disc_count"
 private const val DISC_PATH = "disc_path_"
 private const val DISC_URI = "disc_uri_"
+private const val DISC_OFFSET = "disc_offset_"
+private const val DISC_LENGTH = "disc_length_"
 private const val DISC_NAME_COUNT = "disc_name_count"
 private const val DISC_NAME = "disc_name_"
 private const val SERIAL = "serial"
@@ -79,6 +81,10 @@ fun writeCrashMarker(
     for ((position, file) in marker.discFiles.withIndex()) {
         properties.setProperty(DISC_PATH + position, file.virtualPath)
         properties.setProperty(DISC_URI + position, file.documentUri)
+        properties.setProperty(DISC_OFFSET + position, file.offset.toString())
+        if (file.length != null) {
+            properties.setProperty(DISC_LENGTH + position, file.length.toString())
+        }
     }
     properties.setProperty(DISC_NAME_COUNT, marker.discNames.size.toString())
     for ((position, name) in marker.discNames.withIndex()) {
@@ -151,7 +157,9 @@ private fun discFilesOf(properties: Properties): List<DiscFile>? {
         if (path == null || uri == null) {
             return null
         }
-        files += DiscFile(path, uri)
+        val offset = properties.getProperty(DISC_OFFSET + position)?.toLongOrNull() ?: 0L
+        val length = properties.getProperty(DISC_LENGTH + position)?.toLongOrNull()
+        files += DiscFile(path, uri, offset, length)
     }
     return files
 }

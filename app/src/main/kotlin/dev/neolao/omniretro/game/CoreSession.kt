@@ -140,19 +140,24 @@ internal suspend fun <T : Any> answerOrNull(
     }
 }
 
-/** A game in a file the core opens by [gameFilePath], or the files of [discDescriptors] (virtual path to descriptor), the first being the game. */
+/** An open document the core reads under [virtualPath], all of it or the [length] bytes from [offset]. */
+class DiscDescriptor(
+    val virtualPath: String,
+    val descriptor: ParcelFileDescriptor,
+    val offset: Long,
+    val length: Long?,
+)
+
+/** A game in a file the core opens by [gameFilePath], or the [discFiles], the first being the game. */
 private fun gameSourceOf(
     gameFilePath: String,
-    discDescriptors: List<Pair<String, ParcelFileDescriptor>>,
+    discFiles: List<DiscDescriptor>,
 ): SessionConfig.GameSource {
-    if (discDescriptors.isEmpty()) {
+    if (discFiles.isEmpty()) {
         return SessionConfig.GameSource.Path(gameFilePath)
     }
-    return SessionConfig.GameSource.VirtualFiles(
-        discDescriptors.map { (path, descriptor) ->
-            VirtualFile(path, descriptor)
-        },
-    )
+    val virtualFiles = discFiles.map { VirtualFile(it.virtualPath, it.descriptor, it.offset, it.length) }
+    return SessionConfig.GameSource.VirtualFiles(virtualFiles)
 }
 
 /**
@@ -167,7 +172,7 @@ class CoreSession(
     private val lifecycle: Lifecycle,
     coreFilePath: String,
     gameFilePath: String,
-    discDescriptors: List<Pair<String, ParcelFileDescriptor>>,
+    discFiles: List<DiscDescriptor>,
     systemDirectory: String,
     savesDirectory: String,
     saveRam: ByteArray?,
@@ -209,7 +214,7 @@ class CoreSession(
     init {
         // One engine per process: a screen that starts a game while the previous one is still open takes it over.
         current?.close()
-        val gameSource = gameSourceOf(gameFilePath, discDescriptors)
+        val gameSource = gameSourceOf(gameFilePath, discFiles)
         val config =
             SessionConfig(
                 coreFilePath = coreFilePath,
