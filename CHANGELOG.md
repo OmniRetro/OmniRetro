@@ -5,8 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.27.0] - 2026-12-29
+
 ### Added
-- Nintendo 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.zcci`, `.zcxi`) run on a 64-bit ARM device with Vulkan 1.1 or OpenGL ES 3.2, without a BIOS. They are drawn with Vulkan, or OpenGL ES if you choose it. The two screens are laid out as you like, in portrait and in landscape: stacked, side by side, one big and one small, or one at a time, and your finger is the stylus on the lower one. The C-stick is there with the touch controls and a gamepad. In-game saves go to your save folder, and a cartridge game gets its title and cover even when its file has another name. Games must be decrypted: OmniRetro tells you when one is not, and how to do it. There is no rewind.
+- Nintendo 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.zcci`, `.zcxi`) run on a 64-bit ARM device with Vulkan 1.1 or OpenGL ES 3.2, without a BIOS. They are drawn with Vulkan, or with OpenGL ES if you choose it, which is much slower. The two screens are laid out as you like, in portrait and in landscape: stacked, side by side, one big and one small, or one at a time, and your finger is the stylus on the lower one. The C-stick is there with the touch controls and a gamepad. In-game saves go to your save folder, and a cartridge game gets its title and cover even when its file has another name. Games must be decrypted: OmniRetro tells you when one is not, and how to do it. There is no rewind.
 
 ## [0.26.0] - 2026-12-28
 
@@ -265,7 +267,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.26.0...HEAD
+[Unreleased]: https://github.com/neolao/OmniRetro/compare/v0.27.0...HEAD
+[0.27.0]: https://github.com/neolao/OmniRetro/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/neolao/OmniRetro/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/neolao/OmniRetro/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/neolao/OmniRetro/compare/v0.23.0...v0.24.0
