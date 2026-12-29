@@ -22,6 +22,21 @@ FONTS = ("lexend_regular.ttf", "lexend_bold.ttf")
 GAMES = {
     "ucity": ("uCity", "https://github.com/AntonioND/ucity"),
     "miniplanets": ("Miniplanets", "https://github.com/sikthehedgehog/miniplanets"),
+    "dragon": ("Dragon's Castle", "https://github.com/sikthehedgehog/dragon"),
+    "tobu": ("Tobu Tobu Girl", "https://github.com/SimonLarsen/tobutobugirl-dx"),
+    "shock_lobster": ("Shock Lobster", "https://github.com/tbsp/shock-lobster"),
+    "skyland": ("Skyland", "https://github.com/evanbowman/skyland-beta"),
+    "thwaite": ("Thwaite", "https://github.com/pinobatch/thwaite-nes"),
+    "pspixel": ("PSPixel Dungeon", "https://github.com/Vladiksson/PSPixelDungeon"),
+    "stargunner": ("Stargunner", "https://github.com/Tixul/Stargunner"),
+}
+COMMONS = "https://commons.wikimedia.org/wiki/"
+PHOTOS = {
+    "evan_amos": ("Evan-Amos", f"{COMMONS}User:Evan-Amos"),
+    "photo_7800": ("Atari 7800", f"{COMMONS}File:Atari-7800-Console-Set.png"),
+    "photo_dreamcast": ("Dreamcast", f"{COMMONS}File:Dreamcast-Console-Set.png"),
+    "photo_pcecd": ("PC Engine CD", f"{COMMONS}File:PC-Engine-Duo-Console-Set.jpg"),
+    "by_sa": ("CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0/"),
 }
 # The mark of the launcher icon (ic_launcher_foreground.xml) on its gradient.
 ICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><defs><linearGradient id="g" x2="1" y2="1">\
@@ -53,16 +68,25 @@ def app_strings(values):
 
 
 def consoles(strings, fallback):
-    """The names of the consoles of the app; one kept the same in every language is only in [fallback]."""
-    keys = [key for key in fallback if key.startswith("system_")]
-    if not keys:
+    """The name of each console of the app by its id; one kept the same in every language is only in [fallback]."""
+    ids = [key.removeprefix("system_") for key in fallback if key.startswith("system_")]
+    if not ids:
         raise SiteError("no console found in the texts of the app")
-    return [strings.get(key, fallback[key]).replace("\\'", "'") for key in keys]
+    names = {}
+    for console in ids:
+        key = f"system_{console}"
+        names[console] = strings.get(key, fallback[key]).replace("\\'", "'")
+    return names
 
 
-def tile(index, count, name):
-    hue = round(index * 360 / count)
-    return f'    <li style="--hue:{hue}">{html.escape(name)}</li>'
+def tiles(names, root):
+    """One tile a console, its picture in images/consoles/ under its id."""
+    items = []
+    for index, (console, name) in enumerate(names.items()):
+        hue = round(index * 360 / len(names))
+        picture = f'<img src="{root}images/consoles/{console}.webp" alt="" width="320" height="240" loading="lazy">'
+        items.append(f'    <li style="--hue:{hue}">{picture}{html.escape(name)}</li>')
+    return "\n".join(items)
 
 
 def texts_of(language):
@@ -79,29 +103,29 @@ def check_texts(texts):
 
 def page(language, texts, names, release):
     path = LANGUAGES[language][0]
+    # The link to the English page from itself would be empty, which some browsers read as "nothing".
+    root = "../" if path else "./"
     facts = {
         "console_count": len(names),
         "version": release["version"],
         "size": release["apk"][1],
         "size_32": release["apk_32"][1],
     }
-    links = {key: f'<a href="{url}">{name}</a>' for key, (name, url) in GAMES.items()}
+    links = {key: f'<a href="{url}">{name}</a>' for key, (name, url) in (GAMES | PHOTOS).items()}
     values = {key: html.escape(text).format(**facts, **links) for key, text in texts.items()}
     values.update(
         lang=language,
         path=path,
-        root="../" if path else "",
+        root=root,
         site=SITE,
         repo=REPO,
         apk=release["apk"][0],
         apk_32=release["apk_32"][0],
         release_page=release["page"],
-        consoles="\n".join(tile(index, len(names), name) for index, name in enumerate(names)),
+        consoles=tiles(names, root),
     )
     for other in LANGUAGES:
         values[f"{other}_current"] = ' aria-current="page"' if other == language else ""
-    # The link to the English page from itself would be empty, which some browsers read as "nothing".
-    values["root"] = values["root"] or "./"
     return Template((ROOT / "site/template.html").read_text("utf-8")).substitute(values)
 
 

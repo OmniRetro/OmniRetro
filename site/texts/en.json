@@ -11,7 +11,7 @@
   "source": "Source code",
   "facts": "Android 6 or later. No ads, no account.",
   "landscape_alt": "The city-building game uCity in landscape, with the touch controls on each side of the picture",
-  "home_alt": "The OmniRetro home screen: recent games and favorites as large cards",
+  "home_alt": "The OmniRetro home screen: recent games and favorites as large covers",
   "consoles_title": "{console_count} systems on the shelf",
   "consoles_text": "Point OmniRetro at the folders that hold your games. It finds them, names them and sorts them by system.",
   "resume_title": "Leave whenever you like",
@@ -41,6 +41,7 @@
   "notes": "What is new in {version}",
   "credits_title": "Credits",
   "credits_engine": "Games run on libretro emulators through LibretroDroid.",
-  "credits_games": "Games shown: {ucity} by Antonio Niño Díaz (GPLv3+, media CC BY-SA 4.0) and {miniplanets} by Javier Degirolmo (zlib license). The library also lists Nova the Squirrel and Libbet and the Magic Floor, both free software.",
+  "credits_games": "Games shown, all free software: {ucity} by Antonio Niño Díaz (GPLv3+, media CC BY-SA 4.0), {miniplanets} and {dragon} by Javier Degirolmo (zlib), {tobu} by Tangram Games (MIT, images CC BY 4.0), {shock_lobster} by Dave VanEe (zlib), {skyland} by Evan Bowman (MPL 2.0), {thwaite} by Damian Yerrick (GPLv3+), {pspixel} by Vladiksson, after Pixel Dungeon by Watabou (GPLv3), and {stargunner} by Tixul (MIT). Their covers were put together for this site from the pictures of the games, under the same licences.",
+  "credits_photos": "Photos of the consoles by {evan_amos}, in the public domain, except {photo_7800}, {photo_dreamcast} and {photo_pcecd} ({by_sa}, cut out and reduced, under the same licence).",
   "trademarks": "Console names belong to their owners. OmniRetro is not affiliated with them."
 }

@@ -36,7 +36,7 @@ class SiteTest(unittest.TestCase):
         table = readme.split("\n## Consoles\n")[1].split("\n## ")[0]
         names = re.findall(r"^\| ([^|]+) \| `", table, re.MULTILINE)
         strings = build.app_strings("values")
-        self.assertCountEqual(build.consoles(strings, strings), names)
+        self.assertCountEqual(build.consoles(strings, strings).values(), names)
         self.assertIn(f"from {len(names)} systems", readme)
 
     def test_the_readme_lists_every_required_bios_and_no_other(self):
@@ -57,6 +57,7 @@ class SiteTest(unittest.TestCase):
         for page in (english, french):
             self.assertEqual(count, page.count("<li style="))
             self.assertIn(">Mega Drive</li>", page)
+            self.assertEqual(count, len(set(re.findall(r'src="[./]+images/consoles/(\w+)\.webp"', page))))
         self.assertIn(f"{count} systems", english)
         self.assertIn(f"{count} consoles", french)
 
@@ -91,6 +92,17 @@ class SiteTest(unittest.TestCase):
         texts = {"en": {"a": "x", "b": "y"}, "fr": {"a": "x"}}
         with self.assertRaisesRegex(build.SiteError, "b"):
             build.check_texts(texts)
+
+    def test_refuses_a_console_without_a_picture(self):
+        strings = build.app_strings("values") | {"system_new": "New console"}
+        with mock.patch.object(build, "app_strings", return_value=strings):
+            with self.assertRaisesRegex(build.SiteError, "new.webp"):
+                build.build(release(), self.output)
+
+    def test_no_picture_of_a_console_is_left_unused(self):
+        strings = build.app_strings("values")
+        pictures = [path.stem for path in (build.ROOT / "site/images/consoles").iterdir()]
+        self.assertCountEqual(build.consoles(strings, strings), pictures)
 
     def test_refuses_a_missing_image(self):
         with mock.patch.object(build.shutil, "copytree"):

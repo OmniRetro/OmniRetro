@@ -11,7 +11,7 @@
   "source": "Code source",
   "facts": "Android 6 ou plus récent. Sans publicité, sans compte.",
   "landscape_alt": "Le jeu de construction de ville uCity en paysage, avec les commandes tactiles de chaque côté de l'image",
-  "home_alt": "L'accueil d'OmniRetro : jeux récents et favoris en grandes cartes",
+  "home_alt": "L'accueil d'OmniRetro : jeux récents et favoris en grandes jaquettes",
   "consoles_title": "{console_count} consoles sur l'étagère",
   "consoles_text": "Indiquez à OmniRetro les dossiers où se trouvent vos jeux. Il les trouve, les nomme et les range par console.",
   "resume_title": "Partez quand vous voulez",
@@ -41,6 +41,7 @@
   "notes": "Les nouveautés de la version {version} (en anglais)",
   "credits_title": "Crédits",
   "credits_engine": "Les jeux tournent avec les émulateurs libretro, grâce à LibretroDroid.",
-  "credits_games": "Jeux montrés : {ucity} d'Antonio Niño Díaz (GPLv3+, médias CC BY-SA 4.0) et {miniplanets} de Javier Degirolmo (licence zlib). La ludothèque liste aussi Nova the Squirrel et Libbet and the Magic Floor, deux logiciels libres.",
+  "credits_games": "Jeux montrés, tous des logiciels libres : {ucity} d'Antonio Niño Díaz (GPLv3+, médias CC BY-SA 4.0), {miniplanets} et {dragon} de Javier Degirolmo (zlib), {tobu} de Tangram Games (MIT, images CC BY 4.0), {shock_lobster} de Dave VanEe (zlib), {skyland} d'Evan Bowman (MPL 2.0), {thwaite} de Damian Yerrick (GPLv3+), {pspixel} de Vladiksson, d'après Pixel Dungeon de Watabou (GPLv3), et {stargunner} de Tixul (MIT). Leurs jaquettes ont été composées pour ce site à partir des images des jeux, sous les mêmes licences.",
+  "credits_photos": "Photos des consoles par {evan_amos}, dans le domaine public, sauf {photo_7800}, {photo_dreamcast} et {photo_pcecd} ({by_sa}, détourées et réduites, sous la même licence).",
   "trademarks": "Les noms des consoles appartiennent à leurs propriétaires. OmniRetro n'est pas affilié à eux."
 }
