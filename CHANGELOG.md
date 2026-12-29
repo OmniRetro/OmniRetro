@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- A game that stops unexpectedly now leaves a crash report, written by itself: the message offers **View report**, and the report is in **Settings** > **Reports** (renamed from Performance reports) with the same actions as the performance ones: read, share, copy to a file, open a GitHub issue already filled in, delete. It tells what stopped the game and where, the emulator and its version, the graphics, the options changed, your device, the last things done in the game, the last messages of the emulator and, if you had started **Record performance**, what it measured, up to 10 seconds before the stop. The 20 newest crash reports are kept. It holds no folder path, address, account nor memory content, and nothing is sent without you. Before Android 11 it says what Android does not tell.
+
 ## [0.27.0] - 2026-12-29
 
 ### Added

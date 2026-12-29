@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.game
 
+import dev.neolao.omniretro.report.exitReasonOf
 import dev.neolao.omniretro.rom.DiscFile
 import java.io.File
 import java.io.IOException
@@ -189,11 +190,6 @@ fun shouldKillGameProcess(
     finishing: Boolean,
 ): Boolean = liveScreens == 0 && finishing
 
-// ApplicationExitInfo reason codes, kept as plain Ints so the decision stays JVM-testable.
-const val REASON_CRASH = 4
-const val REASON_CRASH_NATIVE = 5
-const val REASON_ANR = 6
-
 /** How a game process ended, from the system exit records (Android 11 and later). */
 data class GameExit(
     val pid: Int,
@@ -222,5 +218,5 @@ fun showCrashScreen(
     if (exit == null) {
         return true
     }
-    return exit.reason in listOf(REASON_CRASH, REASON_CRASH_NATIVE, REASON_ANR)
+    return exitReasonOf(exit.reason) != null
 }

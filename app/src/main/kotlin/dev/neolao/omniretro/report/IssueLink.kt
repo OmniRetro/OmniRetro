@@ -4,7 +4,8 @@ import dev.neolao.omniretro.PROJECT_REPOSITORY
 import java.net.URLEncoder
 
 private const val NEW_ISSUE = "https://github.com/$PROJECT_REPOSITORY/issues/new"
-private const val TITLE_PREFIX = "Performance: "
+private const val PERFORMANCE_PREFIX = "Performance: "
+private const val CRASH_PREFIX = "Crash: "
 private const val MAX_URL_LENGTH = 6000
 private const val MAX_TITLE_CODE_POINTS = 100
 
@@ -25,11 +26,14 @@ fun issueUrl(
     return prefix + percentEncoded(head + reportSummary(storedText), room) + percentEncoded(tail)
 }
 
-/** The lines of [storedText] before the first of the long sections. */
+/** The lines of [storedText] before the first of the long sections; of a crash report, up to the crashed thread. */
 fun reportSummary(storedText: String): String {
-    val longTitles = setOf(WHOLE_RUN_TITLE, OPTIONS_TITLE, CHANGES_TITLE, MESSAGES_TITLE)
-    return storedText
-        .lines()
+    val lines = storedText.lines()
+    var longTitles = setOf(WHOLE_RUN_TITLE, OPTIONS_TITLE, CHANGES_TITLE, MESSAGES_TITLE)
+    if (reportHeader(lines)?.kind == ReportKind.CRASH) {
+        longTitles = setOf(CRASH_ENGINE_TITLE)
+    }
+    return lines
         .takeWhile { it !in longTitles }
         .joinToString("\n")
         .trimEnd()
@@ -40,7 +44,11 @@ private fun issueTitle(storedText: String): String {
     if (header == null) {
         return "Performance report"
     }
-    val full = TITLE_PREFIX + header.game
+    var prefix = PERFORMANCE_PREFIX
+    if (header.kind == ReportKind.CRASH) {
+        prefix = CRASH_PREFIX
+    }
+    val full = prefix + header.game
     val end = full.offsetByCodePoints(0, minOf(MAX_TITLE_CODE_POINTS, full.codePointCount(0, full.length)))
     return full.substring(0, end)
 }

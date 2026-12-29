@@ -169,4 +169,56 @@ class EngineLogTest {
         )
         assertEquals("<folder>)<folder>/game.iso", hidePathsAndAddresses("/storage/Roms (Alice)/Private/game.iso"))
     }
+
+    @Test
+    fun `crash messages keep every level of the engine, libc and the Android runtime of the dead process`() {
+        val lines =
+            listOf(
+                line("I", "Libretro Core", "info"),
+                line("D", "libretrodroid", "debug"),
+                line("F", "libc", "Fatal signal 11 (SIGSEGV)"),
+                line("E", "AndroidRuntime", "FATAL EXCEPTION: GLThread"),
+                line("E", "GLThread", "render"),
+                line("I", "Libretro Core", "other process", pid = 1),
+            )
+        assertEquals(
+            listOf(
+                "I Libretro Core: info",
+                "D libretrodroid: debug",
+                "F libc: Fatal signal 11 (SIGSEGV)",
+                "E AndroidRuntime: FATAL EXCEPTION: GLThread",
+            ),
+            crashEngineMessages(lines, 17056),
+        )
+    }
+
+    @Test
+    fun `crash messages keep repeated lines and the last ones only`() {
+        val lines = (1..400).map { line("I", "Libretro Core", "same $it") } + line("I", "Libretro Core", "same 400")
+        val messages = crashEngineMessages(lines, 17056)
+        assertEquals(CRASH_LOG_LINES, messages.size)
+        assertEquals("I Libretro Core: same 400", messages.last())
+        assertEquals("I Libretro Core: same 400", messages[messages.size - 2])
+    }
+
+    @Test
+    fun `crash messages hide folders`() {
+        val lines = listOf(line("I", "Libretro Core", "open /storage/emulated/0/Roms/game.gba"))
+        assertEquals(listOf("I Libretro Core: open <folder>/game.gba"), crashEngineMessages(lines, 17056))
+    }
+
+    @Test
+    fun `tombstone messages keep the engine lines of the process with their level`() {
+        val logs =
+            listOf(
+                TombstoneLog(6, 17056, "libretrodroid", "boom at /data/user/0/app/files/x.so"),
+                TombstoneLog(4, 17056, "GLThread", "render"),
+                TombstoneLog(4, 1, "libretrodroid", "other process"),
+                TombstoneLog(9, 17056, "libc", "odd level"),
+            )
+        assertEquals(
+            listOf("E libretrodroid: boom at <folder>/x.so", "? libc: odd level"),
+            tombstoneEngineMessages(logs, 17056),
+        )
+    }
 }

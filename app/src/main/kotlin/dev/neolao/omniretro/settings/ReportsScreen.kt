@@ -11,14 +11,17 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.report.ReportEntry
 import dev.neolao.omniretro.report.ReportFiles
+import dev.neolao.omniretro.report.ReportKind
 import dev.neolao.omniretro.report.issueUrl
 import dev.neolao.omniretro.report.reportsDirOf
 import dev.neolao.omniretro.sharedFileUri
@@ -62,7 +66,7 @@ import java.io.IOException
 // The text is cut in blocks that take the focus one by one: a gamepad scrolls the page by moving down them.
 private const val LINES_PER_BLOCK = 12
 
-/** The performance reports, newest first; one opens to be read, shared, copied, sent to an issue or deleted. */
+/** The performance and crash reports, newest first; one opens to be read, shared, copied, sent to an issue or deleted. */
 @Composable
 fun ReportsScreen(
     onBack: () -> Unit,
@@ -105,7 +109,7 @@ fun ReportsScreen(
                 for (entry in listed.orEmpty()) {
                     ListRow(
                         label = entry.title,
-                        supporting = entry.startedAt,
+                        supporting = supportingText(entry),
                         showChevron = true,
                         modifier = Modifier.startFocus(enabled = entry.name == lastOpened),
                         onClick = {
@@ -116,6 +120,44 @@ fun ReportsScreen(
                 }
                 Spacer(Modifier.height(16.dp))
             }
+        }
+    }
+}
+
+/** The kind of the report and its date, as a row says them; the date alone for a file that is not ours. */
+@Composable
+private fun supportingText(entry: ReportEntry): String? {
+    val date = entry.date
+    if (date == null) {
+        return null
+    }
+    if (entry.kind == ReportKind.CRASH) {
+        return stringResource(R.string.reports_row_supporting, stringResource(R.string.reports_kind_crash), date)
+    }
+    return stringResource(R.string.reports_row_supporting, stringResource(R.string.reports_kind_performance), date)
+}
+
+/** One report opened on its own, in place of the library. */
+@Composable
+fun ReportPage(
+    fileName: String,
+    onBack: () -> Unit,
+) {
+    val files = ReportFiles(reportsDirOf(LocalContext.current.filesDir))
+    var entry by remember { mutableStateOf<ReportEntry?>(null) }
+    LaunchedEffect(fileName) {
+        val found = withContext(Dispatchers.IO) { files.list().firstOrNull { it.name == fileName } }
+        if (found == null) {
+            onBack()
+        } else {
+            entry = found
+        }
+    }
+    val shown = entry
+    Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = MaterialTheme.colorScheme.background) {
+        BackHandler(onBack = onBack)
+        if (shown != null) {
+            ReportDetailScreen(shown, files, onBack = onBack)
         }
     }
 }

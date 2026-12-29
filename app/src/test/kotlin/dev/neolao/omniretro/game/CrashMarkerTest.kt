@@ -134,13 +134,6 @@ class CrashMarkerTest {
     private fun screenAfterExit(reason: Int) = showCrashScreen(launched, false, listOf(GameExit(4242, reason)))
 
     @Test
-    fun `pins the Android exit reason codes`() {
-        assertEquals(4, REASON_CRASH)
-        assertEquals(5, REASON_CRASH_NATIVE)
-        assertEquals(6, REASON_ANR)
-    }
-
-    @Test
     fun `shows the crash screen after a java crash, a native crash or an ANR`() {
         assertTrue(screenAfterExit(4))
         assertTrue(screenAfterExit(5))

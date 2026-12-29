@@ -32,6 +32,7 @@
     <string name="crash_message">%1$s stopped unexpectedly. Your in-game save and save states were kept.</string>
     <string name="crash_restart">Restart</string>
     <string name="crash_back_to_library">Back to library</string>
+    <string name="crash_view_report">View report</string>
     <string name="game_back">Back</string>
     <string name="game_waiting_for_gamepad">Connect a gamepad to play</string>
     <string name="save_unreadable">The save of %1$s exists but cannot be read. Progress in this session will not be kept if you play without saving.</string>
@@ -151,13 +152,16 @@
     <string name="speed_line">%1$d fps · %2$.1f ms</string>
     <string name="speed_line_idle">0 fps</string>
     <string name="speed_recording">● Recording</string>
-    <string name="settings_reports">Performance reports</string>
+    <string name="settings_reports">Reports</string>
     <plurals name="settings_reports_count">
         <item quantity="one">%1$d report</item>
         <item quantity="other">%1$d reports</item>
     </plurals>
     <string name="settings_reports_none">None</string>
-    <string name="reports_empty">No report yet. During a game, open the pause menu and choose Record performance.</string>
+    <string name="reports_empty">No report yet. A crash report is written when a game stops unexpectedly. During a game, open the pause menu and choose Record performance to get a performance report.</string>
+    <string name="reports_kind_crash">Crash</string>
+    <string name="reports_kind_performance">Performance</string>
+    <string name="reports_row_supporting">%1$s · %2$s</string>
     <string name="reports_share">Share</string>
     <string name="reports_save_copy">Save a copy</string>
     <string name="reports_open_issue">Open a GitHub issue</string>
@@ -474,7 +478,7 @@
     <string name="pause_record">Record performance</string>
     <string name="pause_stop_recording">Stop recording</string>
     <string name="recording_failed">The performance report could not be written.</string>
-    <string name="recording_saved">Report saved. Find it in the settings, under Performance reports.</string>
+    <string name="recording_saved">Report saved. Find it in the settings, under Reports.</string>
     <string name="pause_tilt_recalibrated">Tilt set to the way you hold the phone</string>
     <string name="console_held_horizontally">Horizontally</string>
     <string name="console_held_vertically">Vertically</string>

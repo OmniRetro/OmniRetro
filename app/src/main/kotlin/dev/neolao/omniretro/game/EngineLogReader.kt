@@ -20,7 +20,7 @@ suspend fun engineLog(): List<String> {
 }
 
 /** The lines of the log Android gives this app, null when they cannot be read within [LOG_TIMEOUT_MILLIS]. */
-private suspend fun logLines(): List<String>? =
+internal suspend fun logLines(): List<String>? =
     coroutineScope {
         val logcat =
             try {

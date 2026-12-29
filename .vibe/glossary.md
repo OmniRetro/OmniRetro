@@ -255,3 +255,8 @@ _Sources: `app/src/drive/kotlin/dev/neolao/omniretro/sync/SyncRun.kt`, `app/src/
 A file made by someone else (`.companion`) that shows information about a game beside its picture and can act on the game. The format belongs to the Game Companion project.
 **Do not confuse with:** the panel of the trials (item 114), its former name; and the pause panel, also called pause menu.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameCompanion.kt`_
+
+## Crash report
+A text file in English, written by itself the first time the library sees that a game stopped unexpectedly, and listed with the performance reports in Settings > Reports (the 20 newest kept). It says what stopped the game and where, the engine, the device, the last things done in the game, the options changed, the last messages of the engine and, if a performance recording had started, what it measured. The message that tells the stop offers "View report" once it is written.
+**Do not confuse with:** a performance report (item 110), which the player asks for with Record performance.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/report/CrashReport.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/CrashReporter.kt`_

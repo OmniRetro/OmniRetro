@@ -27,7 +27,7 @@ class PerformanceReportTest {
     fun `writes the whole report`() {
         val samples = run(60, 60, 59, 60, 60, 60, 60, 60, 60, 60, 41) + SpeedSample(11, 60, true)
         val text =
-            reportText(
+            performanceReportText(
                 report(
                     samples = samples,
                     options = listOf(ChangedOption("Resolution", "mupen_res", "640x480")),
@@ -97,7 +97,7 @@ class PerformanceReportTest {
 
     @Test
     fun `says nothing was measured without sample`() {
-        val text = reportText(report())
+        val text = performanceReportText(report())
         assertTrue(text.contains("Speed\nImages are"))
         assertTrue(
             text.contains(
@@ -111,7 +111,7 @@ class PerformanceReportTest {
     @Test
     fun `writes unknown for missing facts`() {
         val text =
-            reportText(
+            performanceReportText(
                 report(
                     samples = run(30),
                     device = device.copy(chip = null),
@@ -133,27 +133,27 @@ class PerformanceReportTest {
 
     @Test
     fun `leaves fast forward out of the average and the slowest`() {
-        val text = reportText(report(samples = listOf(SpeedSample(0, 60, false), SpeedSample(1, 5, true))))
+        val text = performanceReportText(report(samples = listOf(SpeedSample(0, 60, false), SpeedSample(1, 5, true))))
         assertTrue(text.contains("Average: 60.0 images per second\n"))
         assertTrue(text.contains("Slowest seconds:\n0:00  60\n\nWhole run\n0:00  60 5x\n"))
     }
 
     @Test
     fun `writes unknown average when every sample is fast forward`() {
-        val text = reportText(report(samples = listOf(SpeedSample(0, 200, true))))
+        val text = performanceReportText(report(samples = listOf(SpeedSample(0, 200, true))))
         assertTrue(text.contains("Average: unknown\n"))
         assertTrue(text.contains("Usual speed (median): unknown\nSeconds under 80 % of the usual speed: unknown\n"))
     }
 
     @Test
     fun `counts a second at 80 percent of the usual speed as not slow`() {
-        val text = reportText(report(samples = run(50, 40, 39, 50, 50)))
+        val text = performanceReportText(report(samples = run(50, 40, 39, 50, 50)))
         assertTrue(text.contains("Seconds under 80 % of the usual speed: 1 of 5\n"))
     }
 
     @Test
     fun `finds no slow second in a game that steadily draws 30 images per second`() {
-        val text = reportText(report(samples = run(30, 30, 29, 30)))
+        val text = performanceReportText(report(samples = run(30, 30, 29, 30)))
         assertTrue(text.contains("Usual speed (median): 30 images per second\n"))
         assertTrue(text.contains("Seconds under 80 % of the usual speed: 0 of 4\n"))
     }
@@ -161,27 +161,27 @@ class PerformanceReportTest {
     @Test
     fun `writes minutes and seconds of a long run`() {
         val samples = listOf(SpeedSample(0, 60, false), SpeedSample(3724, 10, false))
-        val text = reportText(report(samples = samples))
+        val text = performanceReportText(report(samples = samples))
         assertTrue(text.contains("Duration: 62:05\n"))
         assertTrue(text.contains("\n62:04  10\n"))
     }
 
     @Test
     fun `keeps only the five slowest seconds`() {
-        val text = reportText(report(samples = run(10, 20, 30, 40, 50, 60, 1)))
+        val text = performanceReportText(report(samples = run(10, 20, 30, 40, 50, 60, 1)))
         assertTrue(text.contains("Slowest seconds:\n0:06  1\n0:00  10\n0:01  20\n0:02  30\n0:03  40\n\n"))
     }
 
     @Test
     fun `cuts the whole run ten seconds per line`() {
-        val text = reportText(report(samples = run(*IntArray(21) { 60 })))
+        val text = performanceReportText(report(samples = run(*IntArray(21) { 60 })))
         assertTrue(text.contains("0:10  60 60 60 60 60 60 60 60 60 60\n0:20  60\n"))
     }
 
     @Test
     fun `flattens line breaks and keeps accents and emoji`() {
         val text =
-            reportText(
+            performanceReportText(
                 report(
                     game = game.copy(title = "Pokémon\nRouge 🎮\u0007", console = "Game\r\nBoy"),
                     options = listOf(ChangedOption("A\nB", "k\ty", "v\u0000w")),
@@ -194,7 +194,9 @@ class PerformanceReportTest {
     @Test
     fun `hides paths in option values`() {
         val text =
-            reportText(report(options = listOf(ChangedOption("Folder", "dir", "/storage/emulated/0/My Roms/game.iso"))))
+            performanceReportText(
+                report(options = listOf(ChangedOption("Folder", "dir", "/storage/emulated/0/My Roms/game.iso"))),
+            )
         assertTrue(text.contains("Folder (dir): <folder>/game.iso\n"))
         assertFalse(text.contains("My Roms"))
     }
@@ -203,7 +205,7 @@ class PerformanceReportTest {
     fun `hides paths in the names and values of the changes`() {
         val change =
             SettingChange(5, "Folder\n(/storage/My Roms/dir)", "/storage/My Roms/a.iso", "/sdcard/Alice Private")
-        val text = reportText(report(changes = listOf(change)))
+        val text = performanceReportText(report(changes = listOf(change)))
         assertTrue(text.contains("0:05  Folder (<folder>): <folder>/a.iso -> <folder>\n"))
         assertFalse(text.contains("My Roms"))
         assertFalse(text.contains("Alice"))
@@ -211,21 +213,26 @@ class PerformanceReportTest {
 
     @Test
     fun `hides a path or an address in the game title`() {
-        val text = reportText(report(game = game.copy(title = "/storage/emulated/0/Alice Private/zelda.z64")))
+        val text =
+            performanceReportText(report(game = game.copy(title = "/storage/emulated/0/Alice Private/zelda.z64")))
         assertTrue(text.contains("\nGame: <folder>/zelda.z64 (Nintendo 64)\n"))
         assertFalse(text.contains("Alice"))
     }
 
     @Test
     fun `writes unknown for the engine facts the core did not give`() {
-        val text = reportText(report(game = game.copy(engineName = null, engineVersion = null, graphicsApi = null)))
+        val text =
+            performanceReportText(report(game = game.copy(engineName = null, engineVersion = null, graphicsApi = null)))
         assertTrue(text.contains("Name: unknown\nVersion: unknown\nGraphics API: unknown\n"))
     }
 
     @Test
     fun `reads the game and the date from the header lines`() {
-        val lines = reportText(report()).lines()
-        assertEquals(ReportHeader("Zelda (Nintendo 64)", "2026-12-28 10:15:30"), reportHeader(lines))
+        val lines = performanceReportText(report()).lines()
+        assertEquals(
+            ReportHeader("Zelda (Nintendo 64)", "2026-12-28 10:15:30", ReportKind.PERFORMANCE),
+            reportHeader(lines),
+        )
     }
 
     @Test
@@ -238,8 +245,20 @@ class PerformanceReportTest {
 
     @Test
     fun `ends with one newline`() {
-        val text = reportText(report(messages = listOf("W x")))
+        val text = performanceReportText(report(messages = listOf("W x")))
         assertTrue(text.endsWith("W x\n"))
         assertFalse(text.endsWith("\n\n"))
+    }
+
+    @Test
+    fun `reads the header of a crash report`() {
+        val lines =
+            listOf(CRASH_REPORT_TITLE, "${GAME_PREFIX}Zelda (Nintendo 64)", "${STOPPED_PREFIX}2026-12-29 10:05:00")
+        assertEquals(ReportHeader("Zelda (Nintendo 64)", "2026-12-29 10:05:00", ReportKind.CRASH), reportHeader(lines))
+    }
+
+    @Test
+    fun `refuses a crash report whose date line is a performance one`() {
+        assertNull(reportHeader(listOf(CRASH_REPORT_TITLE, "${GAME_PREFIX}x", "${RECORDED_PREFIX}y")))
     }
 }

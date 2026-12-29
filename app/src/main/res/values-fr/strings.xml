@@ -31,6 +31,7 @@
     <string name="crash_message">%1$s s\'est arrêté de façon inattendue. Votre sauvegarde du jeu et vos sauvegardes d\'état ont été conservées.</string>
     <string name="crash_restart">Relancer</string>
     <string name="crash_back_to_library">Retour à la bibliothèque</string>
+    <string name="crash_view_report">Voir le rapport</string>
     <string name="game_back">Retour</string>
     <string name="game_waiting_for_gamepad">Branchez une manette pour jouer</string>
     <string name="save_unreadable">La sauvegarde de %1$s existe mais ne peut pas être lue. Votre progression de cette session ne sera pas conservée si vous jouez sans sauvegarder.</string>
@@ -150,13 +151,16 @@
     <string name="speed_line">%1$d images/s · %2$.1f ms</string>
     <string name="speed_line_idle">0 images/s</string>
     <string name="speed_recording">● Enregistrement</string>
-    <string name="settings_reports">Rapports de performances</string>
+    <string name="settings_reports">Rapports</string>
     <plurals name="settings_reports_count">
         <item quantity="one">%1$d rapport</item>
         <item quantity="other">%1$d rapports</item>
     </plurals>
     <string name="settings_reports_none">Aucun</string>
-    <string name="reports_empty">Aucun rapport. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances ».</string>
+    <string name="reports_empty">Aucun rapport. Un rapport de plantage est écrit quand un jeu s\'arrête de façon inattendue. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances » pour obtenir un rapport de performances.</string>
+    <string name="reports_kind_crash">Plantage</string>
+    <string name="reports_kind_performance">Performances</string>
+    <string name="reports_row_supporting">%1$s · %2$s</string>
     <string name="reports_share">Partager</string>
     <string name="reports_save_copy">Enregistrer une copie</string>
     <string name="reports_open_issue">Ouvrir un ticket GitHub</string>
@@ -473,7 +477,7 @@
     <string name="pause_record">Enregistrer les performances</string>
     <string name="pause_stop_recording">Arrêter l\'enregistrement</string>
     <string name="recording_failed">Le rapport de performances n\'a pas pu être écrit.</string>
-    <string name="recording_saved">Rapport enregistré. Vous le trouverez dans les réglages, sous « Rapports de performances ».</string>
+    <string name="recording_saved">Rapport enregistré. Vous le trouverez dans les réglages, sous « Rapports ».</string>
     <string name="pause_tilt_recalibrated">Inclinaison réglée sur la position actuelle du téléphone</string>
     <string name="console_held_horizontally">Horizontalement</string>
     <string name="console_held_vertically">Verticalement</string>

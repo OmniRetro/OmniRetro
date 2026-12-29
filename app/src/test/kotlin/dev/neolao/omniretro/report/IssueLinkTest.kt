@@ -93,4 +93,43 @@ class IssueLinkTest {
         val onlyChanges = "$summary\n\n$CHANGES_TITLE\n0:05  Resolution (r): 1 -> 2\n"
         assertEquals(summary, reportSummary(onlyChanges))
     }
+
+    @Test
+    fun `cuts the summary of a real performance report before its long sections and keeps its engine and conditions`() {
+        val summary = reportSummary(performanceReportText(samplePerformanceReport))
+        assertTrue(summary.contains("Engine\nName: Mupen64Plus-Next"))
+        assertTrue(summary.contains("Conditions\nScreen refresh rate: 120.0 Hz"))
+        assertTrue(summary.contains("Speed\n"))
+        assertFalse(summary.contains(WHOLE_RUN_TITLE))
+        assertFalse(summary.contains("Cannot open game"))
+    }
+
+    @Test
+    fun `cuts the summary of a real crash report after the crashed thread`() {
+        val summary = reportSummary(crashReportText(sampleCrashReport))
+        assertTrue(summary.contains("What happened\nKind: native crash"))
+        assertTrue(summary.contains("Crashed thread\nThread: 4400 GLThread"))
+        assertFalse(summary.contains("\n$CRASH_ENGINE_TITLE\n"))
+        assertFalse(summary.contains("Library file"))
+    }
+
+    @Test
+    fun `builds a crash issue with its own title prefix and asks for the file`() {
+        val (title, body) = parts(issueUrl("crash-20261229-100500.txt", crashReportText(sampleCrashReport)))
+        assertEquals("Crash: Captain Toad (Nintendo Wii U)", title)
+        assertTrue(body.contains("#00 pc 000000000009c0a4"))
+        assertFalse(body.contains("Library file"))
+        assertTrue(body.contains("Please attach the file crash-20261229-100500.txt"))
+    }
+
+    @Test
+    fun `builds the issue of a real performance report with its speed and conditions`() {
+        val (title, body) =
+            parts(
+                issueUrl("performance-20261228-101530.txt", performanceReportText(samplePerformanceReport)),
+            )
+        assertEquals("Performance: Zelda (Nintendo 64)", title)
+        assertTrue(body.contains("Duration: 0:12"))
+        assertTrue(body.contains("Highest thermal status: Light"))
+    }
 }

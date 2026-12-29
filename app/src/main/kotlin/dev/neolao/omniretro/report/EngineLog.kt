@@ -8,6 +8,11 @@ private const val LAST_MESSAGES = 150
 private const val MAX_MESSAGES = FIRST_MESSAGES + LAST_MESSAGES
 private const val MAX_MESSAGE_LENGTH = 300
 
+/** The tags a crash report keeps for the dead process: the engine, its C library and the Android runtime. */
+private val CRASH_TAGS = KEPT_TAGS + setOf("libc", "AndroidRuntime")
+
+const val CRASH_LOG_LINES = 300
+
 private val ADDRESS = Regex("""[A-Za-z][A-Za-z0-9+.-]*://[^\s"']*""")
 private val EMAIL = Regex("""[\w.%+-]+@[\w-]+(\.[\w-]+)+""")
 private val FOLDER_START = Regex("""(?<!\w)/(?=[^\s/])""")
@@ -36,6 +41,47 @@ fun engineMessages(
     }
     val leftOut = messages.size - FIRST_MESSAGES - LAST_MESSAGES
     return messages.take(FIRST_MESSAGES) + "... $leftOut messages left out ..." + messages.takeLast(LAST_MESSAGES)
+}
+
+/**
+ * The last [CRASH_LOG_LINES] lines of the engine, `libc` and `AndroidRuntime` in [logLines] written by the process
+ * [processId], at every level, in order, `I tag: message`, folder paths hidden. Repeated lines stay: their order matters.
+ */
+fun crashEngineMessages(
+    logLines: List<String>,
+    processId: Int,
+): List<String> {
+    val messages = mutableListOf<String>()
+    for (line in logLines) {
+        val match = LOG_LINE.matchEntire(line)
+        if (match != null) {
+            val (pid, level, tag, text) = match.destructured
+            if (pid == processId.toString() && tag in CRASH_TAGS && text.isNotBlank()) {
+                messages.add("$level $tag: ${truncated(hidePathsAndAddresses(text))}")
+            }
+        }
+    }
+    return messages.takeLast(CRASH_LOG_LINES)
+}
+
+private val PRIORITY_LETTERS = mapOf(2 to "V", 3 to "D", 4 to "I", 5 to "W", 6 to "E", 7 to "F")
+
+/**
+ * The same messages as [crashEngineMessages], from the log lines the tombstone of the process [processId] holds: used
+ * when the log of the device gives none.
+ */
+fun tombstoneEngineMessages(
+    logs: List<TombstoneLog>,
+    processId: Int,
+): List<String> {
+    val messages = mutableListOf<String>()
+    for (log in logs) {
+        if (log.pid == processId && log.tag in CRASH_TAGS && log.message.isNotBlank()) {
+            val level = PRIORITY_LETTERS[log.priority] ?: "?"
+            messages.add("$level ${log.tag}: ${truncated(hidePathsAndAddresses(log.message.trimEnd()))}")
+        }
+    }
+    return messages.takeLast(CRASH_LOG_LINES)
 }
 
 private fun countedText(

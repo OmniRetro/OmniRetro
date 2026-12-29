@@ -4,13 +4,6 @@ import java.io.File
 import java.io.IOException
 
 private const val TEMPORARY_SUFFIX = ".tmp"
-private val DATE_TEXT = Regex("""\d{8}-\d{6}""")
-
-/** The name of the report file of the recording started at [dateText], `yyyyMMdd-HHmmss`. */
-fun reportFileName(dateText: String): String {
-    require(DATE_TEXT.matches(dateText)) { "Not a yyyyMMdd-HHmmss date: $dateText" }
-    return "performance-$dateText.txt"
-}
 
 sealed interface ReportWrite {
     data object Written : ReportWrite
@@ -20,11 +13,12 @@ sealed interface ReportWrite {
     ) : ReportWrite
 }
 
-/** A report file of the list: [startedAt] is null for a file that is not a report of ours, listed by its name. */
+/** A report file of the list: [date] is the date of the report, null for a file that is not a report of ours, listed by its name. */
 data class ReportEntry(
     val name: String,
     val title: String,
-    val startedAt: String?,
+    val date: String?,
+    val kind: ReportKind,
 )
 
 /**
@@ -96,6 +90,17 @@ class ReportFiles(
         return file.delete() || !file.exists()
     }
 
+    /** Deletes the crash reports past the newest [KEPT_CRASH_REPORTS]; the number deleted. Performance reports stay. */
+    fun deleteOldCrashReports(): Int {
+        val names =
+            dir
+                .listFiles()
+                .orEmpty()
+                .filter { it.isFile }
+                .map { it.name }
+        return crashReportsToDelete(names).count { delete(it) }
+    }
+
     private fun entryOf(file: File): ReportEntry {
         val lines =
             try {
@@ -105,9 +110,9 @@ class ReportFiles(
             }
         val header = reportHeader(lines)
         if (header == null) {
-            return ReportEntry(file.name, file.name, null)
+            return ReportEntry(file.name, file.name, null, ReportKind.OTHER)
         }
-        return ReportEntry(file.name, header.game, header.recorded)
+        return ReportEntry(file.name, header.game, header.date, header.kind)
     }
 
     private fun isPlainName(name: String): Boolean =

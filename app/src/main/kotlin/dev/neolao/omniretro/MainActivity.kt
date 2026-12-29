@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
@@ -108,6 +109,7 @@ import dev.neolao.omniretro.save.gameName
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.settings.FolderRole
 import dev.neolao.omniretro.settings.PS2_REFUSAL_TEXTS
+import dev.neolao.omniretro.settings.ReportPage
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.SetupActivity
 import dev.neolao.omniretro.settings.ThemeChoice
@@ -139,6 +141,8 @@ import java.io.IOException
 import java.io.InputStream
 import android.provider.Settings as AndroidSettings
 
+private const val LIBRARY_STATE = "library"
+private const val VIEWED_REPORT_KEY = "viewed_report"
 private const val LOG_TAG = "OmniRetro"
 
 private data class Opened(
@@ -171,6 +175,7 @@ class MainActivity : ComponentActivity() {
     private var romOpening: Job? = null
     private var slowWarning by mutableStateOf<SlowWarning?>(null)
     private var crashed by mutableStateOf<CrashMarker?>(null)
+    private var viewedReportName by mutableStateOf<String?>(null)
     private val updates: UpdateModel by viewModels()
     private val states by lazy { LibraryStates(this) }
     private val backups by lazy { LibraryBackups(this) }
@@ -179,6 +184,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        viewedReportName = savedInstanceState?.getString(VIEWED_REPORT_KEY)
         app.keepBiosCurrent()
         // Not tied to the started state: it keeps listening while the setup is on top.
         lifecycleScope.launch { app.bios.folderChoices.collect { message = message.afterBiosFolderChosen() } }
@@ -222,34 +228,55 @@ class MainActivity : ComponentActivity() {
             val shownMessage = message?.text ?: syncNotice
             val dark = isDarkTheme(theme, isSystemInDarkTheme())
             EdgeToEdgeBars(dark)
+            val libraryState = rememberSaveableStateHolder()
             OmniRetroTheme(dark) {
-                crashed?.let { marker ->
-                    CrashDialog(marker.shownName, onRestart = { restart(marker) }, onDismiss = ::dismissCrash)
+                val crashReport by app.crashReporter.lastReport.collectAsState()
+                // The page of the report covers the message, which comes back after it: the game can still be restarted.
+                crashed?.takeIf { viewedReportName == null }?.let { marker ->
+                    val written = crashReport
+                    var onViewReport: (() -> Unit)? = null
+                    if (written != null && written.launchId == marker.launchId) {
+                        onViewReport = { viewedReportName = written.fileName }
+                    }
+                    CrashDialog(
+                        marker.shownName,
+                        onRestart = { restart(marker) },
+                        onDismiss = ::dismissCrash,
+                        onViewReport = onViewReport,
+                    )
                 }
-                LibraryScreen(
-                    state = state,
-                    records = records,
-                    message = shownMessage,
-                    missing = app.missingCovers,
-                    onOpenRom = { picker.launch(arrayOf("*/*")) },
-                    onLaunch = ::openGame,
-                    onToggleFavorite = { app.records.toggleFavorite(it.key) },
-                    onAddToHome = ::addToHome,
-                    states = states,
-                    covers = app.customCovers,
-                    fetchedCovers = app.fetchedCovers,
-                    coverSearch = app.coverSearch,
-                    onFetchCover = app.coverFetcher::request,
-                    backups = backups,
-                    saveFolderVersion = saveFolderVersion,
-                    onChooseSaveFolder = { folderPicker.launch(FolderRole.Save) },
-                    theme = theme,
-                    onThemeChange = { theme = it },
-                    updateState = update,
-                    onCheckUpdates = onCheckUpdates,
-                    unfocusedTabSteps = unfocusedTabSteps,
-                    saveSync = app.saveSync,
-                )
+                val report = viewedReportName
+                if (report != null) {
+                    ReportPage(report, onBack = ::closeReport)
+                } else {
+                    // Kept while a report is read, so that the library comes back on the same tab.
+                    libraryState.SaveableStateProvider(LIBRARY_STATE) {
+                        LibraryScreen(
+                            state = state,
+                            records = records,
+                            message = shownMessage,
+                            missing = app.missingCovers,
+                            onOpenRom = { picker.launch(arrayOf("*/*")) },
+                            onLaunch = ::openGame,
+                            onToggleFavorite = { app.records.toggleFavorite(it.key) },
+                            onAddToHome = ::addToHome,
+                            states = states,
+                            covers = app.customCovers,
+                            fetchedCovers = app.fetchedCovers,
+                            coverSearch = app.coverSearch,
+                            onFetchCover = app.coverFetcher::request,
+                            backups = backups,
+                            saveFolderVersion = saveFolderVersion,
+                            onChooseSaveFolder = { folderPicker.launch(FolderRole.Save) },
+                            theme = theme,
+                            onThemeChange = { theme = it },
+                            updateState = update,
+                            onCheckUpdates = onCheckUpdates,
+                            unfocusedTabSteps = unfocusedTabSteps,
+                            saveSync = app.saveSync,
+                        )
+                    }
+                }
                 slowWarning?.let { warning ->
                     SlowConsoleDialog(
                         console = stringResource(SYSTEM_NAMES.getValue(warning.system)),
@@ -269,6 +296,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // A turn of the screen recreates the activity: the report that is being read stays open.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(VIEWED_REPORT_KEY, viewedReportName)
     }
 
     // Reached only when no view took the key: right after launch nothing is focused, so the library never sees L1/R1.
@@ -345,8 +378,9 @@ class MainActivity : ComponentActivity() {
         }
         val marker = readCrashMarker(filesDir)
         val running = gameProcessRunning(this)
-        if (showCrashScreen(marker, running, gameExits())) {
+        if (marker != null && showCrashScreen(marker, running, gameExits())) {
             crashed = marker
+            app.crashReporter.report(marker)
             return
         }
         // A marker left by a game that is gone without crashing (force stop), or unreadable: drop it.
@@ -367,6 +401,12 @@ class MainActivity : ComponentActivity() {
     private fun dismissCrash() {
         clearCrashMarker(filesDir)
         crashed = null
+    }
+
+    /** Back from the crash report, to the message it was opened from. */
+    private fun closeReport() {
+        app.crashReporter.forgetDeleted()
+        viewedReportName = null
     }
 
     private fun restart(marker: CrashMarker) {

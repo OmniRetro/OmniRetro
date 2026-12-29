@@ -23,12 +23,12 @@ class ReportFilesTest {
 
     @Test
     fun `names a file from its date`() {
-        assertEquals("performance-20261228-101530.txt", reportFileName("20261228-101530"))
+        assertEquals("performance-20261228-101530.txt", performanceReportFileName("20261228-101530"))
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun `refuses a date of another shape`() {
-        reportFileName("../x")
+        performanceReportFileName("../x")
     }
 
     @Test
@@ -87,8 +87,18 @@ class ReportFilesTest {
         File(dir, "performance-20261229-080000.txt").setLastModified(2_000_000L)
         assertEquals(
             listOf(
-                ReportEntry("performance-20261229-080000.txt", "Sonic (Mega Drive)", "2026-12-29 08:00:00"),
-                ReportEntry("performance-20261228-101530.txt", "Zelda (Nintendo 64)", "2026-12-28 10:15:30"),
+                ReportEntry(
+                    "performance-20261229-080000.txt",
+                    "Sonic (Mega Drive)",
+                    "2026-12-29 08:00:00",
+                    ReportKind.PERFORMANCE,
+                ),
+                ReportEntry(
+                    "performance-20261228-101530.txt",
+                    "Zelda (Nintendo 64)",
+                    "2026-12-28 10:15:30",
+                    ReportKind.PERFORMANCE,
+                ),
             ),
             files.list(),
         )
@@ -101,9 +111,9 @@ class ReportFilesTest {
         File(dir, "empty.txt").writeText("")
         File(dir, "half.txt").writeText("$REPORT_TITLE\n")
         val entries = files.list().associateBy { it.name }
-        assertEquals(ReportEntry("notes.txt", "notes.txt", null), entries["notes.txt"])
-        assertEquals(ReportEntry("empty.txt", "empty.txt", null), entries["empty.txt"])
-        assertEquals(ReportEntry("half.txt", "half.txt", null), entries["half.txt"])
+        assertEquals(ReportEntry("notes.txt", "notes.txt", null, ReportKind.OTHER), entries["notes.txt"])
+        assertEquals(ReportEntry("empty.txt", "empty.txt", null, ReportKind.OTHER), entries["empty.txt"])
+        assertEquals(ReportEntry("half.txt", "half.txt", null, ReportKind.OTHER), entries["half.txt"])
     }
 
     @Test
@@ -137,5 +147,37 @@ class ReportFilesTest {
         File(dir, "full").mkdirs()
         File(dir, "full/inside").writeText("x")
         assertFalse(files.delete("full"))
+    }
+
+    @Test
+    fun `lists a crash report as a crash`() {
+        files.write(
+            "crash-20261229-100500.txt",
+            "$CRASH_REPORT_TITLE\n${GAME_PREFIX}Zelda (Nintendo 64)\n${STOPPED_PREFIX}2026-12-29 10:05:00\n",
+        )
+        assertEquals(
+            listOf(
+                ReportEntry(
+                    "crash-20261229-100500.txt",
+                    "Zelda (Nintendo 64)",
+                    "2026-12-29 10:05:00",
+                    ReportKind.CRASH,
+                ),
+            ),
+            files.list(),
+        )
+    }
+
+    @Test
+    fun `deletes the crash reports past the twenty newest and keeps the performance reports`() {
+        for (day in 1..23) {
+            files.write(crashReportFileName("202612%02d-101500".format(day)), "x")
+        }
+        files.write(performanceReportFileName("20200101-000000"), "x")
+        files.deleteOldCrashReports()
+        val expected =
+            (4..23).map { crashReportFileName("202612%02d-101500".format(it)) } +
+                performanceReportFileName("20200101-000000")
+        assertEquals(expected.sorted(), files.list().map { it.name }.sorted())
     }
 }

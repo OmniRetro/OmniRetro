@@ -309,6 +309,12 @@ class GameActivity : ComponentActivity() {
                 view.running = next.runsEngine()
             }
             shownState = next
+            if (before != next) {
+                trace.event(gameStateEvent(next::class.simpleName))
+            }
+            if (before == GameState.Paused && next == GameState.Running) {
+                refreshFacts()
+            }
             if (stopsRunning) {
                 writeReportSoFar()
             }
@@ -322,6 +328,12 @@ class GameActivity : ComponentActivity() {
             }
         }
     private val launchId = UUID.randomUUID().toString()
+
+    // What the crash report will need once this process is dead (ADR 069): created first thing in onCreate.
+    private lateinit var trace: GameTrace
+    private var factsKeeper: GameFactsKeeper? = null
+    private var gamepadCount = -1
+    private var windowMeasured = false
     private var retroView by mutableStateOf<CoreSession?>(null)
     private var saves: GameSaves? = null
     private var saveWrite = SaveWrite.LEAVING
@@ -449,7 +461,11 @@ class GameActivity : ComponentActivity() {
 
             override fun onDisplayChanged(displayId: Int) {
                 if (displayId == ownDisplayId()) {
-                    screenTurn = readScreenTurn()
+                    val turn = readScreenTurn()
+                    if (turn != screenTurn) {
+                        trace.event(screenTurnedEvent(turn))
+                    }
+                    screenTurn = turn
                 }
             }
         }
@@ -466,6 +482,8 @@ class GameActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         liveScreens.incrementAndGet()
+        trace = GameTrace(filesDir, launchId)
+        GameTrace.installExceptionHandler()
         val name = intent.getStringExtra(EXTRA_GAME_NAME)
         if (name == null) {
             state = GameState.Error
@@ -492,6 +510,7 @@ class GameActivity : ComponentActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
+                    trace.event(BACK_PRESSED_EVENT)
                     if (state == GameState.Running) {
                         openPause()
                         return
@@ -1032,6 +1051,7 @@ class GameActivity : ComponentActivity() {
             val result = writeSaveRam()
             val outcome = result.outcome
             if (outcome is SaveOutcome.ShowWriteFailed) {
+                trace.event(IN_GAME_SAVE_FAILED_EVENT)
                 Log.w(LOG_TAG, "Cannot write save $saveFile", outcome.cause)
                 state = GameState.SaveWriteFailed
                 return@launch
@@ -1045,6 +1065,10 @@ class GameActivity : ComponentActivity() {
                     )
                 }
                 return@launch
+            }
+            // With no save taken (no save folder, a game without one), nothing was written.
+            if (outcome == SaveOutcome.Saved && !periodic && result.saveRam != null) {
+                trace.event(IN_GAME_SAVE_WRITTEN_EVENT)
             }
             if (periodic) {
                 reportPeriodic(outcome)
@@ -1100,6 +1124,7 @@ class GameActivity : ComponentActivity() {
     // The save is taken before the view goes away: LibretroDroid only stops its emulation thread on destroy.
     // A finishing screen was already saved by Quit or Back on a problem screen, or the user chose to quit without saving.
     override fun onPause() {
+        trace.event(APP_LEFT_EVENT)
         onScreen = false
         applyRumble()
         applyTilt()
@@ -1209,6 +1234,7 @@ class GameActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        trace.event(APP_ON_SCREEN_EVENT)
         onScreen = true
         applyCompanion()
         leaveSave.shown()
@@ -1357,6 +1383,11 @@ class GameActivity : ComponentActivity() {
         val devices = inputManager.inputDeviceIds.toList().mapNotNull { inputManager.getInputDevice(it) }
         gamepadPresent = hasGamepad(devices.map { InputDeviceInfo(it.sources, it.isVirtual) })
         val change = playerPads.sync(devices.associate { it.id to it.controllerNumber })
+        val connected = devices.count { it.controllerNumber > 0 }
+        if (connected != gamepadCount) {
+            gamepadCount = connected
+            trace.event(gamepadsEvent(connected))
+        }
         applyRumble()
         applyTilt()
         if (state == GameState.WaitingForGamepad) {
@@ -1462,6 +1493,9 @@ class GameActivity : ComponentActivity() {
             state = GameState.Error
             return null
         }
+        factsKeeper = GameFactsKeeper(trace, view, core.libraryFileName, graphicsApi.label)
+        trace.event(gameLoadedEvent(core.id, graphicsApi.label))
+        refreshFacts()
         if (rumbleCollected) {
             lifecycleScope.launch {
                 view.rumbleEvents.collect {
@@ -1486,6 +1520,8 @@ class GameActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             view.frames.first()
+            trace.event(FIRST_IMAGE_EVENT)
+            refreshFacts()
             if (isIncompleteGame(system, view.loadErrors())) {
                 incompleteGame = true
                 state = GameState.Error
@@ -1716,7 +1752,14 @@ class GameActivity : ComponentActivity() {
             val gestureInsets = rememberGestureInsets()
             val content = ContentSize(maxWidth.value, maxHeight.value)
             val landscape = content.width > content.height
-            SideEffect { areaLandscape = landscape }
+            SideEffect {
+                // The first measure is not a turn: the window had no shape before it.
+                if (windowMeasured && areaLandscape != landscape) {
+                    trace.event(windowTurnedEvent(landscape))
+                }
+                windowMeasured = true
+                areaLandscape = landscape
+            }
             val ds = dsView(landscape)
             val held = wonderSwan()
             val arcade = arcade()
@@ -2102,6 +2145,7 @@ class GameActivity : ComponentActivity() {
             val changed = view != null && readFromCore { view.changeDisc(index) } == true
             if (changed) {
                 currentDisc = index
+                trace.event(discChangedEvent(index))
                 rewind?.clear()
                 toast(getString(R.string.pause_disc_inserted, index + 1))
             } else {
@@ -2147,6 +2191,7 @@ class GameActivity : ComponentActivity() {
     private fun toggleFastForward() {
         val speed = Settings(this).fastForwardSpeed
         fastForward = fastForward.withSpeed(speed).toggled()
+        trace.event(fastForwardEvent(fastForward.on))
         applyFastForward()
     }
 
@@ -2160,6 +2205,14 @@ class GameActivity : ComponentActivity() {
         }
         if (TouchAction.Rewind in change.released) {
             rewind?.stop()
+        }
+    }
+
+    private fun startRewind() {
+        val driver = rewind
+        if (driver != null) {
+            trace.event(REWIND_USED_EVENT)
+            driver.start()
         }
     }
 
@@ -2180,7 +2233,7 @@ class GameActivity : ComponentActivity() {
             TouchAction.QuickSave -> stoppingRewind(::quickSave)
             TouchAction.QuickLoad -> stoppingRewind(::quickLoad)
             TouchAction.FastForward -> toggleFastForward()
-            TouchAction.Rewind -> rewind?.start()
+            TouchAction.Rewind -> startRewind()
             TouchAction.Screen -> switchDsScreen()
             TouchAction.Menu -> openPause()
         }
@@ -2342,7 +2395,7 @@ class GameActivity : ComponentActivity() {
             return
         }
         for ((key, value) in wonderSwanOptionChanges(appliedWonderSwan, held)) {
-            changeOption(view, key, value)
+            noteAndChangeOption(view, key, value)
         }
         appliedWonderSwan = held
     }
@@ -2356,7 +2409,7 @@ class GameActivity : ComponentActivity() {
             return
         }
         for ((key, value) in ds.core.optionChanges(appliedDsView, ds.view)) {
-            changeOption(view, key, value)
+            noteAndChangeOption(view, key, value)
         }
         appliedDsView = ds.view
     }
@@ -2459,7 +2512,7 @@ class GameActivity : ComponentActivity() {
             return
         }
         for ((key, value) in changedValues(optionCatalog, systemOptionValues, before, after)) {
-            changeOption(view, key, value)
+            noteAndChangeOption(view, key, value)
         }
     }
 
@@ -2509,7 +2562,7 @@ class GameActivity : ComponentActivity() {
             releaseGamepad(view)
         }
         for ((key, value) in multitapCoreOptions(system, multitap())) {
-            changeOption(view, key, value)
+            noteAndChangeOption(view, key, value)
         }
         chooseController(view)
     }
@@ -2576,6 +2629,7 @@ class GameActivity : ComponentActivity() {
         value: DisplaySettings,
     ) {
         display = value
+        trace.event(pictureAppliedEvent(pictureText(value, hdCapable)))
         view.shader = currentShaderConfig()
         val taken =
             awaitLayout({ layoutTaken(view, value, gameSize(areaLandscape)) }, SURFACE_POLL_MS, REDRAW_TIMEOUT_MS)
@@ -2609,6 +2663,7 @@ class GameActivity : ComponentActivity() {
                 pauseError = getString(R.string.pause_restart_failed)
                 return@stateAction
             }
+            trace.event(RESTARTED_EVENT)
             rewind?.clear()
             rumbleState.clear()
             runAgain()
@@ -2845,7 +2900,8 @@ class GameActivity : ComponentActivity() {
             return
         }
         stateAction(PauseWork(PauseEntry.Recording)) {
-            recording = PerformanceRecording.start(this, view, system, gameTitle)
+            recording = PerformanceRecording.start(this, view, system, gameTitle, trace)
+            trace.event(RECORDING_STARTED_EVENT)
             runAgain()
         }
     }
@@ -2860,8 +2916,33 @@ class GameActivity : ComponentActivity() {
             }
             current.end()
             recording = null
+            trace.event(RECORDING_STOPPED_EVENT)
             toast(R.string.recording_saved)
         }
+    }
+
+    /** Reads the facts of the game again for the crash report; what the core does not answer keeps its last value. */
+    private fun refreshFacts() {
+        val keeper = factsKeeper
+        if (keeper == null) {
+            return
+        }
+        lifecycleScope.launch {
+            keeper.refresh(pictureText(display, hdCapable), rewind != null, screenRefreshRateHz(this@GameActivity))
+        }
+    }
+
+    /** Tells the core one option and notes it for the crash report. */
+    private suspend fun noteAndChangeOption(
+        view: CoreSession,
+        key: String,
+        value: String,
+    ) {
+        val keeper = factsKeeper
+        if (keeper != null) {
+            trace.event(keeper.optionChangeText(key, value))
+        }
+        changeOption(view, key, value)
     }
 
     /** Writes the report again, as the game stops running; a failure is told, there is no panel to show it in. */
@@ -2926,6 +3007,7 @@ class GameActivity : ComponentActivity() {
             if (outcome is StateSaving.Failed) {
                 Log.w(LOG_TAG, "Cannot write the state of $saveBaseName", outcome.cause)
             }
+            trace.event(stateActionEvent(saving = true, succeeded = outcome == StateSaving.Saved, kind = kind))
             afterStateAction(outcome == StateSaving.Saved, message, R.string.pause_save_failed)
         }
     }
@@ -2947,6 +3029,7 @@ class GameActivity : ComponentActivity() {
             val loading = states?.load(kind)
             val loaded =
                 view != null && loading is StateLoading.Loaded && restore(view, loading.state, loading.disc)
+            trace.event(stateActionEvent(saving = false, succeeded = loaded, kind = kind))
             if (loaded) {
                 rewind?.clear()
                 rumbleState.clear()
@@ -3300,7 +3383,7 @@ class GameActivity : ComponentActivity() {
         when (route) {
             Route.Pause -> openPause()
             Route.FastForward -> if (state == GameState.Running) toggleFastForward()
-            Route.Rewind -> rewind?.start()
+            Route.Rewind -> startRewind()
             Route.DsScreen -> if (state == GameState.Running) switchDsScreen()
             is Route.Game, Route.Unmapped -> Unit
         }

@@ -5,20 +5,20 @@ import dev.neolao.omniretro.options.CoreOption
 import dev.neolao.omniretro.report.Conditions
 import dev.neolao.omniretro.report.GameInfo
 import dev.neolao.omniretro.report.PerformanceReport
+import dev.neolao.omniretro.report.RECORDING_END_LINE
+import dev.neolao.omniretro.report.RECORDING_TRACE_SECONDS
 import dev.neolao.omniretro.report.ReportFiles
 import dev.neolao.omniretro.report.ReportWrite
-import dev.neolao.omniretro.report.reportFileName
-import dev.neolao.omniretro.report.reportText
+import dev.neolao.omniretro.report.fileStamp
+import dev.neolao.omniretro.report.performanceReportFileName
+import dev.neolao.omniretro.report.performanceReportText
+import dev.neolao.omniretro.report.readableDate
+import dev.neolao.omniretro.report.recordingProgressLines
+import dev.neolao.omniretro.report.recordingStartLines
 import dev.neolao.omniretro.report.reportsDirOf
 import dev.neolao.omniretro.rom.graphicsApiInUse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-private val FILE_DATE = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT)
-private val READABLE_DATE = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT)
 
 /** What the core said about itself the last time it was asked; null for what it never said. */
 private data class CoreReading(
@@ -39,9 +39,10 @@ class PerformanceRecording private constructor(
     private val session: CoreSession,
     private val system: String,
     private val gameTitle: String,
+    private val trace: GameTrace,
 ) {
-    private val startedAt = Date()
-    private val fileName = reportFileName(FILE_DATE.format(startedAt))
+    private val startedAtMillis = System.currentTimeMillis()
+    private val fileName = performanceReportFileName(fileStamp(startedAtMillis))
     private val files = ReportFiles(reportsDirOf(context.filesDir))
     private val log = SpeedLog()
     private val changes = SettingsChangeLog()
@@ -51,6 +52,8 @@ class PerformanceRecording private constructor(
     private val console = englishSystemName(context, system)
     private val writes = ReportWrites()
     private var reading = CoreReading()
+    private var tracedSamples = 0
+    private var tracedChanges = 0
 
     /**
      * Measuring starts again, at the first second of play or after a pause: the settings are looked at, so that a change
@@ -72,6 +75,9 @@ class PerformanceRecording private constructor(
     ) {
         log.add(imagesPerSecond, fastForwardAtEnd)
         recordThermalStatus()
+        if (log.secondCount - tracedSamples >= RECORDING_TRACE_SECONDS) {
+            traceProgress()
+        }
     }
 
     /**
@@ -90,11 +96,37 @@ class PerformanceRecording private constructor(
             lookAtSettings(picture)
             recordThermalStatus()
             val report = report(picture, rewindOn, engineLog())
-            withContext(Dispatchers.IO) { files.write(fileName, reportText(report)) }
+            withContext(Dispatchers.IO) { files.write(fileName, performanceReportText(report)) }
         }
 
     /** Waits for the write in progress; no write follows. Whether the last write succeeded. */
-    suspend fun end(): Boolean = writes.end()
+    suspend fun end(): Boolean {
+        traceProgress()
+        trace.appendRecording(RECORDING_END_LINE)
+        return writes.end()
+    }
+
+    /** Hands the seconds and changes measured since the last time to the crash report's file, and the conditions now. */
+    private fun traceProgress() {
+        val samples = log.samples
+        val seen = changes.changes
+        trace.appendRecording(
+            recordingProgressLines(
+                samples.drop(tracedSamples),
+                seen.drop(tracedChanges),
+                batteryCelsius(context),
+                thermal.name(),
+            ),
+        )
+        tracedSamples = samples.size
+        tracedChanges = seen.size
+    }
+
+    private fun startTrace() {
+        trace.startRecording(
+            recordingStartLines(trace.launchId, readableDate(startedAtMillis), fileName, batteryStartCelsius),
+        )
+    }
 
     private fun report(
         picture: String,
@@ -121,7 +153,7 @@ class PerformanceRecording private constructor(
                 highestThermalStatus = thermal.name(),
             )
         return PerformanceReport(
-            READABLE_DATE.format(startedAt),
+            readableDate(startedAtMillis),
             device,
             game,
             conditions,
@@ -173,9 +205,12 @@ class PerformanceRecording private constructor(
             session: CoreSession,
             system: String,
             gameTitle: String,
+            trace: GameTrace,
         ): PerformanceRecording {
-            val recording = PerformanceRecording(context.applicationContext, session, system, gameTitle)
+            val recording =
+                PerformanceRecording(context.applicationContext, session, system, gameTitle, trace)
             recording.readCore()
+            recording.startTrace()
             return recording
         }
     }

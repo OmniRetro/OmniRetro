@@ -1,7 +1,5 @@
 package dev.neolao.omniretro.report
 
-import java.util.Locale
-
 const val REPORT_TITLE = "OmniRetro performance report"
 const val GAME_PREFIX = "Game: "
 const val RECORDED_PREFIX = "Recorded: "
@@ -11,11 +9,9 @@ const val OPTIONS_TITLE = "Options changed from the defaults (values at the end)
 const val CHANGES_TITLE = "Changed while recording"
 const val MESSAGES_TITLE = "Engine messages"
 
-private const val UNKNOWN = "unknown"
 private const val SLOW_PERCENT_OF_USUAL = 80
 private const val SLOWEST_COUNT = 5
 private const val SAMPLES_PER_LINE = 10
-private val CONTROL_CHARACTERS = Regex("[\\p{Cc}\\u2028\\u2029]")
 
 /** One reading of the speed: [second] counts the time played while recording, pauses excluded. */
 data class SpeedSample(
@@ -68,20 +64,28 @@ data class SettingChange(
 /** The game line and the date of a report, as they are written in its first lines. */
 data class ReportHeader(
     val game: String,
-    val recorded: String,
+    val date: String,
+    val kind: ReportKind,
 )
 
 /** The header of the report whose first [lines] are given; null when they are not those of a report of ours. */
 fun reportHeader(lines: List<String>): ReportHeader? {
     val game = lines.getOrNull(1)
-    val recorded = lines.getOrNull(2)
-    if (lines.firstOrNull() != REPORT_TITLE || game == null || recorded == null) {
+    val date = lines.getOrNull(2)
+    if (game == null || date == null || !game.startsWith(GAME_PREFIX)) {
         return null
     }
-    if (!game.startsWith(GAME_PREFIX) || !recorded.startsWith(RECORDED_PREFIX)) {
-        return null
+    if (lines.first() == REPORT_TITLE && date.startsWith(RECORDED_PREFIX)) {
+        return ReportHeader(game.removePrefix(GAME_PREFIX), date.removePrefix(RECORDED_PREFIX), ReportKind.PERFORMANCE)
     }
-    return ReportHeader(game.removePrefix(GAME_PREFIX), recorded.removePrefix(RECORDED_PREFIX))
+    if (lines.first() == CRASH_REPORT_TITLE && date.startsWith(STOPPED_PREFIX)) {
+        return ReportHeader(
+            game.removePrefix(GAME_PREFIX),
+            stoppedDateOf(date.removePrefix(STOPPED_PREFIX)),
+            ReportKind.CRASH,
+        )
+    }
+    return null
 }
 
 /** [startedAt] is already formatted by the caller; [engineMessages] come from [engineMessages]. */
@@ -97,7 +101,7 @@ data class PerformanceReport(
 )
 
 /** The report as plain English text: sections separated by a blank line, one fact per line. */
-fun reportText(report: PerformanceReport): String {
+fun performanceReportText(report: PerformanceReport): String {
     val sections = mutableListOf<List<String>>()
     sections.add(headerLines(report))
     sections.add(deviceLines(report.device))
@@ -113,33 +117,6 @@ fun reportText(report: PerformanceReport): String {
     return sections.joinToString("\n\n") { it.joinToString("\n") } + "\n"
 }
 
-private fun onOneLine(text: String): String = text.replace(CONTROL_CHARACTERS, " ")
-
-private fun decimal(value: Double): String = String.format(Locale.ROOT, "%.1f", value)
-
-private fun orUnknown(text: String?): String {
-    if (text == null) {
-        return UNKNOWN
-    }
-    return onOneLine(text)
-}
-
-private fun celsius(value: Float?): String {
-    if (value == null) {
-        return UNKNOWN
-    }
-    return decimal(value.toDouble()) + " °C"
-}
-
-private fun onOff(on: Boolean): String {
-    if (on) {
-        return "on"
-    }
-    return "off"
-}
-
-private fun clock(second: Int): String = "${second / 60}:${(second % 60).toString().padStart(2, '0')}"
-
 private fun headerLines(report: PerformanceReport) =
     listOf(
         REPORT_TITLE,
@@ -147,7 +124,7 @@ private fun headerLines(report: PerformanceReport) =
         "$RECORDED_PREFIX${onOneLine(report.startedAt)}",
     )
 
-private fun deviceLines(device: DeviceInfo) =
+internal fun deviceLines(device: DeviceInfo) =
     listOf(
         "Device",
         "App version: ${onOneLine(device.appVersion)}",
@@ -177,7 +154,7 @@ private fun conditionLines(conditions: Conditions) =
         "Highest thermal status: ${orUnknown(conditions.highestThermalStatus)}",
     )
 
-private fun speedLines(
+internal fun speedLines(
     samples: List<SpeedSample>,
     announcedFramesPerSecond: Double?,
 ): List<String> {
@@ -239,7 +216,7 @@ private fun slowestLines(counted: List<SpeedSample>): List<String> {
     return slowest.map { "${clock(it.second)}  ${it.imagesPerSecond}" }
 }
 
-private fun wholeRunLines(samples: List<SpeedSample>): List<String> {
+internal fun wholeRunLines(samples: List<SpeedSample>): List<String> {
     val ordered = samples.sortedBy { it.second }
     val lines =
         ordered.chunked(SAMPLES_PER_LINE).map { line ->
@@ -256,7 +233,7 @@ private fun sampleText(sample: SpeedSample): String {
     return sample.imagesPerSecond.toString()
 }
 
-private fun optionLines(options: List<ChangedOption>): List<String> {
+internal fun optionLines(options: List<ChangedOption>): List<String> {
     if (options.isEmpty()) {
         return listOf(OPTIONS_TITLE, "none")
     }
@@ -267,7 +244,7 @@ private fun optionLines(options: List<ChangedOption>): List<String> {
     return listOf(OPTIONS_TITLE) + lines
 }
 
-private fun changeLines(changes: List<SettingChange>): List<String> {
+internal fun changeLines(changes: List<SettingChange>): List<String> {
     if (changes.isEmpty()) {
         return listOf(CHANGES_TITLE, "none")
     }
@@ -278,10 +255,7 @@ private fun changeLines(changes: List<SettingChange>): List<String> {
     return listOf(CHANGES_TITLE) + lines
 }
 
-/** A text from the core or the player on one line, without folder, address or e-mail. */
-private fun safeText(text: String): String = hidePathsAndAddresses(onOneLine(text))
-
-private fun messageLines(messages: List<String>): List<String> {
+internal fun messageLines(messages: List<String>): List<String> {
     if (messages.isEmpty()) {
         return listOf(MESSAGES_TITLE, "none")
     }

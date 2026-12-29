@@ -30,6 +30,7 @@ import dev.neolao.omniretro.cover.checkLibretroCover
 import dev.neolao.omniretro.cover.downloadImage
 import dev.neolao.omniretro.cover.lookupCover
 import dev.neolao.omniretro.cover.searchGames
+import dev.neolao.omniretro.game.CrashReporter
 import dev.neolao.omniretro.library.ArcadeList
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.GameDatabase
@@ -80,6 +81,9 @@ class OmniRetroApplication :
     ImageLoaderFactory {
     /** The cover urls answered "not found" since the process started. */
     val missingCovers = MissingCovers()
+
+    /** Writes the crash report of a game that stopped unexpectedly (ADR 069). */
+    val crashReporter by lazy { CrashReporter(this) }
 
     /** The one image loader of the app: covers are kept on disk whatever the server's cache headers say. */
     override fun newImageLoader(): ImageLoader =
