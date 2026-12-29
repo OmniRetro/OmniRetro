@@ -704,6 +704,7 @@ class RomResolverTest {
                 "psp",
                 "gamecube",
                 "dreamcast",
+                "3ds",
                 "ps2",
                 "psx",
                 "segacd",
@@ -990,6 +991,53 @@ class RomResolverTest {
                 discResolution("gamecube", name) { "content://tree/document/G" },
             )
         }
+    }
+
+    @Test
+    fun `a 3DS game is placed by its extension on the azahar core, whatever its folder`() {
+        for (name in listOf("Game.3ds", "Game.cci", "Game.cxi", "Game.3dsx", "Game.zcci", "Game.zcxi", "GAME.3DS")) {
+            assertEquals(name, "3ds", platformOf(name, emptyList())?.system)
+            assertEquals(name, Core.AZAHAR, platformOf(name, listOf("ROMs", "Games"))?.core)
+        }
+        assertEquals("azahar", Core.AZAHAR.id)
+        assertEquals("libazahar_libretro_android.so", Core.AZAHAR.libraryFileName)
+    }
+
+    @Test
+    fun `a 3DS cia is not placed`() {
+        assertNull(platformOf("Game.cia", emptyList()))
+    }
+
+    @Test
+    fun `the 3DS is a handheld with the stacked 400 by 480 picture and its thumbnails`() {
+        assertEquals(ScreenKind.Handheld, screenOf("3ds"))
+        assertEquals(GameSize(400, 480), gameSizeOf("3ds"))
+        assertEquals("Nintendo_-_Nintendo_3DS", thumbnailsOf("3ds"))
+    }
+
+    @Test
+    fun `a 3DS game is launched in place for each of its extensions`() {
+        for (name in listOf("Game.3ds", "Game.cci", "Game.cxi", "Game.3dsx", "Game.zcci", "Game.zcxi")) {
+            val files = listOf(DiscFile(name, "content://tree/document/T"))
+            assertEquals(
+                name,
+                RomResolution.Disc(files, Core.AZAHAR, "3ds", listOf(name)),
+                discResolution("3ds", name) { "content://tree/document/T" },
+            )
+        }
+    }
+
+    @Test
+    fun `a zipped 3DS game is copied and played by the azahar core`() {
+        val resolution = resolve("Game.zip", zipOf("Game.3ds" to romBytes), listedSystem = "3ds")
+        assertEquals(Core.AZAHAR, (resolution as RomResolution.Prepared).core)
+        assertEquals("3ds", resolution.system)
+        assertEquals(false, readsInPlace("3ds", "Game.zip"))
+    }
+
+    @Test
+    fun `two 3DS images with Disc in their names stay two games`() {
+        assertEquals(false, groupsDiscs("3ds", "Game (Disc 1).3ds"))
     }
 
     @Test

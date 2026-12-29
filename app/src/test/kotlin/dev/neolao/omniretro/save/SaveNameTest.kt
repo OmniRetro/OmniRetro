@@ -38,12 +38,13 @@ class SaveNameTest {
 
     @Test
     fun `every system names a file the app lists as a save, but the ones that keep files`() {
-        val keepFiles = setOf("psp", "gamecube", "ps2", "dreamcast")
+        val keepFiles = setOf("psp", "gamecube", "ps2", "dreamcast", "3ds")
         for (system in KNOWN_SYSTEMS) {
             assertEquals(system, system !in keepFiles, isSaveName(saveFileName("Game", system)))
         }
         assertEquals("Game.zip", saveFileName("Game", "psp"))
         assertEquals("Game.zip", saveFileName("Game", "gamecube"))
         assertEquals("Game.zip", saveFileName("Game", "ps2"))
+        assertEquals("Game.zip", saveFileName("Game", "3ds"))
     }
 }

@@ -33,6 +33,7 @@ enum class Core(
     ARMSX2("armsx2", "libarmsx2_libretro_android.so"),
     PCEE2("pcee2", "libpcee2_libretro_android.so"),
     FLYCAST("flycast", "libflycast_libretro_android.so"),
+    AZAHAR("azahar", "libazahar_libretro_android.so"),
 }
 
 /** The kind of screen a system was played on; it decides the picture filter chosen by Auto. */
@@ -169,6 +170,18 @@ private val dreamcast =
         inPlaceExtensions = setOf("cdi", "gdi", "chd", "cue", "m3u"),
     )
 
+/** A 3DS game is up to 4 GB, so it is read in place; a zipped one is copied like any zipped ROM. */
+private val threeDs =
+    Platform(
+        THREE_DS_SYSTEM,
+        Core.AZAHAR,
+        ScreenKind.Handheld,
+        GameSize(400, 480),
+        "Nintendo_-_Nintendo_3DS",
+        inPlaceExtensions = setOf("3ds", "cci", "cxi", "3dsx", "zcci", "zcxi"),
+        changesDiscs = false,
+    )
+
 /** No extension places the discs: a `.chd`, `.cue`, `.m3u` or `.pbp` goes by its folder (see [folderSystemOf]). */
 private val psx =
     Platform(
@@ -216,6 +229,10 @@ const val PS2_SYSTEM = "ps2"
 const val PSX_SYSTEM = "psx"
 
 const val DREAMCAST_SYSTEM = "dreamcast"
+
+const val THREE_DS_SYSTEM = "3ds"
+
+const val DS_SYSTEM = "nds"
 
 /** The folder of its system directory where Flycast reads its BIOS and keeps its memory cards (`retro_load_game` in its `libretro.cpp`). */
 const val FLYCAST_SYSTEM_FOLDER = "dc"
@@ -275,6 +292,12 @@ private val PLATFORM_BY_EXTENSION =
         "rvz" to gamecube,
         "cdi" to dreamcast,
         "gdi" to dreamcast,
+        "3ds" to threeDs,
+        "cci" to threeDs,
+        "cxi" to threeDs,
+        "3dsx" to threeDs,
+        "zcci" to threeDs,
+        "zcxi" to threeDs,
     )
 
 private val PLATFORMS: List<Platform> = PLATFORM_BY_EXTENSION.values.distinct() + ps2 + psx + segaCd + pceCd + arcade
@@ -426,10 +449,27 @@ sealed interface RomResolution {
             val system: String,
         ) : Failure
 
+        /** The game [fileName] of [system] needs Vulkan 1.1 on Android 8 or later, or OpenGL ES 3.2, and the phone offers neither. */
+        data class NeedsVulkanOrGles32(
+            override val fileName: String,
+            val system: String,
+        ) : Failure
+
         /** The game [fileName] cannot start for want of a PlayStation 2 BIOS, for [problem]. */
         data class Ps2Bios(
             override val fileName: String,
             val problem: Ps2BiosProblem,
+        ) : Failure
+
+        /** The game [fileName] of [system] needs a core that exists for 64-bit ARM only. */
+        data class NeedsArm64(
+            override val fileName: String,
+            val system: String,
+        ) : Failure
+
+        /** The 3DS game [fileName] is encrypted: the core cannot read it. */
+        data class Encrypted(
+            override val fileName: String,
         ) : Failure
 
         /** The game [fileName] of [system] needs a core that only a 64-bit app has. */

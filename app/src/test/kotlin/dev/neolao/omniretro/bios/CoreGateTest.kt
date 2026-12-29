@@ -21,7 +21,14 @@ class CoreGateTest {
     fun `a core with no requirement goes`() {
         assertEquals(
             CoreGate.Go,
-            checkCore(Core.MGBA, is64Bit = true, gles3 = false, vulkan = true) {
+            checkCore(
+                Core.MGBA,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = false,
+                gles32 = false,
+                vulkan = true,
+            ) {
                 error("no assets expected")
             },
         )
@@ -31,7 +38,14 @@ class CoreGateTest {
     fun `mupen64plus goes with GLES 3 and asks for no assets`() {
         assertEquals(
             CoreGate.Go,
-            checkCore(Core.MUPEN64PLUS_NEXT, is64Bit = true, gles3 = true, vulkan = true) {
+            checkCore(
+                Core.MUPEN64PLUS_NEXT,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = true,
+            ) {
                 error("no assets expected")
             },
         )
@@ -41,14 +55,28 @@ class CoreGateTest {
     fun `dolphin stops without GLES 3, then prepares its assets and goes`() {
         assertEquals(
             CoreGate.NeedsGles3,
-            checkCore(Core.DOLPHIN, is64Bit = true, gles3 = false, vulkan = true) {
+            checkCore(
+                Core.DOLPHIN,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = false,
+                gles32 = false,
+                vulkan = true,
+            ) {
                 error("no extraction expected")
             },
         )
         val asked = mutableListOf<CoreRequirement.BundledAssets>()
         assertEquals(
             CoreGate.Go,
-            checkCore(Core.DOLPHIN, is64Bit = true, gles3 = true, vulkan = true) {
+            checkCore(
+                Core.DOLPHIN,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = true,
+            ) {
                 asked.add(it).let { null }
             },
         )
@@ -62,7 +90,9 @@ class CoreGateTest {
                 checkCore(
                     Core.DOLPHIN,
                     is64Bit = false,
+                    packaged = { true },
                     gles3 = gles3,
+                    gles32 = gles3,
                     vulkan = true,
                 ) { error("no extraction expected") }
             assertEquals(CoreGate.Needs64Bit, gate)
@@ -73,7 +103,14 @@ class CoreGateTest {
     fun `the cores that have a 32-bit library go in a 32-bit process`() {
         assertEquals(
             CoreGate.Go,
-            checkCore(Core.MGBA, is64Bit = false, gles3 = false, vulkan = true) {
+            checkCore(
+                Core.MGBA,
+                is64Bit = false,
+                packaged = { true },
+                gles3 = false,
+                gles32 = false,
+                vulkan = true,
+            ) {
                 error("no assets expected")
             },
         )
@@ -81,7 +118,9 @@ class CoreGateTest {
             checkCore(
                 Core.MUPEN64PLUS_NEXT,
                 is64Bit = false,
+                packaged = { true },
                 gles3 = true,
+                gles32 = true,
                 vulkan = true,
             ) { error("no assets expected") }
         assertEquals(CoreGate.Go, gate)
@@ -104,9 +143,100 @@ class CoreGateTest {
     fun `a Dreamcast game only needs a 64-bit process`() {
         assertEquals(
             CoreGate.Needs64Bit,
-            checkCore(Core.FLYCAST, is64Bit = false, gles3 = true, vulkan = true) { null },
+            checkCore(
+                Core.FLYCAST,
+                is64Bit = false,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = true,
+            ) { null },
         )
-        assertEquals(CoreGate.Go, checkCore(Core.FLYCAST, is64Bit = true, gles3 = false, vulkan = false) { null })
+        assertEquals(
+            CoreGate.Go,
+            checkCore(
+                Core.FLYCAST,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = false,
+                gles32 = false,
+                vulkan = false,
+            ) { null },
+        )
+    }
+
+    @Test
+    fun `a 3DS game stops when the APK has no library for the core, before anything else`() {
+        assertEquals(
+            CoreGate.NeedsArm64,
+            checkCore(
+                Core.AZAHAR,
+                is64Bit = true,
+                packaged = { false },
+                gles3 = false,
+                gles32 = false,
+                vulkan = false,
+            ) {
+                error("no extraction expected")
+            },
+        )
+    }
+
+    @Test
+    fun `a 3DS game stops without Vulkan 1_1 and without OpenGL ES 3_2`() {
+        assertEquals(
+            CoreGate.NeedsVulkanOrGles32,
+            checkCore(
+                Core.AZAHAR,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = false,
+                vulkan = false,
+            ) { null },
+        )
+    }
+
+    @Test
+    fun `a 3DS game goes with Vulkan 1_1 alone or with OpenGL ES 3_2 alone`() {
+        assertEquals(
+            CoreGate.Go,
+            checkCore(
+                Core.AZAHAR,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = false,
+                gles32 = false,
+                vulkan = true,
+            ) { null },
+        )
+        assertEquals(
+            CoreGate.Go,
+            checkCore(
+                Core.AZAHAR,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = false,
+            ) { null },
+        )
+    }
+
+    @Test
+    fun `the library of a core that needs no arm library is not looked for`() {
+        assertEquals(
+            CoreGate.Go,
+            checkCore(Core.MGBA, is64Bit = true, packaged = {
+                error("no lookup expected")
+            }, gles3 = false, gles32 = false, vulkan = false) { null },
+        )
+    }
+
+    @Test
+    fun `only the 3DS core asks for an arm library`() {
+        val asking = CORE_REQUIREMENTS.filterValues { CoreRequirement.Arm64Only in it }.keys
+        assertEquals(setOf(Core.AZAHAR), asking)
     }
 
     private val ps2Cores = listOf(Core.ARMSX2, Core.PCEE2)
@@ -116,11 +246,25 @@ class CoreGateTest {
         for (core in ps2Cores) {
             for (vulkan in listOf(false, true)) {
                 val gate =
-                    checkCore(core, is64Bit = false, gles3 = true, vulkan = vulkan) { error("no extraction expected") }
+                    checkCore(
+                        core,
+                        is64Bit = false,
+                        packaged = { true },
+                        gles3 = true,
+                        gles32 = true,
+                        vulkan = vulkan,
+                    ) { error("no extraction expected") }
                 assertEquals(core.id, CoreGate.Needs64Bit, gate)
             }
             val without =
-                checkCore(core, is64Bit = true, gles3 = true, vulkan = false) { error("no extraction expected") }
+                checkCore(
+                    core,
+                    is64Bit = true,
+                    packaged = { true },
+                    gles3 = true,
+                    gles32 = true,
+                    vulkan = false,
+                ) { error("no extraction expected") }
             assertEquals(core.id, CoreGate.NeedsVulkan, without)
         }
     }
@@ -130,7 +274,15 @@ class CoreGateTest {
         for (core in ps2Cores) {
             val asked = mutableListOf<CoreRequirement.BundledAssets>()
 
-            val gate = checkCore(core, is64Bit = true, gles3 = false, vulkan = true) { asked.add(it).let { null } }
+            val gate =
+                checkCore(
+                    core,
+                    is64Bit = true,
+                    packaged = { true },
+                    gles3 = false,
+                    gles32 = false,
+                    vulkan = true,
+                ) { asked.add(it).let { null } }
 
             assertEquals(core.id, CoreGate.Go, gate)
             assertEquals(core.id, listOf(assetsOf(core)), asked)
@@ -141,11 +293,26 @@ class CoreGateTest {
     fun `the cores without a Vulkan requirement go on a device without Vulkan`() {
         assertEquals(
             CoreGate.Go,
-            checkCore(Core.MGBA, is64Bit = true, gles3 = false, vulkan = false) {
+            checkCore(
+                Core.MGBA,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = false,
+                gles32 = false,
+                vulkan = false,
+            ) {
                 error("no assets expected")
             },
         )
-        val dolphin = checkCore(Core.DOLPHIN, is64Bit = true, gles3 = true, vulkan = false) { null }
+        val dolphin =
+            checkCore(
+                Core.DOLPHIN,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = false,
+            ) { null }
         assertEquals(CoreGate.Go, dolphin)
     }
 
@@ -196,7 +363,14 @@ class CoreGateTest {
         for (core in listOf(Core.MUPEN64PLUS_NEXT, Core.PPSSPP)) {
             assertEquals(
                 CoreGate.NeedsGles3,
-                checkCore(core, is64Bit = true, gles3 = false, vulkan = true) { error("no extraction expected") },
+                checkCore(
+                    core,
+                    is64Bit = true,
+                    packaged = { true },
+                    gles3 = false,
+                    gles32 = false,
+                    vulkan = true,
+                ) { error("no extraction expected") },
             )
         }
     }
@@ -204,14 +378,30 @@ class CoreGateTest {
     @Test
     fun `ppsspp prepares its assets then goes`() {
         val asked = mutableListOf<CoreRequirement.BundledAssets>()
-        val gate = checkCore(Core.PPSSPP, is64Bit = true, gles3 = true, vulkan = true) { asked.add(it).let { null } }
+        val gate =
+            checkCore(
+                Core.PPSSPP,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = true,
+            ) { asked.add(it).let { null } }
         assertEquals(CoreGate.Go, gate)
         assertEquals(listOf(ppssppAssets), asked)
     }
 
     @Test
     fun `ppsspp stops with the failure of its assets`() {
-        val gate = checkCore(Core.PPSSPP, is64Bit = true, gles3 = true, vulkan = true) { AssetsFailure.NoSpace }
+        val gate =
+            checkCore(
+                Core.PPSSPP,
+                is64Bit = true,
+                packaged = { true },
+                gles3 = true,
+                gles32 = true,
+                vulkan = true,
+            ) { AssetsFailure.NoSpace }
         assertEquals(CoreGate.AssetsFailed(AssetsFailure.NoSpace), gate)
     }
 

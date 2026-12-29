@@ -13,8 +13,10 @@ import dev.neolao.omniretro.external.ExternalChoice
 import dev.neolao.omniretro.external.externalChoiceOf
 import dev.neolao.omniretro.external.installedEmulatorPackages
 import dev.neolao.omniretro.external.offeredEmulators
+import dev.neolao.omniretro.game.supportsVulkan
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.coreNameOf
+import dev.neolao.omniretro.rom.graphicsApiUsed
 import dev.neolao.omniretro.rom.graphicsApisOf
 import dev.neolao.omniretro.rom.offersGraphicsApiChoice
 import dev.neolao.omniretro.save.MEMORY_CARD_SYSTEMS
@@ -89,11 +91,12 @@ private fun GraphicsApiRow(core: Core) {
         return
     }
     val settings = Settings(LocalContext.current)
+    val vulkanSupported = supportsVulkan(LocalContext.current)
     var api by remember(core) { mutableStateOf(settings.graphicsApi(core)) }
     ChoiceRow(
         title = stringResource(R.string.settings_graphics_api),
         values = graphicsApisOf(core),
-        current = api,
+        current = graphicsApiUsed(core, api, vulkanSupported),
         labelOf = { it.label },
         onPick = {
             api = it

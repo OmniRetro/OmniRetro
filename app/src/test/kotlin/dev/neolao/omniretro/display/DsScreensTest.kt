@@ -107,59 +107,59 @@ class DsScreensTest {
 
     @Test
     fun `each view tells the core every option it owns`() {
-        assertEquals(options("top-bottom"), coreOptions(DsView.Stacked(false, DsGap.NONE)))
-        assertEquals(options("bottom-top", gap = "32"), coreOptions(DsView.Stacked(true, DsGap.MEDIUM)))
-        assertEquals(options("left-right"), coreOptions(DsView.SideBySide(false)))
-        assertEquals(options("right-left"), coreOptions(DsView.SideBySide(true)))
-        assertEquals(options("top"), coreOptions(DsView.OneScreen(DsScreen.TOP)))
-        assertEquals(options("bottom"), coreOptions(DsView.OneScreen(DsScreen.BOTTOM)))
-        assertEquals(options("hybrid-top"), coreOptions(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.HALF)))
+        assertEquals(options("top-bottom"), MelonDsScreens.coreOptions(DsView.Stacked(false, DsGap.NONE)))
+        assertEquals(options("bottom-top", gap = "32"), MelonDsScreens.coreOptions(DsView.Stacked(true, DsGap.MEDIUM)))
+        assertEquals(options("left-right"), MelonDsScreens.coreOptions(DsView.SideBySide(false)))
+        assertEquals(options("right-left"), MelonDsScreens.coreOptions(DsView.SideBySide(true)))
+        assertEquals(options("top"), MelonDsScreens.coreOptions(DsView.OneScreen(DsScreen.TOP)))
+        assertEquals(options("bottom"), MelonDsScreens.coreOptions(DsView.OneScreen(DsScreen.BOTTOM)))
+        assertEquals(options("hybrid-top"), MelonDsScreens.coreOptions(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.HALF)))
         assertEquals(
             options("hybrid-bottom", ratio = "3"),
-            coreOptions(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)),
+            MelonDsScreens.coreOptions(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)),
         )
     }
 
     @Test
     fun `each view has the native size of its picture`() {
-        assertEquals(GameSize(256, 384), gameSize(DsView.Stacked(true, DsGap.NONE)))
-        assertEquals(GameSize(256, 416), gameSize(DsView.Stacked(false, DsGap.MEDIUM)))
-        assertEquals(GameSize(256, 448), gameSize(DsView.Stacked(false, DsGap.LARGE)))
-        assertEquals(GameSize(512, 192), gameSize(DsView.SideBySide(true)))
-        assertEquals(GameSize(256, 192), gameSize(DsView.OneScreen(DsScreen.BOTTOM)))
-        assertEquals(GameSize(768, 384), gameSize(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.HALF)))
-        assertEquals(GameSize(1024, 576), gameSize(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)))
+        assertEquals(GameSize(256, 384), MelonDsScreens.gameSize(DsView.Stacked(true, DsGap.NONE)))
+        assertEquals(GameSize(256, 416), MelonDsScreens.gameSize(DsView.Stacked(false, DsGap.MEDIUM)))
+        assertEquals(GameSize(256, 448), MelonDsScreens.gameSize(DsView.Stacked(false, DsGap.LARGE)))
+        assertEquals(GameSize(512, 192), MelonDsScreens.gameSize(DsView.SideBySide(true)))
+        assertEquals(GameSize(256, 192), MelonDsScreens.gameSize(DsView.OneScreen(DsScreen.BOTTOM)))
+        assertEquals(GameSize(768, 384), MelonDsScreens.gameSize(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.HALF)))
+        assertEquals(GameSize(1024, 576), MelonDsScreens.gameSize(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)))
     }
 
     @Test
     fun `the touch area is the lower screen and swap moves it`() {
-        assertArea(0f, 0.5f, 1f, 1f, touchArea(DsView.Stacked(false, DsGap.NONE)))
-        assertArea(0f, 0f, 1f, 0.5f, touchArea(DsView.Stacked(true, DsGap.NONE)))
-        assertArea(0.5f, 0f, 1f, 1f, touchArea(DsView.SideBySide(false)))
-        assertArea(0f, 0f, 0.5f, 1f, touchArea(DsView.SideBySide(true)))
+        assertArea(0f, 0.5f, 1f, 1f, MelonDsScreens.touchArea(DsView.Stacked(false, DsGap.NONE)))
+        assertArea(0f, 0f, 1f, 0.5f, MelonDsScreens.touchArea(DsView.Stacked(true, DsGap.NONE)))
+        assertArea(0.5f, 0f, 1f, 1f, MelonDsScreens.touchArea(DsView.SideBySide(false)))
+        assertArea(0f, 0f, 0.5f, 1f, MelonDsScreens.touchArea(DsView.SideBySide(true)))
     }
 
     @Test
     fun `the gap pushes the lower stacked screen down and shrinks the top one's share`() {
         // 416 rows: the top screen 0..192, the gap 192..224, the lower screen 224..416.
-        assertArea(0f, 224f / 416f, 1f, 1f, touchArea(DsView.Stacked(false, DsGap.MEDIUM)))
-        assertArea(0f, 0f, 1f, 192f / 416f, touchArea(DsView.Stacked(true, DsGap.MEDIUM)))
+        assertArea(0f, 224f / 416f, 1f, 1f, MelonDsScreens.touchArea(DsView.Stacked(false, DsGap.MEDIUM)))
+        assertArea(0f, 0f, 1f, 192f / 416f, MelonDsScreens.touchArea(DsView.Stacked(true, DsGap.MEDIUM)))
     }
 
     @Test
     fun `a big and small layout touches the small slot when the top screen is big, the big slot otherwise`() {
         // Half: 768x384 frame, big slot 512x384, small slot at (512, 192).
-        assertArea(2f / 3f, 0.5f, 1f, 1f, touchArea(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.HALF)))
-        assertArea(0f, 0f, 2f / 3f, 1f, touchArea(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.HALF)))
+        assertArea(2f / 3f, 0.5f, 1f, 1f, MelonDsScreens.touchArea(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.HALF)))
+        assertArea(0f, 0f, 2f / 3f, 1f, MelonDsScreens.touchArea(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.HALF)))
         // A third: 1024x576 frame, big slot 768x576, small slot at (768, 384).
-        assertArea(0.75f, 2f / 3f, 1f, 1f, touchArea(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.THIRD)))
-        assertArea(0f, 0f, 0.75f, 1f, touchArea(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)))
+        assertArea(0.75f, 2f / 3f, 1f, 1f, MelonDsScreens.touchArea(DsView.Hybrid(DsScreen.TOP, DsHybridRatio.THIRD)))
+        assertArea(0f, 0f, 0.75f, 1f, MelonDsScreens.touchArea(DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)))
     }
 
     @Test
     fun `one screen has a touch area only when the bottom screen is shown`() {
-        assertArea(0f, 0f, 1f, 1f, touchArea(DsView.OneScreen(DsScreen.BOTTOM)))
-        assertNull(touchArea(DsView.OneScreen(DsScreen.TOP)))
+        assertArea(0f, 0f, 1f, 1f, MelonDsScreens.touchArea(DsView.OneScreen(DsScreen.BOTTOM)))
+        assertNull(MelonDsScreens.touchArea(DsView.OneScreen(DsScreen.TOP)))
     }
 
     @Test
@@ -234,10 +234,10 @@ class DsScreenSwitchTest {
         val top = resolve(one, landscape = false, shown = DsScreen.TOP)
         val bottom = resolve(one, landscape = false, shown = DsScreen.TOP.other())
 
-        assertEquals("top", coreOptions(top)["melonds_screen_layout1"])
-        assertEquals("bottom", coreOptions(bottom)["melonds_screen_layout1"])
-        assertNull(touchArea(top))
-        assertArea(0f, 0f, 1f, 1f, touchArea(bottom))
+        assertEquals("top", MelonDsScreens.coreOptions(top)["melonds_screen_layout1"])
+        assertEquals("bottom", MelonDsScreens.coreOptions(bottom)["melonds_screen_layout1"])
+        assertNull(MelonDsScreens.touchArea(top))
+        assertArea(0f, 0f, 1f, 1f, MelonDsScreens.touchArea(bottom))
     }
 
     @Test
@@ -255,24 +255,24 @@ class DsOptionChangesTest {
 
     @Test
     fun `a first view changes every option`() {
-        assertEquals(options("top-bottom"), dsOptionChanges(null, stacked))
+        assertEquals(options("top-bottom"), MelonDsScreens.optionChanges(null, stacked))
     }
 
     @Test
     fun `the same view changes nothing`() {
-        assertEquals(emptyMap<String, String>(), dsOptionChanges(stacked, stacked))
+        assertEquals(emptyMap<String, String>(), MelonDsScreens.optionChanges(stacked, stacked))
     }
 
     @Test
     fun `going from stacked to the bottom screen changes the layout only`() {
-        assertEquals(mapOf("melonds_screen_layout1" to "bottom"), dsOptionChanges(stacked, bottom))
+        assertEquals(mapOf("melonds_screen_layout1" to "bottom"), MelonDsScreens.optionChanges(stacked, bottom))
     }
 
     @Test
     fun `switching the swap of a stacked view changes the layout only`() {
         assertEquals(
             mapOf("melonds_screen_layout1" to "bottom-top"),
-            dsOptionChanges(stacked, DsView.Stacked(true, DsGap.NONE)),
+            MelonDsScreens.optionChanges(stacked, DsView.Stacked(true, DsGap.NONE)),
         )
     }
 
@@ -281,7 +281,7 @@ class DsOptionChangesTest {
         val gapped = DsView.Stacked(false, DsGap.LARGE)
         assertEquals(
             mapOf("melonds_screen_layout1" to "left-right", "melonds_screen_gap" to "0"),
-            dsOptionChanges(gapped, DsView.SideBySide(false)),
+            MelonDsScreens.optionChanges(gapped, DsView.SideBySide(false)),
         )
     }
 
@@ -290,7 +290,7 @@ class DsOptionChangesTest {
         val third = DsView.Hybrid(DsScreen.BOTTOM, DsHybridRatio.THIRD)
         assertEquals(
             mapOf("melonds_screen_layout1" to "hybrid-bottom", "melonds_hybrid_ratio" to "3"),
-            dsOptionChanges(stacked, third),
+            MelonDsScreens.optionChanges(stacked, third),
         )
     }
 

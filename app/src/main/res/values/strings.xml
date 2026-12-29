@@ -13,8 +13,11 @@
     <string name="error_names_or">%1$s or %2$s</string>
     <string name="error_wrong_bios">%1$s cannot start: %2$s is not the right version. Replace it with an original in the BIOS folder or a ROM folder.</string>
     <string name="error_needs_64_bit">%1$s games need a 64-bit device and the 64-bit version of OmniRetro.</string>
+    <string name="error_needs_arm64">%1$s games need a 64-bit ARM device and the 64-bit version of OmniRetro.</string>
+    <string name="error_three_ds_encrypted">This 3DS game is encrypted. Decrypt it with GodMode9 on a 3DS, then put the new file in your ROM folder.</string>
     <string name="error_needs_gles3">This device cannot run %1$s games.</string>
     <string name="error_needs_vulkan">%1$s games need Vulkan 1.1 and Android 8 or later, which this device does not offer.</string>
+    <string name="error_needs_vulkan_or_gles32">%1$s games need Vulkan 1.1 and Android 8 or later, or OpenGL ES 3.2, which this device does not offer.</string>
     <string name="error_ps2_bios_no_folder">%1$s needs a PlayStation 2 BIOS. Choose a BIOS folder in the settings.</string>
     <string name="error_ps2_bios_unreadable">%1$s needs a PlayStation 2 BIOS, but the BIOS folder cannot be read.</string>
     <string name="error_ps2_bios_none">%1$s needs a PlayStation 2 BIOS: add a BIOS file of 4 MB to the BIOS folder.</string>
@@ -319,7 +322,7 @@
     <string name="gamepad_pause">Pause</string>
     <string name="gamepad_fast_forward">Fast forward</string>
     <string name="gamepad_rewind">Rewind</string>
-    <string name="gamepad_ds_screen">DS screen</string>
+    <string name="gamepad_ds_screen">Switch screen</string>
     <string name="gamepad_assign">Assign a button</string>
     <string name="gamepad_capture_title">Press a button for %1$s</string>
     <string name="gamepad_capture_text">Any button of %1$s assigns it. Wait %2$d seconds to cancel.</string>
@@ -376,6 +379,7 @@
     <string name="system_psp">PSP</string>
     <string name="system_gamecube">GameCube</string>
     <string name="system_dreamcast">Dreamcast</string>
+    <string name="system_3ds">Nintendo 3DS</string>
     <string name="system_ps2">PlayStation 2</string>
     <string name="system_sms">Master System</string>
     <string name="system_gg">Game Gear</string>
@@ -586,6 +590,7 @@
     <string name="ps2_saves_set_aside">The PlayStation 2 memory card of this device was set aside: the one of the save folder is used.</string>
     <string name="dreamcast_saves_set_aside">The Dreamcast memory card of this device was set aside: the one of the save folder is used.</string>
     <string name="psp_saves_set_aside">Some PSP saves of this device were set aside: those of the save folder are used.</string>
+    <string name="threeds_saves_set_aside">Some Nintendo 3DS saves of this device were set aside: those of the save folder are used.</string>
     <string name="disc_save_takeover_failed">The save of disc 1 could not be copied for the whole game. The game starts without it.</string>
     <string name="dsv_convert_title">A DeSmuME save of %1$s was found. Use it in OmniRetro? The DeSmuME file stays as it is.</string>
     <string name="dsv_convert_yes">Use the DeSmuME save</string>

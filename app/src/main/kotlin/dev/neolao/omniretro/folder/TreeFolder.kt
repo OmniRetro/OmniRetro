@@ -112,6 +112,20 @@ class TreeFolder internal constructor(
         }
     }
 
+    override fun deleteFolder(name: String) {
+        val child = children().firstOrNull { it.name == name && it.isFolder }
+        if (child == null) {
+            throw IOException("No folder $name in $documentId")
+        }
+        val held = guarded { store.children(child.id) }
+        if (held == null || held.isNotEmpty()) {
+            throw IOException("Cannot delete $name: it is not empty or cannot be listed")
+        }
+        if (!guarded { store.delete(child.id) }) {
+            throw IOException("Cannot delete ${child.id}")
+        }
+    }
+
     override fun read(entry: Entry): ByteArray {
         val bytes = guarded { store.read(entry.id) }
         if (bytes == null) {

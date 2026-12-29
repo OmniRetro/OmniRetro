@@ -23,6 +23,7 @@ class KnownSystemsTest {
             Core.FLYCAST to listOf("arm64-v8a", "x86_64"),
             Core.ARMSX2 to listOf("arm64-v8a"),
             Core.PCEE2 to listOf("arm64-v8a", "x86_64"),
+            Core.AZAHAR to listOf("arm64-v8a"),
         )
 
     private fun abisOf(core: Core): List<String> = abisOfCoresWithFewer[core] ?: allAbis

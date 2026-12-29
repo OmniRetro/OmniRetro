@@ -123,10 +123,17 @@ private fun withLine(
         }
     }
 
+/**
+ * The saves the emulator of a layout holds in the app, by their [digests] when it is not writing them; those it may be writing
+ * are [unfinished] and left out. Only the digests are kept: [filesOf] reads a save again.
+ */
 internal class AppSaves(
-    val whole: Map<String, SaveFiles>,
+    private val stored: Map<String, StoredSave>,
+    val digests: Map<String, String>,
     val unfinished: Set<String>,
-)
+) {
+    fun filesOf(save: String): SaveFiles = stored.getValue(save).read()
+}
 
 /**
  * The saves the emulator of [layout] keeps in the app: [saves], the folder it reads and writes by itself, and the record of what was
@@ -150,11 +157,20 @@ class AppSaveData internal constructor(
         return SaveDataRecord(saveFolderId())
     }
 
-    /** What the emulator holds now: [AppSaves.whole], and the names of the saves it may be writing, which are left out. */
+    /** What the emulator holds now: [AppSaves.digests], each save read in turn and not kept. */
     internal fun readAll(): AppSaves {
-        val all = layout.stored(saves).mapValues { it.value.files }
-        val whole = all.filterValues { layout.isWhole(it) }
-        return AppSaves(whole, all.keys - whole.keys)
+        val stored = layout.stored(saves)
+        val digests = mutableMapOf<String, String>()
+        val unfinished = mutableSetOf<String>()
+        for ((name, save) in stored) {
+            val files = save.read()
+            if (layout.isWhole(files)) {
+                digests[name] = contentDigest(files)
+            } else {
+                unfinished.add(name)
+            }
+        }
+        return AppSaves(stored.filterKeys { it in digests }, digests, unfinished)
     }
 
     internal fun writeRecord(record: SaveDataRecord) {

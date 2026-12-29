@@ -22,6 +22,7 @@ import dev.neolao.omniretro.display.DsHybridRatio
 import dev.neolao.omniretro.display.DsLayout
 import dev.neolao.omniretro.display.Filter
 import dev.neolao.omniretro.display.PicturePosition
+import dev.neolao.omniretro.display.TwoScreenCore
 import dev.neolao.omniretro.options.CoreOption
 import dev.neolao.omniretro.options.DisplayOverrides
 import dev.neolao.omniretro.options.DsOrientationOverride
@@ -65,7 +66,7 @@ class GameOptionsActions(
     val systemDisplay: DisplaySettings,
     val screen: ScreenKind,
     val gameSize: GameSize,
-    val hasDsScreens: Boolean,
+    val twoScreens: TwoScreenCore?,
     val hasConsoleHeld: Boolean,
     /** What the tilt can drive in this game; empty when the phone cannot sense it. */
     val tiltControls: List<TiltControl>,
@@ -112,7 +113,7 @@ private val DS_FIELDS =
 
 private val BAND_FIELDS = setOf(DisplayField.Bands, DisplayField.BandWidth)
 
-/** Whether a DS row is worth showing: the small screen size and the gap only when a layout in force uses them. */
+/** Whether a two screens row is worth showing: the small screen size and the gap (when the console has one) only when a layout in force uses them. */
 private fun isShown(
     field: DisplayField,
     actions: GameOptionsActions,
@@ -120,7 +121,8 @@ private fun isShown(
     if (field !in DS_FIELDS) {
         return true
     }
-    if (!actions.hasDsScreens) {
+    val twoScreens = actions.twoScreens
+    if (twoScreens == null) {
         return false
     }
     val layouts = actions.display.ds.over(actions.systemDisplay.dsScreens)
@@ -129,7 +131,7 @@ private fun isShown(
         return DsLayout.HYBRID in used
     }
     if (field == DisplayField.Gap) {
-        return DsLayout.STACKED in used
+        return twoScreens.hasGap && DsLayout.STACKED in used
     }
     return true
 }

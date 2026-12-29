@@ -29,7 +29,7 @@ data class DsOrientationOverride(
     }
 }
 
-/** The Nintendo DS screens one game sets itself; a null field follows the console. */
+/** The Nintendo DS or 3DS screens one game sets itself; a null field follows the console. */
 data class DsOverrides(
     val portrait: DsOrientationOverride,
     val landscape: DsOrientationOverride,

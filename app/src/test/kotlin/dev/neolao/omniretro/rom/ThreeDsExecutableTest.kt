@@ -1,0 +1,192 @@
+package dev.neolao.omniretro.rom
+
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.FileInputStream
+
+class ThreeDsExecutableTest {
+    @get:Rule
+    val tmp = TemporaryFolder()
+
+    private val ncchSize = 0x200
+
+    /** An NCCH header with its flags byte at 0x18F set to [flags]. */
+    private fun ncch(flags: Int): ByteArray {
+        val bytes = ByteArray(ncchSize)
+        "NCCH".toByteArray().copyInto(bytes, 0x100)
+        bytes[0x18F] = flags.toByte()
+        return bytes
+    }
+
+    /** A cartridge image: an NCSD header whose first partition starts [units] media units (0x200 bytes) in, then the [ncch] there. */
+    private fun cartridge(
+        units: Long,
+        ncch: ByteArray,
+    ): ByteArray {
+        val bytes = ByteArray(0x200 + ncch.size)
+        "NCSD".toByteArray().copyInto(bytes, 0x100)
+        for (i in 0 until 4) {
+            bytes[0x120 + i] = (units shr (8 * i)).toByte()
+        }
+        ncch.copyInto(bytes, 0x200)
+        return bytes
+    }
+
+    /** An NCCH header whose 16 bytes of product code at 0x150 are [code] padded with zeros. */
+    private fun ncchWithCode(
+        code: String,
+        flags: Int = 0x04,
+    ): ByteArray = ncch(flags).also { code.toByteArray().copyInto(it, 0x150) }
+
+    private fun productCode(
+        name: String,
+        bytes: ByteArray,
+    ) = threeDsExecutableOf(name, reader(bytes))?.productCode
+
+    private fun reader(bytes: ByteArray): (Long, Int) -> ByteArray =
+        { offset, length ->
+            if (offset >= bytes.size) {
+                ByteArray(0)
+            } else {
+                bytes.copyOfRange(offset.toInt(), minOf(bytes.size.toLong(), offset + length).toInt())
+            }
+        }
+
+    private fun isEncrypted(
+        name: String,
+        bytes: ByteArray,
+    ) = isEncryptedThreeDsGame(name, reader(bytes))
+
+    @Test
+    fun `a cartridge image whose executable is not marked decrypted is encrypted`() {
+        for (name in listOf("Game.3ds", "Game.cci", "GAME.3DS")) {
+            assertEquals(name, true, isEncrypted(name, cartridge(1, ncch(0x00))))
+        }
+    }
+
+    @Test
+    fun `a cartridge image whose executable is marked decrypted is not`() {
+        for (name in listOf("Game.3ds", "Game.cci")) {
+            assertEquals(name, false, isEncrypted(name, cartridge(1, ncch(0x04))))
+        }
+    }
+
+    @Test
+    fun `only the no-crypto bit tells, whatever the other flags say`() {
+        assertEquals(true, isEncrypted("Game.3ds", cartridge(1, ncch(0x01))))
+        assertEquals(false, isEncrypted("Game.3ds", cartridge(1, ncch(0x05))))
+        assertEquals(false, isEncrypted("Game.3ds", cartridge(1, ncch(0xFF))))
+    }
+
+    @Test
+    fun `the executable is read where the first partition says it is`() {
+        val file = ByteArray(0x200 + 2 * 0x200 + ncchSize)
+        cartridge(3, ByteArray(0)).copyInto(file, 0, 0, 0x200)
+        ncch(0x04).copyInto(file, 3 * 0x200)
+        assertEquals(false, isEncrypted("Game.3ds", file))
+        ncch(0x00).copyInto(file, 3 * 0x200)
+        assertEquals(true, isEncrypted("Game.3ds", file))
+    }
+
+    @Test
+    fun `an executable image starts with its header`() {
+        assertEquals(true, isEncrypted("Game.cxi", ncch(0x00)))
+        assertEquals(false, isEncrypted("Game.cxi", ncch(0x04)))
+    }
+
+    @Test
+    fun `a truncated file is not called encrypted`() {
+        val full = cartridge(1, ncch(0x00))
+        for (size in listOf(0, 0x100, 0x104, 0x123, 0x124, 0x200, 0x2FF, 0x38F)) {
+            assertEquals("$size", false, isEncrypted("Game.3ds", full.copyOf(size)))
+        }
+        assertEquals(false, isEncrypted("Game.cxi", ncch(0x00).copyOf(0x18F)))
+    }
+
+    @Test
+    fun `a first partition beyond the end of the file is not called encrypted`() {
+        assertEquals(false, isEncrypted("Game.3ds", cartridge(5, ncch(0x00))))
+        assertEquals(false, isEncrypted("Game.3ds", cartridge(0xFFFFFFFFL, ncch(0x00))))
+    }
+
+    @Test
+    fun `a file without the cartridge or executable magic is not called encrypted`() {
+        val noCartridgeMagic = cartridge(1, ncch(0x00)).also { it[0x100] = 'X'.code.toByte() }
+        assertEquals(false, isEncrypted("Game.3ds", noCartridgeMagic))
+        val noExecutableMagic = cartridge(1, ncch(0x00)).also { it[0x300] = 'X'.code.toByte() }
+        assertEquals(false, isEncrypted("Game.3ds", noExecutableMagic))
+        assertEquals(false, isEncrypted("Game.cxi", ByteArray(0x200)))
+    }
+
+    @Test
+    fun `a homebrew or compressed image is never called encrypted, whatever it holds`() {
+        for (name in listOf("Game.3dsx", "Game.zcci", "Game.zcxi", "Game.cia", "Game.zip")) {
+            assertEquals(name, false, isEncrypted(name, cartridge(1, ncch(0x00))))
+            assertEquals(name, false, isEncrypted(name, ncch(0x00)))
+        }
+    }
+
+    @Test
+    fun `only the headers are read`() {
+        val requests = mutableListOf<Pair<Long, Int>>()
+        val source = reader(cartridge(1, ncch(0x00)))
+        isEncryptedThreeDsGame("Game.3ds") { offset, length ->
+            requests.add(offset to length)
+            source(offset, length)
+        }
+        assertEquals(listOf(0L to 0x124, 0x200L to 0x190), requests)
+    }
+
+    @Test
+    fun `a file on disk is judged through the file reader`() {
+        val file = tmp.newFile("Game.3ds")
+        file.writeBytes(cartridge(1, ncch(0x00)))
+        val encrypted =
+            isEncryptedThreeDsGame(file.name) { offset, length ->
+                readAt({ FileInputStream(file) }, offset, length) ?: ByteArray(0)
+            }
+        assertEquals(true, encrypted)
+    }
+
+    @Test
+    fun `reads the product code of a cartridge image and of an executable`() {
+        assertEquals("CTR-P-BP4J", productCode("Game.3ds", cartridge(1, ncchWithCode("CTR-P-BP4J"))))
+        assertEquals("CTR-N-JAQP", productCode("Game.cxi", ncchWithCode("CTR-N-JAQP")))
+        assertEquals("KTR-P-CFME", productCode("Game.cci", cartridge(1, ncchWithCode("KTR-P-CFME"))))
+    }
+
+    @Test
+    fun `reads the product code of an encrypted game`() {
+        val executable = threeDsExecutableOf("Game.3ds", reader(cartridge(1, ncchWithCode("CTR-P-AMKE", flags = 0x00))))
+
+        assertEquals("CTR-P-AMKE", executable?.productCode)
+        assertEquals(true, executable?.isEncrypted)
+    }
+
+    @Test
+    fun `gives an empty product code for an empty, odd or lower case one`() {
+        for (code in listOf(
+            "",
+            "CTR-P-",
+            "CTR-P-BP4",
+            "CTR-P-BP4J1",
+            "ctr-p-bp4j",
+            "CTR P BP4J",
+            "garbage",
+            "CTR-P-B\u0000P4J",
+        )) {
+            assertEquals(code, "", productCode("Game.cxi", ncchWithCode(code)))
+        }
+    }
+
+    @Test
+    fun `has no executable for a file whose headers are missing or that is not read`() {
+        assertEquals(null, productCode("Game.3ds", cartridge(1, ncchWithCode("CTR-P-BP4J")).copyOf(0x2FF)))
+        assertEquals(null, productCode("Game.cxi", ByteArray(0x200)))
+        for (name in listOf("Game.3dsx", "Game.zcci", "Game.zcxi", "Game.cia")) {
+            assertEquals(name, null, productCode(name, cartridge(1, ncchWithCode("CTR-P-BP4J"))))
+        }
+    }
+}

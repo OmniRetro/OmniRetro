@@ -11,8 +11,14 @@ sealed interface CoreRequirement {
     /** The app runs as a 64-bit process: the core has no 32-bit library. */
     data object Process64Bit : CoreRequirement
 
+    /** The APK holds the core's library, which the core has for 64-bit ARM only. */
+    data object Arm64Only : CoreRequirement
+
     /** The device does Vulkan 1.1 on Android 8 or later: the core has no other renderer. */
     data object Vulkan : CoreRequirement
+
+    /** The device does Vulkan 1.1 on Android 8 or later, or else OpenGL ES 3.2, which the core asks for. */
+    data object VulkanOrGles32 : CoreRequirement
 
     /**
      * Files the core reads from its system directory, shipped as the asset [archive]: it holds the folder [folder] and is
@@ -38,6 +44,7 @@ val CORE_REQUIREMENTS: Map<Core, List<CoreRequirement>> =
                 CoreRequirement.BundledAssets("dolphin.zip", "dolphin-emu", "2612", 3_401_072L),
             ),
         Core.FLYCAST to listOf(CoreRequirement.Process64Bit),
+        Core.AZAHAR to listOf(CoreRequirement.Arm64Only, CoreRequirement.VulkanOrGles32),
         Core.ARMSX2 to
             listOf(
                 CoreRequirement.Process64Bit,
@@ -64,10 +71,16 @@ sealed interface CoreGate {
     /** The core has no 32-bit library and the app runs as a 32-bit process. */
     data object Needs64Bit : CoreGate
 
+    /** The core exists for 64-bit ARM only and the app is not that. */
+    data object NeedsArm64 : CoreGate
+
     /** The core needs OpenGL ES 3 and the phone does not do it. */
     data object NeedsGles3 : CoreGate
 
     data object NeedsVulkan : CoreGate
+
+    /** The core needs Vulkan 1.1 or OpenGL ES 3.2 and the phone does neither. */
+    data object NeedsVulkanOrGles32 : CoreGate
 
     /** The core's bundled files could not be put in place. */
     data class AssetsFailed(
@@ -76,14 +89,17 @@ sealed interface CoreGate {
 }
 
 /**
- * Whether a game of [core] may start. [is64Bit] tells if the app runs as a 64-bit process, [gles3] if the phone does OpenGL ES 3,
- * [vulkan] if it does Vulkan 1.1 (see [doesVulkan11]); [prepareAssets] puts a core's bundled
+ * Whether a game of [core] may start. [is64Bit] tells if the app runs as a 64-bit process, [packaged] if the APK holds the
+ * library of [core] (a core for 64-bit ARM only is in no other APK; it is asked only for such a core), [gles3] and [gles32] if
+ * the phone does OpenGL ES 3 and 3.2, [vulkan] if it does Vulkan 1.1 (see [doesVulkan11]); [prepareAssets] puts a core's bundled
  * files in place and returns why it could not. It is not called when the phone cannot run the core.
  */
 fun checkCore(
     core: Core,
     is64Bit: Boolean,
+    packaged: () -> Boolean,
     gles3: Boolean,
+    gles32: Boolean,
     vulkan: Boolean,
     prepareAssets: (CoreRequirement.BundledAssets) -> AssetsFailure?,
 ): CoreGate {
@@ -91,11 +107,17 @@ fun checkCore(
     if (CoreRequirement.Process64Bit in requirements && !is64Bit) {
         return CoreGate.Needs64Bit
     }
+    if (CoreRequirement.Arm64Only in requirements && !packaged()) {
+        return CoreGate.NeedsArm64
+    }
     if (CoreRequirement.Gles3 in requirements && !gles3) {
         return CoreGate.NeedsGles3
     }
     if (CoreRequirement.Vulkan in requirements && !vulkan) {
         return CoreGate.NeedsVulkan
+    }
+    if (CoreRequirement.VulkanOrGles32 in requirements && !vulkan && !gles32) {
+        return CoreGate.NeedsVulkanOrGles32
     }
     for (assets in requirements.filterIsInstance<CoreRequirement.BundledAssets>()) {
         val failure = prepareAssets(assets)

@@ -109,7 +109,7 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/game/GameSaves.kt`
 | Field | Type | Notes |
 |---|---|---|
 | folders | Map<String, FolderIndex> | by ROM folder id (`authority|treeDocumentId`) |
-Stored with the header `omniretro-library\t9`; another version reads as an empty index (full rescan).
+Stored with the header `omniretro-library\t12`; another version reads as an empty index (full rescan).
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryIndex.kt`
 
 ## FolderIndex

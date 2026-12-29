@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.touch
 
+import dev.neolao.omniretro.display.DsLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -133,8 +134,9 @@ class ButtonLabelsTest {
 
     @Test
     fun `every labelled system is known and every labelled button is on its pad`() {
+        val screenLayoutPads = DsLayout.entries.map { dsPadId("3ds", it) }
         for ((system, labels) in BUTTON_LABELS_BY_SYSTEM) {
-            assertTrue("$system is not a known pad", system in KNOWN_PADS)
+            assertTrue("$system is not a known pad", system in KNOWN_PADS + screenLayoutPads)
             for (button in labels.keys) {
                 assertTrue("$system has no $button button", padOf(system).orEmpty().any { button in it.buttons })
             }
@@ -223,6 +225,15 @@ class ButtonLabelsTest {
         assertEquals("Z", buttonLabel("gamecube", PadButton.R))
         for (button in listOf(PadButton.A, PadButton.B, PadButton.X, PadButton.Y, PadButton.Start)) {
             assertEquals(button.name, buttonLabel("gamecube", button))
+        }
+    }
+
+    @Test
+    fun `the 3DS shows ZL and ZR on the triggers and the RetroPad name on its other buttons`() {
+        assertEquals("ZL", buttonLabel("3ds", PadButton.L2))
+        assertEquals("ZR", buttonLabel("3ds", PadButton.R2))
+        for (button in listOf(PadButton.A, PadButton.B, PadButton.X, PadButton.Y, PadButton.L, PadButton.R)) {
+            assertEquals(button.name, buttonLabel("3ds", button))
         }
     }
 

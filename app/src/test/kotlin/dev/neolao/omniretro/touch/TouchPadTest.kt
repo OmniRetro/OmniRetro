@@ -283,11 +283,11 @@ class TouchPadTest {
     }
 
     @Test
-    fun `only the atari 2600, PlayStation, nintendo 64, gamecube and dreamcast pads have the L2 control`() {
+    fun `only the atari 2600, PlayStation, nintendo 64, gamecube, dreamcast and 3ds pads have the L2 control`() {
         for (system in KNOWN_SYSTEMS) {
             assertEquals(
                 system,
-                system in setOf("atari2600", "psx", "ps2", "n64", "gamecube", "dreamcast"),
+                system in setOf("atari2600", "psx", "ps2", "n64", "gamecube", "dreamcast", "3ds"),
                 TouchControl.L2 in pad(system),
             )
         }
@@ -734,14 +734,26 @@ class TouchPadTest {
     }
 
     @Test
-    fun `only the analog consoles have a left stick and only the PlayStation and gamecube a right stick`() {
+    fun `the 3DS pad has the D-pad, both sticks, A, B, X, Y, L, R, the triggers ZL and ZR, Start and Select`() {
+        assertEquals(
+            listOf("Dpad", "LeftStick", "RightStick", "A", "B", "X", "Y", "L", "R", "L2", "R2", "Start", "Select"),
+            names(pad("3ds")),
+        )
+    }
+
+    @Test
+    fun `only the analog consoles have a left stick and only the PlayStation, gamecube and 3ds a right stick`() {
         for (system in KNOWN_SYSTEMS) {
             assertEquals(
                 system,
-                system in setOf("n64", "psp", "psx", "ps2", "gamecube", "dreamcast"),
+                system in setOf("n64", "psp", "psx", "ps2", "gamecube", "dreamcast", "3ds"),
                 TouchControl.LeftStick in pad(system),
             )
-            assertEquals(system, system in setOf("psx", "ps2", "gamecube"), TouchControl.RightStick in pad(system))
+            assertEquals(
+                system,
+                system in setOf("psx", "ps2", "gamecube", "3ds"),
+                TouchControl.RightStick in pad(system),
+            )
         }
     }
 
@@ -836,7 +848,7 @@ class TouchPadTest {
                 ContentSize(891f, 411f),
                 ContentSize(800f, 400f),
             )
-        for (id in listOf("n64", "psp", "psx", "gamecube")) {
+        for (id in listOf("n64", "psp", "psx", "gamecube", "3ds")) {
             for (content in screens + extraScreens(id)) {
                 val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad(id))
                 assertEquals("$id $content", emptyList<String>(), overlappingPairs(placement))

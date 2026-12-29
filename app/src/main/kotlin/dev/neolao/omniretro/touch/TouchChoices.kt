@@ -2,7 +2,7 @@ package dev.neolao.omniretro.touch
 
 /**
  * The actions a player can add as a button: the states ones need a core with states, rewind needs rewind on, the
- * screen switch needs a Nintendo DS game drawing one screen ([oneScreen]).
+ * screen switch needs a Nintendo DS or 3DS game drawing one screen ([oneScreen]).
  */
 fun availableActions(
     statesSupported: Boolean,

@@ -35,7 +35,10 @@ private fun asksForBios(failure: RomResolution.Failure): Boolean =
         is RomResolution.Failure.MissingDiscFile -> false
         is RomResolution.Failure.NeedsGles3 -> false
         is RomResolution.Failure.NeedsVulkan -> false
+        is RomResolution.Failure.NeedsVulkanOrGles32 -> false
         is RomResolution.Failure.Needs64Bit -> false
+        is RomResolution.Failure.NeedsArm64 -> false
+        is RomResolution.Failure.Encrypted -> false
         is RomResolution.Failure.CoreFilesFailed -> false
     }
 

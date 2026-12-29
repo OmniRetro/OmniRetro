@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns a Redump clrmamepro .dat file into the serial TSV the app reads, in file order. Format: see README.md."""
+"""Turns Redump or No-Intro clrmamepro .dat files into the serial TSV the app reads, in file order. Format: see README.md."""
 import re
 import sys
 
@@ -10,6 +10,9 @@ DASHES = re.compile(r"-+")
 GAME_CODE = re.compile(r"^DL-DOL-([0-9A-Z]{4})-")
 DISC_SUFFIX = re.compile(r"-[0-9]$")
 DISC_MARK = re.compile(r" \(Disc [0-9]+\)")
+PRODUCT_CODE = re.compile(r"^[CK]TR-[PN]-[0-9A-Z]{4}$")
+# The code the SDK gives a homebrew that sets none, which a game of the dat (a prototype) also carries.
+PLACEHOLDER_CODE = "CTR-P-CTAP"
 
 
 def parse(lines):
@@ -106,6 +109,23 @@ def product_numbers(names):
     return {product: games for product, games in kept.items() if games}
 
 
+def product_codes(dat_paths):
+    """
+    The Nintendo 3DS product codes of games (CTR-P-BP4J for a cartridge, CTR-N- for an eShop game, KTR-P- for a New 3DS only one) of
+    several dat files, as (names, without) of the first dat that has the code: the cartridge dat comes first and its title wins. A code the
+    dat writes otherwise (an update CTR-U-, a DLC CTR-M-, a demo CTR-T-) is left out, as is the placeholder.
+    """
+    names = {}
+    without = set()
+    for path in dat_paths:
+        dat_names, dat_without = parse_file(path)
+        for code, games in dat_names.items():
+            if PRODUCT_CODE.match(code) and code != PLACEHOLDER_CODE and code not in names:
+                names[code] = games
+        without |= dat_without
+    return names, without
+
+
 def regions(name):
     """The regions of a name: the words of its first tag, "(USA, Europe)"."""
     tag = name.partition(" (")[2].partition(")")[0]
@@ -132,14 +152,31 @@ def check(titles):
             sys.exit(f"tab in the title of {serial}: {title!r}")
 
 
+def parse_file(path):
+    with open(path, encoding="utf-8") as dat:
+        return parse(dat)
+
+
+USAGE = (
+    "usage: generate_serials.py [--disc-serials | --game-codes | --product-numbers] <input.dat> <output.tsv> <source repo@commit> <licence>\n"
+    "       generate_serials.py --product-codes <input.dat>... <output.tsv> <source repo@commit> <licence>"
+)
+
+
 def main(argv):
     options = [arg for arg in argv[1:] if arg.startswith("--")]
     args = [arg for arg in argv[1:] if not arg.startswith("--")]
-    if len(args) != 4 or options not in ([], ["--disc-serials"], ["--game-codes"], ["--product-numbers"]):
-        sys.exit("usage: generate_serials.py [--disc-serials | --game-codes | --product-numbers] <input.dat> <output.tsv> <source repo@commit> <licence>")
-    dat_path, tsv_path, source, licence = args
-    with open(dat_path, encoding="utf-8") as dat:
-        names, without = parse(dat)
+    if options not in ([], ["--disc-serials"], ["--game-codes"], ["--product-numbers"], ["--product-codes"]):
+        sys.exit(USAGE)
+    product_code_list = options == ["--product-codes"]
+    dat_count = len(args) - 3
+    if dat_count < 1 or (dat_count > 1 and not product_code_list):
+        sys.exit(USAGE)
+    dat_paths, (tsv_path, source, licence) = args[:dat_count], args[dat_count:]
+    if product_code_list:
+        names, without = product_codes(dat_paths)
+    else:
+        names, without = parse_file(dat_paths[0])
     if options == ["--disc-serials"]:
         # These serials differ from one region to the next.
         names = disc_serials(names)

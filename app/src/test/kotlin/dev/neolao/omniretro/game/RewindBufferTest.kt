@@ -175,12 +175,13 @@ class RewindBufferTest {
     }
 
     @Test
-    fun `the nintendo ds, the nintendo 64, the psp and the gamecube do not rewind while the other systems do`() {
+    fun `the nintendo ds, 3ds, nintendo 64, psp and gamecube do not rewind while the others do`() {
         assertEquals(false, rewinds("nds"))
         assertEquals(false, rewinds("gamecube"))
         assertEquals(false, rewinds("n64"))
         assertEquals(false, rewinds("psp"))
         assertEquals(false, rewinds("ps2"))
+        assertEquals(false, rewinds("3ds"))
         for (system in listOf(
             "gba",
             "nes",

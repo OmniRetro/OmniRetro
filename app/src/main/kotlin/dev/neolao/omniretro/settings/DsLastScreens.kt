@@ -6,7 +6,7 @@ import java.io.IOException
 
 private const val KEY_PREFIX = "ds_last_screen_"
 
-/** The screen each Nintendo DS game last showed on one screen, named by its [dev.neolao.omniretro.library.GameKey] text. */
+/** The screen each Nintendo DS or 3DS game last showed on one screen, named by its [dev.neolao.omniretro.library.GameKey] text. */
 class DsLastScreens(
     private val store: SettingsFile,
 ) {

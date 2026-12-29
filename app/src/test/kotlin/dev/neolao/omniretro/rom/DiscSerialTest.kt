@@ -179,8 +179,8 @@ class DiscSerialTest {
     }
 
     @Test
-    fun `reads serials for exactly PlayStation, PlayStation 2, Sega CD, PSP, GameCube and Dreamcast`() {
-        assertEquals(setOf("psx", "ps2", "segacd", "psp", "gamecube", "dreamcast"), SERIAL_SYSTEMS)
+    fun `reads serials for exactly PlayStation, PlayStation 2, Sega CD, PSP, GameCube, Dreamcast and Nintendo 3DS`() {
+        assertEquals(setOf("psx", "ps2", "segacd", "psp", "gamecube", "dreamcast", "3ds"), SERIAL_SYSTEMS)
     }
 
     private fun ps2Serial(
@@ -307,7 +307,7 @@ class DiscSerialTest {
     @Test
     fun `reads the serial of every image extension a system titled by serial plays in place, but the listed ones`() {
         val unreadable = setOf("gcz", "cso", "cue", "gdi", "cdi", "m3u", "pbp")
-        for (system in SERIAL_SYSTEMS) {
+        for (system in SERIAL_SYSTEMS - THREE_DS_SYSTEM) {
             val inPlace = checkNotNull(platformOfSystem(system)).inPlaceExtensions
             assertEquals(system, emptySet<String>(), inPlace - unreadable - DISC_IMAGE_EXTENSIONS)
         }

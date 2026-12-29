@@ -1,14 +1,17 @@
 package dev.neolao.omniretro.options
 
+import dev.neolao.omniretro.display.AzaharScreens
 import dev.neolao.omniretro.display.DsGap
 import dev.neolao.omniretro.display.DsView
-import dev.neolao.omniretro.display.coreOptions
+import dev.neolao.omniretro.display.MelonDsScreens
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
 import dev.neolao.omniretro.rom.defaultCoreOf
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 private val BIOS = CoreOption("genesis_plus_gx_bios", "System Boot ROM", listOf("disabled", "enabled"), "disabled")
 private val REGION = CoreOption("genesis_plus_gx_region_detect", "Region", listOf("auto", "pal"), "auto")
@@ -273,7 +276,14 @@ class SystemDefaultsTest {
     fun `the Nintendo DS layout options come from the view asked for`() {
         val view = DsView.SideBySide(true)
         val values =
-            startOptionValues(emptyList(), "nds", Core.MELONDS_DS, emptyMap(), GameOverrides.NONE, coreOptions(view))
+            startOptionValues(
+                emptyList(),
+                "nds",
+                Core.MELONDS_DS,
+                emptyMap(),
+                GameOverrides.NONE,
+                MelonDsScreens.coreOptions(view),
+            )
         assertEquals("right-left", values.getValue("melonds_screen_layout1"))
         assertEquals("1", values.getValue("melonds_number_of_screen_layouts"))
         assertEquals("software", values.getValue("melonds_render_mode"))
@@ -289,9 +299,27 @@ class SystemDefaultsTest {
                 Core.MELONDS_DS,
                 stored,
                 GameOverrides.NONE,
-                coreOptions(DsView.Stacked(false, DsGap.NONE)),
+                MelonDsScreens.coreOptions(DsView.Stacked(false, DsGap.NONE)),
             )
         assertEquals("top-bottom", values.getValue("melonds_screen_layout1"))
+    }
+
+    @Test
+    fun `the Nintendo 3DS layout options come from the view and beat a stored value`() {
+        val stored = mapOf("citra_layout_option" to "default", "citra_swap_screen" to "Top")
+        val values =
+            startOptionValues(
+                emptyList(),
+                "3ds",
+                Core.AZAHAR,
+                stored,
+                GameOverrides.NONE,
+                AzaharScreens.coreOptions(DsView.SideBySide(true)),
+            )
+        assertEquals("side_by_side", values.getValue("citra_layout_option"))
+        assertEquals("Bottom", values.getValue("citra_swap_screen"))
+        assertEquals("2.00", values.getValue("citra_large_screen_proportion"))
+        assertEquals("c_stick", values.getValue("citra_analog_function"))
     }
 
     @Test
@@ -334,5 +362,72 @@ class SystemDefaultsTest {
         val declared = CoreOption(borders, "Super Game Boy Borders", listOf("ON", "OFF"), "ON")
         assertEquals("OFF", listedOptions(listOf(declared), "gb").single().default)
         assertEquals("ON", listedOptions(listOf(declared), "gba").single().default)
+    }
+
+    private val threeDsAppKeys =
+        listOf(
+            "citra_layout_option",
+            "citra_swap_screen",
+            "citra_swap_screen_mode",
+            "citra_large_screen_proportion",
+            "citra_use_libretro_save_path",
+            "citra_graphics_api",
+            "citra_render_3d",
+            "citra_factor_3d",
+        )
+
+    private val previousLocale: Locale = Locale.getDefault()
+
+    @After
+    fun restoreLocale() {
+        Locale.setDefault(previousLocale)
+    }
+
+    @Test
+    fun `the options the app owns on the 3DS are hidden there only`() {
+        val shown = listOf("citra_resolution_factor", "citra_language_value", "citra_is_new_3ds")
+        val catalog = (threeDsAppKeys + shown).map { CoreOption(it, it, listOf("a", "b"), "a") }
+
+        assertEquals(shown, listedOptions(catalog, "3ds").map { it.key })
+        assertEquals(threeDsAppKeys + shown, listedOptions(catalog, "gba").map { it.key })
+    }
+
+    @Test
+    fun `a 3DS game starts with the right stick on the C-stick only and a stored value wins`() {
+        Locale.setDefault(Locale.ENGLISH)
+        val key = "citra_analog_function"
+        assertEquals("c_stick", started("3ds", emptyList()).getValue(key))
+        assertEquals(
+            "touchscreen_pointer",
+            started("3ds", emptyList(), mapOf(key to "touchscreen_pointer")).getValue(key),
+        )
+    }
+
+    @Test
+    fun `a 3DS game starts in the language of the phone`() {
+        Locale.setDefault(Locale.FRENCH)
+        val key = "citra_language_value"
+        assertEquals("French", started("3ds", emptyList()).getValue(key))
+        val declared = CoreOption(key, "Language", listOf("English", "French", "German"), "English")
+        assertEquals("French", started("3ds", listOf(declared)).getValue(key))
+        assertEquals("French", listedOptions(listOf(declared), "3ds").single().default)
+    }
+
+    @Test
+    fun `the language the player chose for the console or the game wins over the phone`() {
+        Locale.setDefault(Locale.FRENCH)
+        val key = "citra_language_value"
+        val declared = CoreOption(key, "Language", listOf("English", "French", "German"), "English")
+        val byGame = GameOverrides(mapOf(key to "German"), DisplayOverrides.NONE)
+        assertEquals("German", started("3ds", listOf(declared), mapOf(key to "English"), byGame).getValue(key))
+        // English is the core's own default: it is told nothing.
+        assertEquals(null, started("3ds", listOf(declared), mapOf(key to "English"))[key])
+        assertEquals("English", started("3ds", emptyList(), mapOf(key to "English")).getValue(key))
+    }
+
+    @Test
+    fun `the phone language is sent to no other system`() {
+        Locale.setDefault(Locale.FRENCH)
+        assertEquals(emptyMap<String, String>(), started("gb", emptyList()))
     }
 }

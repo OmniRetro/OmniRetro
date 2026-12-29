@@ -8,15 +8,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.display.DS_SYSTEM
 import dev.neolao.omniretro.display.DsLayout
+import dev.neolao.omniretro.display.twoScreenCoreOf
 import dev.neolao.omniretro.rom.screenOf
 import dev.neolao.omniretro.touch.dsPadId
 import dev.neolao.omniretro.ui.GroupSubtitle
 import dev.neolao.omniretro.ui.SettingsGroup
 import dev.neolao.omniretro.ui.systemName
 
-/** The default touch profile of [system], one per orientation (and per screen layout on a Nintendo DS); a change is saved at once. */
+/** The default touch profile of [system], one per orientation (and per screen layout on a Nintendo DS or 3DS); a change is saved at once. */
 @Composable
 fun TouchProfilesSection(system: String) {
     if (screenOf(system) == null) {
@@ -33,13 +33,13 @@ fun TouchProfilesSection(system: String) {
     SettingsGroup(stringResource(R.string.settings_touch_profiles, systemName(system))) {
         val landscapeLabel = stringResource(R.string.settings_orientation_landscape)
         val portraitLabel = stringResource(R.string.settings_orientation_portrait)
-        if (system == DS_SYSTEM) {
+        if (twoScreenCoreOf(system) != null) {
             for (layout in DsLayout.entries) {
                 val layoutLabel = dsLayoutLabel(layout)
                 val landscapeTitle = stringResource(R.string.settings_touch_profiles_ds, layoutLabel, landscapeLabel)
                 val portraitTitle = stringResource(R.string.settings_touch_profiles_ds, layoutLabel, portraitLabel)
-                OrientationProfiles(landscapeTitle, dsPadId(layout), landscape = true, profiles)
-                OrientationProfiles(portraitTitle, dsPadId(layout), landscape = false, profiles)
+                OrientationProfiles(landscapeTitle, dsPadId(system, layout), landscape = true, profiles)
+                OrientationProfiles(portraitTitle, dsPadId(system, layout), landscape = false, profiles)
             }
         } else {
             OrientationProfiles(landscapeLabel, system, landscape = true, profiles)

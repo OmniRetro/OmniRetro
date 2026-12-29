@@ -77,6 +77,8 @@ private class BrokenFolder : Folder {
 
     override fun delete(entry: Entry) = fail()
 
+    override fun deleteFolder(name: String) = fail()
+
     override fun read(entry: Entry): ByteArray = fail()
 
     override fun writeSynced(

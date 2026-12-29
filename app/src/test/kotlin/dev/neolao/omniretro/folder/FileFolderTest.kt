@@ -3,6 +3,7 @@ package dev.neolao.omniretro.folder
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -79,5 +80,31 @@ class FileFolderTest {
         } catch (expected: IOException) {
             assertTrue(notADir.isFile)
         }
+    }
+
+    @Test
+    fun `deletes an empty subfolder`() {
+        File(tmp.root, "empty").mkdir()
+        val folder = FileFolder(tmp.root)
+        folder.deleteFolder("empty")
+        assertNull(folder.subfolder("empty", create = false))
+    }
+
+    @Test
+    fun `refuses to delete a subfolder that holds a file`() {
+        File(tmp.root, "full").mkdir()
+        File(tmp.root, "full/a.bin").writeBytes(byteArrayOf(1))
+        val folder = FileFolder(tmp.root)
+        assertThrows(IOException::class.java) { folder.deleteFolder("full") }
+        assertTrue(File(tmp.root, "full/a.bin").exists())
+    }
+
+    @Test
+    fun `refuses to delete a folder that is absent or a file`() {
+        File(tmp.root, "a.bin").writeBytes(byteArrayOf(1))
+        val folder = FileFolder(tmp.root)
+        assertThrows(IOException::class.java) { folder.deleteFolder("missing") }
+        assertThrows(IOException::class.java) { folder.deleteFolder("a.bin") }
+        assertTrue(File(tmp.root, "a.bin").exists())
     }
 }

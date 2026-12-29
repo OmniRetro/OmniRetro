@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Nintendo 3DS games (`.3ds`, `.cci`, `.cxi`, `.3dsx`, `.zcci`, `.zcxi`) run on a 64-bit ARM device with Vulkan 1.1 or OpenGL ES 3.2, without a BIOS. They are drawn with Vulkan, or OpenGL ES if you choose it. The two screens are laid out as you like, in portrait and in landscape: stacked, side by side, one big and one small, or one at a time, and your finger is the stylus on the lower one. The C-stick is there with the touch controls and a gamepad. In-game saves go to your save folder, and a cartridge game gets its title and cover even when its file has another name. Games must be decrypted: OmniRetro tells you when one is not, and how to do it. There is no rewind.
+
 ## [0.26.0] - 2026-12-28
 
 ### Added

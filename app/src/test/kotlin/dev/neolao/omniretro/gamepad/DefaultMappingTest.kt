@@ -26,8 +26,8 @@ private fun mapping(
     ds: Int? = null,
     rewindEnabled: Boolean = false,
     rewinds: Boolean = true,
-    isDs: Boolean = false,
-) = defaultMapping(system, ff, rewind, ds, rewindEnabled, rewinds, isDs)
+    hasTwoScreens: Boolean = false,
+) = defaultMapping(system, ff, rewind, ds, rewindEnabled, rewinds, hasTwoScreens)
 
 class DefaultMappingTest {
     @Test
@@ -141,20 +141,20 @@ class DefaultMappingTest {
 
     @Test
     fun `a console that does not rewind has no rewind role`() {
-        val result = mapping("nds", rewinds = false, rewindEnabled = true, isDs = true)
+        val result = mapping("nds", rewinds = false, rewindEnabled = true, hasTwoScreens = true)
         assertEquals(false, Role.Rewind in result.inputs)
     }
 
     @Test
     fun `a Nintendo DS screen switch on the fast forward button is none`() {
-        val result = mapping("nds", ff = L2, ds = L2, rewinds = false, isDs = true)
+        val result = mapping("nds", ff = L2, ds = L2, rewinds = false, hasTwoScreens = true)
         assertEquals(L2, result.inputs[Role.FastForward])
         assertEquals(null, result.inputs[Role.DsScreen])
     }
 
     @Test
     fun `a Nintendo DS screen switch on another button keeps it`() {
-        val result = mapping("nds", ff = R2, ds = L2, rewinds = false, isDs = true)
+        val result = mapping("nds", ff = R2, ds = L2, rewinds = false, hasTwoScreens = true)
         assertEquals(L2, result.inputs[Role.DsScreen])
     }
 

@@ -60,6 +60,7 @@ import dev.neolao.omniretro.game.gameProcessRunning
 import dev.neolao.omniretro.game.readCrashMarker
 import dev.neolao.omniretro.game.showCrashScreen
 import dev.neolao.omniretro.game.supportsGles3
+import dev.neolao.omniretro.game.supportsGles32
 import dev.neolao.omniretro.game.supportsVulkan
 import dev.neolao.omniretro.home.ACTION_PLAY_GAME
 import dev.neolao.omniretro.home.CrashDialog
@@ -89,11 +90,16 @@ import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.AssetsFailure
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.DiscFile
+import dev.neolao.omniretro.rom.OpenFile
 import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.rom.Ps2BiosProblem
 import dev.neolao.omniretro.rom.RomResolution
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
+import dev.neolao.omniretro.rom.corePackagedIn
 import dev.neolao.omniretro.rom.discLaunch
+import dev.neolao.omniretro.rom.isEncryptedThreeDsGame
 import dev.neolao.omniretro.rom.prepareRom
+import dev.neolao.omniretro.rom.readAt
 import dev.neolao.omniretro.rom.readsInPlace
 import dev.neolao.omniretro.rom.sheetReferences
 import dev.neolao.omniretro.rom.withCore
@@ -128,7 +134,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
+import java.io.InputStream
 import android.provider.Settings as AndroidSettings
 
 private const val LOG_TAG = "OmniRetro"
@@ -599,14 +607,73 @@ class MainActivity : ComponentActivity() {
             return opened
         }
         val gate =
-            checkCore(core, Process.is64Bit(), supportsGles3(this), supportsVulkan(this)) { bundled ->
+            checkCore(
+                core,
+                Process.is64Bit(),
+                { isPackaged(core) },
+                supportsGles3(this),
+                supportsGles32(this),
+                supportsVulkan(this),
+            ) { bundled ->
                 prepareAssets(bundled, systemDirectory(filesDir, core), { assets.open(bundled.archive) })
             }
-        val failure = coreFailure(gate, opened.displayName, system) ?: preparePs2BiosOrFail(opened, core, system)
+        val failure =
+            coreFailure(gate, opened.displayName, system)
+                ?: preparePs2BiosOrFail(opened, core, system)
+                ?: encryptionFailure(opened.displayName, resolution)
         if (failure == null) {
             return opened.copy(resolution = resolution)
         }
         return opened.copy(resolution = failure)
+    }
+
+    private fun isPackaged(core: Core): Boolean = corePackagedIn(File(applicationInfo.nativeLibraryDir))(core)
+
+    /** Stops a 3DS game the core cannot read because it is encrypted; a file that cannot be read is left to the core. */
+    private fun encryptionFailure(
+        fileName: String,
+        resolution: RomResolution,
+    ): RomResolution.Failure? {
+        val encrypted =
+            try {
+                isEncryptedThreeDs(resolution)
+            } catch (e: IOException) {
+                Log.w(LOG_TAG, "Cannot read the header of $fileName", e)
+                false
+            } catch (e: SecurityException) {
+                Log.w(LOG_TAG, "Cannot read the header of $fileName", e)
+                false
+            }
+        if (encrypted) {
+            return RomResolution.Failure.Encrypted(fileName)
+        }
+        return null
+    }
+
+    private fun isEncryptedThreeDs(resolution: RomResolution): Boolean {
+        if (resolution is RomResolution.Prepared && resolution.system == THREE_DS_SYSTEM) {
+            return isEncryptedThreeDsGame(resolution.file.name, headerReader { FileInputStream(resolution.file) })
+        }
+        if (resolution is RomResolution.Disc && resolution.system == THREE_DS_SYSTEM) {
+            val game = resolution.files.first()
+            return isEncryptedThreeDsGame(game.virtualPath, headerReader { openDocument(Uri.parse(game.documentUri)) })
+        }
+        return false
+    }
+
+    /** The reader [isEncryptedThreeDsGame] asks for over the file [open] opens; a file that ends early fails with an [IOException]. */
+    private fun headerReader(open: OpenFile): (Long, Int) -> ByteArray =
+        { offset, length ->
+            readAt(open, offset, length)
+                ?: ByteArray(0)
+        }
+
+    private fun openDocument(uri: Uri): InputStream {
+        val input = contentResolver.openInputStream(uri)
+        if (input == null) {
+            throw IOException("Cannot open $uri")
+        }
+        return input
     }
 
     /** What stops a PlayStation 2 game for want of a BIOS, after putting the one its region needs where its core reads it. */
@@ -648,8 +715,10 @@ class MainActivity : ComponentActivity() {
         when (gate) {
             CoreGate.Go -> null
             CoreGate.Needs64Bit -> RomResolution.Failure.Needs64Bit(fileName, system)
+            CoreGate.NeedsArm64 -> RomResolution.Failure.NeedsArm64(fileName, system)
             CoreGate.NeedsGles3 -> RomResolution.Failure.NeedsGles3(fileName, system)
             CoreGate.NeedsVulkan -> RomResolution.Failure.NeedsVulkan(fileName, system)
+            CoreGate.NeedsVulkanOrGles32 -> RomResolution.Failure.NeedsVulkanOrGles32(fileName, system)
             is CoreGate.AssetsFailed -> RomResolution.Failure.CoreFilesFailed(fileName, system, gate.reason)
         }
 
@@ -913,10 +982,15 @@ class MainActivity : ComponentActivity() {
                 getString(R.string.error_wrong_bios, failure.fileName, namesText(failure.biosFileNames))
             is RomResolution.Failure.Needs64Bit ->
                 getString(R.string.error_needs_64_bit, systemNameOf(failure.system))
+            is RomResolution.Failure.NeedsArm64 ->
+                getString(R.string.error_needs_arm64, systemNameOf(failure.system))
+            is RomResolution.Failure.Encrypted -> getString(R.string.error_three_ds_encrypted)
             is RomResolution.Failure.NeedsGles3 ->
                 getString(R.string.error_needs_gles3, systemNameOf(failure.system))
             is RomResolution.Failure.NeedsVulkan ->
                 getString(R.string.error_needs_vulkan, systemNameOf(failure.system))
+            is RomResolution.Failure.NeedsVulkanOrGles32 ->
+                getString(R.string.error_needs_vulkan_or_gles32, systemNameOf(failure.system))
             is RomResolution.Failure.Ps2Bios -> ps2BiosMessage(failure)
             is RomResolution.Failure.CoreFilesFailed -> coreFilesMessage(failure)
         }

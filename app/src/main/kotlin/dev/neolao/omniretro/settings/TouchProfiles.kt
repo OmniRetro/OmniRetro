@@ -1,7 +1,7 @@
 package dev.neolao.omniretro.settings
 
-import dev.neolao.omniretro.display.DS_SYSTEM
 import dev.neolao.omniretro.library.GameKey
+import dev.neolao.omniretro.rom.DS_SYSTEM
 import dev.neolao.omniretro.touch.CustomLayout
 import dev.neolao.omniretro.touch.DeleteResult
 import dev.neolao.omniretro.touch.TouchProfile
@@ -194,7 +194,7 @@ class TouchProfiles(
         padId: String,
         landscape: Boolean,
     ): TouchProfileSet? {
-        val layout = dsLayoutOfPadId(padId)
+        val layout = dsLayoutOfPadId(DS_SYSTEM, padId)
         if (layout == null) {
             return null
         }

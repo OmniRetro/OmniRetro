@@ -27,11 +27,14 @@ private val SERIAL_READERS: Map<String, (DiscImage) -> String> =
         DREAMCAST_SYSTEM to ::dreamcastProduct,
     )
 
-/** The systems whose disc games are titled by serial: each has `gamedb/serial-<system>.tsv`. */
-val SERIAL_SYSTEMS: Set<String> = SERIAL_READERS.keys
+/**
+ * The systems whose games are titled by serial: each has `gamedb/serial-<system>.tsv`. The Nintendo 3DS one is the product code of
+ * its executable, read by [threeDsExecutableOf], not from a disc image.
+ */
+val SERIAL_SYSTEMS: Set<String> = SERIAL_READERS.keys + THREE_DS_SYSTEM
 
 /**
- * The serial of the disc in [image] of a system of [SERIAL_SYSTEMS], as the disc carries it (a list may spell it otherwise); empty when the
+ * The serial of the disc in [image] of a system of [SERIAL_SYSTEMS] but the Nintendo 3DS, as the disc carries it (a list may spell it otherwise); empty when the
  * disc holds none the app can find. Fails with an end of file when the image ends before the bytes it needs.
  */
 fun discSerial(

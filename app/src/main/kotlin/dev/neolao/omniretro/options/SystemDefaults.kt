@@ -1,6 +1,12 @@
 package dev.neolao.omniretro.options
 
+import dev.neolao.omniretro.display.THREE_DS_LAYOUT_OPTION
+import dev.neolao.omniretro.display.THREE_DS_PROPORTION_OPTION
+import dev.neolao.omniretro.display.THREE_DS_SWAP_OPTION
 import dev.neolao.omniretro.rom.Core
+import dev.neolao.omniretro.rom.THREE_DS_GRAPHICS_API_OPTION
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
+import java.util.Locale
 
 private const val MGBA_SGB_BORDERS = "mgba_sgb_borders"
 
@@ -24,6 +30,7 @@ val SYSTEM_OPTION_DEFAULTS: Map<String, Map<String, String>> =
         "psp" to mapOf("ppsspp_frame_duplication" to "enabled"),
         "gamecube" to mapOf("dolphin_osd_enabled" to "disabled"),
         "ps2" to mapOf("pcsx2_osd_messages" to "disabled", "pcsx2_memcard_slot2_enable" to "disabled"),
+        "3ds" to mapOf("citra_analog_function" to "c_stick"),
         "sms" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "gg" to mapOf("genesis_plus_gx_bios" to "enabled"),
         "nds" to
@@ -36,10 +43,30 @@ val SYSTEM_OPTION_DEFAULTS: Map<String, Map<String, String>> =
             ),
     )
 
+/** [SYSTEM_OPTION_DEFAULTS] of [system] and the ones that follow the phone: a 3DS game speaks its language. */
+private fun defaultsOf(system: String): Map<String, String> {
+    val defaults = SYSTEM_OPTION_DEFAULTS[system].orEmpty()
+    if (system != THREE_DS_SYSTEM) {
+        return defaults
+    }
+    return defaults + (THREE_DS_LANGUAGE_OPTION to threeDsLanguageOf(Locale.getDefault().toLanguageTag()))
+}
+
 private val WONDERSWAN_HIDDEN = listOf("wswan_rotate_")
 
+private val THREE_DS_HIDDEN =
+    listOf(
+        THREE_DS_LAYOUT_OPTION,
+        THREE_DS_SWAP_OPTION,
+        THREE_DS_PROPORTION_OPTION,
+        "citra_use_libretro_save_path",
+        THREE_DS_GRAPHICS_API_OPTION,
+        "citra_render_3d",
+        "citra_factor_3d",
+    )
+
 /**
- * The key prefixes of the options a system does not show: the screen layout of the Nintendo DS is owned by the app (see
+ * The key prefixes of the options a system does not show: the screen layout of the Nintendo DS and 3DS is owned by the app (see
  * [dev.neolao.omniretro.display.DsView]), and so is the rotation of the WonderSwan (ADR 031). The System Card choice of the PC Engine CD would name a BIOS the app
  * does not look for (ADR 048). Where the Dreamcast memory card is kept is a setting of the app (ADR 064). A hidden option is never listed, imported or read from a stored value: at
  * start the core's default stands unless the app owns it.
@@ -56,6 +83,7 @@ private val HIDDEN_OPTION_PREFIXES: Map<String, List<String>> =
         "pcecd" to listOf("pce_fast_cdbios"),
         "psx" to listOf(PSX_MULTITAP_OPTION),
         "dreamcast" to listOf("reicast_per_content_vmus", "reicast_linked_vmu_storage"),
+        "3ds" to THREE_DS_HIDDEN,
         "ws" to WONDERSWAN_HIDDEN,
         "wsc" to WONDERSWAN_HIDDEN,
     )
@@ -88,8 +116,8 @@ fun withSystemDefaults(
     catalog: List<CoreOption>,
     system: String,
 ): List<CoreOption> {
-    val defaults = SYSTEM_OPTION_DEFAULTS[system]
-    if (defaults == null) {
+    val defaults = defaultsOf(system)
+    if (defaults.isEmpty()) {
         return catalog
     }
     return catalog.map { option -> withDefault(option, defaults[option.key]) }
@@ -108,7 +136,7 @@ private fun withDefault(
 /**
  * The values [core] is told at start. A system default is sent even when the core has not declared its option yet
  * (the stored [catalog] is empty until the core ran once); a value of the system or the game replaces it. A hidden
- * option is never sent from them. [appValues] are the values the app owns (the Nintendo DS screen layout, the WonderSwan rotation);
+ * option is never sent from them. [appValues] are the values the app owns (the Nintendo DS and 3DS screen layout, the WonderSwan rotation);
  * they win over everything.
  */
 fun startOptionValues(
@@ -121,7 +149,7 @@ fun startOptionValues(
 ): Map<String, String> {
     val values =
         LinkedHashMap(valuesToApply(catalog, effectiveOptions(listedOptions(catalog, system), systemValues, game)))
-    val defaults = SYSTEM_OPTION_DEFAULTS[system].orEmpty()
+    val defaults = defaultsOf(system)
     for ((key, default) in defaults) {
         if (catalog.none { it.key == key } && isOptionOf(key, core)) {
             values[key] = layeredValue(key, game, systemValues, default)

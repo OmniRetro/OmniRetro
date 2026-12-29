@@ -36,6 +36,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val LOG_TAG = "OmniRetro"
 private const val OPENGL_ES_3 = 0x30000
+private const val OPENGL_ES_3_2 = 0x30002
 
 /**
  * The states of these cores weigh tens of megabytes and end in unused zeros (Dolphin's in 64 MiB of them): the end is cut off
@@ -56,6 +57,9 @@ internal fun glesVersionOf(reqGlEsVersion: Int): SessionConfig.GlesVersion {
     return SessionConfig.GlesVersion.GLES_2
 }
 
+/** [reqGlEsVersion] is what the device reports: the major version in the high 16 bits, the minor one in the low 16. */
+internal fun doesGles32(reqGlEsVersion: Int): Boolean = reqGlEsVersion >= OPENGL_ES_3_2
+
 private fun reportedGlEsVersion(context: Context): Int =
     context.getSystemService(ActivityManager::class.java).deviceConfigurationInfo.reqGlEsVersion
 
@@ -63,7 +67,10 @@ private fun reportedGlEsVersion(context: Context): Int =
 fun supportsGles3(context: Context): Boolean =
     glesVersionOf(reportedGlEsVersion(context)) == SessionConfig.GlesVersion.GLES_3
 
-/** Whether the device does Vulkan 1.1 on Android 8 or later, which the PlayStation 2 cores draw with. */
+/** Whether the device does OpenGL ES 3.2, which the Nintendo 3DS core asks for. */
+fun supportsGles32(context: Context): Boolean = doesGles32(reportedGlEsVersion(context))
+
+/** Whether the device does Vulkan 1.1 on Android 8 or later, which the PlayStation 2 and Nintendo 3DS cores draw with. */
 @SuppressLint("NewApi") // The feature is only asked from Android 8 (see doesVulkan11).
 fun supportsVulkan(context: Context): Boolean =
     doesVulkan11(Build.VERSION.SDK_INT) {

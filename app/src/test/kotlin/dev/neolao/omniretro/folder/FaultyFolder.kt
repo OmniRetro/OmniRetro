@@ -39,6 +39,11 @@ class FaultyFolder(
         return inner.find(name)
     }
 
+    override fun deleteFolder(name: String) {
+        change()
+        inner.deleteFolder(name)
+    }
+
     override fun names(): List<String> = inner.names()
 
     override fun entries(): List<Entry> = inner.entries()

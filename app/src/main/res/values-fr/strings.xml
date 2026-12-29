@@ -12,8 +12,11 @@
     <string name="error_names_or">%1$s ou %2$s</string>
     <string name="error_wrong_bios">%1$s ne peut pas démarrer : %2$s n\'est pas la bonne version. Remplacez-le par un original dans le dossier de BIOS ou dans un dossier de ROM.</string>
     <string name="error_needs_64_bit">Les jeux %1$s demandent un appareil 64 bits et la version 64 bits d\'OmniRetro.</string>
+    <string name="error_needs_arm64">Les jeux %1$s demandent un appareil ARM 64 bits et la version 64 bits d\'OmniRetro.</string>
+    <string name="error_three_ds_encrypted">Ce jeu 3DS est chiffré. Déchiffrez-le avec GodMode9 sur une 3DS, puis mettez le nouveau fichier dans votre dossier de ROMs.</string>
     <string name="error_needs_gles3">Cet appareil ne peut pas lancer les jeux %1$s.</string>
     <string name="error_needs_vulkan">Les jeux %1$s demandent Vulkan 1.1 et Android 8 ou plus, ce que cet appareil n\'offre pas.</string>
+    <string name="error_needs_vulkan_or_gles32">Les jeux %1$s demandent Vulkan 1.1 et Android 8 ou plus, ou OpenGL ES 3.2, ce que cet appareil n\'offre pas.</string>
     <string name="error_ps2_bios_no_folder">%1$s a besoin d\'un BIOS PlayStation 2. Choisissez un dossier de BIOS dans les réglages.</string>
     <string name="error_ps2_bios_unreadable">%1$s a besoin d\'un BIOS PlayStation 2, mais le dossier de BIOS est illisible.</string>
     <string name="error_ps2_bios_none">%1$s a besoin d\'un BIOS PlayStation 2 : ajoutez un fichier de BIOS de 4 Mo au dossier de BIOS.</string>
@@ -318,7 +321,7 @@
     <string name="gamepad_pause">Pause</string>
     <string name="gamepad_fast_forward">Avance rapide</string>
     <string name="gamepad_rewind">Retour en arrière</string>
-    <string name="gamepad_ds_screen">Écran DS</string>
+    <string name="gamepad_ds_screen">Changer d\'écran</string>
     <string name="gamepad_assign">Assigner un bouton</string>
     <string name="gamepad_capture_title">Appuyez sur un bouton pour %1$s</string>
     <string name="gamepad_capture_text">N\'importe quel bouton de %1$s l\'assigne. Patientez %2$d secondes pour annuler.</string>
@@ -375,6 +378,7 @@
     <string name="system_psp">PSP</string>
     <string name="system_gamecube">GameCube</string>
     <string name="system_dreamcast">Dreamcast</string>
+    <string name="system_3ds">Nintendo 3DS</string>
     <string name="system_ps2">PlayStation 2</string>
     <string name="system_sms">Master System</string>
     <string name="system_gg">Game Gear</string>
@@ -585,6 +589,7 @@
     <string name="ps2_saves_set_aside">La carte mémoire PlayStation 2 de cet appareil a été mise de côté : celle du dossier de sauvegarde est utilisée.</string>
     <string name="dreamcast_saves_set_aside">La carte mémoire Dreamcast de cet appareil a été mise de côté : celle du dossier de sauvegarde est utilisée.</string>
     <string name="psp_saves_set_aside">Des sauvegardes PSP de cet appareil ont été mises de côté : celles du dossier de sauvegarde sont utilisées.</string>
+    <string name="threeds_saves_set_aside">Des sauvegardes Nintendo 3DS de cet appareil ont été mises de côté : celles du dossier de sauvegarde sont utilisées.</string>
     <string name="disc_save_takeover_failed">La sauvegarde du disque 1 n\'a pas pu être copiée pour tout le jeu. Le jeu démarre sans elle.</string>
     <string name="dsv_convert_title">Une sauvegarde DeSmuME de %1$s a été trouvée. L\'utiliser dans OmniRetro ? Le fichier DeSmuME reste tel quel.</string>
     <string name="dsv_convert_yes">Utiliser la sauvegarde DeSmuME</string>

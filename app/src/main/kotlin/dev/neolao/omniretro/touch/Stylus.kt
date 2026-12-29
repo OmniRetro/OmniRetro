@@ -1,7 +1,7 @@
 package dev.neolao.omniretro.touch
 
 import dev.neolao.omniretro.display.DsView
-import dev.neolao.omniretro.display.touchArea
+import dev.neolao.omniretro.display.TwoScreenCore
 
 /** One finger as a touch event reports it, in dp; [onControl] is whether it went down on a control. */
 data class Finger(
@@ -21,12 +21,13 @@ sealed interface StylusEvent {
     data object Release : StylusEvent
 }
 
-/** The lower, touch screen of the picture of [view] placed at [picture]; null when only the top screen is shown. */
+/** The lower, touch screen of the picture of [view] of [core] placed at [picture]; null when only the top screen is shown. */
 fun lowerScreenRect(
     picture: Rect,
+    core: TwoScreenCore,
     view: DsView,
 ): Rect? {
-    val area = touchArea(view)
+    val area = core.touchArea(view)
     if (area == null) {
         return null
     }

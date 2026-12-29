@@ -1,5 +1,8 @@
 package dev.neolao.omniretro.touch
 
+import dev.neolao.omniretro.display.DsLayout
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
+
 private val MEGA_DRIVE_LABELS = mapOf(PadButton.Y to "A", PadButton.B to "B", PadButton.A to "C")
 private val PLAYSTATION_LABELS =
     mapOf(
@@ -22,6 +25,7 @@ private val NINTENDO_64_LABELS =
         PadButton.RightStickRight to "C",
     )
 private val GAMECUBE_LABELS = mapOf(PadButton.L2 to "L", PadButton.R2 to "R", PadButton.R to "Z")
+private val THREE_DS_LABELS = mapOf(PadButton.L2 to "ZL", PadButton.R2 to "ZR")
 private val DREAMCAST_LABELS =
     mapOf(
         PadButton.B to "A",
@@ -71,6 +75,7 @@ internal val BUTTON_LABELS_BY_SYSTEM: Map<String, Map<PadButton, String>> =
         "n64" to NINTENDO_64_LABELS,
         "gamecube" to GAMECUBE_LABELS,
         "dreamcast" to DREAMCAST_LABELS,
+        "3ds" to THREE_DS_LABELS,
         "sms" to MASTER_SYSTEM_LABELS,
         "gg" to MASTER_SYSTEM_LABELS,
         "atari2600" to ATARI_2600_LABELS,
@@ -86,7 +91,7 @@ internal val BUTTON_LABELS_BY_SYSTEM: Map<String, Map<PadButton, String>> =
         "wsc_vertical" to WONDERSWAN_VERTICAL_LABELS,
         "arcade" to ARCADE_LABELS,
         "arcade_vertical" to ARCADE_LABELS,
-    )
+    ) + DsLayout.entries.associate { dsPadId(THREE_DS_SYSTEM, it) to THREE_DS_LABELS }
 
 /** The text [button] shows to the player on [system]: its own label there, else its RetroPad name. */
 fun buttonLabel(

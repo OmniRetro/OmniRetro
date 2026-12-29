@@ -6,6 +6,7 @@ import dev.neolao.omniretro.gamepad.Route
 import dev.neolao.omniretro.gamepad.gameButtonsOf
 import dev.neolao.omniretro.gamepad.keyCodeOf
 import dev.neolao.omniretro.gamepad.routeOf
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 import dev.neolao.omniretro.settings.PadMappings
 
 /** What each pad does with its inputs: a pad with a stored table follows it, any other pad follows [default]. */
@@ -70,13 +71,25 @@ class PressedKeys {
 }
 
 /**
+ * The keys a core gives a function the app holds itself: on the left stick's click the Nintendo 3DS core swaps the two
+ * screens, which would leave the touch area on the wrong one, and on the right one's it touches the lower screen.
+ */
+private val KEYS_KEPT_FROM_CORE =
+    mapOf(THREE_DS_SYSTEM to setOf(KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR))
+
+/**
  * Whether an unmapped [keyCode] is swallowed: it is the key the core reads as a button of [system], which the user
- * moved elsewhere, so forwarding it would press that button a second time.
+ * moved elsewhere, so forwarding it would press that button a second time, or one of [KEYS_KEPT_FROM_CORE].
  */
 fun swallowsUnmapped(
     system: String,
     keyCode: Int,
-): Boolean = keyCode in gameButtonsOf(system).mapNotNull(::keyCodeOf)
+): Boolean {
+    if (keyCode in KEYS_KEPT_FROM_CORE[system].orEmpty()) {
+        return true
+    }
+    return keyCode in gameButtonsOf(system).mapNotNull(::keyCodeOf)
+}
 
 /**
  * What [route] does in the current state: outside the running game, Pause, the game buttons and Back go to the screen

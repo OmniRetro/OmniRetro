@@ -245,7 +245,7 @@ class Settings(
     val fastForwardButton: FastForwardButton
         get() = fastForwardButtonOf(string(FAST_FORWARD_BUTTON_KEY))
 
-    /** The gamepad button that switches the screen of a one screen Nintendo DS layout; none when never chosen or unreadable. */
+    /** The gamepad button that switches the screen of a one screen Nintendo DS or 3DS layout; none when never chosen or unreadable. */
     val dsScreenButton: FastForwardButton
         get() = dsScreenButtonOf(string(DS_SCREEN_BUTTON_KEY))
 

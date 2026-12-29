@@ -28,51 +28,58 @@ fun syncSaveData(
     val owner = app.layout.ownerOf(game)
     val folderSaves = app.layout.inSaveFolder(systemFolder)
     var record = app.readRecord()
-    val inApp = app.readAll().whole.toMutableMap()
+    val read = app.readAll()
+    val inApp = read.digests.toMutableMap()
     val inFolder = app.layout.stored(folderSaves)
     val setAsideSaves = mutableListOf<String>()
     for (save in inApp.keys + inFolder.keys + record.agreed.keys) {
-        val files = inApp[save]
+        val appDigest = inApp[save]
         val stored = inFolder[save]
-        var action = actionFor(save, digestOf(files), digestInFolder(stored, save, record), record)
-        if (action == SyncAction.SetAsideThenToApp && files != null) {
-            keepAside(setAside, app.layout.system, save, files, now)
+        var action = actionFor(save, appDigest, digestInFolder(stored, save, record), record)
+        if (action == SyncAction.SetAsideThenToApp && appDigest != null) {
+            keepAside(setAside, app.layout.system, save, read.filesOf(save), now)
             setAsideSaves.add(save)
             action = SyncAction.ToApp
         }
         when (action) {
-            SyncAction.None -> record = record.withAgreed(save, digestOf(files)?.let { AgreedSave(it, stored?.stamp) })
+            SyncAction.None -> record = record.withAgreed(save, appDigest?.let { AgreedSave(it, stored?.stamp) })
             SyncAction.ToFolder -> {
                 if (stored != null && record.copying[save] == null) {
                     backUp(
                         backups,
                         app.layout.system,
                         save,
-                        stored.files,
+                        stored.read(),
                         record.gamesOf(save).ifEmpty { setOf(owner) },
                         now,
                     )
                 }
-                record = app.copyToFolder(record, save, files, folderSaves)
+                record = app.copyToFolder(record, save, appDigest?.let { read.filesOf(save) }, folderSaves)
             }
             SyncAction.ToApp, SyncAction.SetAsideThenToApp -> {
                 app.writeRecord(record.withCopying(save, CopyDirection.ToApp))
-                app.layout.write(app.saves, save, stored?.files)
-                record = record.withAgreed(save, digestOf(stored?.files)?.let { AgreedSave(it, stored?.stamp) })
-                if (stored == null) {
+                val folderFiles = stored?.read()
+                app.layout.write(app.saves, save, folderFiles)
+                val folderDigest = digestOf(folderFiles)
+                record = record.withAgreed(save, folderDigest?.let { AgreedSave(it, stored?.stamp) })
+                if (folderDigest == null) {
                     inApp.remove(save)
                 } else {
-                    inApp[save] = stored.files
+                    inApp[save] = folderDigest
                 }
             }
         }
     }
     app.writeRecord(record.copy(playedUnsaved = false))
-    val own = inApp.filterKeys { it in record.savesOf(owner) + app.layout.ownSaves }
+    val own = inApp.keys.filter { it in record.savesOf(owner) + app.layout.ownSaves }
     if (own.isEmpty()) {
         return SaveDataSync(SaveRead.Missing, setAsideSaves)
     }
-    return SaveDataSync(SaveRead.Loaded(packSaveData(own)), setAsideSaves)
+    val inAppNow = app.layout.stored(app.saves)
+    return SaveDataSync(
+        SaveRead.Loaded(packSaveData(own.associateWith { inAppNow.getValue(it).read() })),
+        setAsideSaves,
+    )
 }
 
 private fun keepAside(
@@ -127,7 +134,7 @@ private fun digestInFolder(
     if (!unfinished && agreed?.stamp != null && stored.stamp == agreed.stamp) {
         return agreed.digest
     }
-    return digestOf(stored.files)
+    return digestOf(stored.read())
 }
 
 private enum class SyncAction { None, ToFolder, ToApp, SetAsideThenToApp }

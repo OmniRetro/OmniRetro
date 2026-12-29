@@ -308,4 +308,36 @@ class TreeFolderTest {
         store.add("root", "Saves", parent = "")
         assertEquals("Saves", folder.displayName())
     }
+
+    @Test
+    fun `deletes an empty subfolder`() {
+        store.add("d", "empty", isFolder = true)
+        folder.deleteFolder("empty")
+        assertTrue("d" !in store.nodes)
+    }
+
+    @Test
+    fun `refuses to delete a subfolder that holds a document`() {
+        store.add("d", "full", isFolder = true)
+        store.add("f", "a.bin", parent = "d")
+        try {
+            folder.deleteFolder("full")
+            fail("expected an IOException")
+        } catch (e: IOException) {
+            assertTrue("d" in store.nodes)
+        }
+    }
+
+    @Test
+    fun `refuses to delete a folder that is absent or a file`() {
+        store.add("f", "a.bin")
+        for (name in listOf("missing", "a.bin")) {
+            try {
+                folder.deleteFolder(name)
+                fail("expected an IOException for $name")
+            } catch (e: IOException) {
+                assertTrue("f" in store.nodes)
+            }
+        }
+    }
 }

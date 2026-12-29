@@ -1367,6 +1367,68 @@ class LibraryScanTest {
         assertEquals("SLUS-01234", entryOf(index, "PlayStation/b.chd").serial)
     }
 
+    private fun threeDsGame(
+        code: String,
+        flags: Int = 0x04,
+    ): ByteArray {
+        val bytes = ByteArray(0x200 + 0x200)
+        "NCSD".toByteArray().copyInto(bytes, 0x100)
+        bytes[0x120] = 1
+        "NCCH".toByteArray().copyInto(bytes, 0x300)
+        code.toByteArray().copyInto(bytes, 0x200 + 0x150)
+        bytes[0x200 + 0x18F] = flags.toByte()
+        return bytes
+    }
+
+    @Test
+    fun `reads the product code of a Nintendo 3DS game, encrypted or not, and shows its title`() {
+        val tree =
+            FakeReadTree().apply {
+                put("3DS/Mario Kart.3ds", threeDsGame("CTR-P-AMKE"))
+                put("3DS/Locked.cci", threeDsGame("CTR-P-AMKP", flags = 0x00))
+                put("3DS/Homebrew.3dsx", threeDsGame("CTR-P-AMKE"))
+                put("3DS/Odd.3ds", threeDsGame("nonsense"))
+            }
+        val titles =
+            mapOf(
+                "3ds" to
+                    SerialDatabase(
+                        mapOf("CTR-P-AMKE" to "Mario Kart 7 (USA)", "CTR-P-AMKP" to "Mario Kart 7 (Europe)"),
+                    ),
+            )
+
+        val index = scanDiscs(tree)
+
+        assertEquals("CTR-P-AMKE", entryOf(index, "3DS/Mario Kart.3ds").serial)
+        assertEquals("CTR-P-AMKP", entryOf(index, "3DS/Locked.cci").serial)
+        assertEquals("", entryOf(index, "3DS/Homebrew.3dsx").serial)
+        assertEquals("", entryOf(index, "3DS/Odd.3ds").serial)
+        val shown = visibleGames(index, emptyMap(), titles, listOf("3ds")) { _, _, _ -> false }.map { it.title }
+        assertEquals(listOf("Homebrew", "Mario Kart 7 (Europe)", "Mario Kart 7 (USA)", "Odd"), shown)
+    }
+
+    @Test
+    fun `reads the product code of a Nintendo 3DS game scanned before without one, though the file is unchanged`() {
+        val bytes = threeDsGame("CTR-P-AMKE")
+        val tree = FakeReadTree().apply { put("3DS/Game.3ds", bytes) }
+        val first = scanDiscs(tree)
+        val entry = entryOf(first, "3DS/Game.3ds")
+        val before =
+            LibraryIndex(mapOf("roms" to FolderIndex(true, mapOf("3DS/Game.3ds" to entry.copy(serial = null)))))
+
+        val second = scan(before, "roms" to tree)
+
+        assertEquals("CTR-P-AMKE", entryOf(second, "3DS/Game.3ds").serial)
+    }
+
+    @Test
+    fun `tries again at the next scan a Nintendo 3DS game that ends before its product code`() {
+        val bytes = threeDsGame("CTR-P-AMKE")
+        val tree = FakeReadTree().apply { put("3DS/Game.3ds", bytes.copyOf(0x2FF)) }
+
+        assertEquals(null, entryOf(scanDiscs(tree), "3DS/Game.3ds").serial)
+    }
+
     @Test
     fun `gives no serial to a game of a system without serials`() {
         val index = scan(LibraryIndex(), "roms" to nominalTree())

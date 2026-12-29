@@ -7,6 +7,7 @@ import dev.neolao.omniretro.rom.DREAMCAST_SYSTEM
 import dev.neolao.omniretro.rom.GAMECUBE_SYSTEM
 import dev.neolao.omniretro.rom.PS2_SYSTEM
 import dev.neolao.omniretro.rom.PSP_SYSTEM
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 import java.io.IOException
 import java.nio.ByteBuffer
 
@@ -71,6 +72,7 @@ internal fun saveDataLayoutOf(
     when (system) {
         PSP_SYSTEM -> PspSaveData
         GAMECUBE_SYSTEM -> GameCubeSaveData
+        THREE_DS_SYSTEM -> ThreeDsSaveData
         PS2_SYSTEM -> ps2SaveDataOf(saveBaseName, card)
         DREAMCAST_SYSTEM -> dreamcastSaveDataOf(saveBaseName, card)
         else -> null

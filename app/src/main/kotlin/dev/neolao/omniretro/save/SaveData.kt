@@ -15,7 +15,10 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
-/** The files of one PSP save, by name: the console keeps each save as a folder. */
+/**
+ * The files of one save, by path from the save's folder, `/` between the parts: a PSP keeps each save as a folder of files,
+ * a 3DS as a tree. A path ending in `/` is an empty folder, whose bytes are none.
+ */
 typealias SaveFiles = Map<String, ByteArray>
 
 /** The file describing a PSP save: written last, so that it never describes files that are not there yet. */
@@ -30,25 +33,53 @@ fun saveDataFolder(memoryStick: Folder): Folder {
     return saves
 }
 
-/** A save where it is stored: its files are listed at once and only read when asked for. */
-internal class StoredSave(
-    private val folder: Folder,
-    listed: List<Entry>,
-) {
-    private val entries = listed.filter { !it.name.startsWith(SCRATCH_PREFIX) && !it.name.contains(CONFLICT_MARK) }
+/** A file of a save: its [path] from the save's folder, and where it is stored. */
+internal class StoredFile(
+    val path: String,
+    val folder: Folder,
+    val entry: Entry,
+)
 
-    val isEmpty: Boolean get() = entries.isEmpty()
+/**
+ * A save where it is stored: its files are listed at once and only read when asked for. [emptyFolders] are the paths of the
+ * folders of the save that hold nothing.
+ */
+internal class StoredSave(
+    listed: List<StoredFile>,
+    private val emptyFolders: List<String> = emptyList(),
+) {
+    /** The files directly in [folder], listed as [entries]. */
+    constructor(folder: Folder, entries: List<Entry>) : this(entries.map { StoredFile(it.name, folder, it) })
+
+    private val stored =
+        listed.filter {
+            !it.entry.name.startsWith(SCRATCH_PREFIX) &&
+                !it.entry.name.contains(CONFLICT_MARK)
+        }
+
+    val isEmpty: Boolean get() = stored.isEmpty() && emptyFolders.isEmpty()
 
     /** Changes with any file of the save, without reading them; null when the storage does not date its files. */
     val stamp: String? by lazy {
-        if (entries.any { it.modified == null }) {
+        if (stored.any { it.entry.modified == null }) {
             null
         } else {
-            entries.sortedBy { it.name }.joinToString("/") { "${it.name}:${it.modified}" }
+            val files = stored.sortedBy { it.path }.map { "${it.path}:${it.entry.modified}" }
+            (files + emptyFolders.sorted().map { "$it/" }).joinToString("/")
         }
     }
 
-    val files: SaveFiles by lazy { entries.associate { it.name to folder.read(it) } }
+    /** The content, read once and kept; [read] gives it without keeping it. */
+    val files: SaveFiles by lazy { read() }
+
+    fun read(): SaveFiles =
+        stored.associate { it.path to it.folder.read(it.entry) } + emptyFolders.associate { "$it/" to ByteArray(0) }
+}
+
+/** False for a path of a save that is empty, absolute, or has an empty part, `.`, `..` or a backslash; a trailing `/` marks a folder. */
+internal fun isSafeSavePath(path: String): Boolean {
+    val parts = path.removeSuffix("/").split('/')
+    return '\\' !in path && parts.none { it.isEmpty() || it == "." || it == ".." }
 }
 
 /** Every save of [saveData] by the name of its folder; an empty or hidden folder is no save. */
@@ -78,6 +109,9 @@ internal fun writeSaveFiles(
     save: SaveFiles?,
 ) {
     val wanted = save.orEmpty()
+    if (wanted.keys.any { '/' in it }) {
+        throw IOException("A PSP save is a folder of files, not of folders: $name")
+    }
     val folder = saveData.subfolder(name, create = wanted.isNotEmpty())
     if (folder == null) {
         return
@@ -128,11 +162,12 @@ internal fun unpackSaveData(archive: ByteArray): Map<String, SaveFiles> {
     ZipInputStream(ByteArrayInputStream(archive)).use { zip ->
         var entry = zip.nextEntry
         while (entry != null) {
-            val parts = entry.name.split('/')
-            if (parts.size != 2 || parts.any { it.isEmpty() || it == "." || it == ".." }) {
-                throw IOException("Unexpected file in the PSP save archive: ${entry.name}")
+            val save = entry.name.substringBefore('/')
+            val path = entry.name.substringAfter('/')
+            if (save == entry.name || path.isEmpty() || !isSafeSavePath(entry.name)) {
+                throw IOException("Unexpected file in the save archive: ${entry.name}")
             }
-            saves.getOrPut(parts[0]) { sortedMapOf() }[parts[1]] = zip.readBytes()
+            saves.getOrPut(save) { sortedMapOf() }[path] = zip.readBytes()
             entry = zip.nextEntry
         }
     }
@@ -147,6 +182,10 @@ internal fun digestOf(save: SaveFiles?): String? {
     if (save == null) {
         return null
     }
+    return contentDigest(save)
+}
+
+internal fun contentDigest(save: SaveFiles): String {
     val digest = MessageDigest.getInstance("SHA-256")
     for ((name, bytes) in save.toSortedMap()) {
         digest.update("$name/${bytes.size}/".toByteArray())

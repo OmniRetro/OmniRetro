@@ -1,6 +1,6 @@
 package dev.neolao.omniretro.game
 
-import dev.neolao.omniretro.display.DS_SYSTEM
+import dev.neolao.omniretro.rom.DS_SYSTEM
 import dev.neolao.omniretro.save.SaveRead
 
 /** Only a DS game whose save is known to be missing may be offered a DeSmuME save: an unreadable save is no missing save. */

@@ -68,7 +68,7 @@ const val DEFAULT_BAND_PERCENT = 15
 
 /**
  * How a system's picture is drawn. HD mode, when on, replaces [filter]. [integerScaling] makes the picture a whole
- * multiple of the game's size. [dsScreens] only matters to the Nintendo DS. [sideBands], when on, keeps the picture
+ * multiple of the game's size. [dsScreens] only matters to the Nintendo DS and 3DS. [sideBands], when on, keeps the picture
  * out of a band on each side of the screen, each [sideBandWidth] percent of the width; only in landscape with touch
  * controls shown. [picturePosition] puts the picture at the top, middle or bottom of its slot.
  */

@@ -64,6 +64,14 @@ class CoreSessionTest {
         assertEquals(SessionConfig.GlesVersion.GLES_2, glesVersionOf(0x20000))
     }
 
+    @Test
+    fun `OpenGL ES 3_2 is reported from 3_2 on`() {
+        assertEquals(true, doesGles32(0x30002))
+        assertEquals(true, doesGles32(0x40000))
+        assertEquals(false, doesGles32(0x30001))
+        assertEquals(false, doesGles32(0x20000))
+    }
+
     private val ports =
         arrayOf(
             arrayOf(Controller(1, "Gamepad"), Controller(2, null), Controller(3, "Mouse")),

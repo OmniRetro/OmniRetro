@@ -91,7 +91,7 @@ class PauseActions(
     val onResume: () -> Unit,
     val fastForward: FastForward,
     val onFastForward: () -> Unit,
-    /** Whether a Nintendo DS game draws one screen, so the other can be switched to. */
+    /** Whether a Nintendo DS or 3DS game draws one screen, so the other can be switched to. */
     val oneScreen: Boolean,
     val onSwitchScreen: () -> Unit,
     /** The discs of the game when the core reports two or more, else empty. */

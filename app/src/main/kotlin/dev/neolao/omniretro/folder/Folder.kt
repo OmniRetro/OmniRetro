@@ -46,6 +46,9 @@ interface Folder {
 
     fun delete(entry: Entry)
 
+    /** Deletes the child folder [name]; throws when it is absent or holds anything. */
+    fun deleteFolder(name: String)
+
     fun read(entry: Entry): ByteArray
 
     /** Replaces the content, flushed to storage before returning. */
@@ -135,6 +138,13 @@ class FileFolder(
     override fun delete(entry: Entry) {
         if (!File(entry.id).delete()) {
             throw IOException("Cannot delete ${entry.id}")
+        }
+    }
+
+    override fun deleteFolder(name: String) {
+        val child = File(dir, name)
+        if (!child.isDirectory || !child.delete()) {
+            throw IOException("Cannot delete the empty folder $child")
         }
     }
 

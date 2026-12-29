@@ -15,6 +15,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 import java.util.TimeZone
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -589,6 +590,62 @@ class SaveDataTest {
             }
             assertThrows(name, IOException::class.java) { unpackSaveData(file.readBytes()) }
         }
+    }
+
+    @Test
+    fun `an archive of files directly in their save is packed as it always was`() {
+        val saves =
+            mapOf(
+                "S" to mapOf("a" to byteArrayOf(1, 2, 3), "b" to ByteArray(0)),
+                "T" to mapOf("c" to byteArrayOf(9)),
+            )
+        val digest = MessageDigest.getInstance("SHA-256").digest(packSaveData(saves))
+        assertEquals(
+            "e53ee704b1393f5c6754a93e676eb56aa2c1cefea2b5f184b2ea00db1b286e11",
+            digest.joinToString("") { "%02x".format(it) },
+        )
+    }
+
+    @Test
+    fun `files in sub-folders and empty folders come back from an archive`() {
+        val saves =
+            mapOf(
+                "title-1" to
+                    mapOf(
+                        "00000001/deep/a.bin" to byteArrayOf(1),
+                        "00000001/empty/" to ByteArray(0),
+                        "00000001.metadata" to byteArrayOf(2),
+                    ),
+            )
+        val back = unpackSaveData(packSaveData(saves))
+        assertEquals(setOf("title-1"), back.keys)
+        assertEquals(
+            setOf("00000001/deep/a.bin", "00000001/empty/", "00000001.metadata"),
+            back.getValue("title-1").keys,
+        )
+        assertArrayEquals(byteArrayOf(1), back.getValue("title-1").getValue("00000001/deep/a.bin"))
+        assertEquals(0, back.getValue("title-1").getValue("00000001/empty/").size)
+    }
+
+    @Test
+    fun `an archive entry that leaves its save through a sub-folder is refused`() {
+        val names = listOf("s/a/../b", "s/a//b", "s/./b", "s\\evil", "s/a/..", "s/", "s")
+        for (name in names) {
+            val file = tmp.newFile()
+            ZipOutputStream(file.outputStream()).use {
+                it.putNextEntry(ZipEntry(name))
+                it.write(1)
+            }
+            assertThrows(name, IOException::class.java) { unpackSaveData(file.readBytes()) }
+        }
+    }
+
+    @Test
+    fun `a PSP save refuses a file in a sub-folder`() {
+        assertThrows(IOException::class.java) {
+            PspSaveData.write(FileFolder(inApp.also { it.mkdirs() }), SAVE, mapOf("sub/DATA.BIN" to byteArrayOf(1)))
+        }
+        assertTrue(inApp.listFiles()!!.isEmpty())
     }
 
     @Test

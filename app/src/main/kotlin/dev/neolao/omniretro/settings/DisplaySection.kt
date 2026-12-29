@@ -11,8 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.display.DS_SYSTEM
 import dev.neolao.omniretro.display.DisplaySettings
+import dev.neolao.omniretro.display.twoScreenCoreOf
 import dev.neolao.omniretro.rom.gameSizeOf
 import dev.neolao.omniretro.rom.screenOf
 import dev.neolao.omniretro.ui.SettingsGroup
@@ -20,7 +20,7 @@ import dev.neolao.omniretro.ui.systemName
 import kotlinx.coroutines.launch
 
 /**
- * The picture filter, HD mode and shape of [system] in [config], with the screen layout of the Nintendo DS (nothing is shown while it loads or when it cannot be
+ * The picture filter, HD mode and shape of [system] in [config], with the screen layout of the Nintendo DS and 3DS (nothing is shown while it loads or when it cannot be
  * reached); a change is saved at once.
  */
 @Composable
@@ -57,8 +57,9 @@ fun DisplaySection(
         }
     }
     SettingsGroup(stringResource(R.string.settings_display, systemName(system))) {
-        if (system == DS_SYSTEM) {
-            DsScreensControls(display.dsScreens) { change(display.copy(dsScreens = it)) }
+        val twoScreens = twoScreenCoreOf(system)
+        if (twoScreens != null) {
+            DsScreensControls(display.dsScreens, twoScreens.hasGap) { change(display.copy(dsScreens = it)) }
         }
         DisplayControls(
             screen = screen,

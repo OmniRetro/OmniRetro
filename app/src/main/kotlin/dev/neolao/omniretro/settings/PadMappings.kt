@@ -1,6 +1,6 @@
 package dev.neolao.omniretro.settings
 
-import dev.neolao.omniretro.display.DS_SYSTEM
+import dev.neolao.omniretro.display.twoScreenCoreOf
 import dev.neolao.omniretro.game.rewinds
 import dev.neolao.omniretro.gamepad.Assignment
 import dev.neolao.omniretro.gamepad.PadMapping
@@ -27,7 +27,7 @@ fun defaultPadMapping(
         dsScreen = settings.dsScreenButton.keyCode,
         rewindEnabled = settings.rewindEnabled,
         rewinds = rewinds(system),
-        isDs = system == DS_SYSTEM,
+        hasTwoScreens = twoScreenCoreOf(system) != null,
     )
 
 /**

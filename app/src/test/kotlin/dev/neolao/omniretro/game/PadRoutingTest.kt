@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.game
 
+import android.view.KeyEvent
 import dev.neolao.omniretro.gamepad.PadMapping
 import dev.neolao.omniretro.gamepad.Role
 import dev.neolao.omniretro.gamepad.Route
@@ -171,5 +172,12 @@ class SwallowsUnmappedKeyTest {
         assertEquals(102 to 103, routing.pauseChordFor("  Xbox "))
         assertEquals(109 to 108, routing.pauseChordFor("Other"))
         assertEquals(109 to 108, routing.pauseChordFor(null))
+    }
+
+    @Test
+    fun `the stick clicks never reach the 3ds core, which would swap the screens or touch the lower one`() {
+        assertTrue(swallowsUnmapped("3ds", KeyEvent.KEYCODE_BUTTON_THUMBL))
+        assertTrue(swallowsUnmapped("3ds", KeyEvent.KEYCODE_BUTTON_THUMBR))
+        assertFalse(swallowsUnmapped("psx", KeyEvent.KEYCODE_BUTTON_THUMBL))
     }
 }

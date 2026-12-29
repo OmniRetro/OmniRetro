@@ -25,7 +25,7 @@ internal fun PointerInputChange.toFinger(
 ): Finger = fingerOf(id.value, position.x, position.y, density, pressed, previousPressed, onControl)
 
 /**
- * Stands over the game picture when no touch controls are drawn, so a Nintendo DS game gets touches on its
+ * Stands over the game picture when no touch controls are drawn, so a Nintendo DS or 3DS game gets touches on its
  * [lowerScreen] (in dp) only, sent to [onStylus].
  */
 @Composable

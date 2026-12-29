@@ -53,12 +53,15 @@ class SaveDataSession(
     /** The saves this game wrote, now or before, as [save] takes them; empty when there are none. Blocking. */
     fun packSaves(): ByteArray {
         val read = app.readAll()
-        val inApp = read.whole
         val record = app.readRecord()
         lastUnfinished = read.unfinished
-        lastChanged = changedSaves(inApp, inApp.keys + record.agreed.keys - lastUnfinished, record)
+        lastChanged = changedSaves(read.digests::get, read.digests.keys + record.agreed.keys - lastUnfinished, record)
         val names = record.savesOf(owner) + layout.ownSaves + lastChanged
-        return packSaveData(inApp.filterKeys { it in names })
+        return packSaveData(
+            read.digests.keys
+                .filter { it in names }
+                .associateWith { read.filesOf(it) },
+        )
     }
 
     /** [bytes] are what [packSaves] gave: a save of the game that is not among them was deleted by the game. */
@@ -82,7 +85,12 @@ class SaveDataSession(
         archive: ByteArray,
     ): SaveWrite {
         val known = app.readRecord()
-        val changed = changedSaves(taken, taken.keys + known.savesOf(owner) + lastChanged - lastUnfinished, known)
+        val changed =
+            changedSaves(
+                { digestOf(taken[it]) },
+                taken.keys + known.savesOf(owner) + lastChanged - lastUnfinished,
+                known,
+            )
         if (changed.isEmpty()) {
             return SaveWrite.Skipped
         }
@@ -106,12 +114,12 @@ class SaveDataSession(
         return SaveWrite.Written
     }
 
-    /** Those of [names] whose files in [saves] are no longer the ones the save folder had. */
+    /** Those of [names] whose digest, as [digestOfSave] gives it, is no longer the one of the save folder. */
     private fun changedSaves(
-        saves: Map<String, SaveFiles>,
+        digestOfSave: (String) -> String?,
         names: Set<String>,
         record: SaveDataRecord,
-    ): Set<String> = names.filter { digestOf(saves[it]) != record.agreed[it]?.digest }.toSet()
+    ): Set<String> = names.filter { digestOfSave(it) != record.agreed[it]?.digest }.toSet()
 
     private fun changedElsewhere(
         save: String,

@@ -105,6 +105,7 @@ class SerialDatabaseTest {
                 "segacd" to ("T-49064" to "A-Rank Thunder - Tanjou-hen (Japan)"),
                 "psp" to ("ULUS-10080" to "007 - From Russia with Love (USA)"),
                 "gamecube" to ("GALE" to "Super Smash Bros. Melee (USA) (En,Ja)"),
+                "3ds" to ("CTR-P-BP4J" to "100% Pascal Sensei - Kanpeki Paint Bombers (Japan)"),
             )
         for (system in SERIAL_SYSTEMS) {
             val lines = shipped(system).readLines().filter { !it.startsWith("#") && it.isNotBlank() }
@@ -158,5 +159,31 @@ class SerialDatabaseTest {
             assertTrue(system, serials.isNotEmpty())
             assertEquals(system, emptyList<String>(), serials.filter { !form.matches(it) })
         }
+    }
+
+    @Test
+    fun `the Nintendo 3DS list holds cartridge, eShop and New 3DS games but no update, DLC, demo or placeholder`() {
+        val db = shipped("3ds").inputStream().use { SerialDatabase.parse(it) }
+
+        assertEquals("Mario Kart 7 (USA) (En,Fr,Es)", db.titleOfDisc("CTR-P-AMKE"))
+        assertEquals("Fire Emblem Warriors (USA)", db.titleOfDisc("KTR-P-CFME"))
+        assertEquals("10-in-1 - Arcade Collection (Europe) (eShop)", db.titleOfDisc("CTR-N-JAQP"))
+        assertNull("Mario Kart 7 update 1.1", db.titleOfDisc("CTR-U-AMKP"))
+        assertNull("Mutant Mudds demo", db.titleOfDisc("CTR-T-JMDP"))
+        assertNull("New Super Mario Bros. 2 DLC", db.titleOfDisc("CTR-M-ABEP"))
+        assertNull("the code a homebrew keeps from the SDK", db.titleOfDisc("CTR-P-CTAP"))
+        assertNull(
+            "Kirby Planet Robobot of three regions, which have no region in common",
+            db.titleOfDisc("CTR-P-AT3A"),
+        )
+    }
+
+    @Test
+    fun `every Nintendo 3DS product code has the form a game carries`() {
+        val form = Regex("[CK]TR-[PN]-[0-9A-Z]{4}")
+        val codes = shipped("3ds").readLines().filter { !it.startsWith("#") }.map { it.substringBefore('\t') }
+
+        assertTrue(codes.size > 2000)
+        assertEquals(emptyList<String>(), codes.filter { !form.matches(it) })
     }
 }

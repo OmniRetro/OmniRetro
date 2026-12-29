@@ -86,22 +86,23 @@ import dev.neolao.omniretro.companion.gameContentOf
 import dev.neolao.omniretro.companion.isCovered
 import dev.neolao.omniretro.companion.readCompanion
 import dev.neolao.omniretro.display.ArcadeView
-import dev.neolao.omniretro.display.DS_SYSTEM
 import dev.neolao.omniretro.display.DisplaySettings
 import dev.neolao.omniretro.display.DsLayout
 import dev.neolao.omniretro.display.DsScreen
 import dev.neolao.omniretro.display.DsView
 import dev.neolao.omniretro.display.PictureRect
 import dev.neolao.omniretro.display.SlotDp
+import dev.neolao.omniretro.display.TwoScreenCore
+import dev.neolao.omniretro.display.TwoScreenView
 import dev.neolao.omniretro.display.WonderSwanView
 import dev.neolao.omniretro.display.arcadeView
-import dev.neolao.omniretro.display.dsOptionChanges
 import dev.neolao.omniretro.display.other
 import dev.neolao.omniretro.display.pictureAspect
 import dev.neolao.omniretro.display.pictureLayout
 import dev.neolao.omniretro.display.pictureSlot
 import dev.neolao.omniretro.display.resolve
 import dev.neolao.omniretro.display.shaderFor
+import dev.neolao.omniretro.display.twoScreenCoreOf
 import dev.neolao.omniretro.display.wonderSwanOptionChanges
 import dev.neolao.omniretro.display.wonderSwanView
 import dev.neolao.omniretro.folder.FileFolder
@@ -138,6 +139,8 @@ import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.ScreenKind
 import dev.neolao.omniretro.rom.fallsBackToOpenGlEs
 import dev.neolao.omniretro.rom.gameSizeOf
+import dev.neolao.omniretro.rom.graphicsApiCoreOptions
+import dev.neolao.omniretro.rom.graphicsApiUsed
 import dev.neolao.omniretro.rom.screenOf
 import dev.neolao.omniretro.save.AppSaveData
 import dev.neolao.omniretro.save.DiscSaveTakeover
@@ -154,6 +157,7 @@ import dev.neolao.omniretro.save.SaveDataLayout
 import dev.neolao.omniretro.save.SaveDataSession
 import dev.neolao.omniretro.save.SaveOpening
 import dev.neolao.omniretro.save.SaveRead
+import dev.neolao.omniretro.save.ThreeDsSaveData
 import dev.neolao.omniretro.save.appSaveDataOf
 import dev.neolao.omniretro.save.backupsFolder
 import dev.neolao.omniretro.save.comparedSaves
@@ -255,8 +259,6 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import kotlin.math.max
 import kotlin.math.min
-import dev.neolao.omniretro.display.coreOptions as dsCoreOptions
-import dev.neolao.omniretro.display.gameSize as dsGameSize
 import dev.neolao.omniretro.save.gameName as fileGameName
 
 private const val LOG_TAG = "OmniRetro"
@@ -407,6 +409,9 @@ class GameActivity : ComponentActivity() {
     private var touchLayoutVersion by mutableStateOf(0)
     private var areaLandscape = false
     private var shownDsScreen by mutableStateOf(DsScreen.TOP)
+
+    /** The core of this game when its console has two screens. */
+    private val twoScreens: TwoScreenCore? by lazy { twoScreenCoreOf(system) }
     private var appliedDsView: DsView? = null
     private var appliedWonderSwan: WonderSwanView? = null
     private var orientationBeforeEdit = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
@@ -501,7 +506,7 @@ class GameActivity : ComponentActivity() {
             },
         )
         gameKey = launchKey(intent.getStringExtra(EXTRA_GAME_KEY), intent.getStringExtra(EXTRA_ROM_PATH).orEmpty())
-        if (system == DS_SYSTEM) {
+        if (twoScreens != null) {
             shownDsScreen = dsLastScreens.get(gameKey)
         }
         if (!television) {
@@ -597,6 +602,7 @@ class GameActivity : ComponentActivity() {
         when (layout) {
             PspSaveData -> R.string.psp_saves_set_aside
             GameCubeSaveData -> R.string.gamecube_saves_set_aside
+            ThreeDsSaveData -> R.string.threeds_saves_set_aside
             is Ps2SaveData -> R.string.ps2_saves_set_aside
             is DreamcastSaveData -> R.string.dreamcast_saves_set_aside
         }
@@ -1418,15 +1424,16 @@ class GameActivity : ComponentActivity() {
         val catalog = coreOptions.catalog(core.id)
         areaLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         val startView = dsView(areaLandscape)
-        appliedDsView = startView
+        appliedDsView = startView?.view
         val startWonderSwan = wonderSwan()
         appliedWonderSwan = startWonderSwan
-        val appValues = appOptions(startView, startWonderSwan)
+        val graphicsApi = graphicsApiUsed(core, Settings(this).graphicsApi(core), supportsVulkan(this))
+        val appValues = appOptions(startView, startWonderSwan) + graphicsApiCoreOptions(core, graphicsApi)
         val variables =
             startVariables(startOptionValues(catalog, system, core, systemOptionValues, overrides, appValues))
         val view: CoreSession
         val rumbleCollected = collectsRumble(core, enabled = Settings(this).gameVibration)
-        val vulkanChosen = Settings(this).graphicsApi(core) == GraphicsApi.VULKAN
+        val vulkanChosen = graphicsApi == GraphicsApi.VULKAN
         try {
             // The folders the core is given are the ones its memory card is linked in.
             val systemDirectory = systemDirectory(filesDir, core).apply { mkdirs() }
@@ -1716,7 +1723,7 @@ class GameActivity : ComponentActivity() {
             val padId = padIdOf(ds, held, arcade)
             val size = gameSize(landscape)
             val shownCompanion = companion?.takeIf { !it.isFolded }
-            // A DS, a vertical WonderSwan and a vertical arcade game keep their picture clear of the controls below it in portrait; in landscape they are drawn over the picture.
+            // A two-screen console, a vertical WonderSwan and a vertical arcade game keep their picture clear of the controls below it in portrait; in landscape they are drawn over the picture.
             val touchLayout =
                 TouchLayout(
                     pictureAspect(display.aspect, size),
@@ -1731,7 +1738,7 @@ class GameActivity : ComponentActivity() {
                     splitScreen(content, gestureInsets, touchLayout, pad)
                 }
             val area = touchArea(content, gestureInsets)
-            // padId is a key: two Nintendo DS screen layouts can share a default placement.
+            // padId is a key: two screen layouts can share a default placement.
             val profile =
                 remember(padId, defaultPlacement, touchLayoutVersion) {
                     profiles.resolve(padId, gameKey, defaultPlacement.landscape)
@@ -1799,7 +1806,7 @@ class GameActivity : ComponentActivity() {
             }
             var lowerScreen: Rect? = null
             if (ds != null) {
-                lowerScreen = lowerScreenRect(pictureDp, ds)
+                lowerScreen = lowerScreenRect(pictureDp, ds.core, ds.view)
             }
             val onStylus = { event: StylusEvent -> sendStylus(view, picture, event) }
             if (touch && (state == GameState.Loading || state == GameState.Running)) {
@@ -2179,7 +2186,7 @@ class GameActivity : ComponentActivity() {
         }
     }
 
-    private fun isOneScreen(): Boolean = dsView(areaLandscape) is DsView.OneScreen
+    private fun isOneScreen(): Boolean = dsView(areaLandscape)?.view is DsView.OneScreen
 
     /** Shows the other screen of a one screen layout and keeps it for the next launch of the game. */
     private fun switchDsScreen() {
@@ -2259,7 +2266,7 @@ class GameActivity : ComponentActivity() {
     private fun gameSize(landscape: Boolean): GameSize {
         val ds = dsView(landscape)
         if (ds != null) {
-            return dsGameSize(ds)
+            return ds.core.gameSize(ds.view)
         }
         val held = wonderSwan()
         if (held != null) {
@@ -2273,12 +2280,13 @@ class GameActivity : ComponentActivity() {
         return gameSizeOf(system) ?: GameSize(240, 160)
     }
 
-    /** The layout of the two screens of a Nintendo DS game in force; null for any other system. */
-    private fun dsView(landscape: Boolean): DsView? {
-        if (system != DS_SYSTEM) {
+    /** The layout of the two screens in force; null for a console without two screens. */
+    private fun dsView(landscape: Boolean): TwoScreenView? {
+        val core = twoScreens
+        if (core == null) {
             return null
         }
-        return resolve(display.dsScreens, landscape, shownDsScreen)
+        return TwoScreenView(core, resolve(display.dsScreens, landscape, shownDsScreen))
     }
 
     /** The WonderSwan view of this game as it is held now; null for any other system. */
@@ -2294,12 +2302,12 @@ class GameActivity : ComponentActivity() {
 
     /** The id the touch controls and their profiles are kept by: the view's own when the console has one, else the system's. */
     private fun padIdOf(
-        ds: DsView?,
+        ds: TwoScreenView?,
         held: WonderSwanView?,
         arcade: ArcadeView?,
     ): String {
         if (ds != null) {
-            return dsPadId(ds.layout)
+            return dsPadId(system, ds.view.layout)
         }
         if (held != null) {
             return held.padId
@@ -2311,12 +2319,12 @@ class GameActivity : ComponentActivity() {
     }
 
     private fun appOptions(
-        view: DsView?,
+        view: TwoScreenView?,
         held: WonderSwanView?,
     ): Map<String, String> {
         val options = LinkedHashMap<String, String>()
         if (view != null) {
-            options.putAll(dsCoreOptions(view))
+            options.putAll(view.core.coreOptions(view.view))
         }
         if (held != null) {
             options.putAll(held.coreOptions)
@@ -2342,15 +2350,15 @@ class GameActivity : ComponentActivity() {
     /** Tells the running core the layout options that differ from the ones it has. */
     private suspend fun pushDsView(
         view: CoreSession,
-        ds: DsView?,
+        ds: TwoScreenView?,
     ) {
         if (ds == null) {
             return
         }
-        for ((key, value) in dsOptionChanges(appliedDsView, ds)) {
+        for ((key, value) in ds.core.optionChanges(appliedDsView, ds.view)) {
             changeOption(view, key, value)
         }
-        appliedDsView = ds
+        appliedDsView = ds.view
     }
 
     private fun currentShaderConfig(): ShaderConfig = shaderConfigOf(shaderFor(display, screenKind(), hdCapable))
@@ -2530,7 +2538,7 @@ class GameActivity : ComponentActivity() {
             systemDisplay = systemDisplay,
             screen = screenKind(),
             gameSize = gameSize(areaLandscape),
-            hasDsScreens = system == DS_SYSTEM,
+            twoScreens = twoScreens,
             hasConsoleHeld = wonderSwan() != null,
             tiltControls = offeredTiltControls(),
             tilt = overrides.tilt.copy(control = tiltControl()),
@@ -2620,7 +2628,7 @@ class GameActivity : ComponentActivity() {
         profileId,
         area,
         opacity,
-        availableActions(statesAvailable, rewind != null, dsLayoutOfPadId(padId) == DsLayout.ONE_SCREEN),
+        availableActions(statesAvailable, rewind != null, dsLayoutOfPadId(system, padId) == DsLayout.ONE_SCREEN),
         vibrateOnTouch,
         padId,
     ) { id, landscape, change, opacity -> saveTouchLayout(padId, id, landscape, change, opacity) }

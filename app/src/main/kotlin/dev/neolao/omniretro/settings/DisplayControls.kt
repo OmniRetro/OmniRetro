@@ -141,15 +141,16 @@ fun DisplayControls(
     }
 }
 
-/** The Nintendo DS screen layout of each orientation, with the small screen size and the gap where the layout uses them. */
+/** The screen layout of each orientation, with the small screen size and, when the console has one, the gap where the layout uses them. */
 @Composable
 fun DsScreensControls(
     value: DsScreensSetting,
+    hasGap: Boolean,
     onChange: (DsScreensSetting) -> Unit,
 ) {
     Column {
-        DsOrientationControls(stringResource(R.string.ds_portrait_title), false, value, onChange)
-        DsOrientationControls(stringResource(R.string.ds_landscape_title), true, value, onChange)
+        DsOrientationControls(stringResource(R.string.ds_portrait_title), landscape = false, value, hasGap, onChange)
+        DsOrientationControls(stringResource(R.string.ds_landscape_title), landscape = true, value, hasGap, onChange)
     }
 }
 
@@ -158,6 +159,7 @@ private fun DsOrientationControls(
     title: String,
     landscape: Boolean,
     value: DsScreensSetting,
+    hasGap: Boolean,
     onChange: (DsScreensSetting) -> Unit,
 ) {
     val half = value.half(landscape)
@@ -193,7 +195,7 @@ private fun DsOrientationControls(
             valueBelow = true,
         )
     }
-    if (half.layout == DsLayout.STACKED) {
+    if (hasGap && half.layout == DsLayout.STACKED) {
         ChoiceRow(
             title = stringResource(R.string.ds_gap),
             values = DsGap.entries,

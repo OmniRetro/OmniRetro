@@ -8,9 +8,9 @@ import org.junit.Test
 
 class GraphicsApiTest {
     @Test
-    fun `offers a choice for the GameCube core only`() {
+    fun `offers a choice for the GameCube and 3DS cores only`() {
         val offered = Core.entries.filter { graphicsApisOf(it).size > 1 }
-        assertEquals(listOf(Core.DOLPHIN), offered)
+        assertEquals(listOf(Core.DOLPHIN, Core.AZAHAR), offered)
     }
 
     @Test
@@ -31,6 +31,35 @@ class GraphicsApiTest {
             assertEquals(core.id, listOf(GraphicsApi.VULKAN), graphicsApisOf(core))
             assertEquals(core.id, GraphicsApi.VULKAN, chosenGraphicsApiOf(core, storedId = null))
             assertEquals(core.id, GraphicsApi.VULKAN, chosenGraphicsApiOf(core, storedId = GraphicsApi.OPENGL_ES.id))
+        }
+    }
+
+    @Test
+    fun `the 3DS core draws with Vulkan until OpenGL ES is chosen`() {
+        assertEquals(listOf(GraphicsApi.VULKAN, GraphicsApi.OPENGL_ES), graphicsApisOf(Core.AZAHAR))
+        assertEquals(GraphicsApi.VULKAN, chosenGraphicsApiOf(Core.AZAHAR, storedId = null))
+        assertEquals(GraphicsApi.OPENGL_ES, chosenGraphicsApiOf(Core.AZAHAR, storedId = GraphicsApi.OPENGL_ES.id))
+        assertNull(storedGraphicsApiOf(Core.AZAHAR, GraphicsApi.VULKAN))
+        assertEquals("opengl_es", storedGraphicsApiOf(Core.AZAHAR, GraphicsApi.OPENGL_ES))
+        assertTrue(fallsBackToOpenGlEs(Core.AZAHAR))
+    }
+
+    @Test
+    fun `the 3DS core is always told the API chosen, named as it spells it`() {
+        assertEquals(
+            mapOf("citra_graphics_api" to "Vulkan"),
+            graphicsApiCoreOptions(Core.AZAHAR, GraphicsApi.VULKAN),
+        )
+        assertEquals(
+            mapOf("citra_graphics_api" to "OpenGL"),
+            graphicsApiCoreOptions(Core.AZAHAR, GraphicsApi.OPENGL_ES),
+        )
+    }
+
+    @Test
+    fun `no other core is told an API`() {
+        for (core in Core.entries - Core.AZAHAR) {
+            assertEquals(core.id, emptyMap<String, String>(), graphicsApiCoreOptions(core, GraphicsApi.VULKAN))
         }
     }
 
@@ -82,5 +111,22 @@ class GraphicsApiTest {
     fun `tells the API in use from the core answer`() {
         assertEquals(GraphicsApi.VULKAN, graphicsApiInUse(vulkanActive = true))
         assertEquals(GraphicsApi.OPENGL_ES, graphicsApiInUse(vulkanActive = false))
+    }
+
+    @Test
+    fun `uses OpenGL ES for a stored Vulkan choice on a device without Vulkan when the core runs with it`() {
+        assertEquals(GraphicsApi.OPENGL_ES, graphicsApiUsed(Core.AZAHAR, GraphicsApi.VULKAN, vulkanSupported = false))
+        assertEquals(GraphicsApi.OPENGL_ES, graphicsApiUsed(Core.DOLPHIN, GraphicsApi.VULKAN, vulkanSupported = false))
+    }
+
+    @Test
+    fun `keeps the stored choice when the device does Vulkan`() {
+        assertEquals(GraphicsApi.VULKAN, graphicsApiUsed(Core.AZAHAR, GraphicsApi.VULKAN, vulkanSupported = true))
+        assertEquals(GraphicsApi.OPENGL_ES, graphicsApiUsed(Core.AZAHAR, GraphicsApi.OPENGL_ES, vulkanSupported = true))
+    }
+
+    @Test
+    fun `keeps Vulkan for a core that has no other API`() {
+        assertEquals(GraphicsApi.VULKAN, graphicsApiUsed(Core.ARMSX2, GraphicsApi.VULKAN, vulkanSupported = false))
     }
 }

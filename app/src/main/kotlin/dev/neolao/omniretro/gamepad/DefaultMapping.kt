@@ -21,7 +21,7 @@ fun gameButtonsOf(system: String): List<PadButton> =
  * settings give them ([fastForward], [rewind] and [dsScreen] are their keys, null for none). A shortcut on a key
  * the console uses as a game input is none; rewind exists only for a console that [rewinds] and is none while it is
  * off ([rewindEnabled]); when it is on it takes the key it shares with fast forward, and fast forward takes the key
- * the screen switch shares with it. The DS screen role exists only when [isDs].
+ * the screen switch shares with it. The screen role exists only when the console [hasTwoScreens].
  */
 fun defaultMapping(
     system: String,
@@ -30,7 +30,7 @@ fun defaultMapping(
     dsScreen: Int?,
     rewindEnabled: Boolean,
     rewinds: Boolean,
-    isDs: Boolean,
+    hasTwoScreens: Boolean,
 ): PadMapping {
     val buttons = gameButtonsOf(system)
     val gameKeys = buttons.mapNotNull { keyCodeOf(it) }.toSet()
@@ -49,7 +49,7 @@ fun defaultMapping(
     if (rewinds) {
         inputs[Role.Rewind] = rewindKey
     }
-    if (isDs) {
+    if (hasTwoScreens) {
         var screenKey = shortcutKey(dsScreen, gameKeys)
         if (screenKey != null && screenKey == fastForwardKey) {
             screenKey = null

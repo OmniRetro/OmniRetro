@@ -110,6 +110,7 @@ private val SYSTEM_IDS =
         "gamecube" to 13,
         "ps2" to 58,
         "dreamcast" to 23,
+        "3ds" to 17,
         "segacd" to 20,
     )
 

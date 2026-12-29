@@ -16,6 +16,9 @@ fun graphicsApisOf(core: Core): List<GraphicsApi> {
     if (core in PCSX2_CORES) {
         return listOf(GraphicsApi.VULKAN)
     }
+    if (core == Core.AZAHAR) {
+        return listOf(GraphicsApi.VULKAN, GraphicsApi.OPENGL_ES)
+    }
     if (core in VULKAN_CHOICE_CORES) {
         return listOf(GraphicsApi.OPENGL_ES, GraphicsApi.VULKAN)
     }
@@ -24,6 +27,18 @@ fun graphicsApisOf(core: Core): List<GraphicsApi> {
 
 /** Whether the player chooses the API of [core]. */
 fun offersGraphicsApiChoice(core: Core): Boolean = graphicsApisOf(core).size > 1
+
+/** The API a game of [core] draws with: the [chosen] one, but OpenGL ES when [vulkanSupported] is false and the core runs with it. */
+fun graphicsApiUsed(
+    core: Core,
+    chosen: GraphicsApi,
+    vulkanSupported: Boolean,
+): GraphicsApi {
+    if (chosen == GraphicsApi.VULKAN && !vulkanSupported && fallsBackToOpenGlEs(core)) {
+        return GraphicsApi.OPENGL_ES
+    }
+    return chosen
+}
 
 /** The API to show for a game of [core]: only where the player chooses, the one in use ([vulkanActive], null if unknown). */
 fun graphicsApiShown(
@@ -66,3 +81,19 @@ fun storedGraphicsApiOf(
 
 /** Whether a game of [core] still starts, with OpenGL ES, after Vulkan did not work. */
 fun fallsBackToOpenGlEs(core: Core): Boolean = GraphicsApi.OPENGL_ES in graphicsApisOf(core)
+
+internal const val THREE_DS_GRAPHICS_API_OPTION = "citra_graphics_api"
+
+/** The core options that tell [core] to draw with [api]: the 3DS core draws with Vulkan unless it is told `OpenGL`. */
+fun graphicsApiCoreOptions(
+    core: Core,
+    api: GraphicsApi,
+): Map<String, String> {
+    if (core != Core.AZAHAR) {
+        return emptyMap()
+    }
+    if (api == GraphicsApi.VULKAN) {
+        return mapOf(THREE_DS_GRAPHICS_API_OPTION to "Vulkan")
+    }
+    return mapOf(THREE_DS_GRAPHICS_API_OPTION to "OpenGL")
+}

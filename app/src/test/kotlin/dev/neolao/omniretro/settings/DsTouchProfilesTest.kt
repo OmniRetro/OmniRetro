@@ -137,6 +137,18 @@ class DsTouchProfilesTest {
     }
 
     @Test
+    fun `the Nintendo 3DS screen layouts take nothing from the former Nintendo DS layouts and profiles`() {
+        storeOld(landscape = false, layout = layoutAt(0.3f))
+        storeOld(landscape = true, layout = layoutAt(0.4f, listOf(SCREEN_BUTTON)))
+        profiles.create("nds", false, "Fight", null)
+        for (padId in listOf("3ds_stacked", "3ds_side", "3ds_hybrid", "3ds_one")) {
+            assertNull(layoutOf(padId, landscape = false))
+            assertNull(layoutOf(padId, landscape = true))
+            assertEquals(listOf("Default"), profiles.list(padId, false).map { it.name })
+        }
+    }
+
+    @Test
     fun `a corrupt old layout gives the default placement`() {
         file.set("touch_layout_v1_nds_portrait", "garbage")
         file.set("touch_profiles_v1_nds_landscape", "garbage")

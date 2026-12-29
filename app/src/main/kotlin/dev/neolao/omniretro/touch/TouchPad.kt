@@ -1,6 +1,8 @@
 package dev.neolao.omniretro.touch
 
 import dev.neolao.omniretro.display.DsLayout
+import dev.neolao.omniretro.rom.DS_SYSTEM
+import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 
 private val GBA_PAD =
     listOf(
@@ -76,7 +78,11 @@ private val LYNX_PAD =
         TouchControl.Start,
     )
 
-/** The PlayStation pad with its two sticks: the RetroPad B, A, Y and X are its cross, circle, square and triangle. */
+/**
+ * The PlayStation pad with its two sticks: the RetroPad B, A, Y and X are its cross, circle, square and triangle. The 3DS
+ * has the same controls: the RetroPad A, B, X and Y are its own, L2 and R2 are ZL and ZR, the left stick is the circle
+ * pad and the right one the C-stick.
+ */
 private val PSX_PAD =
     listOf(
         TouchControl.Dpad,
@@ -160,26 +166,30 @@ private val SNES_PAD =
         TouchControl.Select,
     )
 
-private const val NDS_STACKED = "nds_stacked"
-private const val NDS_SIDE = "nds_side"
-private const val NDS_HYBRID = "nds_hybrid"
-private const val NDS_ONE = "nds_one"
-
-/** The pad id of a Nintendo DS game drawn in [layout]: each screen layout keeps its own touch layouts. */
-fun dsPadId(layout: DsLayout): String =
+/** The pad id of a game of the two-screen [system] drawn in [layout]: each screen layout keeps its own touch layouts. */
+fun dsPadId(
+    system: String,
+    layout: DsLayout,
+): String =
     when (layout) {
-        DsLayout.STACKED -> NDS_STACKED
-        DsLayout.SIDE_BY_SIDE -> NDS_SIDE
-        DsLayout.HYBRID -> NDS_HYBRID
-        DsLayout.ONE_SCREEN -> NDS_ONE
+        DsLayout.STACKED -> "${system}_stacked"
+        DsLayout.SIDE_BY_SIDE -> "${system}_side"
+        DsLayout.HYBRID -> "${system}_hybrid"
+        DsLayout.ONE_SCREEN -> "${system}_one"
     }
 
-/** The screen layout whose pad id is [padId]; null for any other id, the former `nds` one included. */
-fun dsLayoutOfPadId(padId: String): DsLayout? = DsLayout.entries.firstOrNull { dsPadId(it) == padId }
+/** The screen layout whose pad id for [system] is [padId]; null for any other id, the bare system one included. */
+fun dsLayoutOfPadId(
+    system: String,
+    padId: String,
+): DsLayout? = DsLayout.entries.firstOrNull { dsPadId(system, it) == padId }
+
+private val DS_PAD_IDS = DsLayout.entries.map { dsPadId(DS_SYSTEM, it) }.toSet()
+private val THREE_DS_PAD_IDS = DsLayout.entries.map { dsPadId(THREE_DS_SYSTEM, it) }.toSet()
 
 /**
  * The default controls of the pad [padId], in drawing order: exactly its buttons. A pad id is a system id as the game
- * library names it, [verticalPadId] of a system, or [dsPadId] of a Nintendo DS screen layout. Null for an id with no
+ * library names it, [verticalPadId] of a system, or [dsPadId] of a Nintendo DS or 3DS screen layout. Null for an id with no
  * known pad: it has no touch controls.
  */
 fun padOf(padId: String): List<TouchControl.Default>? =
@@ -187,13 +197,13 @@ fun padOf(padId: String): List<TouchControl.Default>? =
         "gba" -> GBA_PAD
         "nes", "gb", "gbc", "pce", "pcecd" -> TWO_BUTTON_PAD
         "md", "segacd" -> MEGA_DRIVE_PAD
-        "psx", "ps2" -> PSX_PAD
+        "psx", "ps2", "3ds", in THREE_DS_PAD_IDS -> PSX_PAD
         "psp" -> PSP_PAD
         "n64" -> N64_PAD
         "gamecube" -> GAMECUBE_PAD
         "dreamcast" -> DREAMCAST_PAD
         "sms", "gg", "ngp", "ngc" -> ONE_PILL_PAD
-        "snes", "nds", NDS_STACKED, NDS_SIDE, NDS_HYBRID, NDS_ONE -> SNES_PAD
+        "snes", "nds", in DS_PAD_IDS -> SNES_PAD
         "atari2600" -> ATARI_2600_PAD
         "atari7800" -> ATARI_7800_PAD
         "lynx" -> LYNX_PAD

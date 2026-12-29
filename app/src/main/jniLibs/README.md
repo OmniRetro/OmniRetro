@@ -1,6 +1,6 @@
 # Bundled Libretro cores
 
-The cores are prebuilt binaries, vendored for `arm64-v8a`, `x86_64` and `armeabi-v7a` (Dolphin, Flycast and PCEE2: the first two only; ARMSX2: the first only): from LemuroidCores 1.17.0 (`lemuroid_core_<name>`) except where the table says otherwise. Genesis Plus GX (ADR 046) and Mednafen PCE Fast (ADR 048) are the only ones we change and build.
+The cores are prebuilt binaries, vendored for `arm64-v8a`, `x86_64` and `armeabi-v7a` (Dolphin, Flycast and PCEE2: the first two only; ARMSX2 and Azahar: the first only): from LemuroidCores 1.17.0 (`lemuroid_core_<name>`) except where the table says otherwise. Genesis Plus GX (ADR 046) and Mednafen PCE Fast (ADR 048) are the only ones we change and build.
 
 The dates in the table are those of the 64-bit files. The `armeabi-v7a` files of the libretro buildbot cores are the nightlies of 2026-12-21 (PPSSPP: 2026-12-22); those of LemuroidCores have the same version as the 64-bit ones.
 
@@ -26,8 +26,9 @@ The dates in the table are those of the 64-bit files. The `armeabi-v7a` files of
 | Flycast | `libflycast_libretro_android.so` | Dreamcast | GPL-2.0 (its libretro info file); libretro buildbot nightly of 2026-12-27, not LemuroidCores; no `armeabi-v7a` file: the one of the buildbot crashed at the start of a game in the only 32-bit test we have (ADR 064) |
 | ARMSX2 | `libarmsx2_libretro_android.so` | PlayStation 2 | GPL-3.0 (its libretro info file); libretro nightly of 2026-12-26, not LemuroidCores; `arm64-v8a` only: no other is built |
 | PCEE2 | `libpcee2_libretro_android.so` | PlayStation 2, when chosen | GPL-3.0 (its libretro info file); not LemuroidCores; no `armeabi-v7a` file: none is built |
+| Azahar | `libazahar_libretro_android.so` | Nintendo 3DS | GPL-3.0 (the licence of its repository); official release 2127.1.1, unmodified, not LemuroidCores; `arm64-v8a` only: no other is built |
 
-A core of a new system is added here and to `Core` in `rom/RomResolver.kt`; `KnownSystemsTest` fails when a known system has no core in one of the three folders (Dolphin and Flycast: the two 64-bit ones).
+A core of a new system is added here and to `Core` in `rom/RomResolver.kt`; `KnownSystemsTest` fails when a known system has no core in one of the three folders (Dolphin, Flycast and PCEE2: the two 64-bit ones; ARMSX2 and Azahar: `arm64-v8a` only).
 
 The PSP core reads fonts and a compatibility list from `PPSSPP/` in its system directory: `../assets/ppsspp.zip` is the libretro buildbot `assets/system/PPSSPP.zip` of 2026-12-16 (sha256 `4c4c4fad...df90`, 181 entries under a top-level `PPSSPP/` folder), unpacked at the first PSP launch.
 
