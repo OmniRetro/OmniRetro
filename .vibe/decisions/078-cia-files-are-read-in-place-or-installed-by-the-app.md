@@ -26,5 +26,5 @@ flowchart TD
 
 The diagram shows the two ways a `.cia` reaches the core.
 **Reason:** A game takes no more room than its file, and an update or DLC is one choice in a menu.
-**Limits:** A save state made before an update or DLC is added or removed may no longer suit the game: the screen says so. A `.cia` in a zip is not handled. The core does not run on the emulator: the start of a `.cia` game and the effect of an update or DLC were read in the core's source, and wait for a trial on the Product Owner's phone.
+**Limits:** A save state made before an update or DLC is added or removed may no longer suit the game: the screen says so. A `.cia` in a zip is not handled. The core does not run on the emulator: the start of a `.cia` game and the effect of an update or DLC were read in the core's source, then confirmed on the Product Owner's phone (2026-12-30, `essai-3ds-5`).
 **Rejected alternatives:** installing the game too (its size twice on the device); adding an install command to our build of Azahar (one more change to keep at each new version); copying what is installed to the save folder (up to gigabytes to synchronise, for files the player already has).
