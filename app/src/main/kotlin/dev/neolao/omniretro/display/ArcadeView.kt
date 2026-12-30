@@ -23,8 +23,10 @@ fun arcadeView(game: ArcadeGame?): ArcadeView {
     }
     val size = GameSize(game.width, game.height)
     if (game.vertical) {
-        // The tall picture shrinks in portrait to leave room for the controls below it.
-        return ArcadeView(size, verticalPadId(ARCADE_SYSTEM), true)
+        return verticalArcadeView(size)
     }
     return ArcadeView(size, ARCADE_SYSTEM, false)
 }
+
+/** The view of a vertical arcade game displayed at [size]: the tall picture shrinks in portrait to leave room for the controls below it. */
+fun verticalArcadeView(size: GameSize): ArcadeView = ArcadeView(size, verticalPadId(ARCADE_SYSTEM), true)

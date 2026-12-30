@@ -23,9 +23,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.PixelCopy
-import android.view.View
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -56,15 +54,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.swordfish.libretrodroid.ShaderConfig
@@ -86,19 +79,15 @@ import dev.neolao.omniretro.companion.isCovered
 import dev.neolao.omniretro.companion.readCompanion
 import dev.neolao.omniretro.display.ArcadeView
 import dev.neolao.omniretro.display.DisplaySettings
-import dev.neolao.omniretro.display.DsLayout
 import dev.neolao.omniretro.display.DsScreen
 import dev.neolao.omniretro.display.DsView
 import dev.neolao.omniretro.display.PictureRect
-import dev.neolao.omniretro.display.SlotDp
 import dev.neolao.omniretro.display.TwoScreenCore
 import dev.neolao.omniretro.display.TwoScreenView
 import dev.neolao.omniretro.display.WonderSwanView
 import dev.neolao.omniretro.display.arcadeView
 import dev.neolao.omniretro.display.other
-import dev.neolao.omniretro.display.pictureAspect
 import dev.neolao.omniretro.display.pictureLayout
-import dev.neolao.omniretro.display.pictureSlot
 import dev.neolao.omniretro.display.resolve
 import dev.neolao.omniretro.display.shaderFor
 import dev.neolao.omniretro.display.twoScreenCoreOf
@@ -137,7 +126,6 @@ import dev.neolao.omniretro.rom.GraphicsApi
 import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.ScreenKind
 import dev.neolao.omniretro.rom.fallsBackToOpenGlEs
-import dev.neolao.omniretro.rom.gameSizeOf
 import dev.neolao.omniretro.rom.graphicsApiCoreOptions
 import dev.neolao.omniretro.rom.graphicsApiUsed
 import dev.neolao.omniretro.rom.isVulkanChoiceRefused
@@ -184,16 +172,17 @@ import dev.neolao.omniretro.settings.PadMappings
 import dev.neolao.omniretro.settings.SaveEvent
 import dev.neolao.omniretro.settings.SaveWrite
 import dev.neolao.omniretro.settings.Settings
-import dev.neolao.omniretro.settings.TouchProfiles
 import dev.neolao.omniretro.settings.activeConfigStore
 import dev.neolao.omniretro.settings.chooseSaveFolder
 import dev.neolao.omniretro.settings.defaultPadMapping
 import dev.neolao.omniretro.settings.isHdCapable
 import dev.neolao.omniretro.settings.loadGameStart
+import dev.neolao.omniretro.settings.numberedProfileName
 import dev.neolao.omniretro.settings.registerFolderPicker
 import dev.neolao.omniretro.settings.saveRoot
 import dev.neolao.omniretro.settings.settingsFile
 import dev.neolao.omniretro.settings.tickMillis
+import dev.neolao.omniretro.settings.touchProfiles
 import dev.neolao.omniretro.settings.writesOn
 import dev.neolao.omniretro.state.ResumeDecision
 import dev.neolao.omniretro.state.StateFile
@@ -206,21 +195,21 @@ import dev.neolao.omniretro.state.stateOwnerOf
 import dev.neolao.omniretro.touch.ActionChange
 import dev.neolao.omniretro.touch.ContentSize
 import dev.neolao.omniretro.touch.CustomLayout
+import dev.neolao.omniretro.touch.GameShape
 import dev.neolao.omniretro.touch.InputDeviceInfo
+import dev.neolao.omniretro.touch.LayoutChange
 import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.Rect
 import dev.neolao.omniretro.touch.StylusEvent
 import dev.neolao.omniretro.touch.StylusMotion
 import dev.neolao.omniretro.touch.TouchAction
 import dev.neolao.omniretro.touch.TouchControl
-import dev.neolao.omniretro.touch.TouchLayout
 import dev.neolao.omniretro.touch.TouchPlacement
 import dev.neolao.omniretro.touch.TouchProfile
 import dev.neolao.omniretro.touch.applyTo
 import dev.neolao.omniretro.touch.availableActions
-import dev.neolao.omniretro.touch.dsLayoutOfPadId
-import dev.neolao.omniretro.touch.dsPadId
 import dev.neolao.omniretro.touch.faceButtonsToHide
+import dev.neolao.omniretro.touch.gameShapeOf
 import dev.neolao.omniretro.touch.hasGamepad
 import dev.neolao.omniretro.touch.hidingAll
 import dev.neolao.omniretro.touch.isGamepad
@@ -228,14 +217,20 @@ import dev.neolao.omniretro.touch.lowerScreenRect
 import dev.neolao.omniretro.touch.newProfileName
 import dev.neolao.omniretro.touch.playedLayout
 import dev.neolao.omniretro.touch.profileOptions
+import dev.neolao.omniretro.touch.showsOneScreen
 import dev.neolao.omniretro.touch.splitScreen
 import dev.neolao.omniretro.touch.touchArea
 import dev.neolao.omniretro.touch.touchInUse
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.EdgeToEdgeBars
+import dev.neolao.omniretro.ui.HiddenBarsActivity
 import dev.neolao.omniretro.ui.OmniRetroTheme
+import dev.neolao.omniretro.ui.asSlot
+import dev.neolao.omniretro.ui.inDp
 import dev.neolao.omniretro.ui.isTelevision
+import dev.neolao.omniretro.ui.pictureModifier
+import dev.neolao.omniretro.ui.pictureSlotOf
 import dev.neolao.omniretro.ui.sizeAndLimitText
 import dev.neolao.omniretro.ui.startFocus
 import kotlinx.coroutines.CancellationException
@@ -285,7 +280,7 @@ private enum class PickPurpose {
     MoveSession,
 }
 
-class GameActivity : ComponentActivity() {
+class GameActivity : HiddenBarsActivity() {
     private var shownState by mutableStateOf<GameState>(GameState.Loading)
 
     /** The core logged a load error for an arcade game: the error screen says why (see [isIncompleteGame]). */
@@ -398,15 +393,7 @@ class GameActivity : ComponentActivity() {
     private var configStore: ConfigStore? = null
     private var configReached by mutableStateOf(true)
     private val coreOptions by lazy { CoreOptionsStore(settingsFile(applicationContext)) }
-    private val profiles by lazy {
-        TouchProfiles(
-            settingsFile(applicationContext),
-            getString(R.string.profiles_default_name),
-            ::numberedProfileName,
-        )
-    }
-
-    private fun numberedProfileName(number: Int): String = getString(R.string.profiles_numbered_name, number)
+    private val profiles by lazy { touchProfiles(this) }
 
     private var pendingPick: PickPurpose? = null
 
@@ -1224,26 +1211,6 @@ class GameActivity : ComponentActivity() {
             serial,
         )
 
-    // Leaving for Home or opening the keyboard brings the bars back.
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            hideSystemBars()
-        }
-    }
-
-    private fun hideSystemBars() {
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            // Before Android 11, the stable layout flag set by edge-to-edge keeps the hidden bars' room in the insets.
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility =
-                window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_LAYOUT_STABLE.inv()
-        }
-    }
-
     override fun onResume() {
         super.onResume()
         trace.event(APP_ON_SCREEN_EVENT)
@@ -1295,7 +1262,7 @@ class GameActivity : ComponentActivity() {
     private fun updateRewind(settings: Settings) {
         val view = retroView
         val current = rewind
-        val wanted = settings.rewindEnabled && rewinds(system) && view != null
+        val wanted = rewindOffered(system, settings.rewindEnabled) && view != null
         if (current != null &&
             (!wanted || current.core !== view || current.windowSeconds != settings.rewindWindow.seconds)
         ) {
@@ -1795,18 +1762,13 @@ class GameActivity : ComponentActivity() {
             }
             val ds = dsView(landscape)
             val held = wonderSwan()
-            val arcade = arcade()
-            val padId = padIdOf(ds, held, arcade)
-            val size = gameSize(landscape)
+            val shape = gameShapeOf(system, ds, held, arcade())
+            val padId = shape.padId
+            val size = shape.size
             // The error message has no background: over the page of a companion it could not be read.
             val shownCompanion = companion?.takeIf { !it.isFolded && state != GameState.Error }
             // A two-screen console, a vertical WonderSwan and a vertical arcade game keep their picture clear of the controls below it in portrait; in landscape they are drawn over the picture.
-            val touchLayout =
-                TouchLayout(
-                    pictureAspect(display.aspect, size),
-                    keepClear =
-                        ds != null || held?.keepClear == true || arcade?.keepClear == true,
-                )
+            val touchLayout = shape.touchLayout(display.aspect)
             // A system with no known pad has no touch controls: the split places none.
             val defaultPlacement =
                 remember(content, gestureInsets, touchLayout, padId) {
@@ -1830,15 +1792,7 @@ class GameActivity : ComponentActivity() {
                         .applyTo(defaultPlacement, area)
                 }
             val touch = touchInUse(gamepadPresent, television)
-            val usualSlot =
-                pictureSlot(
-                    touch,
-                    placement.picture.asSlot(),
-                    content.width,
-                    content.height,
-                    placement.landscape,
-                    display,
-                )
+            val usualSlot = pictureSlotOf(touch, placement, content, display)
             val contentRect = Rect(0f, 0f, content.width, content.height)
             var controlBounds = emptyList<Rect>()
             if (touch) {
@@ -2049,9 +2003,6 @@ class GameActivity : ComponentActivity() {
             )
         }
 
-    private fun PictureRect.inDp(density: Float): Rect =
-        Rect(left / density, top / density, (left + width) / density, (top + height) / density)
-
     /** Hands the stylus to the core as a touch on the game view, which maps it into the picture itself. */
     private fun sendStylus(
         view: CoreSession?,
@@ -2068,15 +2019,6 @@ class GameActivity : ComponentActivity() {
         }
         view.touch(step.action, step.x, step.y)
     }
-
-    private fun Rect.asSlot(): SlotDp = SlotDp(left, top, width, height)
-
-    /** The view is exactly the picture, in whole pixels. */
-    private fun pictureModifier(rect: PictureRect): Modifier =
-        Modifier.offset { IntOffset(rect.left, rect.top) }.layout { measurable, _ ->
-            val placeable = measurable.measure(Constraints.fixed(rect.width, rect.height))
-            layout(rect.width, rect.height) { placeable.place(0, 0) }
-        }
 
     private fun retrySave() {
         saveThen { if (closing) leaveGame() }
@@ -2348,22 +2290,8 @@ class GameActivity : ComponentActivity() {
     // Only a launch without a known system has no screen kind; it is shown as a handheld.
     private fun screenKind(): ScreenKind = screenOf(system) ?: ScreenKind.Handheld
 
-    private fun gameSize(landscape: Boolean): GameSize {
-        val ds = dsView(landscape)
-        if (ds != null) {
-            return ds.core.gameSize(ds.view)
-        }
-        val held = wonderSwan()
-        if (held != null) {
-            return held.gameSize
-        }
-        val arcade = arcade()
-        if (arcade != null) {
-            return arcade.gameSize
-        }
-        // Unknown system: Game Boy Advance size.
-        return gameSizeOf(system) ?: GameSize(240, 160)
-    }
+    private fun gameShape(landscape: Boolean): GameShape =
+        gameShapeOf(system, dsView(landscape), wonderSwan(), arcade())
 
     /** The layout of the two screens in force; null for a console without two screens. */
     private fun dsView(landscape: Boolean): TwoScreenView? {
@@ -2383,24 +2311,6 @@ class GameActivity : ComponentActivity() {
             return null
         }
         return arcadeView(arcadeGame)
-    }
-
-    /** The id the touch controls and their profiles are kept by: the view's own when the console has one, else the system's. */
-    private fun padIdOf(
-        ds: TwoScreenView?,
-        held: WonderSwanView?,
-        arcade: ArcadeView?,
-    ): String {
-        if (ds != null) {
-            return dsPadId(system, ds.view.layout)
-        }
-        if (held != null) {
-            return held.padId
-        }
-        if (arcade != null) {
-            return arcade.padId
-        }
-        return system
     }
 
     private fun appOptions(
@@ -2622,7 +2532,7 @@ class GameActivity : ComponentActivity() {
             saved = configReached,
             systemDisplay = systemDisplay,
             screen = screenKind(),
-            gameSize = gameSize(areaLandscape),
+            gameSize = gameShape(areaLandscape).size,
             twoScreens = twoScreens,
             hasConsoleHeld = wonderSwan() != null,
             tiltControls = offeredTiltControls(),
@@ -2664,7 +2574,7 @@ class GameActivity : ComponentActivity() {
         trace.event(pictureAppliedEvent(pictureText(value, hdCapable)))
         view.shader = currentShaderConfig()
         val taken =
-            awaitLayout({ layoutTaken(view, value, gameSize(areaLandscape)) }, SURFACE_POLL_MS, REDRAW_TIMEOUT_MS)
+            awaitLayout({ layoutTaken(view, value, gameShape(areaLandscape).size) }, SURFACE_POLL_MS, REDRAW_TIMEOUT_MS)
         if (!taken) {
             Log.w(LOG_TAG, "The game view did not take its new size in time")
         }
@@ -2715,7 +2625,7 @@ class GameActivity : ComponentActivity() {
         profileId,
         area,
         opacity,
-        availableActions(statesAvailable, rewind != null, dsLayoutOfPadId(system, padId) == DsLayout.ONE_SCREEN),
+        availableActions(statesAvailable, rewind != null, showsOneScreen(system, padId)),
         vibrateOnTouch,
         padId,
     ) { id, landscape, change, opacity -> saveTouchLayout(padId, id, landscape, change, opacity) }
@@ -2728,12 +2638,7 @@ class GameActivity : ComponentActivity() {
         change: LayoutChange,
         opacity: Float,
     ) {
-        when (change) {
-            LayoutChange.Keep -> Unit
-            LayoutChange.Clear -> profiles.updateLayout(padId, landscape, profileId, null)
-            is LayoutChange.Store -> profiles.updateLayout(padId, landscape, profileId, change.layout)
-        }
-        profiles.updateOpacity(padId, landscape, profileId, opacity)
+        profiles.saveEdit(padId, landscape, profileId, change, opacity)
         touchLayoutVersion++
     }
 
@@ -2768,7 +2673,7 @@ class GameActivity : ComponentActivity() {
                 profileOptions(profiles.list(padId, landscape), defaultId, used.id)
             },
             gamesOfUsed = { profiles.gamesUsing(padId, landscape, used.id, libraryTitles) },
-            newName = { newProfileName(profiles.list(padId, landscape), ::numberedProfileName) },
+            newName = { newProfileName(profiles.list(padId, landscape)) { numberedProfileName(this, it) } },
             onPick = { pickProfile(padId, landscape, it) },
             onCreate = { name, fromUsed -> createProfile(padId, used, landscape, name, fromUsed) },
             onRename = { name ->
@@ -2846,7 +2751,7 @@ class GameActivity : ComponentActivity() {
         display = systemDisplay,
         hdCapable = hdCapable,
         screen = screenKind(),
-        gameSize = gameSize(areaLandscape),
+        gameSize = gameShape(areaLandscape).size,
         onDisplayChange = { changeDisplay(it) },
         gameOptions = gameOptionsActions(),
         onResetGameOptions = { resetGameOptions() },

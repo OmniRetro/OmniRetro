@@ -526,7 +526,15 @@
     <string name="profiles_delete_message">Este perfil será excluído.</string>
     <string name="profiles_delete_games_message">Estes jogos usam este perfil e passarão a usar o perfil padrão: %1$s.</string>
     <string name="settings_touch_profiles">Perfis de toque — %1$s</string>
-    <string name="settings_touch_profiles_ds">%1$s — %2$s</string>
+    <string name="settings_touch_profiles_pad">%1$s — %2$s</string>
+    <string name="touch_edit_open">Editar</string>
+    <string name="touch_edit_open_description">Editar %1$s, %2$s</string>
+    <string name="touch_edit_game_picture">Imagem do jogo</string>
+    <string name="touch_edit_touch_screen">Tela de toque</string>
+    <string name="touch_edit_held_vertically">Segurado na vertical</string>
+    <string name="touch_edit_vertical_games">Jogos verticais</string>
+    <string name="touch_edit_needs_landscape">O Android mantém o OmniRetro em retrato aqui. Coloque o app em tela cheia para editar esta disposição.</string>
+    <string name="touch_edit_needs_portrait">O Android mantém o OmniRetro em paisagem aqui. Coloque o app em tela cheia para editar esta disposição.</string>
     <string name="pause_touch_controls">Controles de toque</string>
     <string name="touch_edit_select">Selecione um botão</string>
     <string name="touch_edit_previous">Controle anterior</string>

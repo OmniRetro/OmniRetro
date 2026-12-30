@@ -131,6 +131,12 @@ private val SYSTEMS_WITHOUT_REWIND = setOf("nds", "n64", "psp", "gamecube", "ps2
 /** True when [system] can be rewound; only these have a snapshot estimate. */
 fun rewinds(system: String): Boolean = system !in SYSTEMS_WITHOUT_REWIND
 
+/** True when a [system] game can be rewound with the player's choice [enabled]. */
+fun rewindOffered(
+    system: String,
+    enabled: Boolean,
+): Boolean = enabled && rewinds(system)
+
 /** The system whose snapshots are the largest, the first of the known systems on a tie. */
 fun largestRewindEstimate(): RewindEstimate {
     val largest = KNOWN_SYSTEMS.filter { rewinds(it) }.maxBy { REWIND_SNAPSHOT_BYTES.getValue(it) }

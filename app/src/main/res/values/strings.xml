@@ -519,7 +519,15 @@
     <string name="profiles_delete_message">This profile will be deleted.</string>
     <string name="profiles_delete_games_message">These games use it and will use the default profile: %1$s.</string>
     <string name="settings_touch_profiles">Touch profiles — %1$s</string>
-    <string name="settings_touch_profiles_ds">%1$s — %2$s</string>
+    <string name="settings_touch_profiles_pad">%1$s — %2$s</string>
+    <string name="touch_edit_open">Edit</string>
+    <string name="touch_edit_open_description">Edit %1$s, %2$s</string>
+    <string name="touch_edit_game_picture">Game picture</string>
+    <string name="touch_edit_touch_screen">Touch screen</string>
+    <string name="touch_edit_held_vertically">Held vertically</string>
+    <string name="touch_edit_vertical_games">Vertical games</string>
+    <string name="touch_edit_needs_landscape">Android keeps OmniRetro upright here. Put the app in full screen to edit this layout.</string>
+    <string name="touch_edit_needs_portrait">Android keeps OmniRetro sideways here. Put the app in full screen to edit this layout.</string>
     <string name="pause_touch_controls">Touch controls</string>
     <string name="touch_edit_select">Select a button</string>
     <string name="touch_edit_previous">Previous control</string>

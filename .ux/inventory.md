@@ -37,7 +37,7 @@
 | Settings tab | Settings tab | `settings/SettingsScreen.kt`, `settings/*Section.kt` | folders, resume, save write, orientation, fast forward, rewind, covers (with the ScreenScraper choice, its account dialog, the search of missing covers with its progress and Stop, a status line and a deletion row), consoles, ROM and BIOS folders, updates | `.ux/captures/baseline/settings-1.png`…`settings-5.png`, `.ux/captures/baseline/settings-landscape.png` |
 | BIOS files | Settings › BIOS files | `settings/BiosScreen.kt` | one card per console, each file with its status; checking, found, missing (optional or required), wrong version, not prepared | — |
 | Reports | Settings › Reports; the "View report" button of the crash message (`ReportPage`) | `settings/ReportsScreen.kt` | the performance and crash reports newest first, each row with its kind and date, empty state; a report opens its actions (share, save a copy, open an issue, delete with confirmation) above its text | — |
-| Console screen | Settings › Consoles › a console | `settings/ConsoleScreen.kt`, `settings/DisplaySection.kt`, `settings/CoreOptionsSection.kt`, `settings/TouchProfilesSection.kt` | per-console display, core options, touch profiles | `.ux/captures/baseline/console-screen.png`, `.ux/captures/baseline/console-screen-2.png` |
+| Console screen | Settings › Systems › a console | `settings/ConsoleScreen.kt`, `settings/DisplaySection.kt`, `settings/CoreOptionsSection.kt`, `settings/TouchProfilesSection.kt` | per-console display, core options, touch profiles (each row chooses the default; its Edit button opens the touch controls editor) | `.ux/captures/baseline/console-screen.png`, `.ux/captures/baseline/console-screen-2.png` |
 | Save states screen | long press a game › Save states | `home/SaveStatesScreen.kt` | view and delete states | none — needs a game with states |
 | Save backups screen | long press a game › Restore previous save | `home/SaveBackupsScreen.kt` | restore an older save | none — needs backups |
 | Updates and DLC screen | long press a 3DS game › Updates and DLC | `home/AddOnsScreen.kt` | add, see and remove the update and DLC of a game | none — needs a 3DS game |
@@ -47,7 +47,7 @@
 | Pause › Display | Display | `game/PausePanel.kt:548`, `settings/DisplayControls.kt` | picture settings over the game | `.ux/captures/baseline/pause-display.png` |
 | Pause › Game options | Game options | `game/GameOptionsScreen.kt` | per-game core options and display overrides (side bands included) | none |
 | Pause › Touch profiles | Touch profile: X | `game/ProfileDialog.kt` | choose/manage touch profiles | none |
-| Touch controls editor | Pause › Touch controls | `game/TouchEditScreen.kt` | select, move (drag, arrows, TalkBack actions) and resize touch buttons; the toolbar folds into a bar (Collapse) | none |
+| Touch controls editor | Pause › Touch controls; Settings › Systems › a console › Edit on a touch profile (grey rectangles in place of the game; a message when Android refuses to turn the screen) | `game/TouchEditScreen.kt`, `settings/TouchEditorActivity.kt` | select, move (drag, arrows, TalkBack actions) and resize touch buttons; the toolbar folds into a bar (Collapse) | none |
 | Save problem / error screen | automatic on a save or load error | `game/GameActivity.kt:2002` | explain and choose what to do | none — error path |
 
 ## Reusable components

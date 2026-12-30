@@ -778,6 +778,16 @@ class TouchPadTest {
 
         assertEquals(nes.picture, md.picture)
     }
+
+    @Test
+    fun `the pad ids a console lists for editing are its own, its vertical one and its screen layouts`() {
+        assertEquals(listOf("gba"), touchPadIdsOf("gba"))
+        assertEquals(listOf("ws", "ws_vertical"), touchPadIdsOf("ws"))
+        assertEquals(listOf("wsc", "wsc_vertical"), touchPadIdsOf("wsc"))
+        assertEquals(listOf("arcade", "arcade_vertical"), touchPadIdsOf("arcade"))
+        assertEquals(listOf("nds_stacked", "nds_side", "nds_hybrid", "nds_one"), touchPadIdsOf("nds"))
+        assertEquals(listOf("3ds_stacked", "3ds_side", "3ds_hybrid", "3ds_one"), touchPadIdsOf("3ds"))
+    }
 }
 
 private val AREA = Rect(0f, 0f, 360f, 640f)

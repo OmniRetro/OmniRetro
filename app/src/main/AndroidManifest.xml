@@ -59,6 +59,7 @@
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity
             android:name=".MainActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -84,6 +85,10 @@
             android:permission="android.permission.MANAGE_DOCUMENTS" />
         <activity
             android:name=".settings.SetupActivity"
+            android:exported="false" />
+        <activity
+            android:name=".settings.TouchEditorActivity"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
             android:exported="false" />
         <activity
             android:name=".settings.FolderBrowserActivity"

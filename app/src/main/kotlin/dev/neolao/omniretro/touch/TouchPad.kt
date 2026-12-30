@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.touch
 
 import dev.neolao.omniretro.display.DsLayout
+import dev.neolao.omniretro.display.twoScreenCoreOf
 import dev.neolao.omniretro.rom.DS_SYSTEM
 import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 
@@ -237,6 +238,20 @@ fun padIdsOf(system: String): List<String> {
     return listOf(system, vertical)
 }
 
+/** The pad ids of [system] whose touch layouts the player can edit: one per screen layout of a two-screen console, else [padIdsOf]. */
+fun touchPadIdsOf(system: String): List<String> {
+    if (twoScreenCoreOf(system) != null) {
+        return DsLayout.entries.map { dsPadId(system, it) }
+    }
+    return padIdsOf(system)
+}
+
 /** The buttons a combination can press on [pad]: the pad's own buttons that are not the D-pad, in button order. */
 fun comboButtonsOf(pad: List<TouchControl.Default>): List<PadButton> =
     pad.flatMap { it.buttons }.filter { it in COMBO_BUTTONS }.sorted()
+
+/** Whether the pad [padId] of [system] is for one screen shown at a time, which the Screen action switches. */
+fun showsOneScreen(
+    system: String,
+    padId: String,
+): Boolean = dsLayoutOfPadId(system, padId) == DsLayout.ONE_SCREEN

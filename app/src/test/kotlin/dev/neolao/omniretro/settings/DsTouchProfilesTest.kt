@@ -2,6 +2,7 @@ package dev.neolao.omniretro.settings
 
 import dev.neolao.omniretro.touch.ControlSpot
 import dev.neolao.omniretro.touch.CustomLayout
+import dev.neolao.omniretro.touch.LayoutChange
 import dev.neolao.omniretro.touch.TouchAction
 import dev.neolao.omniretro.touch.TouchControl
 import dev.neolao.omniretro.touch.encode
@@ -97,8 +98,8 @@ class DsTouchProfilesTest {
         val plain = layoutAt(0.2f)
         val withScreen = layoutAt(0.8f, listOf(SCREEN_BUTTON))
         val fight = profiles.create("nds", false, "Fight", null)
-        profiles.updateLayout("nds", false, fight.id, withScreen)
-        profiles.updateLayout("nds", false, profiles.list("nds", false).first().id, plain)
+        profiles.saveEdit("nds", false, fight.id, LayoutChange.Store(withScreen), 1f)
+        profiles.saveEdit("nds", false, profiles.list("nds", false).first().id, LayoutChange.Store(plain), 1f)
         profiles.setDefault("nds", false, fight.id)
         profiles.assign("nds", false, "k", "Game", fight.id)
         for (padId in listOf(STACKED, ONE)) {
@@ -115,7 +116,7 @@ class DsTouchProfilesTest {
         storeOld(landscape = false, layout = layoutAt(0.3f))
         val oldText = file.get("touch_layout_v1_nds_portrait")
         val id = profiles.list(STACKED, false).single().id
-        profiles.updateLayout(STACKED, false, id, null)
+        profiles.saveEdit(STACKED, false, id, LayoutChange.Clear, 1f)
         assertNotNull(file.get("touch_profiles_v1_nds_stacked_portrait"))
         assertNull(layoutOf(STACKED, landscape = false))
         assertEquals(oldText, file.get("touch_layout_v1_nds_portrait"))
@@ -125,7 +126,13 @@ class DsTouchProfilesTest {
     @Test
     fun `a stored layout of a screen layout is never overridden by the old one`() {
         storeOld(landscape = false, layout = layoutAt(0.3f))
-        profiles.updateLayout(STACKED, false, profiles.list(STACKED, false).single().id, layoutAt(0.9f))
+        profiles.saveEdit(
+            STACKED,
+            false,
+            profiles.list(STACKED, false).single().id,
+            LayoutChange.Store(layoutAt(0.9f)),
+            1f,
+        )
         assertEquals(layoutAt(0.9f), layoutOf(STACKED, landscape = false))
     }
 

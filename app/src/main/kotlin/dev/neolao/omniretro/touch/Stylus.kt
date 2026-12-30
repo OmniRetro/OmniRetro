@@ -39,6 +39,31 @@ fun lowerScreenRect(
     )
 }
 
+/**
+ * The upper screen in [picture] when the [lower] screen is in it: the largest of the four strips of the picture left,
+ * right, above and below the lower screen. The whole picture when [lower] is null; null when the lower screen fills it.
+ */
+fun upperScreenRect(
+    picture: Rect,
+    lower: Rect?,
+): Rect? {
+    if (lower == null) {
+        return picture
+    }
+    val strips =
+        listOf(
+            Rect(picture.left, picture.top, lower.left, picture.bottom),
+            Rect(lower.right, picture.top, picture.right, picture.bottom),
+            Rect(picture.left, picture.top, picture.right, lower.top),
+            Rect(picture.left, lower.bottom, picture.right, picture.bottom),
+        )
+    val largest = strips.maxBy { it.width * it.height }
+    if (largest.width * largest.height <= 0f) {
+        return null
+    }
+    return largest
+}
+
 /** Whether a finger put at [point] presses a control. */
 fun isOnControl(
     placement: TouchPlacement,

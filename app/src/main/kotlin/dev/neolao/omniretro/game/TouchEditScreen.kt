@@ -79,6 +79,7 @@ import dev.neolao.omniretro.R
 import dev.neolao.omniretro.touch.Circle
 import dev.neolao.omniretro.touch.CustomLayout
 import dev.neolao.omniretro.touch.Kidney
+import dev.neolao.omniretro.touch.LayoutChange
 import dev.neolao.omniretro.touch.MAX_TOUCH_OPACITY
 import dev.neolao.omniretro.touch.MIN_TOUCH_OPACITY
 import dev.neolao.omniretro.touch.PadButton

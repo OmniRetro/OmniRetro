@@ -534,7 +534,15 @@
     <string name="profiles_delete_message">Этот профиль будет удалён.</string>
     <string name="profiles_delete_games_message">Его используют эти игры, они перейдут на профиль по умолчанию: %1$s.</string>
     <string name="settings_touch_profiles">Сенсорные профили — %1$s</string>
-    <string name="settings_touch_profiles_ds">%1$s — %2$s</string>
+    <string name="settings_touch_profiles_pad">%1$s — %2$s</string>
+    <string name="touch_edit_open">Изменить</string>
+    <string name="touch_edit_open_description">Изменить %1$s, %2$s</string>
+    <string name="touch_edit_game_picture">Изображение игры</string>
+    <string name="touch_edit_touch_screen">Сенсорный экран</string>
+    <string name="touch_edit_held_vertically">Вертикальный хват</string>
+    <string name="touch_edit_vertical_games">Вертикальные игры</string>
+    <string name="touch_edit_needs_landscape">Здесь Android держит OmniRetro в книжной ориентации. Откройте приложение на весь экран, чтобы изменить эту раскладку.</string>
+    <string name="touch_edit_needs_portrait">Здесь Android держит OmniRetro в альбомной ориентации. Откройте приложение на весь экран, чтобы изменить эту раскладку.</string>
     <string name="pause_touch_controls">Сенсорное управление</string>
     <string name="touch_edit_select">Выберите кнопку</string>
     <string name="touch_edit_previous">Предыдущий элемент</string>

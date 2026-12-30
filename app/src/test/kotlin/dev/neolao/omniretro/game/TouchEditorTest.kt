@@ -6,6 +6,7 @@ import dev.neolao.omniretro.touch.CustomLayout
 import dev.neolao.omniretro.touch.GBA_PAD
 import dev.neolao.omniretro.touch.Guides
 import dev.neolao.omniretro.touch.Insets
+import dev.neolao.omniretro.touch.LayoutChange
 import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.Point
 import dev.neolao.omniretro.touch.TouchAction

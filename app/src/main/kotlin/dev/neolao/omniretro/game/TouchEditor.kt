@@ -2,6 +2,7 @@ package dev.neolao.omniretro.game
 
 import dev.neolao.omniretro.touch.CustomLayout
 import dev.neolao.omniretro.touch.Guides
+import dev.neolao.omniretro.touch.LayoutChange
 import dev.neolao.omniretro.touch.MAX_ADDED_BUTTONS
 import dev.neolao.omniretro.touch.MAX_RELATIVE_SIZE
 import dev.neolao.omniretro.touch.MAX_TOUCH_OPACITY
@@ -29,20 +30,6 @@ import dev.neolao.omniretro.touch.snapSize
 
 /** One nudge: an arrow press or a TalkBack action. */
 const val NUDGE_DP = 8f
-
-/** What Done does to the stored layout of the edited system and orientation. */
-sealed interface LayoutChange {
-    /** The player changed no control: what is stored stays as it is. */
-    data object Keep : LayoutChange
-
-    /** The layout is the default one: the stored layout is removed. */
-    data object Clear : LayoutChange
-
-    /** The stored layout becomes [layout]. */
-    data class Store(
-        val layout: CustomLayout,
-    ) : LayoutChange
-}
 
 /**
  * The touch controls being edited inside [area]: the working [layout] and [opacity] against the [entry] ones they

@@ -1,9 +1,11 @@
 package dev.neolao.omniretro.settings
 
+import android.content.Context
+import dev.neolao.omniretro.R
 import dev.neolao.omniretro.library.GameKey
 import dev.neolao.omniretro.rom.DS_SYSTEM
-import dev.neolao.omniretro.touch.CustomLayout
 import dev.neolao.omniretro.touch.DeleteResult
+import dev.neolao.omniretro.touch.LayoutChange
 import dev.neolao.omniretro.touch.TouchProfile
 import dev.neolao.omniretro.touch.TouchProfileSet
 import dev.neolao.omniretro.touch.decodeCustomLayout
@@ -15,6 +17,19 @@ import dev.neolao.omniretro.touch.padOf
 
 private const val PROFILES_KEY = "touch_profiles_v1_"
 private const val LEGACY_LAYOUT_KEY = "touch_layout_v1_"
+
+/** The touch profiles the app stores, named in the player's language. */
+fun touchProfiles(context: Context): TouchProfiles {
+    val app = context.applicationContext
+    return TouchProfiles(settingsFile(app), context.getString(R.string.profiles_default_name)) {
+        numberedProfileName(context, it)
+    }
+}
+
+fun numberedProfileName(
+    context: Context,
+    number: Int,
+): String = context.getString(R.string.profiles_numbered_name, number)
 
 /**
  * The touch profiles of every system and orientation, one settings key each, read fresh at every call. A key that is
@@ -87,19 +102,22 @@ class TouchProfiles(
         name: String,
     ) = change(system, landscape) { it.rename(id, name, numbered) }
 
-    fun updateLayout(
+    /** What Done in the touch editor writes to the profile [id] the editor opened on, in one write; a profile deleted meanwhile is not written back. */
+    fun saveEdit(
         system: String,
         landscape: Boolean,
         id: Int,
-        layout: CustomLayout?,
-    ) = change(system, landscape) { it.updateLayout(id, layout) }
-
-    fun updateOpacity(
-        system: String,
-        landscape: Boolean,
-        id: Int,
+        layoutChange: LayoutChange,
         opacity: Float,
-    ) = change(system, landscape) { it.updateOpacity(id, opacity) }
+    ) = change(system, landscape) { current ->
+        var edited = current
+        when (layoutChange) {
+            LayoutChange.Keep -> Unit
+            LayoutChange.Clear -> edited = current.updateLayout(id, null)
+            is LayoutChange.Store -> edited = current.updateLayout(id, layoutChange.layout)
+        }
+        edited.updateOpacity(id, opacity)
+    }
 
     fun setDefault(
         system: String,

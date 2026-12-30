@@ -313,7 +313,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // A turn of the screen recreates the activity: the report that is being read stays open.
+    // The report that is being read stays open when Android ends the app in the background, or recreates the activity for a new language.
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(VIEWED_REPORT_KEY, viewedReportName)

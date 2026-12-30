@@ -510,7 +510,15 @@
     <string name="profiles_delete_message">此方案将被删除。</string>
     <string name="profiles_delete_games_message">以下游戏正在使用它，之后将改用默认方案：%1$s。</string>
     <string name="settings_touch_profiles">触屏方案 — %1$s</string>
-    <string name="settings_touch_profiles_ds">%1$s — %2$s</string>
+    <string name="settings_touch_profiles_pad">%1$s — %2$s</string>
+    <string name="touch_edit_open">编辑</string>
+    <string name="touch_edit_open_description">编辑%1$s，%2$s</string>
+    <string name="touch_edit_game_picture">游戏画面</string>
+    <string name="touch_edit_touch_screen">触摸屏</string>
+    <string name="touch_edit_held_vertically">竖握</string>
+    <string name="touch_edit_vertical_games">竖屏游戏</string>
+    <string name="touch_edit_needs_landscape">Android 在此处让 OmniRetro 保持竖屏。请将应用切换为全屏以编辑此布局。</string>
+    <string name="touch_edit_needs_portrait">Android 在此处让 OmniRetro 保持横屏。请将应用切换为全屏以编辑此布局。</string>
     <string name="pause_touch_controls">触屏按键</string>
     <string name="touch_edit_select">选择一个按键</string>
     <string name="touch_edit_previous">上一个按键</string>

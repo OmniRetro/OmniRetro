@@ -510,7 +510,15 @@
     <string name="profiles_delete_message">この配置は削除されます。</string>
     <string name="profiles_delete_games_message">次のゲームはこの配置を使用中です。削除後はデフォルトの配置を使います: %1$s。</string>
     <string name="settings_touch_profiles">パッド配置 — %1$s</string>
-    <string name="settings_touch_profiles_ds">%1$s — %2$s</string>
+    <string name="settings_touch_profiles_pad">%1$s — %2$s</string>
+    <string name="touch_edit_open">編集</string>
+    <string name="touch_edit_open_description">%1$s、%2$sを編集</string>
+    <string name="touch_edit_game_picture">ゲーム画面</string>
+    <string name="touch_edit_touch_screen">タッチスクリーン</string>
+    <string name="touch_edit_held_vertically">縦持ち</string>
+    <string name="touch_edit_vertical_games">縦画面のゲーム</string>
+    <string name="touch_edit_needs_landscape">ここではAndroidがOmniRetroを縦向きのままにします。この配置を編集するには、アプリを全画面にしてください。</string>
+    <string name="touch_edit_needs_portrait">ここではAndroidがOmniRetroを横向きのままにします。この配置を編集するには、アプリを全画面にしてください。</string>
     <string name="pause_touch_controls">バーチャルパッド</string>
     <string name="touch_edit_select">ボタンを選択</string>
     <string name="touch_edit_previous">前のボタン</string>

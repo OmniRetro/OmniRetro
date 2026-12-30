@@ -518,7 +518,15 @@
     <string name="profiles_delete_message">Dieses Profil wird gelöscht.</string>
     <string name="profiles_delete_games_message">Diese Spiele nutzen es und wechseln zum Standardprofil: %1$s.</string>
     <string name="settings_touch_profiles">Touch-Profile – %1$s</string>
-    <string name="settings_touch_profiles_ds">%1$s – %2$s</string>
+    <string name="settings_touch_profiles_pad">%1$s – %2$s</string>
+    <string name="touch_edit_open">Bearbeiten</string>
+    <string name="touch_edit_open_description">%1$s bearbeiten, %2$s</string>
+    <string name="touch_edit_game_picture">Spielbild</string>
+    <string name="touch_edit_touch_screen">Touchscreen</string>
+    <string name="touch_edit_held_vertically">Hochkant gehalten</string>
+    <string name="touch_edit_vertical_games">Hochkant-Spiele</string>
+    <string name="touch_edit_needs_landscape">Android hält OmniRetro hier im Hochformat. Starte die App im Vollbild, um dieses Layout zu bearbeiten.</string>
+    <string name="touch_edit_needs_portrait">Android hält OmniRetro hier im Querformat. Starte die App im Vollbild, um dieses Layout zu bearbeiten.</string>
     <string name="pause_touch_controls">Touch-Steuerung</string>
     <string name="touch_edit_select">Wähle eine Taste</string>
     <string name="touch_edit_previous">Vorheriges Element</string>
