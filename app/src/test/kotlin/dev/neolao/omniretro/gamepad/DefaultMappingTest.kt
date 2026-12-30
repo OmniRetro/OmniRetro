@@ -48,12 +48,15 @@ class DefaultMappingTest {
     }
 
     @Test
-    fun `a Mega Drive pad has Y, B, A and Start`() {
+    fun `a Mega Drive pad has its six buttons and Start`() {
         val expected =
             mapOf(
                 game(PadButton.Y) to Y,
                 game(PadButton.B) to B,
                 game(PadButton.A) to A,
+                game(PadButton.L) to L1,
+                game(PadButton.X) to X,
+                game(PadButton.R) to R1,
                 game(PadButton.Start) to START,
                 Role.Pause to BACK,
                 Role.FastForward to R2,

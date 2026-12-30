@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 private val AREA = touchArea(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f))
-private val PLACEMENT = splitScreen(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f), TouchLayout.GBA, GBA_PAD)
+private val PLACEMENT = splitScreen(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f), TouchLayout.GBA, "gba")
 private val BASE = customLayoutOf(PLACEMENT, AREA)
 private val AB = TouchControl.Combo(1, setOf(PadButton.A, PadButton.B))
 private val SAVE = TouchControl.Action(2, TouchAction.QuickSave)
@@ -117,7 +117,8 @@ class TouchButtonsTest {
         assertEquals(0.5f, spot.x, 0.001f)
         assertEquals(0.5f, spot.y, 0.001f)
         assertEquals(1f, spot.size, 0.001f)
-        assertEquals(listOf<TouchControl>(AB), added.added)
+        // The default layout already holds the menu button, which is an added button as far as the layout goes.
+        assertEquals(listOf<TouchControl>(TouchControl.Action(0, TouchAction.Menu), AB), added.added)
     }
 
     @Test

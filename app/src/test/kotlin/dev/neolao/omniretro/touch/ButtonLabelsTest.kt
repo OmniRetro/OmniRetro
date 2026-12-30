@@ -318,4 +318,37 @@ class ButtonLabelsTest {
         assertNull(ButtonFace.Text("A").symbolOrNull)
         assertEquals(PlayStationSymbol.Circle, ButtonFace.Symbol(PlayStationSymbol.Circle).symbolOrNull)
     }
+
+    @Test
+    fun `the six Mega Drive buttons are labelled A B C on the bottom row and X Y Z above`() {
+        for (system in listOf("md", "segacd")) {
+            val labels =
+                mapOf(
+                    TouchControl.Y to "A",
+                    TouchControl.B to "B",
+                    TouchControl.A to "C",
+                    TouchControl.RoundL to "X",
+                    TouchControl.X to "Y",
+                    TouchControl.RoundR to "Z",
+                )
+            for ((control, label) in labels) {
+                assertEquals("$system $control", ButtonFace.Text(label), ownFaceOf(control, system))
+            }
+        }
+    }
+
+    @Test
+    fun `the round arcade buttons are spoken as 5 and 6`() {
+        for (padId in listOf("arcade", "arcade_vertical")) {
+            assertEquals(ButtonFace.Text("5"), ownFaceOf(TouchControl.RoundL, padId))
+            assertEquals(ButtonFace.Text("6"), ownFaceOf(TouchControl.RoundR, padId))
+        }
+    }
+
+    @Test
+    fun `the gamepad screen names the Mega Drive shoulder buttons X and Z and the X button Y`() {
+        assertEquals(listOf(ButtonFace.Text("X")), buttonFaces("md", PadButton.L))
+        assertEquals(listOf(ButtonFace.Text("Y")), buttonFaces("md", PadButton.X))
+        assertEquals(listOf(ButtonFace.Text("Z")), buttonFaces("segacd", PadButton.R))
+    }
 }

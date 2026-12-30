@@ -193,7 +193,7 @@ data class TouchEditor(
         if (!canAdd) {
             return this
         }
-        return copy(layout = layout.adding(control, area, defaultPlacement.scale), selected = control)
+        return copy(layout = layout.adding(control, area, defaultSizeOf(control)), selected = control)
     }
 
     /** Removes the selected added button and unselects it; nothing for a default control or without a selection. */
@@ -253,8 +253,17 @@ data class TouchEditor(
         return listOf(1f) + sameShape.map { (other, spot) -> spot.size / defaultSizeOf(other) }
     }
 
-    /** The size [control] has in the default layout; an added button, absent from it, has the placement scale. */
-    private fun defaultSizeOf(control: TouchControl): Float = default.spots[control]?.size ?: defaultPlacement.scale
+    /** The size [control] has in the default layout; an added button, absent from it, has the placement scale, but a menu button keeps its 48 dp. */
+    private fun defaultSizeOf(control: TouchControl): Float {
+        val spot = default.spots[control]
+        if (spot != null) {
+            return spot.size
+        }
+        if (control is TouchControl.Action && control.action == TouchAction.Menu) {
+            return 1f
+        }
+        return defaultPlacement.scale
+    }
 
     private fun TouchControl.sameShapeAs(other: TouchControl): Boolean =
         round == other.round && width == other.width && height == other.height

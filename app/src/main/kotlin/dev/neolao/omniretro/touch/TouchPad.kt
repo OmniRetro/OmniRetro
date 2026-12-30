@@ -18,9 +18,21 @@ private val GBA_PAD =
 private val TWO_BUTTON_PAD =
     listOf(TouchControl.Dpad, TouchControl.A, TouchControl.B, TouchControl.Start, TouchControl.Select)
 
-/** Y, B and A are the RetroPad buttons Genesis Plus GX reads as the A, B and C buttons, drawn in that order. */
-private val MEGA_DRIVE_PAD =
-    listOf(TouchControl.Dpad, TouchControl.Y, TouchControl.B, TouchControl.A, TouchControl.Start)
+/**
+ * The six button Mega Drive pad as Genesis Plus GX reads the RetroPad: Y, B and A are its A, B and C buttons, and the
+ * round L, X and the round R its X, Y and Z.
+ */
+internal val MEGA_DRIVE_PAD =
+    listOf(
+        TouchControl.Dpad,
+        TouchControl.Y,
+        TouchControl.B,
+        TouchControl.A,
+        TouchControl.RoundL,
+        TouchControl.X,
+        TouchControl.RoundR,
+        TouchControl.Start,
+    )
 
 /** The Master System, Game Gear and Neo Geo Pocket have two buttons and one Start-like pill; the RetroPad B comes first. */
 private val ONE_PILL_PAD = listOf(TouchControl.Dpad, TouchControl.B, TouchControl.A, TouchControl.Start)
@@ -36,16 +48,16 @@ private val WONDERSWAN_PAD =
 private val WONDERSWAN_VERTICAL_PAD =
     listOf(TouchControl.Dpad, TouchControl.Xpad, TouchControl.RoundL, TouchControl.RoundR, TouchControl.Start)
 
-/** Six face buttons (the RetroPad B, A, Y, X, L and R, drawn in that order), Select as Coin and Start. */
-private val ARCADE_PAD =
+/** Six face buttons (the RetroPad B, A, Y, X, L and R, the last two round, drawn in that order), Select as Coin and Start. */
+internal val ARCADE_PAD =
     listOf(
         TouchControl.Dpad,
         TouchControl.B,
         TouchControl.A,
         TouchControl.Y,
         TouchControl.X,
-        TouchControl.L,
-        TouchControl.R,
+        TouchControl.RoundL,
+        TouchControl.RoundR,
         TouchControl.Start,
         TouchControl.Select,
     )
@@ -184,8 +196,8 @@ fun dsLayoutOfPadId(
     padId: String,
 ): DsLayout? = DsLayout.entries.firstOrNull { dsPadId(system, it) == padId }
 
-private val DS_PAD_IDS = DsLayout.entries.map { dsPadId(DS_SYSTEM, it) }.toSet()
-private val THREE_DS_PAD_IDS = DsLayout.entries.map { dsPadId(THREE_DS_SYSTEM, it) }.toSet()
+internal val DS_PAD_IDS = DsLayout.entries.map { dsPadId(DS_SYSTEM, it) }.toSet()
+internal val THREE_DS_PAD_IDS = DsLayout.entries.map { dsPadId(THREE_DS_SYSTEM, it) }.toSet()
 
 /**
  * The default controls of the pad [padId], in drawing order: exactly its buttons. A pad id is a system id as the game

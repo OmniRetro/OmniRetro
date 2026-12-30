@@ -1,23 +1,30 @@
 package dev.neolao.omniretro.touch
 
 import kotlin.math.hypot
-import kotlin.math.sqrt
+import kotlin.math.max
+import kotlin.math.min
 
 private const val MARGIN = 16f
 private const val COLUMN_GAP = 8f
-private const val ROW_GAP = 8f
+private const val PICTURE_GAP = 6f
+private const val ROW_GAP = 6f
+private const val PORTRAIT_FOOT = 30f
+private const val SHOULDER_GAP = 8f
 internal const val DPAD_SIZE = 144f
 internal const val AB_DIAMETER = 64f
-private const val AB_EDGE_GAP = 12f
 private const val AB_ZONE_RADIUS = 20f
 internal const val YPAD_SIZE = 96f
 internal const val SHOULDER_WIDTH = 88f
 internal const val SHOULDER_HEIGHT = 44f
+private const val SHOULDER_STEP = SHOULDER_HEIGHT + SHOULDER_GAP
 internal const val PILL_WIDTH = 72f
 internal const val PILL_HEIGHT = 32f
 private const val PILL_GAP = 8f
 const val MAX_SCALE = 1f
 const val MIN_SCALE = 0.75f
+
+/** The scale never goes under it, however low the window: a control must stay large enough to press and to save. */
+const val LOWEST_SCALE = 0.5f
 
 /**
  * What a system's touch controls need to know about its picture: its aspect, or null to fill the room left; and
@@ -27,8 +34,6 @@ const val MIN_SCALE = 0.75f
 data class TouchLayout(
     val pictureAspect: Float?,
     val keepClear: Boolean = false,
-    /** In portrait the default controls gather at the bottom, away from the picture, for what goes between them. */
-    val controlsAtBottom: Boolean = false,
 ) {
     companion object {
         val GBA = TouchLayout(pictureAspect = 3f / 2f, keepClear = false)
@@ -52,15 +57,13 @@ data class Insets(
 
 /**
  * Where the picture and each control sit, in dp, in the content area. [scale] is the base factor of the default
- * controls (1 down to 0.75); the D-pad above a stick and the right stick are drawn at scale * YPAD_SIZE / DPAD_SIZE.
- * [overlapsPicture] tells that the controls did not fit beside or below the picture and cover part of it. [abSpot] is
- * where a finger presses both A and B: null while they are too far apart.
+ * controls (1 down to 0.75, less on a very low screen); the menu button keeps its 48 dp. [abSpot] is where a finger presses both A and B: null
+ * while they are too far apart.
  */
 data class TouchPlacement(
     val picture: Rect,
     val scale: Float,
     val landscape: Boolean,
-    val overlapsPicture: Boolean,
     val controls: Map<TouchControl, Shape>,
 ) {
     val abSpot: Circle? = abSpotOf(controls[TouchControl.A], controls[TouchControl.B])
@@ -85,354 +88,349 @@ private fun abSpotOf(
     return Circle(middle, radius * AB_ZONE_RADIUS / (AB_DIAMETER / 2))
 }
 
-/** Whether the pad has a second row of shoulders above L and R: R2, or L2 beside R (the Nintendo 64 Z). */
-private fun hasTwoShoulderRows(pad: List<TouchControl.Default>): Boolean =
-    TouchControl.R2 in pad || (TouchControl.L2 in pad && TouchControl.R in pad)
+private fun footMargin(landscape: Boolean): Float {
+    if (landscape) {
+        return MARGIN
+    }
+    return PORTRAIT_FOOT
+}
 
-/** Whether the pad has the shoulder buttons: without them the stack has no top row. The GameCube has no L, only its triggers and Z. */
-private fun hasShoulders(pad: List<TouchControl.Default>): Boolean = TouchControl.L in pad || hasTwoShoulderRows(pad)
+private class Frame(
+    val content: ContentSize,
+    val insets: Insets,
+    val arrangement: Arrangement,
+    val pad: List<TouchControl.Default>,
+) {
+    val landscape: Boolean = content.width > content.height
+
+    /** The area's edges in the margin: the controls stand in from them. */
+    val left: Float = insets.left + MARGIN
+    val right: Float = content.width - insets.right - MARGIN
+    val top: Float = insets.top + MARGIN
+    private val foot: Float = insets.bottom + footMargin(landscape)
+
+    /** The middle of the bottom row: Start, Select and the menu button. */
+    val rowY: Float = content.height - foot - ACTION_DIAMETER / 2
+
+    /** The line the clusters stand on, a little above the bottom row. */
+    val base: Float = content.height - foot - ACTION_DIAMETER - ROW_GAP
+
+    /** Whether the shoulder rows share the top edge: in a landscape too short to hold one under the other. */
+    val shouldersInOneRow: Boolean = landscape && landscapeHeightScale(arrangement.shoulders.size) < MIN_SCALE
+
+    /** The scale at which the highest control of a half stays under [rows] shoulder rows on the top edge. */
+    fun landscapeHeightScale(rows: Int): Float {
+        val shoulders = max(0f, rows * SHOULDER_STEP - SHOULDER_GAP)
+        return (base - top - PICTURE_GAP) / (arrangement.clusterTop + shoulders)
+    }
+
+    /**
+     * The smallest scale in landscape: under [MIN_SCALE], down to [LOWEST_SCALE], only when the clusters would touch
+     * even one shoulder row.
+     */
+    fun smallestLandscapeScale(): Float {
+        val rows = min(1, arrangement.shoulders.size)
+        return landscapeHeightScale(rows).coerceIn(LOWEST_SCALE, MIN_SCALE)
+    }
+}
 
 /**
- * Whether the pad has a row above the face buttons: a second cross (Y, X or C pad), or a stick, which takes the D-pad's
- * place and sends the D-pad up to that row at the cross size.
- */
-private fun hasUpperRow(pad: List<TouchControl.Default>): Boolean =
-    TouchControl.Ypad in pad || TouchControl.Xpad in pad || TouchControl.Cpad in pad || TouchControl.LeftStick in pad
-
-/** Whether the face buttons are the four of a diamond (X top, Y left, A right, B bottom) rather than A and B. */
-private fun hasDiamond(pad: List<TouchControl.Default>): Boolean = TouchControl.X in pad
-
-/** Whether the face buttons are the three of the Mega Drive in a row (Y, B, A from the left). */
-private fun hasFaceButtonRow(pad: List<TouchControl.Default>): Boolean =
-    TouchControl.Y in pad && TouchControl.B in pad && TouchControl.A in pad && !hasDiamond(pad)
-
-/** The height of the row the D-pad and the face buttons need at scale 1. */
-private fun faceHeight(pad: List<TouchControl.Default>): Float {
-    if (hasDiamond(pad)) {
-        return diamondSide(1f)
-    }
-    return DPAD_SIZE
-}
-
-/** The width of the column the D-pad and the face buttons need at scale 1. */
-private fun faceExtent(pad: List<TouchControl.Default>): Float = maxOf(faceHeight(pad), faceSide(1f, pad))
-
-/** The height of the stack at scale 1: shoulders (one or two rows), the row above the face buttons (if any), D-pad or stick and face buttons, then Start and Select. */
-private fun stackHeight(pad: List<TouchControl.Default>): Float {
-    var height = faceHeight(pad) + ROW_GAP + PILL_HEIGHT
-    if (hasUpperRow(pad)) {
-        height += YPAD_SIZE + ROW_GAP
-    }
-    if (hasShoulders(pad)) {
-        height += SHOULDER_HEIGHT + ROW_GAP
-    }
-    if (hasTwoShoulderRows(pad)) {
-        height += SHOULDER_HEIGHT + ROW_GAP
-    }
-    return height
-}
-
-/** The side of the square holding the face buttons. */
-private fun faceSide(
-    scale: Float,
-    pad: List<TouchControl.Default>,
-): Float {
-    if (hasDiamond(pad)) {
-        return diamondSide(scale)
-    }
-    if (hasFaceButtonRow(pad)) {
-        return rowSide(scale)
-    }
-    return abSide(scale)
-}
-
-/** The horizontal centre of each control. */
-private class Columns(
-    val l: Float,
-    val dpad: Float,
-    val select: Float,
-    val start: Float,
-    val r: Float,
-    val ab: Float,
-)
-
-/**
- * Splits the content area between the picture and the controls. The orientation is landscape when the area is wider
- * than tall.
+ * Splits the content area between the picture and the controls of the pad [padId], placed as the original controller
+ * has them (see [arrangementOf]), with the menu button in the bottom row. An id with no pad has no controls. The
+ * orientation is landscape when the area is wider than tall.
  *
- * Portrait: the picture takes the full width at the top; the controls stack in the region below, with L and R at
- * its top corners, D-pad and A/B above Select and Start, which sit at the bottom centre. The scale is the room left
- * below the picture divided by the stack's nominal height, kept between 1 and 0.75.
+ * Portrait: the picture takes the full width at the top; the controls stand at the bottom, the shoulder rows right
+ * over the clusters, Start, Select and the menu button in a row under them. The scale is the room left below the
+ * picture over the controls' height, and stops the two halves from touching, kept between 1 and 0.75.
  *
- * Landscape: the picture is as large as the area allows, centred; the controls form a column on each side (L, D-pad,
- * Select on the left; R, A/B, Start on the right), aligned to the screen edges. The scale is the smaller of the
- * column width left beside the picture over the nominal column width, and the column height over the stack's
- * nominal height, kept between 1 and 0.75.
+ * Landscape: the picture is as large as the area allows, centred; each half of the pad stays at its own edge and may
+ * overhang the picture, which keeps its size; the shoulders are on the top edge, two rows of them side by side when the
+ * height is short, and Start, Select and the menu button where [LandscapePills] says. The scale is the room beside the picture over the width of a
+ * D-pad or the room in height, kept between 1 and 0.75, or less on a screen too low for the clusters at 0.75.
  *
- * A picture with no aspect fills the room the controls leave at their smallest scale: in portrait the full width
- * above the stack, in landscape the full height between the two columns.
- *
- * Only the controls of [pad] are placed. A pad without L and R has no top row in the stack, so the controls can be
- * larger; with X and Y the face buttons form a diamond (X top, Y left, A right, B bottom) in a wider column, which
- * keeps A and B adjacent, so they keep their shared spot; with Y but no X they form a row of three (Y, B, A) level with the D-pad. The scale also stops shrinking the D-pad and the face
- * buttons apart in a narrow portrait screen.
- *
- * Whenever the unclamped scale is under 0.75 the controls stop shrinking at 0.75 and [TouchPlacement.overlapsPicture]
- * is true.
+ * A picture with no aspect fills the room the controls leave at their smallest scale.
  */
 fun splitScreen(
     content: ContentSize,
     insets: Insets,
     layout: TouchLayout,
-    pad: List<TouchControl.Default>,
+    padId: String,
 ): TouchPlacement {
-    if (content.width > content.height) {
-        return splitLandscape(content, insets, layout, pad)
+    val arrangement = arrangementOf(padId)
+    val pad = padOf(padId)
+    if (arrangement == null || pad == null) {
+        return withoutControls(content, layout)
     }
-    return splitPortrait(content, insets, layout, pad)
+    val frame = Frame(content, insets, arrangement, pad)
+    if (frame.landscape) {
+        return splitLandscape(frame, layout)
+    }
+    return splitPortrait(frame, layout)
+}
+
+private fun withoutControls(
+    content: ContentSize,
+    layout: TouchLayout,
+): TouchPlacement {
+    val landscape = content.width > content.height
+    return TouchPlacement(pictureAlone(content, layout.pictureAspect), MAX_SCALE, landscape, emptyMap())
+}
+
+private fun pictureAlone(
+    content: ContentSize,
+    aspect: Float?,
+): Rect {
+    if (aspect == null) {
+        return Rect(0f, 0f, content.width, content.height)
+    }
+    if (content.width > content.height) {
+        return centredPicture(content, aspect)
+    }
+    return Rect(0f, 0f, content.width, content.width / aspect)
+}
+
+private fun centredPicture(
+    content: ContentSize,
+    aspect: Float,
+): Rect {
+    val width = min(content.width, content.height * aspect)
+    val height = width / aspect
+    val left = (content.width - width) / 2
+    val top = (content.height - height) / 2
+    return Rect(left, top, left + width, top + height)
 }
 
 private fun splitPortrait(
-    content: ContentSize,
-    insets: Insets,
+    frame: Frame,
     layout: TouchLayout,
-    pad: List<TouchControl.Default>,
 ): TouchPlacement {
-    val bottom = content.height - MARGIN - insets.bottom
+    val content = frame.content
+    val stack = frame.arrangement.clusterTop + frame.arrangement.shoulders.size * SHOULDER_STEP
+    val highestAtSmallest = frame.base - stack * MIN_SCALE - PICTURE_GAP
     val aspect = layout.pictureAspect
     if (aspect == null) {
-        val picture = Rect(0f, 0f, content.width, bottom - stackHeight(pad) * MIN_SCALE)
-        return portraitControls(picture, MIN_SCALE, content, insets, bottom, pad, layout.controlsAtBottom)
+        return place(frame, Rect(0f, 0f, content.width, highestAtSmallest), MIN_SCALE)
     }
-    var pictureHeight = content.width / aspect
+    var height = content.width / aspect
     if (layout.keepClear) {
-        pictureHeight = minOf(pictureHeight, bottom - stackHeight(pad) * MIN_SCALE)
+        height = min(height, highestAtSmallest)
     }
-    val pictureWidth = pictureHeight * aspect
-    val pictureLeft = (content.width - pictureWidth) / 2
-    val picture = Rect(pictureLeft, 0f, pictureLeft + pictureWidth, pictureHeight)
-    val wanted = (bottom - picture.bottom) / stackHeight(pad)
-    return portraitControls(picture, wanted, content, insets, bottom, pad, layout.controlsAtBottom)
+    val width = height * aspect
+    val left = (content.width - width) / 2
+    val picture = Rect(left, 0f, left + width, height)
+    val roomScale = (frame.base - height - PICTURE_GAP) / stack
+    val scale = min(roomScale, portraitWidthScale(frame)).coerceIn(MIN_SCALE, MAX_SCALE)
+    return place(frame, picture, scale)
 }
 
-private fun portraitControls(
-    picture: Rect,
-    wanted: Float,
-    content: ContentSize,
-    insets: Insets,
-    bottom: Float,
-    pad: List<TouchControl.Default>,
-    atBottom: Boolean,
-): TouchPlacement {
-    val left = MARGIN + insets.left
-    val right = content.width - MARGIN - insets.right
-    // The D-pad and the face buttons share the width: shrink them before they would touch.
-    var gap = 0f
-    if (hasFaceButtonRow(pad)) {
-        // The row is level with the D-pad: they would touch without a gap.
-        gap = COLUMN_GAP
-    }
-    val widthScale = (right - left - gap) / (DPAD_SIZE + faceSide(1f, pad))
-    val scale = minOf(wanted, widthScale).coerceIn(MIN_SCALE, MAX_SCALE)
-    val pillOffset = (PILL_GAP / 2 + PILL_WIDTH / 2) * scale
-    val columns =
-        Columns(
-            l = left + SHOULDER_WIDTH / 2 * scale,
-            dpad = left + DPAD_SIZE / 2 * scale,
-            select = content.width / 2 - pillOffset,
-            start = content.width / 2 + pillOffset,
-            r = right - SHOULDER_WIDTH / 2 * scale,
-            ab = right - faceSide(scale, pad) / 2,
-        )
-    var top = bottom - stackHeight(pad) * scale
-    if (!atBottom) {
-        top = minOf(picture.bottom, top)
-    }
-    return place(picture, scale, false, wanted < MIN_SCALE, columns, top, bottom, pad)
+/** The scale at which the two halves of the pad, which reach in from both edges, stay [COLUMN_GAP] apart. */
+private fun portraitWidthScale(frame: Frame): Float {
+    val arrangement = frame.arrangement
+    val room = frame.right - frame.left - COLUMN_GAP
+    val reach = arrangement.leftReach + arrangement.rightReach - 2 * MARGIN
+    return room / reach
 }
 
 private fun splitLandscape(
-    content: ContentSize,
-    insets: Insets,
+    frame: Frame,
     layout: TouchLayout,
-    pad: List<TouchControl.Default>,
 ): TouchPlacement {
-    val left = MARGIN + insets.left
-    val right = content.width - MARGIN - insets.right
-    val top = MARGIN + insets.top
-    val bottom = content.height - MARGIN - insets.bottom
-    val heightScale = (bottom - top) / stackHeight(pad)
+    val content = frame.content
     val aspect = layout.pictureAspect
+    val smallest = frame.smallestLandscapeScale()
     if (aspect == null) {
-        val side = faceExtent(pad) * MIN_SCALE + COLUMN_GAP
-        val picture = Rect(left + side, 0f, right - side, content.height)
-        return landscapeControls(picture, minOf(MIN_SCALE, heightScale), left, right, top, bottom, pad)
+        val side = DPAD_SIZE * smallest + COLUMN_GAP
+        return place(frame, Rect(frame.left + side, 0f, frame.right - side, content.height), smallest)
     }
-    var pictureWidth = minOf(content.width, content.height * aspect)
-    if (hasFaceButtonRow(pad)) {
-        // shortcut: only the row pad narrows the picture, the others keep overlapping it; upgrade if they should too.
-        // Without room the picture keeps its size and the controls overlap it, like the other pads.
-        val room = minOf(content.width / 2 - left, right - content.width / 2) - faceExtent(pad) * MIN_SCALE - COLUMN_GAP
-        if (room > 0f) {
-            pictureWidth = minOf(pictureWidth, 2 * room)
-        }
-    }
-    val pictureHeight = pictureWidth / aspect
-    val pictureLeft = (content.width - pictureWidth) / 2
-    val pictureTop = (content.height - pictureHeight) / 2
-    val picture = Rect(pictureLeft, pictureTop, pictureLeft + pictureWidth, pictureTop + pictureHeight)
-    val columnWidth = minOf(picture.left - left, right - picture.right) - COLUMN_GAP
-    return landscapeControls(picture, minOf(columnWidth / faceExtent(pad), heightScale), left, right, top, bottom, pad)
-}
-
-private fun landscapeControls(
-    picture: Rect,
-    wanted: Float,
-    left: Float,
-    right: Float,
-    top: Float,
-    bottom: Float,
-    pad: List<TouchControl.Default>,
-): TouchPlacement {
-    val scale = wanted.coerceIn(MIN_SCALE, MAX_SCALE)
-    val leftColumn = left + faceExtent(pad) / 2 * scale
-    val rightColumn = right - faceExtent(pad) / 2 * scale
-    val columns = Columns(leftColumn, leftColumn, leftColumn, rightColumn, rightColumn, rightColumn)
-    return place(picture, scale, true, wanted < MIN_SCALE, columns, top, bottom, pad)
-}
-
-/** The A and B bounding square: their centres are a diagonal apart, [AB_EDGE_GAP] between their edges. */
-private fun abSide(scale: Float): Float = (abOffset(scale) + AB_DIAMETER * scale)
-
-private fun abOffset(scale: Float): Float = (AB_DIAMETER + AB_EDGE_GAP) * scale / sqrt(2f)
-
-/** The diamond's bounding square: its buttons' centres are [abOffset] from the middle, [AB_EDGE_GAP] between edges. */
-private fun diamondSide(scale: Float): Float = 2 * abOffset(scale) + AB_DIAMETER * scale
-
-/** The width of the three Mega Drive buttons in a row, [AB_EDGE_GAP] between their edges. */
-private fun rowSide(scale: Float): Float = (3 * AB_DIAMETER + 2 * AB_EDGE_GAP) * scale
-
-/** Where each face button sits from the middle of the face buttons' square. */
-private fun faceOffsets(
-    scale: Float,
-    pad: List<TouchControl.Default>,
-): Map<TouchControl.Default, Point> {
-    val offset = abOffset(scale)
-    if (hasDiamond(pad)) {
-        return mapOf(
-            TouchControl.A to Point(offset, 0f),
-            TouchControl.B to Point(0f, offset),
-            TouchControl.X to Point(0f, -offset),
-            TouchControl.Y to Point(-offset, 0f),
-        )
-    }
-    if (hasFaceButtonRow(pad)) {
-        val step = (AB_DIAMETER + AB_EDGE_GAP) * scale
-        // The row is level with the D-pad, not centred in the (wider) square it is measured by.
-        val down = rowSide(scale) / 2 - DPAD_SIZE / 2 * scale
-        return mapOf(
-            TouchControl.Y to Point(-step, down),
-            TouchControl.B to Point(0f, down),
-            TouchControl.A to Point(step, down),
-        )
-    }
-    val half = offset / 2
-    if (TouchControl.Y in pad) {
-        // The Nintendo 64's two buttons (its A is the pad's B, its B the pad's Y) sit as the A and B of a two button pad.
-        return mapOf(
-            TouchControl.B to Point(half, -half),
-            TouchControl.Y to Point(-half, half),
-        )
-    }
-    return mapOf(
-        TouchControl.A to Point(half, -half),
-        TouchControl.B to Point(-half, half),
-        TouchControl.RoundL to Point(half, -half),
-        TouchControl.RoundR to Point(-half, half),
-    )
-}
-
-/** A stick takes the D-pad's place at the bottom and sends the D-pad to the row above it. */
-private fun dpadCenter(
-    columns: Columns,
-    rowBottom: Float,
-    crossMiddle: Float,
-    scale: Float,
-    pad: List<TouchControl.Default>,
-): Point {
-    if (TouchControl.LeftStick in pad) {
-        return Point(columns.dpad, crossMiddle)
-    }
-    return Point(columns.dpad, rowBottom - DPAD_SIZE / 2 * scale)
-}
-
-/** The size of [control] as a factor of its nominal size: the D-pad above a stick and the right stick are as small as a cross. */
-private fun sizeOf(
-    control: TouchControl.Default,
-    scale: Float,
-    pad: List<TouchControl.Default>,
-): Float {
-    val crossSized = control == TouchControl.Dpad || control == TouchControl.RightStick
-    if (crossSized && TouchControl.LeftStick in pad) {
-        return scale * YPAD_SIZE / DPAD_SIZE
-    }
-    return scale
+    val picture = centredPicture(content, aspect)
+    val room = min(picture.left - frame.left, frame.right - picture.right) - COLUMN_GAP
+    val heightScale = frame.landscapeHeightScale(frame.arrangement.shoulders.size)
+    val scale = min(room / DPAD_SIZE, heightScale).coerceIn(smallest, MAX_SCALE)
+    return place(frame, picture, scale)
 }
 
 private fun place(
+    frame: Frame,
     picture: Rect,
     scale: Float,
-    landscape: Boolean,
-    overlapsPicture: Boolean,
-    columns: Columns,
-    top: Float,
-    bottom: Float,
-    pad: List<TouchControl.Default>,
 ): TouchPlacement {
-    val pillTop = bottom - PILL_HEIGHT * scale
-    val rowBottom = pillTop - ROW_GAP * scale
-    val abCenter = Point(columns.ab, rowBottom - faceSide(scale, pad) / 2)
-    val firstShoulderMiddle = top + SHOULDER_HEIGHT * scale / 2
-    var shoulderMiddle = firstShoulderMiddle
-    var l2 = Point(columns.r, shoulderMiddle)
-    var shoulderRows = 0
-    if (hasShoulders(pad)) {
-        shoulderRows = 1
+    val arrangement = frame.arrangement
+    val shapes = mutableMapOf<TouchControl, Shape>()
+    for (spot in arrangement.left) {
+        shapes[spot.control] = spotShape(frame, spot, scale, onLeft = true)
     }
-    if (hasTwoShoulderRows(pad)) {
-        shoulderMiddle += (SHOULDER_HEIGHT + ROW_GAP) * scale
-        l2 = Point(columns.l, firstShoulderMiddle)
-        shoulderRows = 2
+    for (spot in arrangement.right) {
+        shapes[spot.control] = spotShape(frame, spot, scale, onLeft = false)
     }
-    val crossMiddle = top + shoulderRows * (SHOULDER_HEIGHT + ROW_GAP) * scale + YPAD_SIZE * scale / 2
-    val pillMiddle = pillTop + PILL_HEIGHT * scale / 2
-    val faces = faceOffsets(scale, pad).mapValues { (_, offset) -> Point(abCenter.x + offset.x, abCenter.y + offset.y) }
-    val centers: Map<TouchControl.Default, Point> =
-        faces +
-            mapOf(
-                TouchControl.Dpad to dpadCenter(columns, rowBottom, crossMiddle, scale, pad),
-                TouchControl.LeftStick to Point(columns.dpad, rowBottom - DPAD_SIZE / 2 * scale),
-                TouchControl.RightStick to Point(columns.ab, crossMiddle),
-                TouchControl.L to Point(columns.l, shoulderMiddle),
-                TouchControl.R to Point(columns.r, shoulderMiddle),
-                TouchControl.L2 to l2,
-                TouchControl.R2 to Point(columns.r, firstShoulderMiddle),
-                TouchControl.Ypad to Point(columns.ab, crossMiddle),
-                TouchControl.Xpad to Point(columns.ab, crossMiddle),
-                TouchControl.Cpad to Point(columns.ab, crossMiddle),
-                TouchControl.Start to Point(columns.start, pillMiddle),
-                TouchControl.Select to Point(columns.select, pillMiddle),
-            )
-    val controls: Map<TouchControl, Shape> =
-        pad.associate { control ->
-            val size = sizeOf(control, scale, pad)
-            control to control.shapeAround(centers.getValue(control), size)
+    shapes += shoulderShapes(frame, scale)
+    shapes += bottomRowShapes(frame, scale)
+    val controls = LinkedHashMap<TouchControl, Shape>()
+    for (control in frame.pad) {
+        controls[control] = shapes.getValue(control)
+    }
+    controls[MENU_BUTTON] = shapes.getValue(MENU_BUTTON)
+    return TouchPlacement(picture, scale, frame.landscape, controls)
+}
+
+/** The distance from the edge of the area to the centre of a spot at [scale]: the margin does not shrink. */
+private fun fromEdge(
+    x: Float,
+    scale: Float,
+): Float = MARGIN + (x - MARGIN) * scale
+
+private fun spotShape(
+    frame: Frame,
+    spot: Spot,
+    scale: Float,
+    onLeft: Boolean,
+): Shape {
+    var x = frame.insets.left + fromEdge(spot.x, scale)
+    if (!onLeft) {
+        x = frame.content.width - frame.insets.right - fromEdge(spot.x, scale)
+    }
+    val centre = Point(x, frame.base - spot.up * scale)
+    return spot.control.shapeAround(centre, spot.share * scale)
+}
+
+private fun shoulderShapes(
+    frame: Frame,
+    scale: Float,
+): Map<TouchControl, Shape> {
+    val rows = frame.arrangement.shoulders
+    val shapes = mutableMapOf<TouchControl, Shape>()
+    if (frame.shouldersInOneRow) {
+        for ((column, control) in rows.mapNotNull { it.left }.withIndex()) {
+            shapes[control] = shoulderShape(frame, control, onLeft = true, column = column, row = 0, scale = scale)
         }
-    return TouchPlacement(
-        picture = picture,
-        scale = scale,
-        landscape = landscape,
-        overlapsPicture = overlapsPicture,
-        controls = controls,
-    )
+        for ((column, control) in rows.mapNotNull { it.right }.withIndex()) {
+            shapes[control] = shoulderShape(frame, control, onLeft = false, column = column, row = 0, scale = scale)
+        }
+        return shapes
+    }
+    for ((index, row) in rows.withIndex()) {
+        if (row.left != null) {
+            shapes[row.left] = shoulderShape(frame, row.left, onLeft = true, column = 0, row = index, scale = scale)
+        }
+        if (row.right != null) {
+            shapes[row.right] = shoulderShape(frame, row.right, onLeft = false, column = 0, row = index, scale = scale)
+        }
+    }
+    return shapes
+}
+
+/** The shoulder [control] in the row [row] (0 is the top one), the [column]th from its edge of the screen. */
+private fun shoulderShape(
+    frame: Frame,
+    control: TouchControl.Default,
+    onLeft: Boolean,
+    column: Int,
+    row: Int,
+    scale: Float,
+): Shape {
+    val fromMargin = (SHOULDER_WIDTH / 2 + (SHOULDER_WIDTH + SHOULDER_GAP) * column) * scale
+    var x = frame.left + fromMargin
+    if (!onLeft) {
+        x = frame.right - fromMargin
+    }
+    return control.shapeAround(Point(x, shoulderY(frame, row, scale)), scale)
+}
+
+/** The middle of the shoulder row [index] (0 is the top one): on the top edge in landscape, else over the clusters. */
+private fun shoulderY(
+    frame: Frame,
+    index: Int,
+    scale: Float,
+): Float {
+    val half = SHOULDER_HEIGHT / 2
+    if (frame.landscape) {
+        return frame.top + (half + SHOULDER_STEP * index) * scale
+    }
+    val rowsBelow = frame.arrangement.shoulders.size - 1 - index
+    return frame.base - (frame.arrangement.clusterTop + SHOULDER_GAP + half + SHOULDER_STEP * rowsBelow) * scale
+}
+
+/** Where the bottom row's controls stand: the x of each centre, Start perhaps higher. */
+private class BottomRow(
+    val select: Float?,
+    val start: Float,
+    val menu: Float,
+    val startY: Float,
+)
+
+private fun bottomRowShapes(
+    frame: Frame,
+    scale: Float,
+): Map<TouchControl, Shape> {
+    val row = rowOf(frame, scale)
+    val shapes = mutableMapOf<TouchControl, Shape>()
+    shapes[TouchControl.Start] = TouchControl.Start.shapeAround(Point(row.start, row.startY), scale)
+    if (row.select != null) {
+        shapes[TouchControl.Select] = TouchControl.Select.shapeAround(Point(row.select, frame.rowY), scale)
+    }
+    shapes[MENU_BUTTON] = MENU_BUTTON.shapeAround(Point(row.menu, frame.rowY), 1f)
+    return shapes
+}
+
+private fun rowOf(
+    frame: Frame,
+    scale: Float,
+): BottomRow {
+    if (frame.landscape) {
+        return landscapeRow(frame, scale)
+    }
+    return portraitRow(frame, scale)
+}
+
+/** Select, the menu button and Start in a row centred on the screen; without Select the menu button and Start are the group centred. */
+private fun portraitRow(
+    frame: Frame,
+    scale: Float,
+): BottomRow {
+    val middle = frame.content.width / 2
+    val pill = PILL_WIDTH * scale
+    val gap = PILL_GAP * scale
+    if (TouchControl.Select in frame.pad) {
+        val offset = ACTION_DIAMETER / 2 + gap + pill / 2
+        return BottomRow(middle - offset, middle + offset, middle, frame.rowY)
+    }
+    val groupLeft = middle - (ACTION_DIAMETER + gap + pill) / 2
+    return BottomRow(null, groupLeft + ACTION_DIAMETER + gap + pill / 2, groupLeft + ACTION_DIAMETER / 2, frame.rowY)
+}
+
+private fun landscapeRow(
+    frame: Frame,
+    scale: Float,
+): BottomRow {
+    val pill = PILL_WIDTH * scale
+    val gap = PILL_GAP * scale
+    val menuAtEdge = frame.left + ACTION_DIAMETER / 2
+    when (val pills = frame.arrangement.pills) {
+        LandscapePills.Sides -> return sidesRow(frame, scale)
+        LandscapePills.BothLeft -> {
+            val start = frame.left + pill + gap + pill / 2
+            val menu = frame.left + 2 * (pill + gap) + ACTION_DIAMETER / 2
+            return BottomRow(frame.left + pill / 2, start, menu, frame.rowY)
+        }
+        LandscapePills.BothRight -> {
+            val start = frame.right - pill - gap - pill / 2
+            return BottomRow(frame.right - pill / 2, start, menuAtEdge, frame.rowY)
+        }
+        is LandscapePills.StartAbove -> {
+            val start = frame.content.width - frame.insets.right - fromEdge(pills.x, scale)
+            return BottomRow(null, start, menuAtEdge, frame.base - pills.up * scale)
+        }
+    }
+}
+
+private fun sidesRow(
+    frame: Frame,
+    scale: Float,
+): BottomRow {
+    val pill = PILL_WIDTH * scale
+    val start = frame.right - pill / 2
+    if (TouchControl.Select !in frame.pad) {
+        return BottomRow(null, start, frame.left + ACTION_DIAMETER / 2, frame.rowY)
+    }
+    val menu = frame.left + pill + PILL_GAP * scale + ACTION_DIAMETER / 2
+    return BottomRow(frame.left + pill / 2, start, menu, frame.rowY)
 }

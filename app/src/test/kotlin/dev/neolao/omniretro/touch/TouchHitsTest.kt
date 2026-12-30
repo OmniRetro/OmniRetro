@@ -5,17 +5,17 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-private val PLACEMENT = splitScreen(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f), TouchLayout.GBA, GBA_PAD)
+private val PLACEMENT = splitScreen(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f), TouchLayout.GBA, "gba")
 
 private fun pressed(vararg pointers: Point): Set<PadButton> = pressedButtons(PLACEMENT, pointers.toList())
 
-// The D-pad is a circle of radius 72 centred on (88, 672).
+// The D-pad is a circle of radius 72 centred on (88, 644).
 private fun dpadAt(
     degrees: Double,
     distance: Double,
 ): Point {
     val radians = Math.toRadians(degrees)
-    return Point((88 + distance * Math.cos(radians)).toFloat(), (672 - distance * Math.sin(radians)).toFloat())
+    return Point((88 + distance * Math.cos(radians)).toFloat(), (644 - distance * Math.sin(radians)).toFloat())
 }
 
 class TouchHitsTest {
@@ -43,8 +43,8 @@ class TouchHitsTest {
 
     @Test
     fun `the D-pad centre dead zone presses nothing`() {
-        assertEquals(emptySet<PadButton>(), pressed(Point(98f, 672f)))
-        assertEquals(setOf(PadButton.Right), pressed(Point(88f + 16f, 672f)))
+        assertEquals(emptySet<PadButton>(), pressed(Point(98f, 644f)))
+        assertEquals(setOf(PadButton.Right), pressed(Point(88f + 16f, 644f)))
     }
 
     @Test
@@ -54,38 +54,41 @@ class TouchHitsTest {
 
     @Test
     fun `a finger on A or B presses that button`() {
-        assertEquals(setOf(PadButton.A), pressed(Point(312f, 658.26f)))
-        assertEquals(setOf(PadButton.B), pressed(Point(258.26f, 712f)))
+        assertEquals(setOf(PadButton.A), pressed(Point(312f, 624f)))
+        assertEquals(setOf(PadButton.B), pressed(Point(240f, 656f)))
     }
 
     @Test
     fun `the gap between A and B presses both`() {
-        assertEquals(setOf(PadButton.A, PadButton.B), pressed(Point(285.13f, 685.13f)))
-        assertEquals(setOf(PadButton.A, PadButton.B), pressed(Point(295.7f, 695.7f)))
+        // A is at (312, 624), B at (240, 656): the spot is 20 around the middle (276, 640), off both circles.
+        assertEquals(setOf(PadButton.A, PadButton.B), pressed(Point(276f, 640f)))
+        assertEquals(setOf(PadButton.A, PadButton.B), pressed(Point(280.9f, 651f)))
     }
 
     @Test
     fun `a finger beyond the A and B gap presses nothing`() {
-        assertEquals(emptySet<PadButton>(), pressed(Point(300.7f, 700.7f)))
+        assertEquals(emptySet<PadButton>(), pressed(Point(284.9f, 660.1f)))
     }
 
     @Test
     fun `shoulder hit areas are at least 48 tall`() {
-        assertEquals(setOf(PadButton.L), pressed(Point(60f, 262f)))
-        assertEquals(setOf(PadButton.L), pressed(Point(60f, 238.5f)))
-        assertEquals(setOf(PadButton.R), pressed(Point(300f, 285.5f)))
+        // L and R are 44 tall, from 520 to 564; the 48 tall hit area goes from 518 to 566.
+        assertEquals(setOf(PadButton.L), pressed(Point(60f, 542f)))
+        assertEquals(setOf(PadButton.L), pressed(Point(60f, 518.5f)))
+        assertEquals(setOf(PadButton.R), pressed(Point(300f, 565.5f)))
     }
 
     @Test
     fun `start and select hit areas are at least 48 tall`() {
-        assertEquals(setOf(PadButton.Start), pressed(Point(220f, 768f)))
-        assertEquals(setOf(PadButton.Start), pressed(Point(220f, 745f)))
-        assertEquals(setOf(PadButton.Select), pressed(Point(140f, 790f)))
+        // The pills are 32 tall, from 730 to 762; the hit area goes from 722 to 770.
+        assertEquals(setOf(PadButton.Start), pressed(Point(248f, 769f)))
+        assertEquals(setOf(PadButton.Start), pressed(Point(248f, 723f)))
+        assertEquals(setOf(PadButton.Select), pressed(Point(112f, 769f)))
     }
 
     @Test
     fun `several fingers press the union of their buttons`() {
-        val buttons = pressed(dpadAt(0.0, 50.0), Point(312f, 658.26f), Point(60f, 262f))
+        val buttons = pressed(dpadAt(0.0, 50.0), Point(312f, 624f), Point(60f, 542f))
 
         assertEquals(setOf(PadButton.Right, PadButton.A, PadButton.L), buttons)
     }
@@ -123,7 +126,7 @@ class TouchHitsTest {
 
     @Test
     fun `a finger on A inside the A and B spot presses only A`() {
-        val point = Point(298.6f, 671.7f)
+        val point = Point(288.8f, 634.3f)
         val controls = PLACEMENT.controls
 
         assertTrue(controls.getValue(TouchControl.A).contains(point))
@@ -133,7 +136,7 @@ class TouchHitsTest {
 
     @Test
     fun `a finger on B inside the A and B spot presses only B`() {
-        val point = Point(271.66f, 698.56f)
+        val point = Point(263.2f, 645.7f)
         val controls = PLACEMENT.controls
 
         assertTrue(controls.getValue(TouchControl.B).contains(point))

@@ -161,6 +161,93 @@ class PadMappingCodecTest {
         val text = HEAD + "Pad\tA=96\tB=97\tPause=109\tFastForward=105\tRewind=none"
         assertEquals(109, decodeMappings(text, CHORD_DEFAULT).getValue("Pad").inputs[Role.Pause])
     }
+
+    private val bridge = Role.Game(PadButton.L)
+    private val shoulderR = Role.Game(PadButton.R)
+    private val x = Role.Game(PadButton.X)
+
+    /** The Mega Drive mapping once it has the roles L, R and X: their default keys are L1 (102), R1 (103) and X (99). */
+    private val sixButtons =
+        PadMapping(
+            linkedMapOf(
+                A to 96,
+                B to 97,
+                bridge to 102,
+                shoulderR to 103,
+                x to 99,
+                Role.Pause to 4,
+                Role.FastForward to null,
+                Role.Rewind to null,
+            ),
+        )
+
+    @Test
+    fun `a mapping saved before the new roles keeps the player's keys and gives the new roles their keys`() {
+        val text = HEAD + "P\tA=97\tB=96\tPause=4\tFastForward=none\tRewind=none"
+        val table = decodeMappings(text, sixButtons).getValue("P")
+        assertEquals(97, table.inputs[A])
+        assertEquals(96, table.inputs[B])
+        assertEquals(102, table.inputs[bridge])
+        assertEquals(103, table.inputs[shoulderR])
+        assertEquals(99, table.inputs[x])
+    }
+
+    @Test
+    fun `a shortcut saved on the key of a new role gives way and the other roles are kept`() {
+        val text = HEAD + "P\tA=97\tB=96\tPause=4\tFastForward=103\tRewind=102"
+        val table = decodeMappings(text, sixButtons).getValue("P")
+        assertEquals(null, table.inputs[Role.FastForward])
+        assertEquals(null, table.inputs[Role.Rewind])
+        assertEquals(103, table.inputs[shoulderR])
+        assertEquals(102, table.inputs[bridge])
+        assertEquals(97, table.inputs[A])
+        assertEquals(96, table.inputs[B])
+    }
+
+    @Test
+    fun `a game button saved on the key of a new role stays and the new role takes a free default key`() {
+        val text = HEAD + "P\tA=102\tB=96\tPause=4\tFastForward=none\tRewind=none"
+        val table = decodeMappings(text, sixButtons).getValue("P")
+        assertEquals(102, table.inputs[A])
+        assertEquals(96, table.inputs[B])
+        assertEquals(97, table.inputs[bridge])
+        assertEquals(103, table.inputs[shoulderR])
+        assertEquals(99, table.inputs[x])
+    }
+
+    @Test
+    fun `Pause saved on the key of a new role stays and the new role takes a free default key`() {
+        val text = HEAD + "P\tA=100\tB=97\tPause=103\tFastForward=none\tRewind=none"
+        val table = decodeMappings(text, sixButtons).getValue("P")
+        assertEquals(103, table.inputs[Role.Pause])
+        assertEquals(100, table.inputs[A])
+        assertEquals(102, table.inputs[bridge])
+        assertEquals(99, table.inputs[x])
+        assertEquals(96, table.inputs[shoulderR])
+    }
+
+    @Test
+    fun `Pause on the key of a new role leaves its own default key when every other one is taken`() {
+        val text = HEAD + "P\tA=96\tB=97\tPause=99\tFastForward=103\tRewind=none"
+        val table = decodeMappings(text, sixButtons).getValue("P")
+        assertEquals(99, table.inputs[Role.Pause])
+        assertEquals(96, table.inputs[A])
+        assertEquals(97, table.inputs[B])
+        assertEquals(102, table.inputs[bridge])
+        assertEquals(103, table.inputs[shoulderR])
+        assertEquals(4, table.inputs[x])
+        assertEquals(null, table.inputs[Role.FastForward])
+    }
+
+    @Test
+    fun `a shortcut on the last free default key gives way to a new role`() {
+        val text = HEAD + "P\tA=96\tB=97\tPause=99\tFastForward=4\tRewind=110"
+        val table = decodeMappings(text, sixButtons).getValue("P")
+        assertEquals(99, table.inputs[Role.Pause])
+        assertEquals(4, table.inputs[x])
+        assertEquals(null, table.inputs[Role.FastForward])
+        assertEquals(110, table.inputs[Role.Rewind])
+    }
 }
 
 private val CHORD_DEFAULT = PadMapping(DEFAULT.inputs, 109 to 108)

@@ -99,10 +99,10 @@ sealed class TouchControl(
     /** The second cross of the WonderSwan held vertically: Up presses Y, Right X, Down A and Left B. */
     data object Xpad : Default("Xpad", XPAD_BUTTONS.values.toSet(), true, YPAD_SIZE, YPAD_SIZE)
 
-    /** A round button pressing the RetroPad L: the A button of the WonderSwan held vertically. */
+    /** A round button pressing the RetroPad L: the A button of the WonderSwan held vertically, the X of the Mega Drive, the 5 of the arcade. */
     data object RoundL : Default("RoundL", setOf(PadButton.L), true, AB_DIAMETER, AB_DIAMETER)
 
-    /** A round button pressing the RetroPad R: the B button of the WonderSwan held vertically. */
+    /** A round button pressing the RetroPad R: the B button of the WonderSwan held vertically, the Z of the Mega Drive, the 6 of the arcade. */
     data object RoundR : Default("RoundR", setOf(PadButton.R), true, AB_DIAMETER, AB_DIAMETER)
 
     data object Start : Default("Start", setOf(PadButton.Start), false, PILL_WIDTH, PILL_HEIGHT)

@@ -226,7 +226,6 @@ import dev.neolao.omniretro.touch.hidingAll
 import dev.neolao.omniretro.touch.isGamepad
 import dev.neolao.omniretro.touch.lowerScreenRect
 import dev.neolao.omniretro.touch.newProfileName
-import dev.neolao.omniretro.touch.padOf
 import dev.neolao.omniretro.touch.playedLayout
 import dev.neolao.omniretro.touch.profileOptions
 import dev.neolao.omniretro.touch.splitScreen
@@ -1807,13 +1806,11 @@ class GameActivity : ComponentActivity() {
                     pictureAspect(display.aspect, size),
                     keepClear =
                         ds != null || held?.keepClear == true || arcade?.keepClear == true,
-                    controlsAtBottom = shownCompanion != null,
                 )
-            // A system with no known pad has no touch controls: an empty pad draws and hits nothing.
-            val pad = remember(padId) { padOf(padId).orEmpty() }
+            // A system with no known pad has no touch controls: the split places none.
             val defaultPlacement =
-                remember(content, gestureInsets, touchLayout, pad) {
-                    splitScreen(content, gestureInsets, touchLayout, pad)
+                remember(content, gestureInsets, touchLayout, padId) {
+                    splitScreen(content, gestureInsets, touchLayout, padId)
                 }
             val area = touchArea(content, gestureInsets)
             // padId is a key: two screen layouts can share a default placement.

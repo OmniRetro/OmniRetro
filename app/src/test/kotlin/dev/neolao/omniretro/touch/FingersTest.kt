@@ -63,7 +63,7 @@ class ControlPointsTest {
 class NextActionsTest {
     private val save = TouchControl.Action(2, TouchAction.QuickSave)
     private val placement =
-        TouchPlacement(Rect(0f, 0f, 360f, 300f), 1f, false, false, mapOf(save to Rect(100f, 400f, 200f, 460f)))
+        TouchPlacement(Rect(0f, 0f, 360f, 300f), 1f, false, mapOf(save to Rect(100f, 400f, 200f, 460f)))
     private val on = Point(150f, 430f)
 
     @Test

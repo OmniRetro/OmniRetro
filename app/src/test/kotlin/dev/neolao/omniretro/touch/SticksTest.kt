@@ -14,7 +14,6 @@ private val PLACEMENT =
         picture = Rect(0f, 0f, 400f, 200f),
         scale = 1f,
         landscape = false,
-        overlapsPicture = false,
         controls =
             mapOf(
                 TouchControl.LeftStick to Circle(LEFT_CENTER, 72f),

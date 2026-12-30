@@ -245,4 +245,49 @@ class TouchProfileSetTest {
         assertEquals(listOf("Default", "Fight"), kept.profiles.map { it.name })
         assertEquals(second.id, kept.defaultId)
     }
+
+    @Test
+    fun `a set saved before the six button Mega Drive pad is read with its names, games, opacity and layouts`() {
+        val saved = "v2;Dpad:0.2:0.8:1.0;Y:0.6:0.7:1.0;B:0.7:0.7:1.2;A:0.8:0.7:1.0;Start:0.5:0.95:0.9"
+        val text =
+            "v1\ndefault\t1\nprofile\t1\tDefault\t\nprofile\t2\tBig%20buttons\t${encoded(saved)}\t0.4\n" +
+                "game\tmd%3A00ab\t2\tSonic"
+        for (system in listOf("md", "segacd")) {
+            val set = decodeTouchProfileSet(text, padOf(system)!!)!!
+            val big = set.profiles.single { it.id == 2 }
+            assertEquals("Big buttons", big.name)
+            assertEquals(0.4f, big.opacity)
+            assertEquals(ControlSpot(0.7f, 0.7f, 1.2f), big.layout!!.spots[TouchControl.B])
+            assertEquals(setOf(TouchControl.X, TouchControl.RoundL, TouchControl.RoundR), big.layout!!.hidden)
+            assertEquals(2, set.assignments.getValue("md:00ab").profileId)
+            assertEquals(1, set.defaultId)
+        }
+    }
+
+    @Test
+    fun `an arcade set saved with L and R is read with its names, games, opacity and layouts`() {
+        val saved =
+            "v2;Dpad:0.2:0.8:1.0;B:0.5:0.9:1.0;A:0.6:0.9:1.0;Y:0.5:0.8:1.0;X:0.6:0.8:1.0;" +
+                "L:0.3:0.1:0.7;R:0.9:0.2:1.5;Start:0.8:0.95:1.0;Select:0.7:0.95:1.0"
+        val text =
+            "v1\ndefault\t2\nprofile\t1\tOne%20hand\t${encoded(saved)}\t0.7\n" +
+                "profile\t2\tDefault\t\ngame\tarcade%3A00cd\t1\tPac-Man"
+        val set = decodeTouchProfileSet(text, padOf("arcade")!!)!!
+        val one = set.profiles.single { it.id == 1 }
+        assertEquals("One hand", one.name)
+        assertEquals(0.7f, one.opacity)
+        assertEquals(ControlSpot(0.3f, 0.1f, 0.7f), one.layout!!.spots[TouchControl.RoundL])
+        assertEquals(ControlSpot(0.9f, 0.2f, 1.5f), one.layout!!.spots[TouchControl.RoundR])
+        assertEquals(1, set.assignments.getValue("arcade:00cd").profileId)
+        assertEquals(2, set.defaultId)
+    }
+
+    @Test
+    fun `a set with one layout that is incomplete for the pad is still refused as a whole`() {
+        val incomplete = "v2;Dpad:0.2:0.8:1.0;Y:0.6:0.7:1.0;B:0.7:0.7:1.2;A:0.8:0.7:1.0"
+        val text = "v1\ndefault\t1\nprofile\t1\tDefault\t${encoded(incomplete)}"
+        assertNull(decodeTouchProfileSet(text, padOf("md")!!))
+    }
+
+    private fun encoded(text: String): String = java.net.URLEncoder.encode(text, "UTF-8")
 }

@@ -78,29 +78,60 @@ private fun decodeEntries(
     val hiddenSet = hidden.filterNotNull().toSet()
     val spots = decoded.filterNotNull().toMap()
     val layout = CustomLayout(spots, hiddenSet)
-    if (!isValid(layout, hidden.size, decoded.size, pad)) {
+    if (!hasNoRepeat(layout, hidden.size, decoded.size)) {
         return null
     }
-    return layout
+    val complete = withMegaDriveButtonsHidden(layout, pad)
+    if (shownDefaults(complete) + complete.hidden != pad.toSet()) {
+        return null
+    }
+    return complete
 }
 
-private fun isValid(
+private fun shownDefaults(layout: CustomLayout): Set<TouchControl.Default> =
+    layout.spots.keys
+        .filterIsInstance<TouchControl.Default>()
+        .toSet()
+
+private fun hasNoRepeat(
     layout: CustomLayout,
     hideCount: Int,
     spotCount: Int,
-    pad: List<TouchControl.Default>,
 ): Boolean {
-    val shownDefaults =
-        layout.spots.keys
-            .filterIsInstance<TouchControl.Default>()
-            .toSet()
     val ids = layout.added.map { idOf(it) }
     return layout.hidden.size == hideCount &&
         layout.spots.size == spotCount &&
-        shownDefaults + layout.hidden == pad.toSet() &&
-        shownDefaults.intersect(layout.hidden).isEmpty() &&
+        shownDefaults(layout).intersect(layout.hidden).isEmpty() &&
         layout.added.size <= MAX_ADDED_BUTTONS &&
         ids.toSet().size == ids.size
+}
+
+/** The three buttons the Mega Drive pad gained: a layout saved before them, lacking exactly these, has them hidden. */
+private val MEGA_DRIVE_ADDED_BUTTONS = setOf(TouchControl.X, TouchControl.RoundL, TouchControl.RoundR)
+
+private fun withMegaDriveButtonsHidden(
+    layout: CustomLayout,
+    pad: List<TouchControl.Default>,
+): CustomLayout {
+    val missing = pad.toSet() - shownDefaults(layout) - layout.hidden
+    if (pad != MEGA_DRIVE_PAD || missing != MEGA_DRIVE_ADDED_BUTTONS) {
+        return layout
+    }
+    return layout.copy(hidden = layout.hidden + missing)
+}
+
+/** The arcade buttons 5 and 6 were the L and R shoulders: a layout saved with those names reads them as the round buttons. */
+private val FORMER_ARCADE_NAMES = mapOf("L" to TouchControl.RoundL, "R" to TouchControl.RoundR)
+
+private fun controlNamed(
+    name: String,
+    pad: List<TouchControl.Default>,
+): TouchControl.Default? {
+    val control = pad.firstOrNull { it.name == name }
+    if (control != null || pad != ARCADE_PAD) {
+        return control
+    }
+    return FORMER_ARCADE_NAMES[name]
 }
 
 private fun decodeHidden(
@@ -111,7 +142,7 @@ private fun decodeHidden(
     if (fields.size != HIDE_FIELD_COUNT) {
         return null
     }
-    return pad.firstOrNull { it.name == fields[1] }
+    return controlNamed(fields[1], pad)
 }
 
 private fun decodeEntry(
@@ -136,7 +167,7 @@ private fun controlOf(
     pad: List<TouchControl.Default>,
 ): TouchControl? {
     if (fields.size == SPOT_FIELD_COUNT) {
-        return pad.firstOrNull { it.name == fields[0] }
+        return controlNamed(fields[0], pad)
     }
     if (fields.size != ADDED_FIELD_COUNT) {
         return null

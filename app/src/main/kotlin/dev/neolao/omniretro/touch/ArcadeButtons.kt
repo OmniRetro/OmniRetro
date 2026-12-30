@@ -7,8 +7,8 @@ private val FACE_BUTTON_IDS =
         TouchControl.Y to 1,
         TouchControl.A to 8,
         TouchControl.X to 9,
-        TouchControl.L to 10,
-        TouchControl.R to 11,
+        TouchControl.RoundL to 10,
+        TouchControl.RoundR to 11,
     )
 
 /** The face controls to hide for a core that [declared] these RetroPad ids; none when it declared no face button. */

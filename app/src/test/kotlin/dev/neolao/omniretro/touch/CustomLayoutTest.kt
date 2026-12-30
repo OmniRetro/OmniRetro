@@ -9,7 +9,7 @@ private const val DELTA = 0.01f
 private val NO_INSETS = Insets(0f, 0f, 0f, 0f)
 private val CONTENT = ContentSize(360f, 800f)
 private val AREA = touchArea(CONTENT, NO_INSETS)
-private val DEFAULT = splitScreen(CONTENT, NO_INSETS, TouchLayout.GBA, GBA_PAD)
+private val DEFAULT = splitScreen(CONTENT, NO_INSETS, TouchLayout.GBA, "gba")
 private val BASE = customLayoutOf(DEFAULT, AREA)
 
 private fun TouchPlacement.circle(control: TouchControl): Circle = controls.getValue(control) as Circle
@@ -20,6 +20,22 @@ private fun CustomLayout.with(
     y: Float,
     size: Float = 1f,
 ): CustomLayout = CustomLayout(spots + (control to ControlSpot(x, y, size)))
+
+/** The same controls with the same shapes, to the float noise of going through a layout of fractions and back. */
+private fun assertSamePlacement(
+    expected: TouchPlacement,
+    actual: TouchPlacement,
+) {
+    assertEquals(expected.picture, actual.picture)
+    assertEquals(expected.controls.keys, actual.controls.keys)
+    for ((control, shape) in expected.controls) {
+        val actualBounds = actual.controls.getValue(control).bounds
+        assertEquals("$control left", shape.bounds.left, actualBounds.left, DELTA)
+        assertEquals("$control top", shape.bounds.top, actualBounds.top, DELTA)
+        assertEquals("$control right", shape.bounds.right, actualBounds.right, DELTA)
+        assertEquals("$control bottom", shape.bounds.bottom, actualBounds.bottom, DELTA)
+    }
+}
 
 class CustomLayoutTest {
     @Test
@@ -35,10 +51,10 @@ class CustomLayoutTest {
 
         val a = applied.circle(TouchControl.A)
         assertEquals(312f, a.center.x, DELTA)
-        assertEquals(658.26f, a.center.y, DELTA)
+        assertEquals(624f, a.center.y, DELTA)
         assertEquals(32f, a.radius, DELTA)
         assertEquals(
-            184f,
+            212f,
             applied.controls
                 .getValue(TouchControl.Start)
                 .bounds.left,
@@ -65,7 +81,7 @@ class CustomLayoutTest {
 
     @Test
     fun `a size factor is taken against the nominal size whatever the default scale`() {
-        val small = splitScreen(ContentSize(360f, 440f), NO_INSETS, TouchLayout.GBA, GBA_PAD)
+        val small = splitScreen(ContentSize(360f, 440f), NO_INSETS, TouchLayout.GBA, "gba")
         val area = touchArea(ContentSize(360f, 440f), NO_INSETS)
         val applied = BASE.with(TouchControl.A, 0.5f, 0.5f, 1.5f).applyTo(small, area)
 
@@ -126,16 +142,16 @@ class CustomLayoutTest {
         val a = resized.circle(TouchControl.A)
         assertEquals(64f, a.radius, DELTA)
         assertEquals(296f, a.center.x, DELTA)
-        assertEquals(658.26f, a.center.y, DELTA)
+        assertEquals(624f, a.center.y, DELTA)
     }
 
     @Test
-    fun `a size factor is limited to 0 25 and 2`() {
+    fun `a size factor is limited to half the smallest default and twice the largest`() {
         val big = BASE.resized(TouchControl.Start, 5f, AREA)
-        val small = BASE.resized(TouchControl.Start, 0.1f, AREA)
+        val small = BASE.resized(TouchControl.Start, 0.01f, AREA)
 
-        assertEquals(2f, big.spots.getValue(TouchControl.Start).size, DELTA)
-        assertEquals(0.25f, small.spots.getValue(TouchControl.Start).size, DELTA)
+        assertEquals(8f / 3f, big.spots.getValue(TouchControl.Start).size, DELTA)
+        assertEquals(7f / 72f, small.spots.getValue(TouchControl.Start).size, DELTA)
     }
 
     @Test
@@ -151,13 +167,13 @@ class CustomLayoutTest {
     @Test
     fun `a layout stored on one content size keeps its proportions on another`() {
         val bigContent = ContentSize(720f, 1600f)
-        val big = splitScreen(bigContent, NO_INSETS, TouchLayout.GBA, GBA_PAD)
+        val big = splitScreen(bigContent, NO_INSETS, TouchLayout.GBA, "gba")
 
         val applied = BASE.applyTo(big, touchArea(bigContent, NO_INSETS))
 
         val a = applied.circle(TouchControl.A)
         assertEquals(624f, a.center.x, DELTA)
-        assertEquals(1316.52f, a.center.y, DELTA)
+        assertEquals(1248f, a.center.y, DELTA)
         assertEquals(32f, a.radius, DELTA)
     }
 
@@ -166,8 +182,8 @@ class CustomLayoutTest {
         val spot = DEFAULT.abSpot
 
         assertNotNull(spot)
-        assertEquals(285.13f, spot!!.center.x, DELTA)
-        assertEquals(685.13f, spot.center.y, DELTA)
+        assertEquals(276f, spot!!.center.x, DELTA)
+        assertEquals(640f, spot.center.y, DELTA)
         assertEquals(20f, spot.radius, DELTA)
     }
 
@@ -202,9 +218,9 @@ class CustomLayoutTest {
 
     @Test
     fun `overlapping A and the D-pad press both under a finger in the shared area`() {
-        val overlapped = BASE.with(TouchControl.A, 88f / 360f, 672f / 800f).applyTo(DEFAULT, AREA)
+        val overlapped = BASE.with(TouchControl.A, 88f / 360f, 644f / 800f).applyTo(DEFAULT, AREA)
 
-        val buttons = pressedButtons(overlapped, listOf(Point(108f, 672f)))
+        val buttons = pressedButtons(overlapped, listOf(Point(108f, 644f)))
 
         assertEquals(setOf(PadButton.A, PadButton.Right), buttons)
     }
@@ -214,13 +230,13 @@ class CustomLayoutTest {
         val moved = BASE.with(TouchControl.A, 0.5f, 0.25f).applyTo(DEFAULT, AREA)
 
         assertEquals(setOf(PadButton.A), pressedButtons(moved, listOf(Point(180f, 200f))))
-        assertEquals(emptySet<PadButton>(), pressedButtons(moved, listOf(Point(312f, 658.26f))))
+        assertEquals(emptySet<PadButton>(), pressedButtons(moved, listOf(Point(312f, 624f))))
     }
 
     @Test
     fun `the default layout of a scaled placement gives each control the scale and its shape kind`() {
         val content = ContentSize(360f, 400f)
-        val scaled = splitScreen(content, NO_INSETS, TouchLayout.GBA, GBA_PAD)
+        val scaled = splitScreen(content, NO_INSETS, TouchLayout.GBA, "gba")
         val area = touchArea(content, NO_INSETS)
 
         val layout = customLayoutOf(scaled, area)
@@ -241,8 +257,8 @@ class CustomLayoutTest {
 
     @Test
     fun `the default placement is played when nothing usable was saved`() {
-        assertEquals(DEFAULT, playedPlacement(DEFAULT, null, AREA))
-        assertEquals(DEFAULT, playedPlacement(DEFAULT, decodeCustomLayout("v1;garbage", GBA_PAD), AREA))
+        assertSamePlacement(DEFAULT, playedPlacement(DEFAULT, null, AREA))
+        assertSamePlacement(DEFAULT, playedPlacement(DEFAULT, decodeCustomLayout("v1;garbage", GBA_PAD), AREA))
     }
 
     @Test

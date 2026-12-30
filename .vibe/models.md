@@ -262,17 +262,16 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/settings/RomFolderChoice.k
 | Field | Type | Notes |
 |---|---|---|
 | picture | Rect | where the game picture goes, in dp |
-| scale | Float | base default control scale, 0.75..1; the D-pad above a stick and the right stick at scale × YPAD_SIZE / DPAD_SIZE |
+| scale | Float | base default control scale, 0.75..1, down to 0.5 on a very low landscape screen; the menu button keeps its 48 dp |
 | landscape | Boolean | content wider than tall |
-| overlapsPicture | Boolean | default controls cover part of the picture |
-| controls | Map<TouchControl, Shape> | one shape per control (Circle or Rect), draw and hit order |
+| controls | Map<TouchControl, Shape> | one shape per control (Circle or Rect), the menu button included, draw and hit order |
 | abSpot | Circle? | spot between A and B pressing both, only while they are close |
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/touch/ScreenSplit.kt`
 
 ## CustomLayout
 | Field | Type | Notes |
 |---|---|---|
-| spots | Map<TouchControl, ControlSpot> | every control; ControlSpot = x, y (fractions of the touch area) and size (factor of the nominal size, 0.25..2) |
+| spots | Map<TouchControl, ControlSpot> | every control; ControlSpot = x, y (fractions of the touch area) and size (factor of the nominal size, 0.1..2.67) |
 Stored as text `v2;Dpad:x:y:size;…;hide:L;combo:…;action:…` per system and orientation (v1 still read); decoded against the console's pad: a control the pad lacks or a missing one rejects the text. Defined in: `app/src/main/kotlin/dev/neolao/omniretro/touch/CustomLayout.kt`, `CustomLayoutCodec.kt`
 
 ## Guides

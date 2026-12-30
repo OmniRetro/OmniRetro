@@ -10,7 +10,7 @@ Companions of the Game Companion format shown with a running game (item 121, ADR
 - `GameContent.kt` — bytes of the game file, counted after a copier header, like its CRC.
 - `CompanionWatches.kt` — what changed in the followed memory, at the rate of each watch.
 - `CompanionMessages.kt` — the messages sent to the page.
-- `CompanionPlacement.kt` — where it goes: under the picture in portrait, beside it in landscape, above the controls or between their two columns. `TouchLayout.controlsAtBottom` frees the room in portrait; on a small screen the controls may cover it.
+- `CompanionPlacement.kt` — where it goes: under the picture in portrait, beside it in landscape, above the controls or between their two columns. On a small screen the controls may cover it.
 - `CompanionView.kt` — the isolated web view: serves the files with the isolation headers, refuses the rest, survives a crash of the page.
 - `game/GameCompanion.kt` — ties the page to the `CoreSession`: answers, refuses cheats until allowed, keeps the state before the first change, stops while the game is paused or the companion folded.
 - `CompanionArea.kt` — the page under the bar that folds it, and the button that shows it again; neither takes the gamepad focus.

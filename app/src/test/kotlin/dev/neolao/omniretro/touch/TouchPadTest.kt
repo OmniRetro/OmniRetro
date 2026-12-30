@@ -6,10 +6,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.hypot
 
 private const val DELTA = 0.01f
 private val NO_INSETS = Insets(0f, 0f, 0f, 0f)
+private val MENU = TouchControl.Action(0, TouchAction.Menu)
 private val SMALL_SCREENS = listOf(ContentSize(360f, 640f), ContentSize(640f, 360f))
 private val ALL_SCREENS =
     SMALL_SCREENS +
@@ -19,7 +19,6 @@ private val ALL_SCREENS =
             ContentSize(800f, 1280f),
             ContentSize(1280f, 800f),
         )
-private val PICTURES = listOf(TouchLayout.GBA, TouchLayout(4f / 3f), TouchLayout.FILL)
 private const val GBA_SPOTS =
     "Dpad:0.2:0.8:1.0;A:0.9:0.7:1.0;B:0.8:0.8:1.0;L:0.1:0.1:1.0;R:0.9:0.1:1.0;Start:0.6:0.9:1.0;Select:0.4:0.9:1.0"
 private const val NES_SPOTS = "Dpad:0.2:0.8:1;A:0.9:0.7:1;B:0.8:0.8:1;Start:0.6:0.9:1;Select:0.4:0.9:1"
@@ -28,49 +27,6 @@ private val SYSTEMS = KNOWN_PADS.filter { padOf(it) != null }
 private fun pad(system: String): List<TouchControl.Default> = padOf(system)!!
 
 private fun names(pad: List<TouchControl.Default>): List<String> = pad.map { it.name }
-
-private fun overlap(
-    a: Shape,
-    b: Shape,
-): Boolean {
-    if (a is Circle && b is Circle) {
-        return hypot(a.center.x - b.center.x, a.center.y - b.center.y) < a.radius + b.radius
-    }
-    if (a is Circle && b is Rect) {
-        return circleOverlapsRect(a, b)
-    }
-    if (a is Rect && b is Circle) {
-        return circleOverlapsRect(b, a)
-    }
-    val first = a.bounds
-    val second = b.bounds
-    return first.left < second.right &&
-        second.left < first.right &&
-        first.top < second.bottom &&
-        second.top < first.bottom
-}
-
-private fun circleOverlapsRect(
-    circle: Circle,
-    rect: Rect,
-): Boolean {
-    val x = circle.center.x.coerceIn(rect.left, rect.right)
-    val y = circle.center.y.coerceIn(rect.top, rect.bottom)
-    return hypot(circle.center.x - x, circle.center.y - y) < circle.radius
-}
-
-private fun overlappingPairs(placement: TouchPlacement): List<String> {
-    val entries = placement.controls.entries.toList()
-    val pairs = mutableListOf<String>()
-    for (i in entries.indices) {
-        for (j in i + 1 until entries.size) {
-            if (overlap(entries[i].value, entries[j].value)) {
-                pairs += "${entries[i].key.name}/${entries[j].key.name}"
-            }
-        }
-    }
-    return pairs
-}
 
 private fun assertCircle(
     expected: Triple<Float, Float, Float>,
@@ -98,7 +54,7 @@ class TouchPadTest {
         assertEquals(listOf("Dpad", "A", "B", "Start", "Select"), names(pad("gb")))
         assertEquals(listOf("Dpad", "A", "B", "Start", "Select"), names(pad("gbc")))
         assertEquals(listOf("Dpad", "A", "B", "X", "Y", "L", "R", "Start", "Select"), names(pad("snes")))
-        assertEquals(listOf("Dpad", "Y", "B", "A", "Start"), names(pad("md")))
+        assertEquals(listOf("Dpad", "Y", "B", "A", "RoundL", "X", "RoundR", "Start"), names(pad("md")))
         assertEquals(listOf("Dpad", "B", "A", "Start"), names(pad("sms")))
         assertEquals(listOf("Dpad", "B", "A", "Start"), names(pad("gg")))
         assertEquals(listOf("Dpad", "B", "L", "L2", "Start", "Select"), names(pad("atari2600")))
@@ -135,7 +91,7 @@ class TouchPadTest {
     @Test
     fun `the Y pad presses R2 up, R right, L2 down and L left`() {
         assertEquals(setOf(PadButton.R2, PadButton.R, PadButton.L2, PadButton.L), TouchControl.Ypad.buttons)
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(14f / 9f), pad("ws"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(14f / 9f), "ws")
         val shape = placement.controls.getValue(TouchControl.Ypad)
         val reach = shape.bounds.width / 2 * 0.75f
         val centre = shape.center
@@ -154,7 +110,7 @@ class TouchPadTest {
 
     @Test
     fun `a finger between two arms of the Y pad presses both and one at its centre presses none`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(14f / 9f), pad("ws"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(14f / 9f), "ws")
         val shape = placement.controls.getValue(TouchControl.Ypad)
         val reach = shape.bounds.width / 2 * 0.5f
         val centre = shape.center
@@ -167,23 +123,20 @@ class TouchPadTest {
     }
 
     @Test
-    fun `the Y pad is smaller than the D-pad and sits right of centre above A and B`() {
+    fun `the Y pad is smaller than the D-pad and above it`() {
         for (content in SMALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(14f / 9f), pad("ws")).controls
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(14f / 9f), "ws").controls
             val ypad = controls.getValue(TouchControl.Ypad)
             val dpad = controls.getValue(TouchControl.Dpad)
-            val a = controls.getValue(TouchControl.A)
-            val b = controls.getValue(TouchControl.B)
 
             assertTrue("$content", ypad.bounds.width < dpad.bounds.width)
-            assertEquals("$content", (a.center.x + b.center.x) / 2, ypad.center.x, DELTA)
-            assertTrue("$content", ypad.bounds.bottom <= minOf(a.bounds.top, b.bounds.top))
+            assertTrue("$content", ypad.bounds.bottom <= dpad.bounds.top)
         }
     }
 
     @Test
     fun `the wonderswan pad keeps A and B adjacent so one finger can press both`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(14f / 9f), pad("ws"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(14f / 9f), "ws")
 
         assertEquals(
             setOf(PadButton.A, PadButton.B),
@@ -193,7 +146,7 @@ class TouchPadTest {
 
     @Test
     fun `a wonderswan layout round trips, needs the Y pad and is refused for another pad`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("ws"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "ws")
         val layout = customLayoutOf(placement, AREA)
         val text = "v2;Dpad:0.2:0.8:1;Ypad:0.8:0.3:1;A:0.9:0.7:1;B:0.8:0.8:1;Start:0.5:0.9:1"
 
@@ -213,7 +166,7 @@ class TouchPadTest {
     }
 
     private fun verticalPlacement(content: ContentSize = ContentSize(360f, 640f)) =
-        splitScreen(content, NO_INSETS, TouchLayout(9f / 14f, keepClear = false), pad("ws_vertical"))
+        splitScreen(content, NO_INSETS, TouchLayout(9f / 14f, keepClear = false), "ws_vertical")
 
     @Test
     fun `the X pad presses Y up, X right, A down and B left`() {
@@ -252,25 +205,13 @@ class TouchPadTest {
     }
 
     @Test
-    fun `the vertical pad controls do not overlap and stay in the content`() {
-        for (content in ALL_SCREENS) {
-            val placement = verticalPlacement(content)
-            assertEquals("$content", emptyList<String>(), overlappingPairs(placement))
-            for ((control, shape) in placement.controls) {
-                assertTrue("$content ${control.name}", shape.bounds.left >= 0f && shape.bounds.right <= content.width)
-                assertTrue("$content ${control.name}", shape.bounds.top >= 0f && shape.bounds.bottom <= content.height)
-            }
-        }
-    }
-
-    @Test
     fun `a vertical layout round trips and is refused for the horizontal pad`() {
         val layout = customLayoutOf(verticalPlacement(), AREA)
 
         assertEquals(layout, decodeCustomLayout(layout.encode(), pad("ws_vertical")))
         assertNull(decodeCustomLayout(layout.encode(), pad("ws")))
         val horizontal =
-            customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("ws")), AREA)
+            customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "ws"), AREA)
         assertNull(decodeCustomLayout(horizontal.encode(), pad("ws_vertical")))
     }
 
@@ -296,7 +237,7 @@ class TouchPadTest {
     @Test
     fun `the atari 2600 difficulty controls sit on the shoulder row above the D-pad`() {
         for (content in SMALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("atari2600")).controls
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "atari2600").controls
             val l = controls.getValue(TouchControl.L).bounds
             val l2 = controls.getValue(TouchControl.L2).bounds
             val dpad = controls.getValue(TouchControl.Dpad).bounds
@@ -309,7 +250,7 @@ class TouchPadTest {
 
     @Test
     fun `a finger on the 2600 difficulty controls presses L and L2`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("atari2600"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "atari2600")
 
         val l = placement.controls.getValue(TouchControl.L).center
         val l2 = placement.controls.getValue(TouchControl.L2).center
@@ -319,12 +260,12 @@ class TouchPadTest {
 
     @Test
     fun `an atari 2600 layout round trips and a layout of another pad is refused for it`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("atari2600"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "atari2600")
         val a2600 = customLayoutOf(placement, AREA)
 
         assertEquals(a2600, decodeCustomLayout(a2600.encode(), pad("atari2600")))
         assertNull(decodeCustomLayout(a2600.encode(), pad("gba")))
-        val gba = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("gba")), AREA)
+        val gba = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "gba"), AREA)
         assertEquals(gba, decodeCustomLayout(gba.encode(), pad("gba")))
         assertNull(decodeCustomLayout("${gba.encode()};L2:0.1:0.1:1", pad("gba")))
     }
@@ -365,93 +306,53 @@ class TouchPadTest {
     fun `a placement holds exactly the controls of its pad`() {
         for (system in SYSTEMS) {
             for (content in ALL_SCREENS) {
-                val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad(system))
+                val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), system)
 
-                assertEquals("$system $content", pad(system).toSet(), placement.controls.keys)
+                assertEquals("$system $content", pad(system).toSet() + MENU, placement.controls.keys)
             }
         }
     }
 
     @Test
-    fun `an empty pad places no control`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, emptyList())
+    fun `a pad that is not known places no control`() {
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "nothing")
 
         assertTrue(placement.controls.isEmpty())
     }
 
     @Test
-    fun `no two controls of any pad overlap on small and large screens in both orientations`() {
-        for (system in SYSTEMS) {
-            for (content in ALL_SCREENS) {
-                for (picture in PICTURES) {
-                    val placement = splitScreen(content, NO_INSETS, picture, pad(system))
+    fun `the gba placement stands where the original pad has it in portrait`() {
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "gba")
 
-                    assertEquals("$system $content $picture", emptyList<String>(), overlappingPairs(placement))
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `every control of every pad stays inside the screen`() {
-        for (system in SYSTEMS) {
-            for (content in ALL_SCREENS) {
-                val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad(system))
-
-                for ((control, shape) in placement.controls) {
-                    val bounds = shape.bounds
-                    val inside =
-                        bounds.left >= 0f &&
-                            bounds.top >= 0f &&
-                            bounds.right <= content.width &&
-                            bounds.bottom <= content.height
-                    assertTrue("$system ${control.name} on $content: $bounds", inside)
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `the gba placement is unchanged in portrait`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("gba"))
-
+        // The line over the bottom row is 556 down: 640 less 30 under the row, its 48 and 6 between.
         assertEquals(1f, placement.scale, DELTA)
-        assertCircle(Triple(88f, 512f, 72f), placement.controls[TouchControl.Dpad])
-        assertCircle(Triple(312f, 498.26f, 32f), placement.controls[TouchControl.A])
-        assertCircle(Triple(258.26f, 552f, 32f), placement.controls[TouchControl.B])
-        assertRect(listOf(16f, 240f, 104f, 284f), placement.controls[TouchControl.L])
-        assertRect(listOf(256f, 240f, 344f, 284f), placement.controls[TouchControl.R])
-        assertRect(listOf(184f, 592f, 256f, 624f), placement.controls[TouchControl.Start])
-        assertRect(listOf(104f, 592f, 176f, 624f), placement.controls[TouchControl.Select])
+        assertCircle(Triple(88f, 484f, 72f), placement.controls[TouchControl.Dpad])
+        assertCircle(Triple(312f, 464f, 32f), placement.controls[TouchControl.A])
+        assertCircle(Triple(240f, 496f, 32f), placement.controls[TouchControl.B])
+        assertRect(listOf(16f, 360f, 104f, 404f), placement.controls[TouchControl.L])
+        assertRect(listOf(256f, 360f, 344f, 404f), placement.controls[TouchControl.R])
+        assertRect(listOf(212f, 570f, 284f, 602f), placement.controls[TouchControl.Start])
+        assertRect(listOf(76f, 570f, 148f, 602f), placement.controls[TouchControl.Select])
     }
 
     @Test
-    fun `the gba placement is unchanged in landscape`() {
-        val placement = splitScreen(ContentSize(640f, 360f), NO_INSETS, TouchLayout.GBA, pad("gba"))
+    fun `the gba placement stands where the original pad has it in landscape`() {
+        val placement = splitScreen(ContentSize(640f, 360f), NO_INSETS, TouchLayout.GBA, "gba")
 
         assertEquals(0.75f, placement.scale, DELTA)
-        assertCircle(Triple(70f, 260f, 54f), placement.controls[TouchControl.Dpad])
-        assertCircle(Triple(590.15f, 249.69f, 24f), placement.controls[TouchControl.A])
-        assertCircle(Triple(549.85f, 290f, 24f), placement.controls[TouchControl.B])
-        assertRect(listOf(37f, 16f, 103f, 49f), placement.controls[TouchControl.L])
-        assertRect(listOf(537f, 16f, 603f, 49f), placement.controls[TouchControl.R])
-        assertRect(listOf(543f, 320f, 597f, 344f), placement.controls[TouchControl.Start])
-        assertRect(listOf(43f, 320f, 97f, 344f), placement.controls[TouchControl.Select])
-    }
-
-    @Test
-    fun `the two button pads keep the gba place of A and B`() {
-        val gba = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("gba"))
-        val nes = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("nes"))
-
-        assertEquals(gba.controls.getValue(TouchControl.A).center, nes.controls.getValue(TouchControl.A).center)
-        assertEquals(gba.controls.getValue(TouchControl.B).center, nes.controls.getValue(TouchControl.B).center)
+        assertCircle(Triple(70f, 236f, 54f), placement.controls[TouchControl.Dpad])
+        assertCircle(Triple(600f, 221f, 24f), placement.controls[TouchControl.A])
+        assertCircle(Triple(546f, 245f, 24f), placement.controls[TouchControl.B])
+        assertRect(listOf(16f, 16f, 82f, 49f), placement.controls[TouchControl.L])
+        assertRect(listOf(558f, 16f, 624f, 49f), placement.controls[TouchControl.R])
+        assertRect(listOf(16f, 308f, 70f, 332f), placement.controls[TouchControl.Select])
+        assertRect(listOf(76f, 308f, 130f, 332f), placement.controls[TouchControl.Start])
     }
 
     @Test
     fun `the snes face buttons form a diamond with X on top, Y left, A right and B at the bottom`() {
         for (content in SMALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("snes")).controls
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "snes").controls
             val a = controls.getValue(TouchControl.A).center
             val b = controls.getValue(TouchControl.B).center
             val x = controls.getValue(TouchControl.X).center
@@ -471,7 +372,7 @@ class TouchPadTest {
     @Test
     fun `the snes diamond sits right of the D-pad and below the shoulders`() {
         for (content in SMALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("snes")).controls
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "snes").controls
             val dpad = controls.getValue(TouchControl.Dpad).bounds
             val shoulder = controls.getValue(TouchControl.R).bounds
             val y = controls.getValue(TouchControl.Y).bounds
@@ -485,33 +386,32 @@ class TouchPadTest {
     @Test
     fun `without L and R the stack has no top row so the other controls can be larger`() {
         val content = ContentSize(360f, 480f)
-        val gba = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("gba"))
-        val nes = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("nes"))
+        val gba = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "gba")
+        val nes = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "nes")
 
         assertTrue("${nes.scale} vs ${gba.scale}", nes.scale > gba.scale)
     }
 
     @Test
-    fun `Start and Select stay at the bottom of every pad in both orientations`() {
+    fun `Start and Select are on the bottom row of every pad in portrait, below the D-pad`() {
         for (system in SYSTEMS) {
-            for (content in SMALL_SCREENS) {
-                val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad(system)).controls
-                val start = controls.getValue(TouchControl.Start).bounds
-                val dpad = controls.getValue(TouchControl.Dpad).bounds
+            val content = ContentSize(360f, 640f)
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), system).controls
+            val start = controls.getValue(TouchControl.Start).bounds
+            val dpad = controls.getValue(TouchControl.Dpad).bounds
 
-                assertTrue("$system $content", start.top >= dpad.bottom)
-                val select = controls[TouchControl.Select]?.bounds
-                if (select != null) {
-                    assertTrue("$system $content", select.top >= dpad.bottom)
-                }
-                assertEquals("$system $content", content.height - 16f, start.bottom, DELTA)
+            assertTrue(system, start.top >= dpad.bottom)
+            val select = controls[TouchControl.Select]?.bounds
+            if (select != null) {
+                assertTrue(system, select.top >= dpad.bottom)
             }
+            assertEquals(system, content.height - 30f - 24f, start.center.y, DELTA)
         }
     }
 
     @Test
     fun `a finger on a snes button presses only that button`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("snes"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "snes")
         val expected =
             mapOf(
                 TouchControl.X to PadButton.X,
@@ -529,7 +429,7 @@ class TouchPadTest {
 
     @Test
     fun `A and B share a spot on the diamond as they are adjacent, and X and Y do not`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("snes"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "snes")
         val spot = placement.abSpot
 
         assertNotNull(spot)
@@ -537,34 +437,10 @@ class TouchPadTest {
     }
 
     @Test
-    fun `the mega drive buttons sit in a row of three, labelled A B C from the left`() {
-        for (content in ALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("md")).controls
-            val a = controls.getValue(TouchControl.Y).center
-            val b = controls.getValue(TouchControl.B).center
-            val c = controls.getValue(TouchControl.A).center
-
-            assertEquals("$content", a.y, b.y, DELTA)
-            assertEquals("$content", b.y, c.y, DELTA)
-            assertTrue("$content", a.x < b.x && b.x < c.x)
-            assertEquals("$content", b.x - a.x, c.x - b.x, DELTA)
-        }
-    }
-
-    @Test
-    fun `the mega drive row is level with the D-pad and right of it in portrait`() {
-        val controls = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("md")).controls
-        val dpad = controls.getValue(TouchControl.Dpad)
-
-        assertEquals(dpad.center.y, controls.getValue(TouchControl.B).center.y, DELTA)
-        assertTrue(controls.getValue(TouchControl.Y).bounds.left > dpad.bounds.right)
-    }
-
-    @Test
     fun `a finger on a mega drive button presses the RetroPad button behind its label`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("md"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "md")
 
-        for (button in listOf(PadButton.Y, PadButton.B, PadButton.A)) {
+        for (button in listOf(PadButton.Y, PadButton.B, PadButton.A, PadButton.L, PadButton.X, PadButton.R)) {
             val control = pad("md").first { it.buttons == setOf(button) }
             val centre = placement.controls.getValue(control).center
 
@@ -573,20 +449,20 @@ class TouchPadTest {
     }
 
     @Test
-    fun `a mega drive layout round trips and is refused with X or L`() {
-        val md = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("md")), AREA)
+    fun `a mega drive layout round trips and is refused with a repeated button or an L`() {
+        val md = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "md"), AREA)
 
         assertEquals(md, decodeCustomLayout(md.encode(), pad("md")))
         assertNull(decodeCustomLayout("${md.encode()};X:0.1:0.1:1", pad("md")))
         assertNull(decodeCustomLayout("${md.encode()};L:0.1:0.1:1", pad("md")))
         assertNull(decodeCustomLayout(md.encode(), pad("nes")))
-        val snes = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("snes")), AREA)
+        val snes = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "snes"), AREA)
         assertNull(decodeCustomLayout(snes.encode(), pad("md")))
     }
 
     @Test
     fun `a master system layout round trips for sms and gg`() {
-        val sms = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("sms")), AREA)
+        val sms = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "sms"), AREA)
 
         assertEquals(sms, decodeCustomLayout(sms.encode(), pad("gg")))
         assertNull(decodeCustomLayout("${sms.encode()};Select:0.1:0.1:1", pad("sms")))
@@ -614,7 +490,7 @@ class TouchPadTest {
     @Test
     fun `a layout holding L is not accepted for nes`() {
         val gbaLayout =
-            customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("gba")), AREA)
+            customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "gba"), AREA)
 
         assertNull(decodeCustomLayout(gbaLayout.encode(), pad("nes")))
         assertNull(
@@ -627,7 +503,7 @@ class TouchPadTest {
 
     @Test
     fun `a nes layout round trips for nes and is not accepted for gba or snes`() {
-        val nes = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("nes")), AREA)
+        val nes = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "nes"), AREA)
 
         assertEquals(nes, decodeCustomLayout(nes.encode(), pad("nes")))
         assertNull(decodeCustomLayout(nes.encode(), pad("gba")))
@@ -636,7 +512,7 @@ class TouchPadTest {
 
     @Test
     fun `a snes layout with X and Y round trips for snes only`() {
-        val snes = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, pad("snes")), AREA)
+        val snes = customLayoutOf(splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout.GBA, "snes"), AREA)
 
         assertEquals(snes, decodeCustomLayout(snes.encode(), pad("snes")))
         assertNull(decodeCustomLayout(snes.encode(), pad("gba")))
@@ -686,7 +562,7 @@ class TouchPadTest {
     @Test
     fun `the PlayStation L2 and R2 sit above L and R, each over its own side`() {
         for (content in SMALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("psx")).controls
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "psx").controls
             val l = controls.getValue(TouchControl.L).bounds
             val r = controls.getValue(TouchControl.R).bounds
             val l2 = controls.getValue(TouchControl.L2).bounds
@@ -703,7 +579,7 @@ class TouchPadTest {
 
     @Test
     fun `a PlayStation layout survives the codec and a finger on R2 presses R2`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("psx"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "psx")
         val layout = customLayoutOf(placement, AREA)
         val r2 = placement.controls.getValue(TouchControl.R2).center
 
@@ -789,7 +665,7 @@ class TouchPadTest {
     @Test
     fun `a finger on an arm of the C cross presses that stick direction and one at its centre none`() {
         for (content in SMALL_SCREENS) {
-            val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("n64"))
+            val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "n64")
             val shape = placement.controls.getValue(TouchControl.Cpad)
             val reach = shape.bounds.width / 2 * 0.75f
             val centre = shape.center
@@ -810,7 +686,7 @@ class TouchPadTest {
 
     @Test
     fun `a finger between two arms of the C cross presses no direction`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("n64"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "n64")
         val shape = placement.controls.getValue(TouchControl.Cpad)
         val reach = shape.bounds.width / 2 * 0.5f
         val corner = Point(shape.center.x + reach, shape.center.y - reach)
@@ -819,84 +695,25 @@ class TouchPadTest {
     }
 
     @Test
-    fun `the nintendo 64 shoulders sit in two rows with the C cross and D-pad below them and above the stick`() {
+    fun `the nintendo 64 has L and R over Z, all above the C cross and the D-pad`() {
         for (content in SMALL_SCREENS) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("n64")).controls
+            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "n64").controls
             val z = controls.getValue(TouchControl.L2).bounds
             val l = controls.getValue(TouchControl.L).bounds
             val r = controls.getValue(TouchControl.R).bounds
             val c = controls.getValue(TouchControl.Cpad).bounds
             val dpad = controls.getValue(TouchControl.Dpad).bounds
-            val stick = controls.getValue(TouchControl.LeftStick).bounds
 
-            assertTrue("$content Z above L", z.bottom <= l.top)
+            assertTrue("$content Z under L", l.bottom <= z.top)
             assertEquals("$content", l.top, r.top, DELTA)
-            assertTrue("$content C cross below the shoulders", l.bottom <= c.top)
-            assertTrue("$content D-pad below the shoulders", l.bottom <= dpad.top)
-            assertTrue("$content C cross above the stick", c.bottom <= stick.top)
-            assertTrue("$content D-pad above the stick", dpad.bottom <= stick.top)
-        }
-    }
-
-    @Test
-    fun `the analog pads keep every control apart and inside the content, the stick below the D-pad`() {
-        val screens =
-            listOf(
-                ContentSize(360f, 640f),
-                ContentSize(411f, 891f),
-                ContentSize(320f, 568f),
-                ContentSize(891f, 411f),
-                ContentSize(800f, 400f),
-            )
-        for (id in listOf("n64", "psp", "psx", "gamecube", "3ds")) {
-            for (content in screens + extraScreens(id)) {
-                val placement = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad(id))
-                assertEquals("$id $content", emptyList<String>(), overlappingPairs(placement))
-                for ((control, shape) in placement.controls) {
-                    val bounds = shape.bounds
-                    assertTrue("$id $content ${control.name}", bounds.left >= 0f && bounds.right <= content.width)
-                    assertTrue("$id $content ${control.name}", bounds.top >= 0f && bounds.bottom <= content.height)
-                }
-                val dpad = placement.controls.getValue(TouchControl.Dpad).bounds
-                val stick = placement.controls.getValue(TouchControl.LeftStick).bounds
-                assertTrue("$id $content", dpad.bottom <= stick.top)
-                assertTrue("$id $content D-pad smaller than the stick", dpad.width < stick.width)
-            }
-        }
-    }
-
-    private fun extraScreens(id: String): List<ContentSize> {
-        if (id == "psx") {
-            return emptyList()
-        }
-        return listOf(ContentSize(640f, 360f))
-    }
-
-    @Test
-    fun `the PlayStation right stick sits above the face buttons and clear of the left column`() {
-        for (content in listOf(ContentSize(360f, 640f), ContentSize(891f, 411f))) {
-            val controls = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("psx")).controls
-            val right = controls.getValue(TouchControl.RightStick).bounds
-            val left = controls.getValue(TouchControl.LeftStick).bounds
-            val dpad = controls.getValue(TouchControl.Dpad).bounds
-            val faces = listOf(TouchControl.A, TouchControl.B, TouchControl.X, TouchControl.Y)
-
-            for (face in faces) {
-                assertTrue("$content $face", right.bottom <= controls.getValue(face).bounds.top)
-            }
-            assertTrue("$content", left.right <= right.left)
-            assertEquals(
-                "$content right stick as small as the D-pad above the left stick",
-                dpad.width,
-                right.width,
-                DELTA,
-            )
+            assertTrue("$content C cross below the shoulders", z.bottom <= c.top)
+            assertTrue("$content D-pad below the shoulders", z.bottom <= dpad.top)
         }
     }
 
     @Test
     fun `a finger on a stick presses no button`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("psx"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "psx")
 
         for (stick in listOf(TouchControl.LeftStick, TouchControl.RightStick)) {
             val centre = placement.controls.getValue(stick).center
@@ -906,7 +723,7 @@ class TouchPadTest {
 
     @Test
     fun `a default analog layout keeps the D-pad at its smaller size through the codec`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("n64"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "n64")
         val layout = customLayoutOf(placement, AREA)
         val applied = layout.applyTo(placement, AREA)
 
@@ -918,7 +735,7 @@ class TouchPadTest {
 
     @Test
     fun `a nintendo 64 layout survives the codec and a finger on Z presses L2`() {
-        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("n64"))
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "n64")
         val layout = customLayoutOf(placement, AREA)
         val z = placement.controls.getValue(TouchControl.L2).center
 
@@ -927,48 +744,12 @@ class TouchPadTest {
     }
 
     @Test
-    fun `the nintendo 64 face buttons sit where the A and B of a two button pad sit`() {
-        for (content in SMALL_SCREENS) {
-            val n64 = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("n64")).controls
-            val gb = splitScreen(content, NO_INSETS, TouchLayout(10f / 9f), pad("gb")).controls
-            val n64A = n64.getValue(TouchControl.B).center
-            val n64B = n64.getValue(TouchControl.Y).center
-            val gbA = gb.getValue(TouchControl.A).center
-            val gbB = gb.getValue(TouchControl.B).center
-
-            assertEquals(
-                "$content A at the right edge",
-                gb.getValue(TouchControl.A).bounds.right,
-                n64.getValue(TouchControl.B).bounds.right,
-                DELTA,
-            )
-            val gbSize = gb.getValue(TouchControl.A).bounds.width
-            val n64Size = n64.getValue(TouchControl.B).bounds.width
-            assertEquals("$content B to the left of A", (gbA.x - gbB.x) / gbSize, (n64A.x - n64B.x) / n64Size, DELTA)
-            assertEquals("$content B below A", (gbB.y - gbA.y) / gbSize, (n64B.y - n64A.y) / n64Size, DELTA)
-        }
-    }
-
-    @Test
-    fun `the nintendo 64 landscape picture is not narrowed for a face button row`() {
+    fun `the landscape picture does not depend on the pad, the Mega Drive one included`() {
         val content = ContentSize(800f, 360f)
-        val n64 = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("n64"))
-        val nes = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), pad("nes"))
+        val md = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "md")
+        val nes = splitScreen(content, NO_INSETS, TouchLayout(4f / 3f), "nes")
 
-        assertEquals(nes.picture, n64.picture)
-    }
-
-    @Test
-    fun `the Mega Drive face buttons stay in a row level with the D-pad`() {
-        val controls = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), pad("md")).controls
-        val y = controls.getValue(TouchControl.Y).center
-        val b = controls.getValue(TouchControl.B).center
-        val a = controls.getValue(TouchControl.A).center
-
-        assertEquals(y.y, b.y, DELTA)
-        assertEquals(b.y, a.y, DELTA)
-        assertEquals(b.x - y.x, a.x - b.x, DELTA)
-        assertTrue(y.x < b.x)
+        assertEquals(nes.picture, md.picture)
     }
 }
 

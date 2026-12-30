@@ -7,7 +7,7 @@ import org.junit.Test
 import kotlin.math.hypot
 
 /** The radius, in dp, of a face button on the smallest screen scale at 50 %, and on the largest at 200 %. */
-private const val SMALLEST_RADIUS_DP = AB_DIAMETER / 2 * MIN_SCALE * MIN_RELATIVE_SIZE
+private const val SMALLEST_RADIUS_DP = AB_DIAMETER / 2 * LOWEST_SCALE * MIN_RELATIVE_SIZE
 private const val LARGEST_RADIUS_DP = AB_DIAMETER / 2 * MAX_SCALE * MAX_RELATIVE_SIZE
 
 class PlayStationSymbolTest {

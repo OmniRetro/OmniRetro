@@ -5,11 +5,12 @@ const val MIN_RELATIVE_SIZE = 0.5f
 const val MAX_RELATIVE_SIZE = 2f
 
 /**
- * The factors the slider can produce, over every default scale and size (a cross-sized control being YPAD_SIZE / DPAD_SIZE
- * of the nominal); the codec accepts exactly these.
+ * The factors the slider can produce, over every default scale and size: the smallest is the 3DS C-stick,
+ * SMALLEST_DIAMETER of a DPAD_SIZE control, at LOWEST_SCALE; the largest is the vertical WonderSwan's X cross,
+ * LARGEST_CROSS of a YPAD_SIZE control. The codec accepts exactly these.
  */
-const val MIN_SIZE_FACTOR = MIN_RELATIVE_SIZE * MIN_SCALE * YPAD_SIZE / DPAD_SIZE
-const val MAX_SIZE_FACTOR = MAX_RELATIVE_SIZE * MAX_SCALE
+const val MIN_SIZE_FACTOR = MIN_RELATIVE_SIZE * LOWEST_SCALE * SMALLEST_DIAMETER / DPAD_SIZE
+const val MAX_SIZE_FACTOR = MAX_RELATIVE_SIZE * MAX_SCALE * LARGEST_CROSS / YPAD_SIZE
 const val MIN_TOUCH_OPACITY = 0.1f
 const val MAX_TOUCH_OPACITY = 1f
 
@@ -76,13 +77,16 @@ fun touchArea(
     insets: Insets,
 ): Rect = Rect(insets.left, insets.top, content.width - insets.right, content.height - insets.bottom)
 
-/** The layout that puts every control where the default [placement] has it, each sized by its own shape's width. */
+/** The layout that puts every control where the default [placement] has it, sized by its own shape's width and kept inside [area]. */
 fun customLayoutOf(
     placement: TouchPlacement,
     area: Rect,
 ): CustomLayout =
     CustomLayout(
-        placement.controls.mapValues { (control, shape) -> spotOf(shape, shape.bounds.width / control.width, area) },
+        placement.controls.mapValues { (control, shape) ->
+            val size = shape.bounds.width / control.width
+            spotOf(shapeOf(control, shape.center, size, area), size, area)
+        },
     )
 
 /** The layout editing starts from: the [saved] one as it is, else the default [placement]'s. */

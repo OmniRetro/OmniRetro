@@ -65,16 +65,8 @@ private fun repair(
     default: PadMapping,
 ): PadMapping {
     val stored = entries.associate { it.substringBefore('=') to it.substringAfter('=', "") }
-    val taken = mutableSetOf<Int>()
-    val kept = linkedMapOf<Role, Int?>()
-    for (role in default.inputs.keys) {
-        val value = stored[role.id()]
-        val input = value?.toIntOrNull()
-        val readable = input != null || (value == NONE && role.mayBeNone())
-        if (readable && (input == null || taken.add(input))) {
-            kept[role] = input
-        }
-    }
+    val kept = keptInputs(stored, default)
+    giveNewGameRolesTheirKeys(stored, default, kept)
     val inputs = linkedMapOf<Role, Int?>()
     for ((role, defaultInput) in default.inputs) {
         inputs[role] = if (role in kept) kept[role] else defaultInput
@@ -88,6 +80,80 @@ private fun repair(
         return PadMapping(inputs)
     }
     return PadMapping(inputs).withChord(chord)
+}
+
+/** The stored input of each role that has a readable one not already taken by an earlier role. */
+private fun keptInputs(
+    stored: Map<String, String>,
+    default: PadMapping,
+): MutableMap<Role, Int?> {
+    val taken = mutableSetOf<Int>()
+    val kept = linkedMapOf<Role, Int?>()
+    for (role in default.inputs.keys) {
+        val value = stored[role.id()]
+        val input = value?.toIntOrNull()
+        val readable = input != null || (value == NONE && role.mayBeNone())
+        if (readable && (input == null || taken.add(input))) {
+            kept[role] = input
+        }
+    }
+    return kept
+}
+
+/**
+ * A game button the table never had (the console gained it since it was saved) takes its default key. A shortcut
+ * on that key gives way; a game button or Pause there stays, and the new button takes another default key.
+ */
+private fun giveNewGameRolesTheirKeys(
+    stored: Map<String, String>,
+    default: PadMapping,
+    kept: MutableMap<Role, Int?>,
+) {
+    val newRoles = default.inputs.filterKeys { it is Role.Game && it.id() !in stored }
+    for (wanted in newRoles.values) {
+        clearShortcutOn(wanted, kept)
+    }
+    val requiredKeys =
+        default.inputs
+            .filterKeys { !it.mayBeNone() }
+            .values
+            .filterNotNull()
+    for ((role, wanted) in newRoles) {
+        val key = keyFor(wanted, requiredKeys, kept)
+        if (key != null) {
+            clearShortcutOn(key, kept)
+            kept[role] = key
+        }
+    }
+}
+
+private fun clearShortcutOn(
+    key: Int?,
+    kept: MutableMap<Role, Int?>,
+) {
+    val holder = holderOf(key, kept)
+    if (holder != null && holder.mayBeNone()) {
+        kept[holder] = null
+    }
+}
+
+private fun holderOf(
+    key: Int?,
+    kept: Map<Role, Int?>,
+): Role? = kept.entries.firstOrNull { it.value != null && it.value == key }?.key
+
+/** [wanted] when nobody holds it, else the first of [requiredKeys] nobody holds, else the first a shortcut can give up. */
+private fun keyFor(
+    wanted: Int?,
+    requiredKeys: List<Int>,
+    kept: Map<Role, Int?>,
+): Int? {
+    val candidates = listOfNotNull(wanted) + requiredKeys
+    val free = candidates.firstOrNull { holderOf(it, kept) == null }
+    if (free != null) {
+        return free
+    }
+    return candidates.firstOrNull { holderOf(it, kept)?.mayBeNone() == true }
 }
 
 /** The chord written as `a+b`; [default] when it is missing, unreadable or the same key twice. */

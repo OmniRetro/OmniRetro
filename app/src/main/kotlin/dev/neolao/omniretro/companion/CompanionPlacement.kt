@@ -13,7 +13,7 @@ private const val PICTURE_SHARE = 0.66f
 private const val SHARED_PICTURE = 0.6f
 
 /** The part of the height that is enough for a companion above the controls. */
-private const val ENOUGH_HEIGHT = 0.45f
+private const val ENOUGH_HEIGHT = 0.42f
 
 /** Where the picture and the companion go in landscape. */
 class CompanionPlaces(

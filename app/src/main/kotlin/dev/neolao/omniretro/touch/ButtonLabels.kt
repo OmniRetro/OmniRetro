@@ -3,7 +3,15 @@ package dev.neolao.omniretro.touch
 import dev.neolao.omniretro.display.DsLayout
 import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 
-private val MEGA_DRIVE_LABELS = mapOf(PadButton.Y to "A", PadButton.B to "B", PadButton.A to "C")
+private val MEGA_DRIVE_LABELS =
+    mapOf(
+        PadButton.Y to "A",
+        PadButton.B to "B",
+        PadButton.A to "C",
+        PadButton.L to "X",
+        PadButton.X to "Y",
+        PadButton.R to "Z",
+    )
 private val PLAYSTATION_LABELS =
     mapOf(
         PadButton.L to "L1",

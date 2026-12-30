@@ -233,12 +233,11 @@ class StylusTrackerTest {
 }
 
 class IsOnControlTest {
-    private val gba = splitScreen(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f), TouchLayout.GBA, GBA_PAD)
+    private val gba = splitScreen(ContentSize(360f, 800f), Insets(0f, 0f, 0f, 0f), TouchLayout.GBA, "gba")
     private val withAction =
         TouchPlacement(
             Rect(0f, 0f, 360f, 300f),
             1f,
-            false,
             false,
             mapOf(TouchControl.Action(2, TouchAction.QuickSave) to Rect(100f, 400f, 200f, 460f)),
         )

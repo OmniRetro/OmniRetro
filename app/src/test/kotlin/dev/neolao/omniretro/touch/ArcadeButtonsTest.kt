@@ -24,7 +24,7 @@ class ArcadeButtonsTest {
     fun `face buttons the core did not declare are hidden`() {
         val hidden = faceButtonsToHide(setOf(RETRO_B, RETRO_A))
 
-        assertEquals(setOf(TouchControl.Y, TouchControl.X, TouchControl.L, TouchControl.R), hidden)
+        assertEquals(setOf(TouchControl.Y, TouchControl.X, TouchControl.RoundL, TouchControl.RoundR), hidden)
     }
 
     @Test
@@ -48,13 +48,15 @@ class ArcadeButtonsTest {
     fun `ids outside the six face buttons do not keep a button shown`() {
         val hidden = faceButtonsToHide(setOf(RETRO_B, RETRO_L2, RETRO_R2, RETRO_L3, RETRO_START))
 
-        assertEquals(setOf(TouchControl.A, TouchControl.Y, TouchControl.X, TouchControl.L, TouchControl.R), hidden)
+        assertEquals(
+            setOf(TouchControl.A, TouchControl.Y, TouchControl.X, TouchControl.RoundL, TouchControl.RoundR),
+            hidden,
+        )
     }
 
     @Test
     fun `hiding keeps the player's own hidden controls and the other controls where they were`() {
-        val pad = padOf("arcade")!!
-        val placement = splitScreen(CONTENT, NO_INSETS, TouchLayout.GBA, pad)
+        val placement = splitScreen(CONTENT, NO_INSETS, TouchLayout.GBA, "arcade")
         val own = customLayoutOf(placement, AREA).hiding(TouchControl.Select)
         val hidden = faceButtonsToHide(setOf(RETRO_B, RETRO_A))
 
@@ -64,7 +66,11 @@ class ArcadeButtonsTest {
         assertEquals(before.controls.getValue(TouchControl.B), after.controls.getValue(TouchControl.B))
         assertEquals(before.controls.getValue(TouchControl.A), after.controls.getValue(TouchControl.A))
         assertEquals(before.controls.getValue(TouchControl.Dpad), after.controls.getValue(TouchControl.Dpad))
-        assertEquals(setOf(TouchControl.Dpad, TouchControl.B, TouchControl.A, TouchControl.Start), after.controls.keys)
+        val menu = TouchControl.Action(0, TouchAction.Menu)
+        assertEquals(
+            setOf(TouchControl.Dpad, TouchControl.B, TouchControl.A, TouchControl.Start, menu),
+            after.controls.keys,
+        )
         assertEquals(setOf(TouchControl.Select) + hidden, own.hidingAll(hidden).hidden)
     }
 }
