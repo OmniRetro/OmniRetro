@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-30
+
 ### Added
 - **Nintendo 3DS games in `.cia` files**: put them in a ROM folder, they are listed and start like the others. Only decrypted files work.
 - **Updates and DLC of your Nintendo 3DS games**: long press a game, then **Updates and DLC**, to add the `.cia` file of an update or a DLC, see what is added and its size, or remove it. Your saves do not change. What you add stays in the app: it is not copied to your save folder.
@@ -314,7 +316,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.28.0...v0.29.0
