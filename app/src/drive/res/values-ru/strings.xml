@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">Синхронизирует игровые сохранения и сохранения состояний с вашим Google Drive в начале и в конце игры. OmniRetro видит только те файлы, которые помещает туда сам, в папке OmniRetro.</string>
+    <string name="drive_not_configured">В этой сборке вход невозможен: она создана без клиента Google.</string>
+    <string name="drive_sign_in">Войти через Google</string>
+    <string name="drive_connecting">Подключение к Google…</string>
+    <string name="drive_code_hint">На любом устройстве откройте %1$s и введите этот код:</string>
+    <string name="drive_copy_and_open">Скопировать код и открыть страницу</string>
+    <string name="drive_refused">В доступе отказано. Ничего не синхронизировано.</string>
+    <string name="drive_expired">Срок действия кода истёк. Войдите ещё раз, чтобы получить новый.</string>
+    <string name="drive_sign_in_network">Google недоступен. Проверьте подключение и повторите попытку.</string>
+    <string name="drive_rejected">Не удалось войти. Повторите попытку позже.</string>
+    <string name="drive_syncing">Синхронизация…</string>
+    <string name="drive_last_sync">Последняя синхронизация: %1$s</string>
+    <string name="drive_sync_now">Синхронизировать</string>
+    <string name="drive_sign_out">Выйти из аккаунта</string>
+    <string name="drive_before_game">Поиск более новых сохранений на Google Drive…</string>
+    <string name="drive_problem_network">Google Drive недоступен. Сохранения на этом устройстве не изменены и будут синхронизированы позже.</string>
+    <string name="drive_problem_access">Google Drive больше не принимает OmniRetro. Сохранения на этом устройстве не изменены. Войдите ещё раз в настройках.</string>
+    <string name="drive_problem_full">Ваш Google Drive заполнен. Сохранения на этом устройстве не изменены. Освободите в нём место, чтобы возобновить синхронизацию.</string>
+    <string name="drive_problem_drive">На Google Drive произошла ошибка. Сохранения на этом устройстве не изменены и будут синхронизированы позже.</string>
+    <string name="drive_problem_folder">Google Drive не синхронизирован: папка сохранений недоступна. Выберите её заново в настройках.</string>
+    <string name="drive_problem_files">Некоторые сохранения не удалось синхронизировать с Google Drive. Они не изменены, попытка повторится позже.</string>
+    <string name="drive_problem_slow">Google Drive отвечает слишком долго: игра запускается с сохранениями этого устройства.</string>
+    <string name="drive_conflict_saves">Изменено на двух устройствах: %1$s. Оставлено самое новое игровое сохранение; другое находится среди предыдущих сохранений игры.</string>
+    <string name="drive_conflict_states">Изменено на двух устройствах: %1$s. Оставлено самое новое сохранение состояния; другое лежит рядом с ним в папке сохранений.</string>
+</resources>

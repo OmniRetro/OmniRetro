@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">Sincroniza seus saves e save states com seu Google Drive quando um jogo começa e termina. O OmniRetro só vê os arquivos que ele mesmo coloca lá, na pasta OmniRetro.</string>
+    <string name="drive_not_configured">Esta versão não consegue fazer login: ela foi criada sem um cliente do Google.</string>
+    <string name="drive_sign_in">Fazer login com o Google</string>
+    <string name="drive_connecting">Conectando ao Google…</string>
+    <string name="drive_code_hint">Em qualquer dispositivo, abra %1$s e digite este código:</string>
+    <string name="drive_copy_and_open">Copiar o código e abrir a página</string>
+    <string name="drive_refused">O acesso foi recusado. Nada foi sincronizado.</string>
+    <string name="drive_expired">O código expirou. Faça login de novo para receber outro.</string>
+    <string name="drive_sign_in_network">Não é possível acessar o Google. Verifique a conexão e tente de novo.</string>
+    <string name="drive_rejected">O login falhou. Tente de novo mais tarde.</string>
+    <string name="drive_syncing">Sincronizando…</string>
+    <string name="drive_last_sync">Última sincronização: %1$s</string>
+    <string name="drive_sync_now">Sincronizar agora</string>
+    <string name="drive_sign_out">Sair da conta</string>
+    <string name="drive_before_game">Procurando saves mais recentes no Google Drive…</string>
+    <string name="drive_problem_network">Não é possível acessar o Google Drive. Os saves deste dispositivo continuam intactos e serão sincronizados mais tarde.</string>
+    <string name="drive_problem_access">O Google Drive não aceita mais o OmniRetro. Os saves deste dispositivo continuam intactos. Faça login de novo nas configurações.</string>
+    <string name="drive_problem_full">Seu Google Drive está cheio. Os saves deste dispositivo continuam intactos. Libere espaço lá para voltar a sincronizar.</string>
+    <string name="drive_problem_drive">O Google Drive teve um problema. Os saves deste dispositivo continuam intactos e serão sincronizados mais tarde.</string>
+    <string name="drive_problem_folder">O Google Drive não foi sincronizado: não é possível acessar a pasta de saves. Escolha a pasta de novo nas configurações.</string>
+    <string name="drive_problem_files">Não foi possível sincronizar alguns saves com o Google Drive. Eles continuam intactos, e uma nova tentativa será feita mais tarde.</string>
+    <string name="drive_problem_slow">O Google Drive está demorando demais: o jogo inicia com os saves deste dispositivo.</string>
+    <string name="drive_conflict_saves">Alterado em dois dispositivos: %1$s. O save mais recente foi mantido; o outro está nos saves anteriores do jogo.</string>
+    <string name="drive_conflict_states">Alterado em dois dispositivos: %1$s. O save state mais recente foi mantido; o outro continua ao lado dele na pasta de saves.</string>
+</resources>

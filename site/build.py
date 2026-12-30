@@ -16,8 +16,21 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "https://github.com/OmniRetro/OmniRetro"
 SITE = "https://omniretro.github.io/"
-# Language: the folder of its page and of its texts in the app.
-LANGUAGES = {"en": ("", "values"), "fr": ("fr/", "values-fr")}
+# Language: its own name, the folder of its page and the one of its texts in the app.
+LANGUAGES = {
+    "en": ("English", "", "values"),
+    "fr": ("Français", "fr/", "values-fr"),
+    "de": ("Deutsch", "de/", "values-de"),
+    "es": ("Español", "es/", "values-es"),
+    "it": ("Italiano", "it/", "values-it"),
+    "pt-BR": ("Português (Brasil)", "pt-br/", "values-pt-rBR"),
+    "ru": ("Русский", "ru/", "values-ru"),
+    "ja": ("日本語", "ja/", "values-ja"),
+    "ko": ("한국어", "ko/", "values-ko"),
+    "zh-Hans": ("简体中文", "zh/", "values-zh-rCN"),
+}
+# The site of Game Companion has a French page and an English one.
+COMPANION_SITE = {"fr": "https://game-companion.github.io/fr/"}
 FONTS = ("lexend_regular.ttf", "lexend_bold.ttf")
 GAMES = {
     "ucity": ("uCity", "https://github.com/AntonioND/ucity"),
@@ -101,8 +114,23 @@ def check_texts(texts):
             raise SiteError(f"texts missing from one language ({language}): {', '.join(sorted(different))}")
 
 
+def language_links(current, root):
+    """The menu of languages: a link to each page, in its own language."""
+    items = []
+    for language, (name, path, _) in LANGUAGES.items():
+        mark = ' aria-current="page"' if language == current else ""
+        items.append(f'      <li><a href="{root}{path}" lang="{language}" hreflang="{language}"{mark}>{name}</a></li>')
+    return "\n".join(items)
+
+
+def alternates():
+    """What tells a search engine that the pages are the same one in several languages."""
+    links = [f'<link rel="alternate" hreflang="{language}" href="{SITE}{path}">' for language, (_, path, _) in LANGUAGES.items()]
+    return "\n".join([*links, f'<link rel="alternate" hreflang="x-default" href="{SITE}">'])
+
+
 def page(language, texts, names, release):
-    path = LANGUAGES[language][0]
+    name, path, _ = LANGUAGES[language]
     # The link to the English page from itself would be empty, which some browsers read as "nothing".
     root = "../" if path else "./"
     facts = {
@@ -123,9 +151,11 @@ def page(language, texts, names, release):
         apk_32=release["apk_32"][0],
         release_page=release["page"],
         consoles=tiles(names, root),
+        language_name=name,
+        languages=language_links(language, root),
+        alternates=alternates(),
+        companion_site=COMPANION_SITE.get(language, "https://game-companion.github.io/"),
     )
-    for other in LANGUAGES:
-        values[f"{other}_current"] = ' aria-current="page"' if other == language else ""
     return Template((ROOT / "site/template.html").read_text("utf-8")).substitute(values)
 
 
@@ -165,7 +195,7 @@ def build(data, output):
     shutil.copy(ROOT / "site/style.css", output)
     shutil.copytree(ROOT / "site/images", output / "images")
     (output / "icon.svg").write_text(icon(), "utf-8")
-    for language, (path, values) in LANGUAGES.items():
+    for language, (_, path, values) in LANGUAGES.items():
         (output / path).mkdir(exist_ok=True)
         names = consoles(app_strings(values), fallback)
         (output / path / "index.html").write_text(page(language, texts[language], names, release), "utf-8")

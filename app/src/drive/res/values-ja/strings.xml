@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">ゲームの開始時と終了時に、セーブデータとステートセーブをGoogle Driveと同期します。OmniRetroに見えるのは、OmniRetroフォルダにOmniRetro自身が保存したファイルだけです。</string>
+    <string name="drive_not_configured">このビルドではログインできません。Googleクライアントなしで作成されています。</string>
+    <string name="drive_sign_in">Googleでログイン</string>
+    <string name="drive_connecting">Googleに接続中…</string>
+    <string name="drive_code_hint">いずれかのデバイスで%1$sを開き、このコードを入力してください:</string>
+    <string name="drive_copy_and_open">コードをコピーしてページを開く</string>
+    <string name="drive_refused">アクセスが拒否されました。何も同期されていません。</string>
+    <string name="drive_expired">コードの有効期限が切れました。もう一度ログインして、新しいコードを取得してください。</string>
+    <string name="drive_sign_in_network">Googleに接続できません。接続を確認して、もう一度お試しください。</string>
+    <string name="drive_rejected">ログインできませんでした。後でもう一度お試しください。</string>
+    <string name="drive_syncing">同期中…</string>
+    <string name="drive_last_sync">前回の同期: %1$s</string>
+    <string name="drive_sync_now">今すぐ同期</string>
+    <string name="drive_sign_out">ログアウト</string>
+    <string name="drive_before_game">Google Driveで新しいセーブデータを確認中…</string>
+    <string name="drive_problem_network">Google Driveに接続できません。このデバイスのセーブデータは変更されていません。後で同期されます。</string>
+    <string name="drive_problem_access">Google DriveがOmniRetroのアクセスを受け付けなくなりました。このデバイスのセーブデータは変更されていません。設定でもう一度ログインしてください。</string>
+    <string name="drive_problem_full">Google Driveの容量がいっぱいです。このデバイスのセーブデータは変更されていません。同期を再開するには、ドライブの空き容量を増やしてください。</string>
+    <string name="drive_problem_drive">Google Driveで問題が発生しました。このデバイスのセーブデータは変更されていません。後で同期されます。</string>
+    <string name="drive_problem_folder">Google Driveと同期できませんでした。セーブフォルダにアクセスできません。設定で選択し直してください。</string>
+    <string name="drive_problem_files">一部のセーブデータをGoogle Driveと同期できませんでした。データは変更されていません。後で再試行されます。</string>
+    <string name="drive_problem_slow">Google Driveの応答に時間がかかっています。このデバイスのセーブデータでゲームを起動します。</string>
+    <string name="drive_conflict_saves">2台のデバイスで変更されていました: %1$s。最も新しいセーブデータを残しました。もう一方は、このゲームの以前のセーブデータにあります。</string>
+    <string name="drive_conflict_states">2台のデバイスで変更されていました: %1$s。最も新しいステートセーブを残しました。もう一方も、セーブフォルダ内の同じ場所にあります。</string>
+</resources>

@@ -31,7 +31,7 @@ OmniRetro is an Android retro-gaming frontend: it lists the games found in the p
 
 - **Brand / design system:** none yet beyond Material 3 defaults; the launcher icon is a white gamepad on a violet-blue gradient (`#6A3DE8` → `#3358D4`, `app/src/main/res/values/colors.xml`). The visual direction is chosen in item 056.
 - **Accessibility target:** Android guidelines: touch targets at least 48 dp, text contrast WCAG 2.2 AA, text follows the system font size (Product Owner, 2026-12-08).
-- **Localization:** English only today (`res/values/strings.xml`); French planned (backlog 037), so labels must survive about 30 % text expansion.
+- **Localization:** ten languages (`res/values*/strings.xml`, ADR 079), so labels must survive about 30 % text expansion.
 - **Performance / offline / other:** fully offline except cover downloads and the update check; the pause menu and touch editor draw over a running emulator picture and always stay dark; Light / Dark / Automatic theme setting, Automatic by default (Product Owner, item 056).
 
 ## Vocabulary

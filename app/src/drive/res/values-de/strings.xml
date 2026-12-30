@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">Synchronisiert deine Spielstände und Savestates mit deinem Google Drive, wenn ein Spiel startet und endet. OmniRetro sieht nur die Dateien, die es dort selbst ablegt, im Ordner „OmniRetro“.</string>
+    <string name="drive_not_configured">Mit dieser Version ist keine Anmeldung möglich: Sie wurde ohne Google-Client erstellt.</string>
+    <string name="drive_sign_in">Über Google anmelden</string>
+    <string name="drive_connecting">Verbindung zu Google…</string>
+    <string name="drive_code_hint">Öffne auf einem beliebigen Gerät %1$s und gib diesen Code ein:</string>
+    <string name="drive_copy_and_open">Code kopieren und Seite öffnen</string>
+    <string name="drive_refused">Der Zugriff wurde abgelehnt. Es wurde nichts synchronisiert.</string>
+    <string name="drive_expired">Der Code ist abgelaufen. Melde dich noch einmal an, um einen neuen zu erhalten.</string>
+    <string name="drive_sign_in_network">Google ist nicht erreichbar. Prüfe die Verbindung und versuche es dann noch einmal.</string>
+    <string name="drive_rejected">Die Anmeldung ist fehlgeschlagen. Versuche es später noch einmal.</string>
+    <string name="drive_syncing">Wird synchronisiert…</string>
+    <string name="drive_last_sync">Letzte Synchronisierung: %1$s</string>
+    <string name="drive_sync_now">Jetzt synchronisieren</string>
+    <string name="drive_sign_out">Abmelden</string>
+    <string name="drive_before_game">Auf Google Drive wird nach neueren Spielständen gesucht…</string>
+    <string name="drive_problem_network">Google Drive ist nicht erreichbar. Die Spielstände dieses Geräts sind unverändert und werden später synchronisiert.</string>
+    <string name="drive_problem_access">Google Drive akzeptiert OmniRetro nicht mehr. Die Spielstände dieses Geräts sind unverändert. Melde dich in den Einstellungen noch einmal an.</string>
+    <string name="drive_problem_full">Dein Google Drive ist voll. Die Spielstände dieses Geräts sind unverändert. Gib dort Speicherplatz frei, um wieder zu synchronisieren.</string>
+    <string name="drive_problem_drive">Bei Google Drive ist ein Problem aufgetreten. Die Spielstände dieses Geräts sind unverändert und werden später synchronisiert.</string>
+    <string name="drive_problem_folder">Google Drive wurde nicht synchronisiert: Der Spielstand-Ordner ist nicht erreichbar. Wähle ihn in den Einstellungen noch einmal aus.</string>
+    <string name="drive_problem_files">Einige Spielstände konnten nicht mit Google Drive synchronisiert werden. Sie sind unverändert, und es wird später noch einmal versucht.</string>
+    <string name="drive_problem_slow">Google Drive braucht zu lange: Das Spiel startet mit den Spielständen dieses Geräts.</string>
+    <string name="drive_conflict_saves">Auf zwei Geräten geändert: %1$s. Der neueste Spielstand wurde behalten; der andere liegt bei den früheren Spielständen des Spiels.</string>
+    <string name="drive_conflict_states">Auf zwei Geräten geändert: %1$s. Der neueste Savestate wurde behalten; der andere bleibt daneben im Spielstand-Ordner.</string>
+</resources>

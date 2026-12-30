@@ -44,5 +44,7 @@
   "credits_engine": "Les jeux tournent avec les émulateurs libretro, grâce à LibretroDroid.",
   "credits_games": "Jeux montrés, tous des logiciels libres : {ucity} d'Antonio Niño Díaz (GPLv3+, médias CC BY-SA 4.0), {miniplanets} et {dragon} de Javier Degirolmo (zlib), {tobu} de Tangram Games (MIT, images CC BY 4.0), {shock_lobster} de Dave VanEe (zlib), {skyland} d'Evan Bowman (MPL 2.0), {thwaite} de Damian Yerrick (GPLv3+), {pspixel} de Vladiksson, d'après Pixel Dungeon de Watabou (GPLv3), et {stargunner} de Tixul (MIT). Leurs jaquettes ont été composées pour ce site à partir des images des jeux, sous les mêmes licences.",
   "credits_photos": "Photos des consoles par {evan_amos}, dans le domaine public, sauf {photo_7800}, {photo_dreamcast} et {photo_pcecd} ({by_sa}, détourées et réduites, sous la même licence).",
-  "trademarks": "Les noms des consoles appartiennent à leurs propriétaires. OmniRetro n'est pas affilié à eux."
+  "trademarks": "Les noms des consoles appartiennent à leurs propriétaires. OmniRetro n'est pas affilié à eux.",
+  "report_text": "Un texte faux ou maladroit dans l'une des dix langues ?",
+  "report_link": "Signalez-le sur GitHub"
 }

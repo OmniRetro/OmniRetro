@@ -24,6 +24,10 @@ class SiteTest(unittest.TestCase):
         build.build(data or release(), self.output)
         return [(self.output / path).read_text("utf-8") for path in ("index.html", "fr/index.html")]
 
+    def every_page(self):
+        build.build(release(), self.output)
+        return {language: (self.output / path / "index.html").read_text("utf-8") for language, (_, path, _) in build.LANGUAGES.items()}
+
     def test_each_page_links_the_two_apks_of_the_release(self):
         for page in self.pages():
             self.assertIn('href="https://example.org/OmniRetro-v9.8.7.apk"', page)
@@ -61,22 +65,34 @@ class SiteTest(unittest.TestCase):
         self.assertIn(f"{count} systems", english)
         self.assertIn(f"{count} consoles", french)
 
-    def test_each_page_says_its_language_and_links_the_other(self):
-        english, french = self.pages()
-        self.assertIn('<html lang="en">', english)
-        self.assertIn('href="./fr/"', english)
-        self.assertIn('<html lang="fr">', french)
-        self.assertIn('href="../"', french)
-        self.assertIn('hreflang="fr" aria-current="page"', french)
+    def test_each_page_says_its_language_and_links_the_nine_others(self):
+        pages = self.every_page()
+        self.assertEqual(10, len(pages))
+        for language, page in pages.items():
+            self.assertIn(f'<html lang="{language}">', page)
+            self.assertEqual([language], re.findall(r'hreflang="([\w-]+)" aria-current="page"', page))
+            self.assertCountEqual(pages, re.findall(r'<li><a href="[^"]+" lang="([\w-]+)"', page))
+            self.assertCountEqual([*pages, "x-default"], re.findall(r'<link rel="alternate" hreflang="([\w-]+)"', page))
+        self.assertIn('href="./fr/"', pages["en"])
+        self.assertIn('href="../"', pages["fr"])
+        self.assertIn('href="../pt-br/"', pages["ja"])
+
+    def test_the_site_has_the_languages_of_the_app_and_no_other(self):
+        folders = [path.parent.name for path in (build.ROOT / "app/src/main/res").glob("values*/strings.xml")]
+        self.assertCountEqual(folders, [values for _, _, values in build.LANGUAGES.values()])
+
+    def test_every_text_file_belongs_to_a_language_of_the_site(self):
+        files = {path.stem for path in (build.ROOT / "site/texts").glob("*.json")}
+        self.assertEqual(set(build.LANGUAGES), files)
 
     def test_loads_nothing_from_another_site_and_runs_no_script(self):
-        for page in self.pages():
+        for page in self.every_page().values():
             self.assertNotIn("<script", page)
             self.assertEqual([], re.findall(r'src="https?:', page))
         self.assertNotIn("http", (self.output / "style.css").read_text("utf-8"))
 
     def test_no_placeholder_is_left(self):
-        for page in self.pages():
+        for page in self.every_page().values():
             self.assertEqual([], re.findall(r"\$\w+|\{\w+\}", page))
 
     def test_the_android_version_is_the_one_the_app_needs(self):

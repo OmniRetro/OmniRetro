@@ -31,7 +31,7 @@ Android 6 or later. No ads, no account. OmniRetro comes with no game and no BIOS
 - **Your saves are plain files**: they are named as RetroArch names them, in a folder you choose, so a tool like Syncthing can share them between devices. A save changed elsewhere while you play is never overwritten.
 - **The picture you like**: LCD and CRT filters, an HD mode, aspect ratios, and several layouts for the two screens of the Nintendo DS and the Nintendo 3DS.
 - **Another emulator for a console?** Choose one installed on your device, and its games open straight in it.
-- **In English and French**, with light and dark themes.
+- **In ten languages** (English, French, German, Spanish, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese), with light and dark themes.
 
 ## Consoles
 
@@ -134,7 +134,7 @@ Most games need none. These do, and the file goes in your BIOS folder or in a RO
 <!-- vibe:begin:features -->
 ## Features
 
-- The app is in English and French: it follows the phone's language (French on a phone set to French, English for any other language), and on Android 13 and later OmniRetro's language can also be chosen on its own in Android's app settings. Sizes and percentages are written the French way in French (« 4,2 Mo », « 50 % »). Emulator options, update notes, game names and the labels printed on the consoles (A, B, Start, Select…) stay as they are, and touch profiles saved before keep their names.
+- The app is in English, French, German, Spanish, Italian, Brazilian Portuguese, Russian, Japanese, Korean and Simplified Chinese: it follows the phone's language (English for any other one), and on Android 13 and later OmniRetro's language can also be chosen on its own in Android's app settings. Sizes and percentages are written the way of each language (« 4,2 Mo », « 50 % » in French). Apart from English and French, no native speaker has read the texts: [tell us](https://github.com/OmniRetro/OmniRetro/issues/new) about a wrong one. Emulator options, update notes, game names and the labels printed on the consoles (A, B, Start, Select…) stay as they are, and touch profiles saved before keep their names.
 - A short setup on first launch asks for your ROM folders, your save folder and your BIOS folder, explains what each is for, and lets you skip any of them. It comes back at each launch until a ROM folder is added, and **Set up again** in **Settings** reopens it.
 - Add your ROM folders in **Settings**: the Game Boy Advance, NES, Super Nintendo, Game Boy, Game Boy Color, Mega Drive, Master System, Game Gear, Nintendo DS, Atari 2600, Atari 7800, Atari Lynx, PC Engine, Neo Geo Pocket, Neo Geo Pocket Color, WonderSwan, WonderSwan Color, PlayStation, Sega CD, PC Engine CD, Nintendo 64, PSP and Nintendo 3DS games they hold, in subfolders and zips too, are listed by their name from the libretro database (or by file name when unknown; a PlayStation, PSP or Sega CD disc is recognized by the serial number it holds, a Nintendo 3DS game by its product code). A tap starts the game.
 - The home screen has four tabs: **Home** shows the 10 games you launched last and all your favorites (or every game until you have launched or starred one), **Systems** lists each system with its number of games and opens its games, **Search** finds games as you type (every word, in any order, ignoring case and accents), and **Settings** holds the settings.

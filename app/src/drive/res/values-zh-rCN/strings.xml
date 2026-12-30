@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">在游戏开始和结束时，将你的存档和即时存档与 Google 云端硬盘同步。OmniRetro 只能看到自己放在 OmniRetro 文件夹中的文件。</string>
+    <string name="drive_not_configured">此版本无法登录：构建时未包含 Google 客户端。</string>
+    <string name="drive_sign_in">使用 Google 账号登录</string>
+    <string name="drive_connecting">正在连接 Google…</string>
+    <string name="drive_code_hint">在任意设备上打开 %1$s，然后输入此代码：</string>
+    <string name="drive_copy_and_open">复制代码并打开页面</string>
+    <string name="drive_refused">访问请求被拒绝。没有同步任何内容。</string>
+    <string name="drive_expired">代码已过期。请重新登录以获取新代码。</string>
+    <string name="drive_sign_in_network">无法连接 Google。请检查网络连接，然后重试。</string>
+    <string name="drive_rejected">登录失败。请稍后重试。</string>
+    <string name="drive_syncing">正在同步…</string>
+    <string name="drive_last_sync">上次同步：%1$s</string>
+    <string name="drive_sync_now">立即同步</string>
+    <string name="drive_sign_out">退出登录</string>
+    <string name="drive_before_game">正在 Google 云端硬盘上查找更新的存档…</string>
+    <string name="drive_problem_network">无法连接 Google 云端硬盘。此设备上的存档未作改动，稍后会同步。</string>
+    <string name="drive_problem_access">Google 云端硬盘不再接受 OmniRetro 的访问。此设备上的存档未作改动。请在设置中重新登录。</string>
+    <string name="drive_problem_full">你的 Google 云端硬盘已满。此设备上的存档未作改动。请在云端硬盘中腾出一些空间，以便继续同步。</string>
+    <string name="drive_problem_drive">Google 云端硬盘出现问题。此设备上的存档未作改动，稍后会同步。</string>
+    <string name="drive_problem_folder">未与 Google 云端硬盘同步：无法访问存档文件夹。请在设置中重新选择。</string>
+    <string name="drive_problem_files">部分存档无法与 Google 云端硬盘同步。它们未作改动，稍后会重试。</string>
+    <string name="drive_problem_slow">Google 云端硬盘响应太慢：游戏将使用此设备上的存档启动。</string>
+    <string name="drive_conflict_saves">在两台设备上都有更改：%1$s。已保留最新的存档；另一份在该游戏的旧存档中。</string>
+    <string name="drive_conflict_states">在两台设备上都有更改：%1$s。已保留最新的即时存档；另一份也留在存档文件夹中，就在它旁边。</string>
+</resources>

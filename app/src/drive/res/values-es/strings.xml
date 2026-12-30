@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">Sincroniza tus partidas guardadas y tus estados guardados con tu Google Drive cuando un juego empieza y termina. OmniRetro solo ve los archivos que pone ahí, en la carpeta OmniRetro.</string>
+    <string name="drive_not_configured">Esta versión no puede iniciar sesión: se creó sin un cliente de Google.</string>
+    <string name="drive_sign_in">Iniciar sesión con Google</string>
+    <string name="drive_connecting">Conectando con Google…</string>
+    <string name="drive_code_hint">En cualquier dispositivo, abre %1$s e introduce este código:</string>
+    <string name="drive_copy_and_open">Copiar el código y abrir la página</string>
+    <string name="drive_refused">Se rechazó el acceso. No se sincronizó nada.</string>
+    <string name="drive_expired">El código caducó. Inicia sesión de nuevo para obtener otro.</string>
+    <string name="drive_sign_in_network">No se puede conectar con Google. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="drive_rejected">No se pudo iniciar sesión. Inténtalo de nuevo más tarde.</string>
+    <string name="drive_syncing">Sincronizando…</string>
+    <string name="drive_last_sync">Última sincronización: %1$s</string>
+    <string name="drive_sync_now">Sincronizar ahora</string>
+    <string name="drive_sign_out">Cerrar sesión</string>
+    <string name="drive_before_game">Buscando partidas guardadas más recientes en Google Drive…</string>
+    <string name="drive_problem_network">No se puede conectar con Google Drive. Las partidas guardadas de este dispositivo están intactas y se sincronizarán más tarde.</string>
+    <string name="drive_problem_access">Google Drive ya no acepta OmniRetro. Las partidas guardadas de este dispositivo están intactas. Inicia sesión de nuevo en los ajustes.</string>
+    <string name="drive_problem_full">Tu Google Drive está lleno. Las partidas guardadas de este dispositivo están intactas. Libera espacio ahí para volver a sincronizar.</string>
+    <string name="drive_problem_drive">Google Drive tuvo un problema. Las partidas guardadas de este dispositivo están intactas y se sincronizarán más tarde.</string>
+    <string name="drive_problem_folder">Google Drive no se sincronizó: no se puede acceder a la carpeta de guardado. Elígela de nuevo en los ajustes.</string>
+    <string name="drive_problem_files">Algunas partidas guardadas no se pudieron sincronizar con Google Drive. Están intactas y se volverá a intentar más tarde.</string>
+    <string name="drive_problem_slow">Google Drive tarda demasiado: el juego se inicia con las partidas guardadas de este dispositivo.</string>
+    <string name="drive_conflict_saves">Cambios en dos dispositivos: %1$s. Se conservó la partida guardada más reciente; la otra está entre las partidas guardadas anteriores del juego.</string>
+    <string name="drive_conflict_states">Cambios en dos dispositivos: %1$s. Se conservó el estado guardado más reciente; el otro sigue a su lado en la carpeta de guardado.</string>
+</resources>

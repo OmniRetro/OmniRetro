@@ -8,23 +8,81 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * French must cover every default string with the same placeholders, and no Kotlin UI call may
- * carry a plain-text literal (item 037). Android lint cannot run offline here, hence this test.
+ * Every language must cover each default string with the same placeholders, and no Kotlin UI call may
+ * carry a plain-text literal (ADR 037 and 079). Android lint cannot run offline here, hence this test.
  */
 class TranslationsTest {
     // The tests run in the app module directory.
     private val mainDir = File("src/main")
     private val sourceDirs = listOf(mainDir, File("src/drive"))
 
+    // "fr", "pt-rBR"…: the languages are the folders that hold texts.
+    private val languages =
+        File(mainDir, "res")
+            .listFiles()
+            .orEmpty()
+            .filter { it.name.startsWith("values-") && File(it, "strings.xml").exists() }
+            .map { it.name.removePrefix("values-") }
+
     @Test
-    fun `French covers every default string and plural with the same placeholders`() {
+    fun `each language covers every default string and plural with the same placeholders`() {
         val problems = mutableListOf<String>()
         for (dir in sourceDirs) {
             val default = parseResources(File(dir, "res/values/strings.xml").readText())
-            val french = parseResources(File(dir, "res/values-fr/strings.xml").readText())
-            problems += translationProblems(default, french)
+            for (language in languages) {
+                val file = File(dir, "res/values-$language/strings.xml")
+                if (!file.exists()) {
+                    problems += "$file: missing"
+                    continue
+                }
+                problems += translationProblems(default, parseResources(file.readText())).map { "$file: $it" }
+            }
         }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun `each language gives every plural the quantities it needs`() {
+        val problems = mutableListOf<String>()
+        for (dir in sourceDirs) {
+            for (language in languages) {
+                val file = File(dir, "res/values-$language/strings.xml")
+                val quantities = pluralQuantities(file.readText())
+                problems += missingQuantities(language, quantities).map { "$file: $it" }
+            }
+        }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun `the drive flavor translates no language the main one does not`() {
+        val driveLanguages =
+            File("src/drive/res")
+                .listFiles()
+                .orEmpty()
+                .filter { it.name.startsWith("values-") && File(it, "strings.xml").exists() }
+                .map { it.name.removePrefix("values-") }
+        assertEquals(emptyList<String>(), driveLanguages - languages.toSet())
+    }
+
+    @Test
+    fun `reports a plural that lacks a quantity its language needs`() {
+        val russian = mapOf("p" to setOf("one", "other"), "q" to setOf("one", "few", "many", "other"))
+        assertEquals(listOf("p: lacks few, many"), missingQuantities("ru", russian))
+        assertEquals(emptyList<String>(), missingQuantities("ja", mapOf("p" to setOf("other"))))
+        assertEquals(listOf("p: lacks one"), missingQuantities("de", mapOf("p" to setOf("other"))))
+    }
+
+    @Test
+    fun `Android offers exactly the languages the app is translated into`() {
+        val offered =
+            Regex("""android:name="([^"]+)"""")
+                .findAll(File(mainDir, "res/xml/locales_config.xml").readText())
+                .map { it.groupValues[1] }
+                .toList()
+        val translated = languages.map { it.replace("-r", "-") } + "en"
+        assertEquals(translated.sorted(), offered.sorted())
+        assertEquals(10, offered.size)
     }
 
     @Test
@@ -39,10 +97,10 @@ class TranslationsTest {
     }
 
     @Test
-    fun `reports a default name missing from French and a French name absent from default`() {
+    fun `reports a default name missing from a language and one absent from default`() {
         val default = mapOf("a" to listOf("x"), "b" to listOf("y"))
-        val french = mapOf("a" to listOf("x"), "c" to listOf("z"))
-        val problems = translationProblems(default, french)
+        val translated = mapOf("a" to listOf("x"), "c" to listOf("z"))
+        val problems = translationProblems(default, translated)
         assertEquals(2, problems.size)
         assertTrue(problems.any { "b" in it && "missing" in it })
         assertTrue(problems.any { "c" in it && "unknown" in it })
@@ -51,10 +109,18 @@ class TranslationsTest {
     @Test
     fun `reports a placeholder mismatch and accepts a reordered one`() {
         val default = mapOf("a" to listOf("%1\$s needs %2\$d"), "b" to listOf("%1\$s and %2\$d"))
-        val french = mapOf("a" to listOf("%1\$s veut"), "b" to listOf("%2\$d et %1\$s"))
-        val problems = translationProblems(default, french)
+        val translated = mapOf("a" to listOf("%1\$s veut"), "b" to listOf("%2\$d et %1\$s"))
+        val problems = translationProblems(default, translated)
         assertEquals(1, problems.size)
         assertTrue("a" in problems.single())
+    }
+
+    @Test
+    fun `reports a decimal placeholder that is lost`() {
+        val default = mapOf("a" to listOf("%1\$d fps, %2\$.1f ms"))
+        val translated = mapOf("a" to listOf("%1\$d fps"))
+        val problems = translationProblems(default, translated)
+        assertEquals(1, problems.size)
     }
 
     @Test
@@ -121,7 +187,49 @@ class TranslationsTest {
         assertTrue(found[1], found[1].startsWith("Sample.kt:7:"))
     }
 
-    private val placeholder = Regex("%(\\d+\\$)?[sd]")
+    // The quantities a language needs (CLDR): Android falls back to "other" for a missing one, which reads wrong ("2 сохранений").
+    private val oneAndOther = setOf("one", "other")
+    private val quantitiesNeeded =
+        mapOf(
+            "ru" to setOf("one", "few", "many", "other"),
+            "ja" to setOf("other"),
+            "ko" to setOf("other"),
+            "zh-rCN" to setOf("other"),
+        )
+
+    private fun missingQuantities(
+        language: String,
+        quantities: Map<String, Set<String>>,
+    ): List<String> {
+        val needed = quantitiesNeeded[language] ?: oneAndOther
+        val problems = mutableListOf<String>()
+        for ((name, present) in quantities) {
+            val missing = needed.filter { it !in present }
+            if (missing.isNotEmpty()) {
+                problems += "$name: lacks ${missing.joinToString(", ")}"
+            }
+        }
+        return problems
+    }
+
+    /** Plural name to the quantities it gives. */
+    private fun pluralQuantities(xml: String): Map<String, Set<String>> {
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(xml.byteInputStream())
+        val plurals = document.getElementsByTagName("plurals")
+        val result = linkedMapOf<String, Set<String>>()
+        for (index in 0 until plurals.length) {
+            val plural = plurals.item(index) as Element
+            val items = plural.getElementsByTagName("item")
+            val quantities = mutableSetOf<String>()
+            for (item in 0 until items.length) {
+                quantities += (items.item(item) as Element).getAttribute("quantity")
+            }
+            result[plural.getAttribute("name")] = quantities
+        }
+        return result
+    }
+
+    private val placeholder = Regex("%(\\d+\\$)?(\\.\\d+)?[sdf]")
 
     private fun placeholdersOf(text: String): List<String> =
         placeholder
@@ -132,13 +240,13 @@ class TranslationsTest {
 
     private fun translationProblems(
         default: Map<String, List<String>>,
-        french: Map<String, List<String>>,
+        translation: Map<String, List<String>>,
     ): List<String> {
         val problems = mutableListOf<String>()
         for ((name, texts) in default) {
-            val translated = french[name]
+            val translated = translation[name]
             if (translated == null) {
-                problems += "$name: missing in values-fr"
+                problems += "$name: missing"
                 continue
             }
             // A plural quantity is compared with the default's placeholders (each translated quantity is checked against the last default quantity; quantity sets differ per language).
@@ -149,7 +257,7 @@ class TranslationsTest {
                 }
             }
         }
-        for (name in french.keys - default.keys) {
+        for (name in translation.keys - default.keys) {
             problems += "$name: unknown in values"
         }
         return problems

@@ -8,9 +8,7 @@
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0f0e17">
 <link rel="canonical" href="$site$path">
-<link rel="alternate" hreflang="en" href="$site">
-<link rel="alternate" hreflang="fr" href="${site}fr/">
-<link rel="alternate" hreflang="x-default" href="$site">
+$alternates
 <meta property="og:type" content="website">
 <meta property="og:title" content="$title">
 <meta property="og:description" content="$description">
@@ -26,8 +24,12 @@
 <header class="bar">
   <span class="brand"><img src="${root}icon.svg" alt="" width="36" height="36">OmniRetro</span>
   <nav aria-label="$language_label">
-    <a href="${root}" lang="en" hreflang="en"$en_current>English</a>
-    <a href="${root}fr/" lang="fr" hreflang="fr"$fr_current>Français</a>
+    <details>
+    <summary><span class="hidden">$language_label: </span>$language_name</summary>
+    <ul>
+$languages
+    </ul>
+    </details>
   </nav>
 </header>
 <main id="main">
@@ -62,7 +64,7 @@ $consoles
   <img class="screen portrait" src="${root}images/touch.webp" alt="$touch_alt" width="720" height="1600" loading="lazy">
 </section>
 <section class="big" aria-labelledby="companion">
-  <div><h2 id="companion">$companion_title</h2><div class="text"><p>$companion_text</p><a class="plain" href="https://game-companion.github.io/$path">$companion_link</a></div></div>
+  <div><h2 id="companion">$companion_title</h2><div class="text"><p>$companion_text</p><a class="plain" href="$companion_site">$companion_link</a></div></div>
   <img class="screen" src="${root}images/companion.webp" alt="$companion_alt" width="1280" height="720" loading="lazy">
   <img class="screen" src="${root}images/companion-city.webp" alt="$companion_city_alt" width="1280" height="570" loading="lazy">
 </section>
@@ -93,6 +95,7 @@ $consoles
   <p>$credits_games</p>
   <p>$credits_photos</p>
   <p>$trademarks</p>
+  <p>$report_text <a href="$repo/issues/new?title=Translation%20($lang)">$report_link</a></p>
 </footer>
 </body>
 </html>

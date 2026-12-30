@@ -44,5 +44,7 @@
   "credits_engine": "Games run on libretro emulators through LibretroDroid.",
   "credits_games": "Games shown, all free software: {ucity} by Antonio Niño Díaz (GPLv3+, media CC BY-SA 4.0), {miniplanets} and {dragon} by Javier Degirolmo (zlib), {tobu} by Tangram Games (MIT, images CC BY 4.0), {shock_lobster} by Dave VanEe (zlib), {skyland} by Evan Bowman (MPL 2.0), {thwaite} by Damian Yerrick (GPLv3+), {pspixel} by Vladiksson, after Pixel Dungeon by Watabou (GPLv3), and {stargunner} by Tixul (MIT). Their covers were put together for this site from the pictures of the games, under the same licences.",
   "credits_photos": "Photos of the consoles by {evan_amos}, in the public domain, except {photo_7800}, {photo_dreamcast} and {photo_pcecd} ({by_sa}, cut out and reduced, under the same licence).",
-  "trademarks": "Console names belong to their owners. OmniRetro is not affiliated with them."
+  "trademarks": "Console names belong to their owners. OmniRetro is not affiliated with them.",
+  "report_text": "See a wrong or odd text in one of the ten languages?",
+  "report_link": "Report it on GitHub"
 }

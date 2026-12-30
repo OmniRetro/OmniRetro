@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="drive_about">Sincronizza i salvataggi e gli stati salvati con il tuo Google Drive quando avvii e quando chiudi un gioco. OmniRetro vede solo i file che ci mette, nella cartella OmniRetro.</string>
+    <string name="drive_not_configured">Questa versione non può accedere: è stata creata senza un client Google.</string>
+    <string name="drive_sign_in">Accedi con Google</string>
+    <string name="drive_connecting">Connessione a Google…</string>
+    <string name="drive_code_hint">Su un dispositivo qualsiasi, apri %1$s e inserisci questo codice:</string>
+    <string name="drive_copy_and_open">Copia il codice e apri la pagina</string>
+    <string name="drive_refused">L\'accesso è stato negato. Non è stato sincronizzato nulla.</string>
+    <string name="drive_expired">Il codice è scaduto. Accedi di nuovo per ottenerne un altro.</string>
+    <string name="drive_sign_in_network">Google non è raggiungibile. Controlla la connessione, poi riprova.</string>
+    <string name="drive_rejected">Accesso non riuscito. Riprova più tardi.</string>
+    <string name="drive_syncing">Sincronizzazione…</string>
+    <string name="drive_last_sync">Ultima sincronizzazione: %1$s</string>
+    <string name="drive_sync_now">Sincronizza ora</string>
+    <string name="drive_sign_out">Esci dall\'account</string>
+    <string name="drive_before_game">Ricerca di salvataggi più recenti su Google Drive…</string>
+    <string name="drive_problem_network">Google Drive non è raggiungibile. I salvataggi di questo dispositivo sono intatti e verranno sincronizzati più tardi.</string>
+    <string name="drive_problem_access">Google Drive non accetta più OmniRetro. I salvataggi di questo dispositivo sono intatti. Accedi di nuovo nelle impostazioni.</string>
+    <string name="drive_problem_full">Il tuo Google Drive è pieno. I salvataggi di questo dispositivo sono intatti. Libera un po\' di spazio su Drive per sincronizzare di nuovo.</string>
+    <string name="drive_problem_drive">Google Drive ha avuto un problema. I salvataggi di questo dispositivo sono intatti e verranno sincronizzati più tardi.</string>
+    <string name="drive_problem_folder">Google Drive non è stato sincronizzato: la cartella dei salvataggi non è raggiungibile. Sceglila di nuovo nelle impostazioni.</string>
+    <string name="drive_problem_files">Non è stato possibile sincronizzare alcuni salvataggi con Google Drive. Sono intatti e OmniRetro riproverà più tardi.</string>
+    <string name="drive_problem_slow">Google Drive impiega troppo tempo: il gioco si avvia con i salvataggi di questo dispositivo.</string>
+    <string name="drive_conflict_saves">Modificato su due dispositivi: %1$s. È stato conservato il salvataggio più recente; l\'altro è tra i salvataggi precedenti del gioco.</string>
+    <string name="drive_conflict_states">Modificato su due dispositivi: %1$s. È stato conservato lo stato salvato più recente; l\'altro resta accanto, nella cartella dei salvataggi.</string>
+</resources>
