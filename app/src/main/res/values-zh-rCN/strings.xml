@@ -187,6 +187,10 @@
     <string name="touch_start">Start</string>
     <string name="touch_select">Select</string>
     <string name="touch_combo">组合键 %1$s</string>
+    <string name="symbol_cross">叉</string>
+    <string name="symbol_circle">圆圈</string>
+    <string name="symbol_square">方块</string>
+    <string name="symbol_triangle">三角</string>
     <string name="touch_quick_save_label">速存</string>
     <string name="touch_quick_load_label">速读</string>
     <string name="touch_quick_save">快速存档</string>

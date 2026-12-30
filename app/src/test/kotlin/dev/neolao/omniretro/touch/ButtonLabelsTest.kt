@@ -9,127 +9,127 @@ import org.junit.Test
 class ButtonLabelsTest {
     @Test
     fun `mega drive shows the RetroPad Y, B and A as A, B and C`() {
-        assertEquals("A", buttonLabel("md", PadButton.Y))
-        assertEquals("B", buttonLabel("md", PadButton.B))
-        assertEquals("C", buttonLabel("md", PadButton.A))
+        assertEquals(ButtonFace.Text("A"), buttonFace("md", PadButton.Y))
+        assertEquals(ButtonFace.Text("B"), buttonFace("md", PadButton.B))
+        assertEquals(ButtonFace.Text("C"), buttonFace("md", PadButton.A))
     }
 
     @Test
     fun `master system and game gear show the RetroPad B and A as 1 and 2`() {
         for (system in listOf("sms", "gg")) {
-            assertEquals(system, "1", buttonLabel(system, PadButton.B))
-            assertEquals(system, "2", buttonLabel(system, PadButton.A))
+            assertEquals(system, ButtonFace.Text("1"), buttonFace(system, PadButton.B))
+            assertEquals(system, ButtonFace.Text("2"), buttonFace(system, PadButton.A))
         }
     }
 
     @Test
     fun `atari systems name their buttons as the consoles do`() {
-        assertEquals("Fire", buttonLabel("atari2600", PadButton.B))
-        assertEquals("Reset", buttonLabel("atari2600", PadButton.Start))
-        assertEquals("Diff A", buttonLabel("atari2600", PadButton.L))
-        assertEquals("Diff B", buttonLabel("atari2600", PadButton.L2))
-        assertEquals("L2", buttonLabel("snes", PadButton.L2))
-        assertEquals("1", buttonLabel("atari7800", PadButton.B))
-        assertEquals("2", buttonLabel("atari7800", PadButton.A))
-        assertEquals("Pause", buttonLabel("atari7800", PadButton.Start))
-        assertEquals("Option 1", buttonLabel("lynx", PadButton.L))
-        assertEquals("Option 2", buttonLabel("lynx", PadButton.R))
-        assertEquals("Pause", buttonLabel("lynx", PadButton.Start))
-        assertEquals("Select", buttonLabel("atari2600", PadButton.Select))
-        assertEquals("A", buttonLabel("lynx", PadButton.A))
+        assertEquals(ButtonFace.Text("Fire"), buttonFace("atari2600", PadButton.B))
+        assertEquals(ButtonFace.Text("Reset"), buttonFace("atari2600", PadButton.Start))
+        assertEquals(ButtonFace.Text("Diff A"), buttonFace("atari2600", PadButton.L))
+        assertEquals(ButtonFace.Text("Diff B"), buttonFace("atari2600", PadButton.L2))
+        assertEquals(ButtonFace.Text("L2"), buttonFace("snes", PadButton.L2))
+        assertEquals(ButtonFace.Text("1"), buttonFace("atari7800", PadButton.B))
+        assertEquals(ButtonFace.Text("2"), buttonFace("atari7800", PadButton.A))
+        assertEquals(ButtonFace.Text("Pause"), buttonFace("atari7800", PadButton.Start))
+        assertEquals(ButtonFace.Text("Option 1"), buttonFace("lynx", PadButton.L))
+        assertEquals(ButtonFace.Text("Option 2"), buttonFace("lynx", PadButton.R))
+        assertEquals(ButtonFace.Text("Pause"), buttonFace("lynx", PadButton.Start))
+        assertEquals(ButtonFace.Text("Select"), buttonFace("atari2600", PadButton.Select))
+        assertEquals(ButtonFace.Text("A"), buttonFace("lynx", PadButton.A))
     }
 
     @Test
     fun `the pc engine names its buttons I, II and Run`() {
-        assertEquals("I", buttonLabel("pce", PadButton.A))
-        assertEquals("II", buttonLabel("pce", PadButton.B))
-        assertEquals("Run", buttonLabel("pce", PadButton.Start))
-        assertEquals("Select", buttonLabel("pce", PadButton.Select))
+        assertEquals(ButtonFace.Text("I"), buttonFace("pce", PadButton.A))
+        assertEquals(ButtonFace.Text("II"), buttonFace("pce", PadButton.B))
+        assertEquals(ButtonFace.Text("Run"), buttonFace("pce", PadButton.Start))
+        assertEquals(ButtonFace.Text("Select"), buttonFace("pce", PadButton.Select))
     }
 
     @Test
     fun `the neo geo pocket shows the RetroPad B and A as A and B and Start as Option`() {
         for (system in listOf("ngp", "ngc")) {
-            assertEquals(system, "A", buttonLabel(system, PadButton.B))
-            assertEquals(system, "B", buttonLabel(system, PadButton.A))
-            assertEquals(system, "Option", buttonLabel(system, PadButton.Start))
+            assertEquals(system, ButtonFace.Text("A"), buttonFace(system, PadButton.B))
+            assertEquals(system, ButtonFace.Text("B"), buttonFace(system, PadButton.A))
+            assertEquals(system, ButtonFace.Text("Option"), buttonFace(system, PadButton.Start))
         }
     }
 
     @Test
     fun `the horizontal wonderswan names the Y pad arms Y1 to Y4 and keeps A and B`() {
         for (system in listOf("ws", "wsc")) {
-            assertEquals(system, "Y1", buttonLabel(system, PadButton.R2))
-            assertEquals(system, "Y2", buttonLabel(system, PadButton.R))
-            assertEquals(system, "Y3", buttonLabel(system, PadButton.L2))
-            assertEquals(system, "Y4", buttonLabel(system, PadButton.L))
-            assertEquals(system, "A", buttonLabel(system, PadButton.A))
-            assertNull(system, ownLabel(system, PadButton.A))
-            assertNull(system, ownLabelOf(TouchControl.Ypad, system))
+            assertEquals(system, ButtonFace.Text("Y1"), buttonFace(system, PadButton.R2))
+            assertEquals(system, ButtonFace.Text("Y2"), buttonFace(system, PadButton.R))
+            assertEquals(system, ButtonFace.Text("Y3"), buttonFace(system, PadButton.L2))
+            assertEquals(system, ButtonFace.Text("Y4"), buttonFace(system, PadButton.L))
+            assertEquals(system, ButtonFace.Text("A"), buttonFace(system, PadButton.A))
+            assertNull(system, ownFace(system, PadButton.A))
+            assertNull(system, ownFaceOf(TouchControl.Ypad, system))
         }
     }
 
     @Test
     fun `the vertical wonderswan names the X pad arms X1 to X4 and the L and R buttons A and B`() {
         for (system in listOf("ws_vertical", "wsc_vertical")) {
-            assertEquals(system, "X1", buttonLabel(system, PadButton.Y))
-            assertEquals(system, "X2", buttonLabel(system, PadButton.X))
-            assertEquals(system, "X3", buttonLabel(system, PadButton.A))
-            assertEquals(system, "X4", buttonLabel(system, PadButton.B))
-            assertEquals(system, "A", ownLabelOf(TouchControl.RoundL, system))
-            assertEquals(system, "B", ownLabelOf(TouchControl.RoundR, system))
-            assertNull(system, ownLabelOf(TouchControl.Xpad, system))
+            assertEquals(system, ButtonFace.Text("X1"), buttonFace(system, PadButton.Y))
+            assertEquals(system, ButtonFace.Text("X2"), buttonFace(system, PadButton.X))
+            assertEquals(system, ButtonFace.Text("X3"), buttonFace(system, PadButton.A))
+            assertEquals(system, ButtonFace.Text("X4"), buttonFace(system, PadButton.B))
+            assertEquals(system, ButtonFace.Text("A"), ownFaceOf(TouchControl.RoundL, system))
+            assertEquals(system, ButtonFace.Text("B"), ownFaceOf(TouchControl.RoundR, system))
+            assertNull(system, ownFaceOf(TouchControl.Xpad, system))
         }
     }
 
     @Test
     fun `the gamepad shows both names of a wonderswan button used by both pads`() {
-        assertEquals(listOf("Y4", "A"), buttonNames("ws", PadButton.L))
-        assertEquals(listOf("Y2", "B"), buttonNames("wsc", PadButton.R))
-        assertEquals(listOf("A", "X3"), buttonNames("ws", PadButton.A))
-        assertEquals(listOf("B", "X4"), buttonNames("ws", PadButton.B))
+        assertEquals(listOf(ButtonFace.Text("Y4"), ButtonFace.Text("A")), buttonFaces("ws", PadButton.L))
+        assertEquals(listOf(ButtonFace.Text("Y2"), ButtonFace.Text("B")), buttonFaces("wsc", PadButton.R))
+        assertEquals(listOf(ButtonFace.Text("A"), ButtonFace.Text("X3")), buttonFaces("ws", PadButton.A))
+        assertEquals(listOf(ButtonFace.Text("B"), ButtonFace.Text("X4")), buttonFaces("ws", PadButton.B))
     }
 
     @Test
     fun `the gamepad shows one name for a wonderswan button used by one pad or named the same`() {
-        assertEquals(listOf("Y1"), buttonNames("ws", PadButton.R2))
-        assertEquals(listOf("Y3"), buttonNames("ws", PadButton.L2))
-        assertEquals(listOf("X1"), buttonNames("ws", PadButton.Y))
-        assertEquals(listOf("X2"), buttonNames("wsc", PadButton.X))
-        assertEquals(listOf("Start"), buttonNames("ws", PadButton.Start))
+        assertEquals(listOf(ButtonFace.Text("Y1")), buttonFaces("ws", PadButton.R2))
+        assertEquals(listOf(ButtonFace.Text("Y3")), buttonFaces("ws", PadButton.L2))
+        assertEquals(listOf(ButtonFace.Text("X1")), buttonFaces("ws", PadButton.Y))
+        assertEquals(listOf(ButtonFace.Text("X2")), buttonFaces("wsc", PadButton.X))
+        assertEquals(listOf(ButtonFace.Text("Start")), buttonFaces("ws", PadButton.Start))
     }
 
     @Test
     fun `the gamepad shows the one name of a button of any other console`() {
-        assertEquals(listOf("A"), buttonNames("gba", PadButton.A))
-        assertEquals(listOf("A"), buttonNames("md", PadButton.Y))
-        assertEquals(listOf("Fire"), buttonNames("atari2600", PadButton.B))
-        assertEquals(listOf("A"), buttonNames("unknown", PadButton.A))
+        assertEquals(listOf(ButtonFace.Text("A")), buttonFaces("gba", PadButton.A))
+        assertEquals(listOf(ButtonFace.Text("A")), buttonFaces("md", PadButton.Y))
+        assertEquals(listOf(ButtonFace.Text("Fire")), buttonFaces("atari2600", PadButton.B))
+        assertEquals(listOf(ButtonFace.Text("A")), buttonFaces("unknown", PadButton.A))
     }
 
     @Test
     fun `a control is described by the label of its single button when it has one of its own`() {
-        assertEquals("Diff B", ownLabelOf(TouchControl.L2, "atari2600"))
-        assertEquals("Reset", ownLabelOf(TouchControl.Start, "atari2600"))
-        assertEquals("Option 1", ownLabelOf(TouchControl.L, "lynx"))
-        assertEquals("C", ownLabelOf(TouchControl.A, "md"))
+        assertEquals(ButtonFace.Text("Diff B"), ownFaceOf(TouchControl.L2, "atari2600"))
+        assertEquals(ButtonFace.Text("Reset"), ownFaceOf(TouchControl.Start, "atari2600"))
+        assertEquals(ButtonFace.Text("Option 1"), ownFaceOf(TouchControl.L, "lynx"))
+        assertEquals(ButtonFace.Text("C"), ownFaceOf(TouchControl.A, "md"))
     }
 
     @Test
-    fun `a control with no label of its own, a combination or an action has no own label`() {
-        assertNull(ownLabelOf(TouchControl.A, "gba"))
-        assertNull(ownLabelOf(TouchControl.Start, "md"))
-        assertNull(ownLabelOf(TouchControl.Dpad, "atari2600"))
-        assertNull(ownLabelOf(TouchControl.Combo(1, setOf(PadButton.A, PadButton.B)), "md"))
-        assertNull(ownLabelOf(TouchControl.Action(1, TouchAction.Menu), "md"))
+    fun `a control with no face of its own, a combination or an action has no own face`() {
+        assertNull(ownFaceOf(TouchControl.A, "gba"))
+        assertNull(ownFaceOf(TouchControl.Start, "md"))
+        assertNull(ownFaceOf(TouchControl.Dpad, "atari2600"))
+        assertNull(ownFaceOf(TouchControl.Combo(1, setOf(PadButton.A, PadButton.B)), "md"))
+        assertNull(ownFaceOf(TouchControl.Action(1, TouchAction.Menu), "md"))
     }
 
     @Test
     fun `other systems and other buttons keep the button name`() {
-        assertEquals("A", buttonLabel("gba", PadButton.A))
-        assertEquals("Y", buttonLabel("snes", PadButton.Y))
-        assertEquals("Start", buttonLabel("md", PadButton.Start))
-        assertEquals("A", buttonLabel("unknown", PadButton.A))
+        assertEquals(ButtonFace.Text("A"), buttonFace("gba", PadButton.A))
+        assertEquals(ButtonFace.Text("Y"), buttonFace("snes", PadButton.Y))
+        assertEquals(ButtonFace.Text("Start"), buttonFace("md", PadButton.Start))
+        assertEquals(ButtonFace.Text("A"), buttonFace("unknown", PadButton.A))
     }
 
     @Test
@@ -145,62 +145,66 @@ class ButtonLabelsTest {
 
     @Test
     fun `a console label of Start or Select replaces the generic text, other consoles have none`() {
-        assertEquals("Pause", ownLabel("lynx", PadButton.Start))
-        assertEquals("Reset", ownLabel("atari2600", PadButton.Start))
-        assertEquals(null, ownLabel("gba", PadButton.Start))
-        assertEquals(null, ownLabel("lynx", PadButton.Select))
+        assertEquals(ButtonFace.Text("Pause"), ownFace("lynx", PadButton.Start))
+        assertEquals(ButtonFace.Text("Reset"), ownFace("atari2600", PadButton.Start))
+        assertEquals(null, ownFace("gba", PadButton.Start))
+        assertEquals(null, ownFace("lynx", PadButton.Select))
     }
 
     @Test
     fun `arcade pads number the six face buttons and name Select Coin`() {
         for (padId in listOf("arcade", "arcade_vertical")) {
             val labels = listOf(PadButton.B, PadButton.A, PadButton.Y, PadButton.X, PadButton.L, PadButton.R)
-            assertEquals(padId, listOf("1", "2", "3", "4", "5", "6"), labels.map { buttonLabel(padId, it) })
-            assertEquals(padId, "Coin", buttonLabel(padId, PadButton.Select))
-            assertEquals(padId, "Start", buttonLabel(padId, PadButton.Start))
+            assertEquals(
+                padId,
+                listOf("1", "2", "3", "4", "5", "6").map { ButtonFace.Text(it) },
+                labels.map { buttonFace(padId, it) },
+            )
+            assertEquals(padId, ButtonFace.Text("Coin"), buttonFace(padId, PadButton.Select))
+            assertEquals(padId, ButtonFace.Text("Start"), buttonFace(padId, PadButton.Start))
         }
-        assertEquals(listOf("1"), buttonNames("arcade", PadButton.B))
+        assertEquals(listOf(ButtonFace.Text("1")), buttonFaces("arcade", PadButton.B))
     }
 
     @Test
-    fun `the playstation shows its face and shoulder buttons by their symbols`() {
-        assertEquals("\u2715", buttonLabel("psx", PadButton.B))
-        assertEquals("\u25CB", buttonLabel("psx", PadButton.A))
-        assertEquals("\u25A1", buttonLabel("psx", PadButton.Y))
-        assertEquals("\u25B3", buttonLabel("psx", PadButton.X))
-        assertEquals("L1", buttonLabel("psx", PadButton.L))
-        assertEquals("R1", buttonLabel("psx", PadButton.R))
-        assertEquals("L2", buttonLabel("psx", PadButton.L2))
-        assertEquals("R2", buttonLabel("psx", PadButton.R2))
+    fun `the playstation draws its face buttons and writes its shoulder buttons`() {
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Cross), buttonFace("psx", PadButton.B))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Circle), buttonFace("psx", PadButton.A))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Square), buttonFace("psx", PadButton.Y))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Triangle), buttonFace("psx", PadButton.X))
+        assertEquals(ButtonFace.Text("L1"), buttonFace("psx", PadButton.L))
+        assertEquals(ButtonFace.Text("R1"), buttonFace("psx", PadButton.R))
+        assertEquals(ButtonFace.Text("L2"), buttonFace("psx", PadButton.L2))
+        assertEquals(ButtonFace.Text("R2"), buttonFace("psx", PadButton.R2))
     }
 
     @Test
     fun `the pc engine cd shows the pc engine labels`() {
         for (button in listOf(PadButton.A, PadButton.B, PadButton.Start, PadButton.Select)) {
-            assertEquals(button.name, buttonLabel("pce", button), buttonLabel("pcecd", button))
+            assertEquals(button.name, buttonFace("pce", button), buttonFace("pcecd", button))
         }
-        assertEquals("Run", buttonLabel("pcecd", PadButton.Start))
+        assertEquals(ButtonFace.Text("Run"), buttonFace("pcecd", PadButton.Start))
     }
 
     @Test
     fun `the sega cd shows the mega drive labels`() {
-        assertEquals("A", buttonLabel("segacd", PadButton.Y))
-        assertEquals("B", buttonLabel("segacd", PadButton.B))
-        assertEquals("C", buttonLabel("segacd", PadButton.A))
+        assertEquals(ButtonFace.Text("A"), buttonFace("segacd", PadButton.Y))
+        assertEquals(ButtonFace.Text("B"), buttonFace("segacd", PadButton.B))
+        assertEquals(ButtonFace.Text("C"), buttonFace("segacd", PadButton.A))
     }
 
     @Test
     fun `the nintendo 64 shows A, B, Z and the C arms`() {
-        assertEquals("A", buttonLabel("n64", PadButton.B))
-        assertEquals("B", buttonLabel("n64", PadButton.Y))
-        assertEquals("Z", buttonLabel("n64", PadButton.L2))
+        assertEquals(ButtonFace.Text("A"), buttonFace("n64", PadButton.B))
+        assertEquals(ButtonFace.Text("B"), buttonFace("n64", PadButton.Y))
+        assertEquals(ButtonFace.Text("Z"), buttonFace("n64", PadButton.L2))
         for (arm in listOf(
             PadButton.RightStickUp,
             PadButton.RightStickDown,
             PadButton.RightStickLeft,
             PadButton.RightStickRight,
         )) {
-            assertEquals("C", buttonLabel("n64", arm))
+            assertEquals(ButtonFace.Text("C"), buttonFace("n64", arm))
         }
     }
 
@@ -208,51 +212,110 @@ class ButtonLabelsTest {
     fun `the dreamcast shows its own letters at the places its core reads them`() {
         val expected =
             mapOf(
-                PadButton.B to "A",
-                PadButton.A to "B",
-                PadButton.Y to "X",
-                PadButton.X to "Y",
-                PadButton.L2 to "L",
-                PadButton.R2 to "R",
+                PadButton.B to ButtonFace.Text("A"),
+                PadButton.A to ButtonFace.Text("B"),
+                PadButton.Y to ButtonFace.Text("X"),
+                PadButton.X to ButtonFace.Text("Y"),
+                PadButton.L2 to ButtonFace.Text("L"),
+                PadButton.R2 to ButtonFace.Text("R"),
             )
-        assertEquals(expected, expected.keys.associateWith { buttonLabel("dreamcast", it) })
+        assertEquals(expected, expected.keys.associateWith { buttonFace("dreamcast", it) })
     }
 
     @Test
     fun `the gamecube shows L and R on the triggers and Z on the RetroPad R`() {
-        assertEquals("L", buttonLabel("gamecube", PadButton.L2))
-        assertEquals("R", buttonLabel("gamecube", PadButton.R2))
-        assertEquals("Z", buttonLabel("gamecube", PadButton.R))
+        assertEquals(ButtonFace.Text("L"), buttonFace("gamecube", PadButton.L2))
+        assertEquals(ButtonFace.Text("R"), buttonFace("gamecube", PadButton.R2))
+        assertEquals(ButtonFace.Text("Z"), buttonFace("gamecube", PadButton.R))
         for (button in listOf(PadButton.A, PadButton.B, PadButton.X, PadButton.Y, PadButton.Start)) {
-            assertEquals(button.name, buttonLabel("gamecube", button))
+            assertEquals(ButtonFace.Text(button.name), buttonFace("gamecube", button))
         }
     }
 
     @Test
     fun `the 3DS shows ZL and ZR on the triggers and the RetroPad name on its other buttons`() {
-        assertEquals("ZL", buttonLabel("3ds", PadButton.L2))
-        assertEquals("ZR", buttonLabel("3ds", PadButton.R2))
+        assertEquals(ButtonFace.Text("ZL"), buttonFace("3ds", PadButton.L2))
+        assertEquals(ButtonFace.Text("ZR"), buttonFace("3ds", PadButton.R2))
         for (button in listOf(PadButton.A, PadButton.B, PadButton.X, PadButton.Y, PadButton.L, PadButton.R)) {
-            assertEquals(button.name, buttonLabel("3ds", button))
+            assertEquals(ButtonFace.Text(button.name), buttonFace("3ds", button))
         }
     }
 
     @Test
     fun `the PlayStation 2 shows the labels of the PlayStation`() {
         for (button in PadButton.entries) {
-            assertEquals(button.name, buttonLabel("psx", button), buttonLabel("ps2", button))
+            assertEquals(button.name, buttonFace("psx", button), buttonFace("ps2", button))
         }
-        assertEquals("\u2715", buttonLabel("ps2", PadButton.B))
-        assertEquals("R2", buttonLabel("ps2", PadButton.R2))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Cross), buttonFace("ps2", PadButton.B))
+        assertEquals(ButtonFace.Text("R2"), buttonFace("ps2", PadButton.R2))
     }
 
     @Test
-    fun `the psp shows the playstation symbols and plain L and R`() {
-        assertEquals("\u2715", buttonLabel("psp", PadButton.B))
-        assertEquals("\u25CB", buttonLabel("psp", PadButton.A))
-        assertEquals("\u25A1", buttonLabel("psp", PadButton.Y))
-        assertEquals("\u25B3", buttonLabel("psp", PadButton.X))
-        assertEquals("L", buttonLabel("psp", PadButton.L))
-        assertEquals("R", buttonLabel("psp", PadButton.R))
+    fun `the psp draws the playstation symbols and writes plain L and R`() {
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Cross), buttonFace("psp", PadButton.B))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Circle), buttonFace("psp", PadButton.A))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Square), buttonFace("psp", PadButton.Y))
+        assertEquals(ButtonFace.Symbol(PlayStationSymbol.Triangle), buttonFace("psp", PadButton.X))
+        assertEquals(ButtonFace.Text("L"), buttonFace("psp", PadButton.L))
+        assertEquals(ButtonFace.Text("R"), buttonFace("psp", PadButton.R))
+    }
+
+    @Test
+    fun `the three playstation pads draw cross, circle, square and triangle on B, A, Y and X`() {
+        for (system in listOf("psx", "ps2", "psp")) {
+            val symbols =
+                listOf(PadButton.B, PadButton.A, PadButton.Y, PadButton.X).map { ownFace(system, it) }
+            assertEquals(
+                system,
+                listOf(
+                    PlayStationSymbol.Cross,
+                    PlayStationSymbol.Circle,
+                    PlayStationSymbol.Square,
+                    PlayStationSymbol.Triangle,
+                ).map { ButtonFace.Symbol(it) },
+                symbols,
+            )
+        }
+    }
+
+    @Test
+    fun `no other console draws a symbol, the nintendo 3ds included`() {
+        val pads = KNOWN_PADS - setOf("psx", "ps2", "psp") + DsLayout.entries.map { dsPadId("3ds", it) } + "unknown"
+        for (padId in pads) {
+            for (button in PadButton.entries) {
+                assertTrue("$padId $button", buttonFace(padId, button) is ButtonFace.Text)
+            }
+        }
+    }
+
+    @Test
+    fun `a button of a playstation pad other than the four face buttons stays text`() {
+        for (system in listOf("psx", "ps2", "psp")) {
+            for (button in PadButton.entries - setOf(PadButton.B, PadButton.A, PadButton.Y, PadButton.X)) {
+                assertTrue("$system $button", buttonFace(system, button) is ButtonFace.Text)
+            }
+        }
+    }
+
+    @Test
+    fun `a playstation symbol is a symbol for the gamepad screen too`() {
+        assertEquals(listOf(ButtonFace.Symbol(PlayStationSymbol.Cross)), buttonFaces("psx", PadButton.B))
+        assertEquals(listOf(ButtonFace.Text("L1")), buttonFaces("psx", PadButton.L))
+    }
+
+    @Test
+    fun `every pad with symbols is known and draws them on its own buttons`() {
+        for ((system, symbols) in PLAYSTATION_SYMBOLS_BY_SYSTEM) {
+            assertTrue("$system is not a known pad", system in KNOWN_PADS)
+            for (button in symbols.keys) {
+                assertTrue("$system has no $button button", padOf(system).orEmpty().any { button in it.buttons })
+            }
+        }
+    }
+
+    @Test
+    fun `only a symbol face has a symbol`() {
+        assertNull(ButtonFace.Text("A").symbolOrNull)
+        assertEquals(PlayStationSymbol.Circle, ButtonFace.Symbol(PlayStationSymbol.Circle).symbolOrNull)
     }
 }

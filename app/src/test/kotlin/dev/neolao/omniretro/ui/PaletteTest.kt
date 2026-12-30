@@ -50,7 +50,27 @@ class PaletteTest {
             Pair("outline on surface", contrastRatio(palette.outline, palette.surface), 3.0),
             Pair("outline on background", contrastRatio(palette.outline, palette.background), 3.0),
             Pair("outline on surface-high", contrastRatio(palette.outline, palette.surfaceHigh), 3.0),
-        )
+        ) + symbolPairs(palette)
+
+    private fun symbolPairs(palette: Palette): List<Pair> {
+        val symbols =
+            mapOf(
+                "cross" to palette.symbolCross,
+                "circle" to palette.symbolCircle,
+                "square" to palette.symbolSquare,
+                "triangle" to palette.symbolTriangle,
+            )
+        val grounds =
+            mapOf(
+                "background" to palette.background,
+                "surface" to palette.surface,
+                "surface-high" to palette.surfaceHigh,
+                "primary-container" to palette.primaryContainer,
+            )
+        return symbols.flatMap { (symbol, color) ->
+            grounds.map { (ground, fill) -> Pair("$symbol on $ground", contrastRatio(color, fill), 3.0) }
+        }
+    }
 
     private fun assertReadable(
         name: String,
@@ -72,6 +92,28 @@ class PaletteTest {
         val faded = LightPalette.copy(textMuted = 0xFFAAAAAAL)
         val failure = assertThrows(AssertionError::class.java) { assertReadable("faded", faded) }
         assertTrue(failure.message, failure.message!!.contains("muted on surface"))
+    }
+
+    @Test
+    fun `the symbol colours are the ones chosen for each theme`() {
+        assertEquals(
+            listOf(0xFF2F5FD0L, 0xFFC62828L, 0xFFB0237AL, 0xFF1B7A4BL),
+            listOf(
+                LightPalette.symbolCross,
+                LightPalette.symbolCircle,
+                LightPalette.symbolSquare,
+                LightPalette.symbolTriangle,
+            ),
+        )
+        assertEquals(
+            listOf(0xFF8DB8FFL, 0xFFFF8A8AL, 0xFFF7A3D3L, 0xFF5FD99DL),
+            listOf(
+                DarkPalette.symbolCross,
+                DarkPalette.symbolCircle,
+                DarkPalette.symbolSquare,
+                DarkPalette.symbolTriangle,
+            ),
+        )
     }
 
     @Test

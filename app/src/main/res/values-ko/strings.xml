@@ -187,6 +187,10 @@
     <string name="touch_start">Start</string>
     <string name="touch_select">Select</string>
     <string name="touch_combo">%1$s 조합</string>
+    <string name="symbol_cross">엑스</string>
+    <string name="symbol_circle">동그라미</string>
+    <string name="symbol_square">네모</string>
+    <string name="symbol_triangle">세모</string>
     <string name="touch_quick_save_label">저장</string>
     <string name="touch_quick_load_label">로드</string>
     <string name="touch_quick_save">빠른 저장</string>

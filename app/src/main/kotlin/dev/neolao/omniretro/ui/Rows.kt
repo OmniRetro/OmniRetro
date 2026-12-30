@@ -22,8 +22,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.neolao.omniretro.touch.PlayStationSymbol
 
 /** The smallest touch target, in height. */
 val MIN_TOUCH_TARGET = 48.dp
@@ -40,14 +40,15 @@ private const val LABEL_MAX_LINES = 4
 @Composable
 private fun RowTexts(
     label: String,
+    symbol: PlayStationSymbol?,
     supporting: String?,
     modifier: Modifier,
 ) {
     Column(modifier) {
-        Text(
+        SymbolText(
             label,
+            symbol,
             maxLines = LABEL_MAX_LINES,
-            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
         )
         if (supporting != null) {
@@ -79,18 +80,19 @@ fun SwitchRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowTexts(label, description, Modifier.weight(1f))
+        RowTexts(label, null, description, Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = null)
     }
 }
 
-/** A full-width row that toggles as a whole: the checkbox at its start is not a focus stop of its own. */
+/** A full-width row that toggles as a whole: the checkbox at its start is not a focus stop of its own. A [symbol] is drawn before the [label], which names it. */
 @Composable
 fun CheckboxRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    symbol: PlayStationSymbol? = null,
 ) {
     Row(
         modifier
@@ -103,7 +105,7 @@ fun CheckboxRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = null)
-        Text(label, Modifier.weight(1f))
+        SymbolText(label, symbol, Modifier.weight(1f))
     }
 }
 
@@ -111,12 +113,14 @@ fun CheckboxRow(
  * A full-width row that acts on a tap; a [trailing] value shows muted, a [showChevron] says it opens a screen.
  * While [busy] a tap does nothing, the row keeps its look and its focus, and a spinner ends it.
  * A row that is not [enabled] shows dimmed and is read as disabled; without [onClick] it only informs, at full strength.
+ * A [symbol] is drawn before the [label], which names it.
  */
 @Composable
 fun ListRow(
     label: String,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    symbol: PlayStationSymbol? = null,
     supporting: String? = null,
     trailing: String? = null,
     showChevron: Boolean = false,
@@ -140,7 +144,7 @@ fun ListRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RowTexts(label, supporting, Modifier.weight(1f))
+        RowTexts(label, symbol, supporting, Modifier.weight(1f))
         if (trailing != null) {
             Text(
                 trailing,

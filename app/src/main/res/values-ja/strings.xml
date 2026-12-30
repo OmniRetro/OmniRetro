@@ -187,6 +187,10 @@
     <string name="touch_start">Start</string>
     <string name="touch_select">Select</string>
     <string name="touch_combo">同時押し %1$s</string>
+    <string name="symbol_cross">バツ</string>
+    <string name="symbol_circle">マル</string>
+    <string name="symbol_square">シカク</string>
+    <string name="symbol_triangle">サンカク</string>
     <string name="touch_quick_save_label">保存</string>
     <string name="touch_quick_load_label">読込</string>
     <string name="touch_quick_save">クイックセーブ</string>

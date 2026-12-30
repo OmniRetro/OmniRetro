@@ -20,6 +20,10 @@ data class Palette(
     val success: Long,
     val warning: Long,
     val info: Long,
+    val symbolCross: Long,
+    val symbolCircle: Long,
+    val symbolSquare: Long,
+    val symbolTriangle: Long,
 )
 
 val LightPalette =
@@ -42,6 +46,10 @@ val LightPalette =
         success = 0xFF1B6E3A,
         warning = 0xFF8A5A00,
         info = 0xFF1F5FA8,
+        symbolCross = 0xFF2F5FD0,
+        symbolCircle = 0xFFC62828,
+        symbolSquare = 0xFFB0237A,
+        symbolTriangle = 0xFF1B7A4B,
     )
 
 val DarkPalette =
@@ -64,6 +72,10 @@ val DarkPalette =
         success = 0xFF7DD99A,
         warning = 0xFFF5C451,
         info = 0xFF9CC5FF,
+        symbolCross = 0xFF8DB8FF,
+        symbolCircle = 0xFFFF8A8A,
+        symbolSquare = 0xFFF7A3D3,
+        symbolTriangle = 0xFF5FD99D,
     )
 
 private const val SCRIM_ALPHA = 0xE6L

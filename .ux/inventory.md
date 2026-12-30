@@ -7,17 +7,17 @@
 
 - **Framework / UI layer:** Jetpack Compose (BOM 2024.10.01, `app/build.gradle.kts:153`) in three activities: `MainActivity` (library), `settings/SetupActivity` (setup), `game/GameActivity` (game, `:game` process). Manifest theme `@android:style/Theme.Material.NoActionBar` (`app/src/main/AndroidManifest.xml:15`).
 - **Component library / design system:** Material 3 themed by the "Console" style (`.ux/style.md`, ADR `.vibe/decisions/022-app-theme-tokens-and-focus.md`); shared pieces in `ui/` (`OmniRetroTheme`, `Palette`, `FocusRing`, `ScreenHeader`, `SettingsGroup`, `Rows`, `AppButton`, `StatusLine`, `SystemBars`, `ContentWidth`, `GameCover`, `SystemName`, `SliderRow`, `Busy`).
-- **Styling approach:** theme tokens from `ui/Palette.kt` and `ui/OmniRetroTheme.kt` (colours, Lexend type scale, shapes); in-game touch buttons keep their own literals (`game/TouchControls.kt:60-64`).
+- **Styling approach:** theme tokens from `ui/Palette.kt` and `ui/OmniRetroTheme.kt` (colours, Lexend type scale, shapes); in-game touch buttons keep their own literals (top of `game/TouchControls.kt`; PlayStation symbols in `touch/PlayStationSymbol.kt`).
 - **UI state management:** Compose state (`remember`/`rememberSaveable`) fed by the application object and stores; no ViewModel.
 - **Routing / navigation:** state-based, no NavHost: `enum Tab` in `home/LibraryScreen.kt:37-45,65`; save states/backups swapped in at `LibraryScreen.kt:76-85`; console screen `opened` state `settings/SettingsScreen.kt:38-43`; pause sub-screens sealed `PauseScreen` (`game/PauseNavigation.kt`, `game/PausePanel.kt:95-107`); setup `enum SetupStep` (`settings/SetupActivity.kt:31,46`); `BackHandler` on each sub-screen.
-- **i18n:** Android string resources, snake_case keys, `app/src/main/res/values/strings.xml` (384 strings, English, no other locale); one hardcoded label `game/TouchEditScreen.kt:491`.
+- **i18n:** Android string resources, snake_case keys, `app/src/main/res/values/strings.xml` (English) and one `values-<language>/` folder for each of the nine other languages (ADR 079); one hardcoded label `game/TouchEditScreen.kt:491`.
 - **UI testing:** none (no `app/src/androidTest`); screens are checked on the emulator.
 
 ## Design tokens
 
 | Token family | Source file | Values / scale |
 |---|---|---|
-| Colors | `ui/Palette.kt` | light and dark palettes (`.ux/style.md` Palette table); touch button literals in `game/TouchControls.kt:60-64`; icon colors in `app/src/main/res/values/colors.xml` |
+| Colors | `ui/Palette.kt` | light and dark palettes (`.ux/style.md` Palette table); touch button literals at the top of `game/TouchControls.kt`; icon colors in `app/src/main/res/values/colors.xml` |
 | Typography | `ui/OmniRetroTheme.kt` | Lexend (bundled, `res/font/`), scale 32/22/18/16/14/12 sp |
 | Spacing | none (style.md scale 4/8/12/16/24/32/48) | literals per composable; shared `ROW_MIN_HEIGHT`, `MIN_TOUCH_TARGET`, `FOCUS_RING_ROOM` (`ui/Rows.kt`, `ui/FocusRing.kt`) |
 | Radii / borders | `ui/OmniRetroTheme.kt` | shapes 12/16/24 dp; `outline` (≥ 3:1) for controls, `border` (decorative) on outlineVariant |
@@ -64,6 +64,7 @@
 | `Choice` | `settings/DisplayControls.kt:243` | radio rows | selected |
 | `DisplayControls` | `settings/DisplayControls.kt:60` | console screen, pause Display | enabled/disabled HD quality, band width slider shown while side bands are on |
 | `AppButton`, `ListRow` | `ui/AppButton.kt`, `ui/Rows.kt` | every button and list row | title on up to two lines, enabled, disabled (dimmed), a row without action only informs, busy (spinner, taps ignored, focus kept, announced "In progress") |
+| `SymbolText` | `ui/SymbolText.kt` | gamepad screen rows, combination dialog, hidden buttons menu | a text, with a PlayStation symbol before it when the button has one; the symbol follows the text size and is not announced |
 | `CompanionArea`, `UnfoldButton` | `companion/CompanionArea.kt` | the companion of a game, under its picture or beside it | a bar with its name folds it, a round-cornered 48 dp button shows it again; neither takes the gamepad focus; no bar on a television|
 | `Chip` | `game/Chip.kt` | rewind and fast forward indicators, on-screen measures | a label over the picture, takes no touch, optional text style |
 | `BusyDialog` | `ui/Busy.kt` | copy of saves, config export and read | cannot be dismissed |

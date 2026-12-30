@@ -21,18 +21,30 @@ fun availableActions(
 /** Whether [checked] buttons make a combination. */
 fun isCombo(checked: Set<PadButton>): Boolean = checked.size >= 2
 
-/** The text on a combination button: its buttons in PadButton order (A, B, X, Y, L, R, L2, R2, Start, Select), Start and Select shortened to fit the circle. */
-fun comboLabel(
+private const val START_SHORT = "ST"
+private const val SELECT_SHORT = "SE"
+
+/** What each button of a combination shows, in PadButton order (A, B, X, Y, L, R, L2, R2, Start, Select), Start and Select shortened to fit the circle. */
+fun comboFaces(
     buttons: Set<PadButton>,
     system: String,
-): String =
-    buttons.sorted().joinToString("+") {
+): List<ButtonFace> =
+    buttons.sorted().map {
         when (it) {
-            PadButton.Start -> "ST"
-            PadButton.Select -> "SE"
-            else -> buttonLabel(system, it)
+            PadButton.Start -> ButtonFace.Text(START_SHORT)
+            PadButton.Select -> ButtonFace.Text(SELECT_SHORT)
+            else -> buttonFace(system, it)
         }
     }
+
+/** The text on a combination button whose [faces] are all texts, its members joined by "+"; null when one is a symbol. */
+fun comboText(faces: List<ButtonFace>): String? {
+    val texts = faces.filterIsInstance<ButtonFace.Text>()
+    if (texts.size < faces.size) {
+        return null
+    }
+    return texts.joinToString("+") { it.text }
+}
 
 /** The short text or symbol on an action button; [quickSave] and [quickLoad] are the texts of the two states ones. */
 fun actionLabel(

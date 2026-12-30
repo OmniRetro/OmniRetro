@@ -27,7 +27,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledIconButton
@@ -90,13 +89,18 @@ import dev.neolao.omniretro.touch.TouchAction
 import dev.neolao.omniretro.touch.TouchControl
 import dev.neolao.omniretro.touch.TouchPlacement
 import dev.neolao.omniretro.touch.applyTo
-import dev.neolao.omniretro.touch.buttonLabel
+import dev.neolao.omniretro.touch.buttonFace
 import dev.neolao.omniretro.touch.comboButtonsOf
 import dev.neolao.omniretro.touch.controlAt
 import dev.neolao.omniretro.touch.isCombo
+import dev.neolao.omniretro.touch.ownFaceOf
+import dev.neolao.omniretro.touch.symbolOrNull
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
+import dev.neolao.omniretro.ui.CheckboxRow
 import dev.neolao.omniretro.ui.SliderRow
+import dev.neolao.omniretro.ui.SymbolText
+import dev.neolao.omniretro.ui.faceName
 import dev.neolao.omniretro.ui.focusRing
 import java.text.NumberFormat
 import java.util.Locale
@@ -654,7 +658,7 @@ private fun HiddenMenu(
         DropdownMenu(open, { open = false }) {
             for (control in editor.pad.filter { it in hidden }) {
                 DropdownMenuItem(
-                    text = { Text(descriptionText(control, system)) },
+                    text = { SymbolText(descriptionText(control, system), ownFaceOf(control, system)?.symbolOrNull) },
                     modifier = Modifier.focusRing(MaterialTheme.shapes.small),
                     onClick = {
                         open = false
@@ -681,17 +685,16 @@ private fun ComboDialog(
         onDismissRequest = onCancel,
         title = { Text(stringResource(R.string.touch_edit_combo)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.touch_edit_combo_message))
                 for (button in buttons) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
-                            button in checked,
-                            { on -> checked = toggled(checked, button, on) },
-                            Modifier.focusRing(MaterialTheme.shapes.small),
-                        )
-                        Text(buttonLabel(system, button))
-                    }
+                    val face = buttonFace(system, button)
+                    CheckboxRow(
+                        faceName(face),
+                        button in checked,
+                        { on -> checked = toggled(checked, button, on) },
+                        symbol = face.symbolOrNull,
+                    )
                 }
             }
         },

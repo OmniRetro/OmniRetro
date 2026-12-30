@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.neolao.omniretro.R
+import dev.neolao.omniretro.touch.PlayStationSymbol
 
 /** The colours Material 3 has no role for, from the style. */
 @Immutable
@@ -31,7 +32,20 @@ class ExtraColors(
     val success: Color,
     val warning: Color,
     val info: Color,
-)
+    val symbolCross: Color,
+    val symbolCircle: Color,
+    val symbolSquare: Color,
+    val symbolTriangle: Color,
+) {
+    /** The colour of [symbol] on this theme. */
+    fun of(symbol: PlayStationSymbol): Color =
+        when (symbol) {
+            PlayStationSymbol.Cross -> symbolCross
+            PlayStationSymbol.Circle -> symbolCircle
+            PlayStationSymbol.Square -> symbolSquare
+            PlayStationSymbol.Triangle -> symbolTriangle
+        }
+}
 
 val LocalExtraColors =
     staticCompositionLocalOf<ExtraColors> { error("OmniRetroTheme provides the extra colors") }
@@ -144,6 +158,10 @@ private fun extraColors(palette: Palette): ExtraColors =
         success = palette.success.color(),
         warning = palette.warning.color(),
         info = palette.info.color(),
+        symbolCross = palette.symbolCross.color(),
+        symbolCircle = palette.symbolCircle.color(),
+        symbolSquare = palette.symbolSquare.color(),
+        symbolTriangle = palette.symbolTriangle.color(),
     )
 
 @Composable

@@ -193,6 +193,10 @@
     <string name="touch_start">Start</string>
     <string name="touch_select">Select</string>
     <string name="touch_combo">Combinación %1$s</string>
+    <string name="symbol_cross">Cruz</string>
+    <string name="symbol_circle">Círculo</string>
+    <string name="symbol_square">Cuadrado</string>
+    <string name="symbol_triangle">Triángulo</string>
     <string name="touch_quick_save_label">GR</string>
     <string name="touch_quick_load_label">CR</string>
     <string name="touch_quick_save">Guardado rápido</string>

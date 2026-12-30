@@ -6,14 +6,17 @@ import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 private val MEGA_DRIVE_LABELS = mapOf(PadButton.Y to "A", PadButton.B to "B", PadButton.A to "C")
 private val PLAYSTATION_LABELS =
     mapOf(
-        PadButton.B to "\u2715",
-        PadButton.A to "\u25CB",
-        PadButton.Y to "\u25A1",
-        PadButton.X to "\u25B3",
         PadButton.L to "L1",
         PadButton.R to "R1",
     )
-private val PSP_LABELS = PLAYSTATION_LABELS + mapOf(PadButton.L to "L", PadButton.R to "R")
+private val PSP_LABELS = mapOf(PadButton.L to "L", PadButton.R to "R")
+private val PLAYSTATION_SYMBOLS =
+    mapOf(
+        PadButton.B to PlayStationSymbol.Cross,
+        PadButton.A to PlayStationSymbol.Circle,
+        PadButton.Y to PlayStationSymbol.Square,
+        PadButton.X to PlayStationSymbol.Triangle,
+    )
 private val NINTENDO_64_LABELS =
     mapOf(
         PadButton.B to "A",
@@ -93,41 +96,73 @@ internal val BUTTON_LABELS_BY_SYSTEM: Map<String, Map<PadButton, String>> =
         "arcade_vertical" to ARCADE_LABELS,
     ) + DsLayout.entries.associate { dsPadId(THREE_DS_SYSTEM, it) to THREE_DS_LABELS }
 
-/** The text [button] shows to the player on [system]: its own label there, else its RetroPad name. */
-fun buttonLabel(
+/** The drawn symbols of the buttons that have one, per pad id: the PlayStation pads, never as a text character. */
+internal val PLAYSTATION_SYMBOLS_BY_SYSTEM: Map<String, Map<PadButton, PlayStationSymbol>> =
+    mapOf(
+        "psx" to PLAYSTATION_SYMBOLS,
+        "ps2" to PLAYSTATION_SYMBOLS,
+        "psp" to PLAYSTATION_SYMBOLS,
+    )
+
+/** What a button shows: a text, or a drawn symbol. */
+sealed interface ButtonFace {
+    data class Text(
+        val text: String,
+    ) : ButtonFace
+
+    data class Symbol(
+        val symbol: PlayStationSymbol,
+    ) : ButtonFace
+}
+
+val ButtonFace.symbolOrNull: PlayStationSymbol?
+    get() = (this as? ButtonFace.Symbol)?.symbol
+
+/** What [button] shows to the player on [system]: its own face there, else its RetroPad name. */
+fun buttonFace(
     system: String,
     button: PadButton,
-): String = ownLabel(system, button) ?: button.name
+): ButtonFace = ownFace(system, button) ?: ButtonFace.Text(button.name)
 
-/** The label [button] has of its own on [system], or null when it shows the generic text. */
-fun ownLabel(
+/** The face [button] has of its own on [system], or null when it shows the generic text. */
+fun ownFace(
     system: String,
     button: PadButton,
-): String? = BUTTON_LABELS_BY_SYSTEM[system]?.get(button)
+): ButtonFace? {
+    val symbol = PLAYSTATION_SYMBOLS_BY_SYSTEM[system]?.get(button)
+    if (symbol != null) {
+        return ButtonFace.Symbol(symbol)
+    }
+    val label = BUTTON_LABELS_BY_SYSTEM[system]?.get(button)
+    if (label == null) {
+        return null
+    }
+    return ButtonFace.Text(label)
+}
 
-/** The label a [control] has of its own on [system]: that of its single button; null for a combination, an action or the D-pad. */
-fun ownLabelOf(
+/** The face a [control] has of its own on [system]: that of its single button; null for a combination, an action or the D-pad. */
+fun ownFaceOf(
     control: TouchControl,
     system: String,
-): String? {
+): ButtonFace? {
     val button = control.buttons.singleOrNull()
     if (button == null) {
         return null
     }
-    return ownLabel(system, button)
+    return ownFace(system, button)
 }
 
 /**
- * The names the gamepad screen shows for [button] of [system]: its name on each pad of the system that uses it, the
- * horizontal one first, without repeating a name. A console with one pad gives one name.
+ * The faces the gamepad screen shows for [button] of [system]: its face on each pad of the system that uses it, the
+ * horizontal one first, without repeating a face. A console with one pad gives one face.
  */
-fun buttonNames(
+fun buttonFaces(
     system: String,
     button: PadButton,
-): List<String> {
+): List<ButtonFace> {
     val used = padIdsOf(system).filter { padId -> padOf(padId).orEmpty().any { button in it.buttons } }
     if (used.isEmpty()) {
-        return listOf(buttonLabel(system, button))
+        return listOf(buttonFace(system, button))
     }
-    return used.map { buttonLabel(it, button) }.distinct()
+    return used.map { buttonFace(it, button) }.distinct()
 }

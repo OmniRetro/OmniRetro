@@ -46,8 +46,10 @@ import dev.neolao.omniretro.gamepad.onlyPicksPad
 import dev.neolao.omniretro.gamepad.padNameOf
 import dev.neolao.omniretro.gamepad.rowOpens
 import dev.neolao.omniretro.touch.PadButton
-import dev.neolao.omniretro.touch.buttonNames
+import dev.neolao.omniretro.touch.PlayStationSymbol
+import dev.neolao.omniretro.touch.buttonFaces
 import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.symbolOrNull
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.GroupNote
@@ -56,6 +58,7 @@ import dev.neolao.omniretro.ui.ScreenHeader
 import dev.neolao.omniretro.ui.SettingsGroup
 import dev.neolao.omniretro.ui.StatusKind
 import dev.neolao.omniretro.ui.StatusLine
+import dev.neolao.omniretro.ui.faceName
 import dev.neolao.omniretro.ui.readingWidth
 import dev.neolao.omniretro.ui.systemName
 
@@ -157,6 +160,7 @@ fun GamepadScreen(
                     val label = roleLabel(context, system, role)
                     ListRow(
                         label = label,
+                        symbol = roleSymbol(system, role),
                         trailing = inputText(input, texts),
                         enabled = pad != null,
                         onClick = {
@@ -389,11 +393,22 @@ private fun gameButtonText(
     system: String,
     button: PadButton,
 ): String {
-    val names = buttonNames(system, button)
+    val names = buttonFaces(system, button).map { faceName(context, it) }
     if (names.size == 2) {
         return context.getString(R.string.gamepad_button_both_pads, names[0], names[1])
     }
     return names.single()
+}
+
+/** The symbol drawn before the name of [role], when it is one button shown the same on every pad of [system]. */
+private fun roleSymbol(
+    system: String,
+    role: Role,
+): PlayStationSymbol? {
+    if (role !is Role.Game) {
+        return null
+    }
+    return buttonFaces(system, role.button).singleOrNull()?.symbolOrNull
 }
 
 private fun roleLabel(

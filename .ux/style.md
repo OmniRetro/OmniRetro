@@ -37,6 +37,7 @@ Light and dark both exist; the setting is Light / Dark / Automatic (Automatic fo
 | color.error | #B3261E | #F2B8B5 | destructive actions, errors (always with an icon or text) | 6.5:1 / 10.1:1 on surface |
 | color.on-error | #FFFFFF | #601410 | text on error fills | 6.5:1 / 7.7:1 on error |
 | color.success / warning / info | #1B6E3A / #8A5A00 / #1F5FA8 | #7DD99A / #F5C451 / #9CC5FF | status lines (BIOS found, update) with an icon | 6.3 / 5.9 / 6.4:1 light, 10.1 / 10.6 / 9.8:1 dark, on surface |
+| color.symbol-cross / circle / square / triangle | #2F5FD0 / #C62828 / #B0237A / #1B7A4B | #8DB8FF / #FF8A8A / #F7A3D3 / #5FD99D | PlayStation symbols beside their name in lists (ADR 080); in game #6FA8FF / #FF6B6B / #F58FC6 / #3FD08A on a #14151F button | ≥ 4.1:1 on every surface in both themes; ≥ 3.7:1 in game, pressed or not |
 | color.scrim | rgba(15,14,23,0.90) | same | pause panel and touch editor over the game | dark text 16.1:1 on the opaque scrim colour; the 90 % alpha keeps it ≥ 4.5:1 over any picture (not measured per picture) |
 
 Contrast ratios computed with the WCAG 2 relative-luminance formula (Python, 2026-12-08) for text, muted, on-primary, primary, focus and error pairs: all ≥ 4.5:1 in both themes.

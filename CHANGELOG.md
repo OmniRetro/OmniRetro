@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **The PlayStation symbols are drawn in their colors** on the touch controls of the PlayStation, PlayStation 2 and PSP: blue cross, red circle, pink square, green triangle, on dark buttons. They follow the size you give each button. The buttons that press several others show them too, and so do the lists where you pick a button and the **Gamepad** screen. A screen reader now says their names.
+
+### Fixed
+- The list where you pick the buttons of a combination now scrolls when it does not fit the screen.
+
 ## [0.32.0] - 2026-12-30
 
 ### Added

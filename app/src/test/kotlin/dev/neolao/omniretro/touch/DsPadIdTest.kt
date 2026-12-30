@@ -45,9 +45,9 @@ class ThreeDsPadIdTest {
     fun `the triggers of every Nintendo 3DS pad are labelled ZL and ZR`() {
         for (layout in DsLayout.entries) {
             val padId = dsPadId("3ds", layout)
-            assertEquals("ZL", buttonLabel(padId, PadButton.L2))
-            assertEquals("ZR", buttonLabel(padId, PadButton.R2))
-            assertEquals("B", buttonLabel(padId, PadButton.B))
+            assertEquals(ButtonFace.Text("ZL"), buttonFace(padId, PadButton.L2))
+            assertEquals(ButtonFace.Text("ZR"), buttonFace(padId, PadButton.R2))
+            assertEquals(ButtonFace.Text("B"), buttonFace(padId, PadButton.B))
         }
     }
 }

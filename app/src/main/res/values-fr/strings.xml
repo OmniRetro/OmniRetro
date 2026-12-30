@@ -190,6 +190,10 @@
     <string name="touch_start">Start</string>
     <string name="touch_select">Select</string>
     <string name="touch_combo">Combinaison %1$s</string>
+    <string name="symbol_cross">Croix</string>
+    <string name="symbol_circle">Rond</string>
+    <string name="symbol_square">Carré</string>
+    <string name="symbol_triangle">Triangle</string>
     <string name="touch_quick_save_label">SR</string>
     <string name="touch_quick_load_label">CR</string>
     <string name="touch_quick_save">Sauvegarde rapide</string>

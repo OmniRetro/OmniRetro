@@ -196,6 +196,10 @@
     <string name="touch_start">Start</string>
     <string name="touch_select">Select</string>
     <string name="touch_combo">Комбинация %1$s</string>
+    <string name="symbol_cross">Крестик</string>
+    <string name="symbol_circle">Круг</string>
+    <string name="symbol_square">Квадрат</string>
+    <string name="symbol_triangle">Треугольник</string>
     <string name="touch_quick_save_label">БС</string>
     <string name="touch_quick_load_label">БЗ</string>
     <string name="touch_quick_save">Быстрое сохранение</string>
