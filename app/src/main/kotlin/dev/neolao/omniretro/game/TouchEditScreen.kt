@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.touch.Circle
 import dev.neolao.omniretro.touch.CustomLayout
+import dev.neolao.omniretro.touch.Kidney
 import dev.neolao.omniretro.touch.MAX_TOUCH_OPACITY
 import dev.neolao.omniretro.touch.MIN_TOUCH_OPACITY
 import dev.neolao.omniretro.touch.PadButton
@@ -299,6 +300,10 @@ private fun DrawScope.drawOutline(
             Offset(shape.center.x * density, shape.center.y * density),
             style = style,
         )
+        return
+    }
+    if (shape is Kidney) {
+        drawPath(kidneyPath(shape, Point(0f, 0f), density), color, style = style)
         return
     }
     val bounds = shape.bounds

@@ -1,6 +1,5 @@
 package dev.neolao.omniretro.game
 
-import android.graphics.Paint
 import android.view.HapticFeedbackConstants
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
@@ -20,14 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -39,34 +31,21 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.touch.ActionChange
-import dev.neolao.omniretro.touch.ButtonFace
-import dev.neolao.omniretro.touch.Circle
-import dev.neolao.omniretro.touch.ComboCell
 import dev.neolao.omniretro.touch.Insets
-import dev.neolao.omniretro.touch.NEUTRAL_FILL_COLOR
 import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.Point
 import dev.neolao.omniretro.touch.Rect
-import dev.neolao.omniretro.touch.SYMBOL_FILL_COLOR
-import dev.neolao.omniretro.touch.Shape
-import dev.neolao.omniretro.touch.StickAxes
 import dev.neolao.omniretro.touch.StickHolds
-import dev.neolao.omniretro.touch.StickSide
 import dev.neolao.omniretro.touch.StylusEvent
 import dev.neolao.omniretro.touch.StylusTracker
 import dev.neolao.omniretro.touch.TouchAction
 import dev.neolao.omniretro.touch.TouchControl
 import dev.neolao.omniretro.touch.TouchPlacement
 import dev.neolao.omniretro.touch.actionChange
-import dev.neolao.omniretro.touch.actionLabel
-import dev.neolao.omniretro.touch.buttonFace
-import dev.neolao.omniretro.touch.comboCells
 import dev.neolao.omniretro.touch.comboFaces
 import dev.neolao.omniretro.touch.comboText
 import dev.neolao.omniretro.touch.controlPoints
-import dev.neolao.omniretro.touch.crossButtons
 import dev.neolao.omniretro.touch.isOnControl
-import dev.neolao.omniretro.touch.isPressedIn
 import dev.neolao.omniretro.touch.nextActions
 import dev.neolao.omniretro.touch.nextSticks
 import dev.neolao.omniretro.touch.ownFaceOf
@@ -75,23 +54,7 @@ import dev.neolao.omniretro.touch.padEvents
 import dev.neolao.omniretro.touch.pressedButtons
 import dev.neolao.omniretro.touch.stickAxes
 import dev.neolao.omniretro.touch.stickEvents
-import dev.neolao.omniretro.ui.drawSymbol
 import dev.neolao.omniretro.ui.faceName
-
-private val NEUTRAL_FILL = Color(NEUTRAL_FILL_COLOR)
-private val SYMBOL_FILL = Color(SYMBOL_FILL_COLOR)
-private val NEUTRAL_PRESSED_FILL = Color(0xFF5A6190)
-private val ACCENT_FILL = Color(0xFF6A3DE8)
-private val ACCENT_PRESSED_FILL = Color(0xFF8A66F0)
-private val RIM = Color(0xFFB9BEDD)
-private const val RIM_WIDTH_DP = 2f
-private const val PRESSED_SCALE = 0.94f
-private const val DPAD_ARM_WIDTH = 48f
-private const val DPAD_ARM_LENGTH = 72f
-private const val LABEL_SIZE_SP = 14f
-private const val ARM_LABEL_FRACTION = 0.6f
-private const val KNOB_FRACTION = 0.45f
-private const val MEMBER_TEXT_FRACTION = 0.55f
 
 /**
  * The system gesture insets still to keep controls out of, in dp, measured inside the safe drawing area the game
@@ -133,7 +96,7 @@ fun rememberGestureInsets(): Insets {
 @Composable
 fun TouchControls(
     placement: TouchPlacement,
-    system: String,
+    padId: String,
     sink: PadSink,
     onActions: (ActionChange) -> Unit,
     vibrate: Boolean,
@@ -208,18 +171,18 @@ fun TouchControls(
             }
         },
     ) {
-        ControlsCanvas(placement, system, held, sticks, opacity)
-        ControlDescriptions(placement, system)
+        ControlsCanvas(placement, padId, held, sticks, opacity)
+        ControlDescriptions(placement, padId)
     }
 }
 
 @Composable
 private fun ControlDescriptions(
     placement: TouchPlacement,
-    system: String,
+    padId: String,
 ) {
     for ((control, shape) in placement.controls) {
-        Description(shape.bounds, descriptionText(control, system))
+        Description(shape.bounds, descriptionText(control, padId))
     }
 }
 
@@ -236,8 +199,8 @@ internal fun descriptionOf(control: TouchControl): Int =
         TouchControl.RoundR -> R.string.touch_r
         TouchControl.A -> R.string.touch_a
         TouchControl.B -> R.string.touch_b
-        TouchControl.X -> R.string.touch_x
-        TouchControl.Y -> R.string.touch_y
+        TouchControl.X, TouchControl.KidneyX -> R.string.touch_x
+        TouchControl.Y, TouchControl.KidneyY -> R.string.touch_y
         TouchControl.L -> R.string.touch_l
         TouchControl.R -> R.string.touch_r
         TouchControl.L2 -> R.string.touch_l2
@@ -259,97 +222,23 @@ internal fun descriptionOf(action: TouchAction): Int =
         TouchAction.Menu -> R.string.touch_menu
     }
 
-/** What the control is called for the player on [system]: a combination names its buttons, a control with a face of its own on the system that face, in words. */
+/** What the control is called for the player on the pad [padId]: a combination names its buttons, a control with a face of its own there that face, in words. */
 @Composable
 internal fun descriptionText(
     control: TouchControl,
-    system: String,
+    padId: String,
 ): String {
     val context = LocalContext.current
     if (control is TouchControl.Combo) {
-        val faces = comboFaces(control.buttons, system)
+        val faces = comboFaces(control.buttons, padId)
         val names = comboText(faces) ?: faces.joinToString(" + ") { faceName(context, it) }
         return stringResource(R.string.touch_combo, names)
     }
-    val face = ownFaceOf(control, system)
+    val face = ownFaceOf(control, padId)
     if (face != null) {
         return stringResource(R.string.touch_button, faceName(context, face))
     }
     return stringResource(descriptionOf(control))
-}
-
-/** What a control shows on its button; a combination with a symbol draws its members in [cells], one each. */
-private sealed interface ControlFace {
-    /** Whether the button has the dark fill of the buttons that show a symbol. */
-    val dark: Boolean
-
-    class Single(
-        val face: ButtonFace,
-    ) : ControlFace {
-        override val dark: Boolean get() = face is ButtonFace.Symbol
-    }
-
-    class Members(
-        val faces: List<ButtonFace>,
-        val cells: List<ComboCell>,
-    ) : ControlFace {
-        override val dark: Boolean get() = true
-    }
-}
-
-/** A control with everything it draws that does not change from one frame to the next. */
-private class DrawnControl(
-    val control: TouchControl,
-    val shape: Shape,
-    val face: ControlFace,
-    val armFaces: Map<PadButton, ButtonFace>,
-)
-
-private fun drawnControl(
-    control: TouchControl,
-    shape: Shape,
-    system: String,
-    texts: ControlTexts,
-): DrawnControl {
-    val arms = control.crossButtons().orEmpty().mapValues { (_, button) -> buttonFace(system, button) }
-    return DrawnControl(control, shape, faceOf(control, system, texts), arms)
-}
-
-/** The words the buttons that are not a game button show. */
-private data class ControlTexts(
-    val quickSave: String,
-    val quickLoad: String,
-    val start: String,
-    val select: String,
-)
-
-private fun faceOf(
-    control: TouchControl,
-    system: String,
-    texts: ControlTexts,
-): ControlFace {
-    if (control is TouchControl.Combo) {
-        val faces = comboFaces(control.buttons, system)
-        val text = comboText(faces)
-        if (text == null) {
-            return ControlFace.Members(faces, comboCells(faces.size))
-        }
-        return ControlFace.Single(ButtonFace.Text(text))
-    }
-    if (control is TouchControl.Action) {
-        return ControlFace.Single(ButtonFace.Text(actionLabel(control.action, texts.quickSave, texts.quickLoad)))
-    }
-    val own = ownFaceOf(control, system)
-    if (own != null) {
-        return ControlFace.Single(own)
-    }
-    if (control == TouchControl.Start) {
-        return ControlFace.Single(ButtonFace.Text(texts.start))
-    }
-    if (control == TouchControl.Select) {
-        return ControlFace.Single(ButtonFace.Text(texts.select))
-    }
-    return ControlFace.Single(ButtonFace.Text(control.name))
 }
 
 @Composable
@@ -368,7 +257,7 @@ private fun Description(
 @Composable
 internal fun ControlsCanvas(
     placement: TouchPlacement,
-    system: String,
+    padId: String,
     held: State<Set<PadButton>>,
     sticks: State<StickHolds>,
     opacity: Float,
@@ -381,8 +270,8 @@ internal fun ControlsCanvas(
             select = stringResource(R.string.touch_select).uppercase(),
         )
     val drawn =
-        remember(placement, system, texts) {
-            placement.controls.map { (control, shape) -> drawnControl(control, shape, system, texts) }
+        remember(placement, padId, texts) {
+            placement.controls.map { (control, shape) -> drawnControl(control, shape, padId, texts) }
         }
     val paint = remember { labelPaint() }
     val path = remember { Path() }
@@ -393,293 +282,4 @@ internal fun ControlsCanvas(
             drawControl(item, pressed, pushes, paint, path)
         }
     }
-}
-
-private fun DrawScope.drawControl(
-    item: DrawnControl,
-    pressed: Set<PadButton>,
-    pushes: Map<StickSide, StickAxes>,
-    paint: Paint,
-    path: Path,
-) {
-    when (val shape = item.shape) {
-        is Rect -> drawPill(shape, item.control.isPressedIn(pressed), item.face, paint, path)
-        is Circle -> drawCircleControl(item, shape, pressed, pushes, paint, path)
-    }
-}
-
-private fun DrawScope.drawCircleControl(
-    item: DrawnControl,
-    circle: Circle,
-    pressed: Set<PadButton>,
-    pushes: Map<StickSide, StickAxes>,
-    paint: Paint,
-    path: Path,
-) {
-    val control = item.control
-    val side = StickSide.entries.firstOrNull { it.control == control }
-    if (side != null) {
-        drawStick(circle, pushes[side])
-        return
-    }
-    if (control == TouchControl.Dpad) {
-        drawDpad(circle, pressed, emptyMap(), paint, path)
-        return
-    }
-    val arms = control.crossButtons()
-    if (arms != null) {
-        drawDpad(circle, arms.filterValues { it in pressed }.keys, item.armFaces, paint, path)
-        return
-    }
-    drawRound(circle, control.isPressedIn(pressed), item.face, paint, path)
-}
-
-private fun labelPaint(): Paint =
-    Paint().apply {
-        color = android.graphics.Color.WHITE
-        textAlign = Paint.Align.CENTER
-        isAntiAlias = true
-        isFakeBoldText = true
-    }
-
-private fun DrawScope.px(dp: Float): Float = dp * density
-
-private fun DrawScope.drawLabel(
-    text: String,
-    center: Point,
-    paint: Paint,
-) {
-    paint.textSize = LABEL_SIZE_SP * density
-    drawContext.canvas.nativeCanvas.drawText(text, px(center.x), px(center.y) + paint.textSize / 3, paint)
-}
-
-/** [face] centred on [center], a symbol at [radius] dp. */
-private fun DrawScope.drawFace(
-    face: ButtonFace,
-    center: Point,
-    radius: Float,
-    paint: Paint,
-    path: Path,
-) {
-    when (face) {
-        is ButtonFace.Text -> drawLabel(face.text, center, paint)
-        is ButtonFace.Symbol ->
-            drawSymbol(face.symbol, Offset(px(center.x), px(center.y)), px(radius), Color(face.symbol.gameColor), path)
-    }
-}
-
-/** [face] centred on [center], its symbols and cells sized from [radius] dp. */
-private fun DrawScope.drawControlFace(
-    face: ControlFace,
-    center: Point,
-    radius: Float,
-    paint: Paint,
-    path: Path,
-) {
-    when (face) {
-        is ControlFace.Single -> drawFace(face.face, center, radius, paint, path)
-        is ControlFace.Members -> drawMembers(face, Offset(px(center.x), px(center.y)), px(radius), paint, path)
-    }
-}
-
-/** The members of a combination, one in each of its [cells] around [center], whose radius is [radius] px. */
-private fun DrawScope.drawMembers(
-    members: ControlFace.Members,
-    center: Offset,
-    radius: Float,
-    paint: Paint,
-    path: Path,
-) {
-    for (index in members.cells.indices) {
-        val cell = members.cells[index]
-        val cellCenter = Offset(center.x + cell.x * radius, center.y + cell.y * radius)
-        when (val face = members.faces[index]) {
-            is ButtonFace.Text -> drawFittedText(face.text, cellCenter, cell.size * radius, paint)
-            is ButtonFace.Symbol ->
-                drawSymbol(face.symbol, cellCenter, cell.symbolRadius * radius, Color(face.symbol.gameColor), path)
-        }
-    }
-}
-
-/** [text] centred on [center] and as large as fits a square of [side] px. */
-private fun DrawScope.drawFittedText(
-    text: String,
-    center: Offset,
-    side: Float,
-    paint: Paint,
-) {
-    paint.textSize = side * MEMBER_TEXT_FRACTION
-    val width = paint.measureText(text)
-    if (width > side) {
-        paint.textSize = paint.textSize * side / width
-    }
-    drawContext.canvas.nativeCanvas.drawText(text, center.x, center.y + paint.textSize / 3, paint)
-}
-
-private fun DrawScope.drawRound(
-    circle: Circle,
-    pressed: Boolean,
-    face: ControlFace,
-    paint: Paint,
-    path: Path,
-) {
-    val factor = pressedFactor(pressed)
-    val center = Offset(px(circle.center.x), px(circle.center.y))
-    val radius = px(circle.radius) * factor
-    drawCircle(roundFill(face.dark, pressed), radius, center)
-    drawCircle(rim(pressed), radius, center, style = Stroke(px(RIM_WIDTH_DP)))
-    drawControlFace(face, circle.center, circle.radius * factor, paint, path)
-}
-
-private fun roundFill(
-    dark: Boolean,
-    pressed: Boolean,
-): Color {
-    if (dark && pressed) {
-        return NEUTRAL_FILL
-    }
-    if (dark) {
-        return SYMBOL_FILL
-    }
-    if (pressed) {
-        return ACCENT_PRESSED_FILL
-    }
-    return ACCENT_FILL
-}
-
-/** A base ring with a knob at its centre, or, while a finger holds the stick, pushed by [axes] to at most the ring's edge. */
-private fun DrawScope.drawStick(
-    base: Circle,
-    axes: StickAxes?,
-) {
-    val center = Offset(px(base.center.x), px(base.center.y))
-    val radius = px(base.radius)
-    drawCircle(NEUTRAL_FILL, radius, center)
-    drawCircle(RIM, radius, center, style = Stroke(px(RIM_WIDTH_DP)))
-    val knobRadius = radius * KNOB_FRACTION
-    var knob = center
-    if (axes != null) {
-        knob = Offset(center.x + axes.x * (radius - knobRadius), center.y + axes.y * (radius - knobRadius))
-    }
-    drawCircle(ACCENT_FILL, knobRadius, knob)
-    drawCircle(rim(axes != null), knobRadius, knob, style = Stroke(px(RIM_WIDTH_DP)))
-}
-
-private fun DrawScope.drawPill(
-    rect: Rect,
-    pressed: Boolean,
-    face: ControlFace,
-    paint: Paint,
-    path: Path,
-) {
-    val factor = pressedFactor(pressed)
-    val width = px(rect.width) * factor
-    val height = px(rect.height) * factor
-    val topLeft = Offset(px(rect.center.x) - width / 2, px(rect.center.y) - height / 2)
-    val fill = if (pressed) NEUTRAL_PRESSED_FILL else NEUTRAL_FILL
-    drawRoundRect(fill, topLeft, Size(width, height), CornerRadius(height / 2))
-    drawRoundRect(rim(pressed), topLeft, Size(width, height), CornerRadius(height / 2), Stroke(px(RIM_WIDTH_DP)))
-    drawControlFace(face, rect.center, rect.height / 2, paint, path)
-}
-
-/**
- * The four arms of a cross (the D-pad, or a second cross with its arms' directions), each with an outward triangle
- * or, when [labels] has a face for its direction, that face; only the [pressed] arms are highlighted.
- */
-private fun DrawScope.drawDpad(
-    dpad: Circle,
-    pressed: Set<PadButton>,
-    labels: Map<PadButton, ButtonFace>,
-    paint: Paint,
-    path: Path,
-) {
-    val scale = dpad.radius / DPAD_ARM_LENGTH
-    val width = DPAD_ARM_WIDTH * scale
-    val arms =
-        listOf(
-            PadButton.Up to (0f to -1f),
-            PadButton.Down to (0f to 1f),
-            PadButton.Left to (-1f to 0f),
-            PadButton.Right to (1f to 0f),
-        )
-    // Rims first, slightly larger, so the arms read as one cross with a single outline.
-    for ((button, direction) in arms) {
-        drawArm(dpad, direction, width, rim(button in pressed), grow = RIM_WIDTH_DP)
-    }
-    for ((button, direction) in arms) {
-        val fill = if (button in pressed) NEUTRAL_PRESSED_FILL else NEUTRAL_FILL
-        drawArm(dpad, direction, width, fill, grow = 0f)
-        val face = labels[button]
-        if (face == null) {
-            drawTriangle(dpad, direction, scale)
-        } else {
-            drawArmLabel(dpad, direction, face, paint, path)
-        }
-    }
-}
-
-private fun DrawScope.drawArmLabel(
-    dpad: Circle,
-    direction: Pair<Float, Float>,
-    face: ButtonFace,
-    paint: Paint,
-    path: Path,
-) {
-    val (dx, dy) = direction
-    val distance = dpad.radius * ARM_LABEL_FRACTION
-    drawFace(face, Point(dpad.center.x + dx * distance, dpad.center.y + dy * distance), distance / 2, paint, path)
-}
-
-private fun DrawScope.drawArm(
-    dpad: Circle,
-    direction: Pair<Float, Float>,
-    width: Float,
-    color: Color,
-    grow: Float,
-) {
-    val (dx, dy) = direction
-    val length = dpad.radius
-    val cx = dpad.center.x + dx * length / 2
-    val cy = dpad.center.y + dy * length / 2
-    var spanX = width
-    var spanY = length
-    if (dx != 0f) {
-        spanX = length
-        spanY = width
-    }
-    val halfWidth = spanX / 2 + grow
-    val halfHeight = spanY / 2 + grow
-    val topLeft = Offset(px(cx - halfWidth), px(cy - halfHeight))
-    drawRect(color, topLeft, Size(px(halfWidth * 2), px(halfHeight * 2)))
-}
-
-private fun DrawScope.drawTriangle(
-    dpad: Circle,
-    direction: Pair<Float, Float>,
-    scale: Float,
-) {
-    val (dx, dy) = direction
-    val tip = 62f * scale
-    val base = 44f * scale
-    val half = 10f * scale
-    val path = Path()
-    path.moveTo(px(dpad.center.x + dx * tip), px(dpad.center.y + dy * tip))
-    path.lineTo(px(dpad.center.x + dx * base - dy * half), px(dpad.center.y + dy * base + dx * half))
-    path.lineTo(px(dpad.center.x + dx * base + dy * half), px(dpad.center.y + dy * base - dx * half))
-    path.close()
-    drawPath(path, Color.White)
-}
-
-private fun pressedFactor(pressed: Boolean): Float {
-    if (pressed) {
-        return PRESSED_SCALE
-    }
-    return 1f
-}
-
-private fun rim(pressed: Boolean): Color {
-    if (pressed) {
-        return Color.White
-    }
-    return RIM
 }

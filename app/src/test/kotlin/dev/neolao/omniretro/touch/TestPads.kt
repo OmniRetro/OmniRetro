@@ -20,6 +20,9 @@ internal fun overlap(
     a: Shape,
     b: Shape,
 ): Boolean {
+    if (a is Kidney || b is Kidney) {
+        return sampledOverlap(a, b)
+    }
     if (a is Circle && b is Circle) {
         return hypot(a.center.x - b.center.x, a.center.y - b.center.y) < a.radius + b.radius - TOLERANCE
     }
@@ -46,4 +49,27 @@ private fun circleOverlapsRect(
     val x = circle.center.x.coerceIn(rect.left, rect.right)
     val y = circle.center.y.coerceIn(rect.top, rect.bottom)
     return hypot(circle.center.x - x, circle.center.y - y) < circle.radius - TOLERANCE
+}
+
+private const val SAMPLE_STEP = 0.25f
+
+/** Whether a point of a grid over the first shape's bounds lies in both shapes: a band has no simple overlap test. */
+private fun sampledOverlap(
+    a: Shape,
+    b: Shape,
+): Boolean {
+    val bounds = a.bounds
+    var x = bounds.left
+    while (x <= bounds.right) {
+        var y = bounds.top
+        while (y <= bounds.bottom) {
+            val point = Point(x, y)
+            if (a.contains(point) && b.contains(point)) {
+                return true
+            }
+            y += SAMPLE_STEP
+        }
+        x += SAMPLE_STEP
+    }
+    return false
 }

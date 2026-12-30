@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - **Touch controls placed as on the original controller**, for every console, in portrait and in landscape. The Mega Drive and the Sega CD now have the six buttons of the 6-button pad: X, Y and Z are new, on the screen and on a gamepad. If a gamepad shortcut already used one of those buttons, set it again in **Gamepad**. The layouts you changed yourself stay as they are; there, X, Y and Z are in **Hidden** in the editor.
 - **A ☰ button in every default touch layout** opens the pause menu, near Start and Select.
+- **Touch buttons with the shapes and colors of the original controller**, for every console: the kidney-shaped X and Y of the GameCube, the colored buttons of the Super Nintendo, the four yellow C buttons of the Nintendo 64, the triangular Start of the Dreamcast… The layouts you changed yourself take the new look too, and no button moves.
 - **The PlayStation symbols are drawn in their colors** on the touch controls of the PlayStation, PlayStation 2 and PSP: blue cross, red circle, pink square, green triangle, on dark buttons. They follow the size you give each button. The buttons that press several others show them too, and so do the lists where you pick a button and the **Gamepad** screen. A screen reader now says their names.
 
 ### Fixed

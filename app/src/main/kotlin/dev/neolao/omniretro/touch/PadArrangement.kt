@@ -87,6 +87,21 @@ private fun diamond(
     )
 }
 
+/**
+ * The spot of the band [control] (a GameCube X or Y) whose middle is at [x] and [up] at scale 1: the spot is the
+ * centre of its bounds, which lies [KIDNEY_MIDDLE_SHIFT] dp before the middle, against the bulge.
+ */
+private fun bandSpot(
+    control: TouchControl.Default,
+    x: Float,
+    up: Float,
+): Spot {
+    if (control == TouchControl.KidneyX) {
+        return Spot(control, x + KIDNEY_MIDDLE_SHIFT, up, KIDNEY_SHARE)
+    }
+    return Spot(control, x, up - KIDNEY_MIDDLE_SHIFT, KIDNEY_SHARE)
+}
+
 private val DPAD = listOf(spot(TouchControl.Dpad, 88f, 72f, 144f))
 private val STICK_OVER_DPAD =
     listOf(spot(TouchControl.LeftStick, 76f, 166f, 112f), spot(TouchControl.Dpad, 110f, 50f, 96f))
@@ -160,8 +175,8 @@ private val GAMECUBE =
         listOf(
             spot(TouchControl.A, 110f, 136f, 80f),
             spot(TouchControl.B, 172f, 104f, 48f),
-            spot(TouchControl.X, 40f, 144f, 48f),
-            spot(TouchControl.Y, 118f, 206f, 48f),
+            bandSpot(TouchControl.KidneyX, 40f, 144f),
+            bandSpot(TouchControl.KidneyY, 118f, 206f),
             spot(TouchControl.RightStick, 122f, 44f, 84f),
         ),
         listOf(ShoulderRow(TouchControl.L2, TouchControl.R2), ShoulderRow(null, TouchControl.R)),

@@ -266,7 +266,7 @@ data class TouchEditor(
     }
 
     private fun TouchControl.sameShapeAs(other: TouchControl): Boolean =
-        round == other.round && width == other.width && height == other.height
+        outline == other.outline && width == other.width && height == other.height
 
     /** Puts every control back to its default place and size; the opacity stays. */
     fun reset(): TouchEditor {

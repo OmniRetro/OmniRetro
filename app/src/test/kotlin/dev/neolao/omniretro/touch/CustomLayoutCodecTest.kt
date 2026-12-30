@@ -224,3 +224,27 @@ class CustomLayoutCodecTest {
         assertNull(decodeCustomLayout(saved, padOf("nes")!!))
     }
 }
+
+private const val OLD_GAMECUBE =
+    "v2;Dpad:0.2:0.9:1.0;LeftStick:0.2:0.7:1.0;RightStick:0.6:0.9:1.0;A:0.8:0.8:1.0;B:0.9:0.7:1.0;" +
+        "X:0.7:0.5:0.75;L2:0.1:0.1:1.0;R2:0.9:0.1:1.0;R:0.9:0.2:1.0;Start:0.5:0.9:1.0;hide:Y"
+
+class GameCubeLayoutCodecTest {
+    @Test
+    fun `a GameCube layout stored with a round X reads the same spots and the hidden Y`() {
+        val layout = decodeCustomLayout(OLD_GAMECUBE, padOf("gamecube")!!)!!
+
+        assertEquals(ControlSpot(0.7f, 0.5f, 0.75f), layout.spots.getValue(TouchControl.KidneyX))
+        assertEquals(setOf<TouchControl.Default>(TouchControl.KidneyY), layout.hidden)
+        assertEquals(OLD_GAMECUBE, layout.encode())
+    }
+
+    @Test
+    fun `a GameCube layout with X and Y both shown is read`() {
+        val text = OLD_GAMECUBE.replace(";hide:Y", ";Y:0.4:0.3:0.75")
+        val layout = decodeCustomLayout(text, padOf("gamecube")!!)!!
+
+        assertEquals(ControlSpot(0.4f, 0.3f, 0.75f), layout.spots.getValue(TouchControl.KidneyY))
+        assertTrue(layout.hidden.isEmpty())
+    }
+}

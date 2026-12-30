@@ -6,6 +6,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.cos
+import kotlin.math.sin
 
 private const val DELTA = 0.01f
 private val NO_INSETS = Insets(0f, 0f, 0f, 0f)
@@ -646,7 +648,7 @@ class TouchPadTest {
         assertEquals(emptySet<PadButton>(), TouchControl.LeftStick.buttons)
         assertEquals(emptySet<PadButton>(), TouchControl.RightStick.buttons)
         assertEquals(DPAD_SIZE, TouchControl.LeftStick.width, DELTA)
-        assertTrue(TouchControl.RightStick.round)
+        assertEquals(Outline.Round, TouchControl.RightStick.outline)
     }
 
     @Test
@@ -680,6 +682,31 @@ class TouchPadTest {
 
             for ((point, buttons) in expected) {
                 assertEquals("$content $point", buttons, pressedButtons(placement, listOf(point)))
+            }
+        }
+    }
+
+    @Test
+    fun `a finger anywhere on a round C button presses its direction`() {
+        val placement = splitScreen(ContentSize(360f, 640f), NO_INSETS, TouchLayout(4f / 3f), "n64")
+        val shape = placement.controls.getValue(TouchControl.Cpad)
+        val radius = shape.bounds.width / 2
+        val arms =
+            mapOf(
+                PadButton.RightStickUp to Point(0f, -1f),
+                PadButton.RightStickRight to Point(1f, 0f),
+                PadButton.RightStickDown to Point(0f, 1f),
+                PadButton.RightStickLeft to Point(-1f, 0f),
+            )
+        val nearRim = radius * C_BUTTON_RADIUS * 0.98f
+
+        for ((button, arm) in arms) {
+            val x = shape.center.x + arm.x * radius * C_BUTTON_DISTANCE
+            val y = shape.center.y + arm.y * radius * C_BUTTON_DISTANCE
+            for (degrees in 0 until 360 step 15) {
+                val angle = Math.toRadians(degrees.toDouble())
+                val point = Point(x + nearRim * cos(angle).toFloat(), y + nearRim * sin(angle).toFloat())
+                assertEquals("$button at $degrees", setOf(button), pressedButtons(placement, listOf(point)))
             }
         }
     }

@@ -245,7 +245,7 @@ class CustomLayoutTest {
         assertEquals(0.75f, scaled.scale, DELTA)
         for (control in GBA_PAD) {
             assertEquals(0.75f, layout.spots.getValue(control).size, DELTA)
-            assertEquals(control.round, scaled.controls.getValue(control) is Circle)
+            assertEquals(control.outline == Outline.Round, scaled.controls.getValue(control) is Circle)
             val expected = scaled.controls.getValue(control).bounds
             val actual = applied.controls.getValue(control).bounds
             assertEquals(expected.left, actual.left, DELTA)

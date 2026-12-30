@@ -44,13 +44,21 @@ val COMBO_BUTTONS: Set<PadButton> =
         PadButton.Select,
     )
 
+/** The outline a control is drawn and touched with. */
+enum class Outline {
+    Round,
+    Rectangle,
+    KidneyRight,
+    KidneyUp,
+}
+
 /**
  * A touch control with its nominal size in dp (scale 1): [width] by [height], or a diameter for a round control.
  * It is one of the [Default] controls of its console's pad (see [padOf]), or a button the player added: a [Combo] or an [Action].
  * [buttons] are the pad buttons it presses: none for the D-pad, which presses directions, and for an action.
  */
 sealed class TouchControl(
-    val round: Boolean,
+    val outline: Outline,
     val width: Float,
     val height: Float,
 ) {
@@ -61,59 +69,77 @@ sealed class TouchControl(
     sealed class Default(
         override val name: String,
         override val buttons: Set<PadButton>,
-        round: Boolean,
+        outline: Outline,
         width: Float,
         height: Float,
-    ) : TouchControl(round, width, height)
+    ) : TouchControl(outline, width, height)
 
-    data object Dpad : Default("Dpad", emptySet(), true, DPAD_SIZE, DPAD_SIZE)
+    data object Dpad : Default("Dpad", emptySet(), Outline.Round, DPAD_SIZE, DPAD_SIZE)
 
-    data object A : Default("A", setOf(PadButton.A), true, AB_DIAMETER, AB_DIAMETER)
+    data object A : Default("A", setOf(PadButton.A), Outline.Round, AB_DIAMETER, AB_DIAMETER)
 
-    data object B : Default("B", setOf(PadButton.B), true, AB_DIAMETER, AB_DIAMETER)
+    data object B : Default("B", setOf(PadButton.B), Outline.Round, AB_DIAMETER, AB_DIAMETER)
 
-    data object X : Default("X", setOf(PadButton.X), true, AB_DIAMETER, AB_DIAMETER)
+    data object X : Default("X", setOf(PadButton.X), Outline.Round, AB_DIAMETER, AB_DIAMETER)
 
-    data object Y : Default("Y", setOf(PadButton.Y), true, AB_DIAMETER, AB_DIAMETER)
+    data object Y : Default("Y", setOf(PadButton.Y), Outline.Round, AB_DIAMETER, AB_DIAMETER)
 
-    data object L : Default("L", setOf(PadButton.L), false, SHOULDER_WIDTH, SHOULDER_HEIGHT)
+    /** The X of the GameCube, a band bulging to the right: stored layouts name it "X" as they named the round one. */
+    data object KidneyX : Default(
+        "X",
+        setOf(PadButton.X),
+        Outline.KidneyRight,
+        nominalKidney(Bulge.Right).width,
+        nominalKidney(Bulge.Right).height,
+    )
 
-    data object R : Default("R", setOf(PadButton.R), false, SHOULDER_WIDTH, SHOULDER_HEIGHT)
+    /** The Y of the GameCube, a band bulging up. */
+    data object KidneyY : Default(
+        "Y",
+        setOf(PadButton.Y),
+        Outline.KidneyUp,
+        nominalKidney(Bulge.Up).width,
+        nominalKidney(Bulge.Up).height,
+    )
 
-    data object L2 : Default("L2", setOf(PadButton.L2), false, SHOULDER_WIDTH, SHOULDER_HEIGHT)
+    data object L : Default("L", setOf(PadButton.L), Outline.Rectangle, SHOULDER_WIDTH, SHOULDER_HEIGHT)
 
-    data object R2 : Default("R2", setOf(PadButton.R2), false, SHOULDER_WIDTH, SHOULDER_HEIGHT)
+    data object R : Default("R", setOf(PadButton.R), Outline.Rectangle, SHOULDER_WIDTH, SHOULDER_HEIGHT)
+
+    data object L2 : Default("L2", setOf(PadButton.L2), Outline.Rectangle, SHOULDER_WIDTH, SHOULDER_HEIGHT)
+
+    data object R2 : Default("R2", setOf(PadButton.R2), Outline.Rectangle, SHOULDER_WIDTH, SHOULDER_HEIGHT)
 
     /** The second cross of the WonderSwan: Up presses R2, Right R, Down L2 and Left L. */
-    data object Ypad : Default("Ypad", YPAD_BUTTONS.values.toSet(), true, YPAD_SIZE, YPAD_SIZE)
+    data object Ypad : Default("Ypad", YPAD_BUTTONS.values.toSet(), Outline.Round, YPAD_SIZE, YPAD_SIZE)
 
     /** The analog stick every analog console has: it centres where the finger lands (see [nextSticks]). */
-    data object LeftStick : Default("LeftStick", emptySet(), true, DPAD_SIZE, DPAD_SIZE)
+    data object LeftStick : Default("LeftStick", emptySet(), Outline.Round, DPAD_SIZE, DPAD_SIZE)
 
     /** The second analog stick of the PlayStation. */
-    data object RightStick : Default("RightStick", emptySet(), true, DPAD_SIZE, DPAD_SIZE)
+    data object RightStick : Default("RightStick", emptySet(), Outline.Round, DPAD_SIZE, DPAD_SIZE)
 
     /** The C buttons of the Nintendo 64: each arm pushes the right stick that way, as the core reads it. */
-    data object Cpad : Default("Cpad", CPAD_BUTTONS.values.toSet(), true, YPAD_SIZE, YPAD_SIZE)
+    data object Cpad : Default("Cpad", CPAD_BUTTONS.values.toSet(), Outline.Round, YPAD_SIZE, YPAD_SIZE)
 
     /** The second cross of the WonderSwan held vertically: Up presses Y, Right X, Down A and Left B. */
-    data object Xpad : Default("Xpad", XPAD_BUTTONS.values.toSet(), true, YPAD_SIZE, YPAD_SIZE)
+    data object Xpad : Default("Xpad", XPAD_BUTTONS.values.toSet(), Outline.Round, YPAD_SIZE, YPAD_SIZE)
 
     /** A round button pressing the RetroPad L: the A button of the WonderSwan held vertically, the X of the Mega Drive, the 5 of the arcade. */
-    data object RoundL : Default("RoundL", setOf(PadButton.L), true, AB_DIAMETER, AB_DIAMETER)
+    data object RoundL : Default("RoundL", setOf(PadButton.L), Outline.Round, AB_DIAMETER, AB_DIAMETER)
 
     /** A round button pressing the RetroPad R: the B button of the WonderSwan held vertically, the Z of the Mega Drive, the 6 of the arcade. */
-    data object RoundR : Default("RoundR", setOf(PadButton.R), true, AB_DIAMETER, AB_DIAMETER)
+    data object RoundR : Default("RoundR", setOf(PadButton.R), Outline.Round, AB_DIAMETER, AB_DIAMETER)
 
-    data object Start : Default("Start", setOf(PadButton.Start), false, PILL_WIDTH, PILL_HEIGHT)
+    data object Start : Default("Start", setOf(PadButton.Start), Outline.Rectangle, PILL_WIDTH, PILL_HEIGHT)
 
-    data object Select : Default("Select", setOf(PadButton.Select), false, PILL_WIDTH, PILL_HEIGHT)
+    data object Select : Default("Select", setOf(PadButton.Select), Outline.Rectangle, PILL_WIDTH, PILL_HEIGHT)
 
     /** A round button pressing two or more [buttons] at once; [id] tells it from the others of its layout. */
     data class Combo(
         val id: Int,
         override val buttons: Set<PadButton>,
-    ) : TouchControl(true, AB_DIAMETER, AB_DIAMETER) {
+    ) : TouchControl(Outline.Round, AB_DIAMETER, AB_DIAMETER) {
         init {
             require(
                 buttons.size >= 2 && COMBO_BUTTONS.containsAll(buttons),
@@ -127,7 +153,7 @@ sealed class TouchControl(
     data class Action(
         val id: Int,
         val action: TouchAction,
-    ) : TouchControl(true, ACTION_DIAMETER, ACTION_DIAMETER) {
+    ) : TouchControl(Outline.Round, ACTION_DIAMETER, ACTION_DIAMETER) {
         override val name: String get() = action.name
         override val buttons: Set<PadButton> get() = emptySet()
     }
@@ -152,13 +178,16 @@ fun TouchControl.shapeAround(
 ): Shape {
     val scaledWidth = width * size
     val scaledHeight = height * size
-    if (round) {
-        return Circle(center, scaledWidth / 2)
+    return when (outline) {
+        Outline.Round -> Circle(center, scaledWidth / 2)
+        Outline.KidneyRight -> kidneyAround(center, size, Bulge.Right)
+        Outline.KidneyUp -> kidneyAround(center, size, Bulge.Up)
+        Outline.Rectangle ->
+            Rect(
+                center.x - scaledWidth / 2,
+                center.y - scaledHeight / 2,
+                center.x + scaledWidth / 2,
+                center.y + scaledHeight / 2,
+            )
     }
-    return Rect(
-        center.x - scaledWidth / 2,
-        center.y - scaledHeight / 2,
-        center.x + scaledWidth / 2,
-        center.y + scaledHeight / 2,
-    )
 }

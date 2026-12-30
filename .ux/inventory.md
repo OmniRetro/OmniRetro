@@ -7,7 +7,7 @@
 
 - **Framework / UI layer:** Jetpack Compose (BOM 2024.10.01, `app/build.gradle.kts:153`) in three activities: `MainActivity` (library), `settings/SetupActivity` (setup), `game/GameActivity` (game, `:game` process). Manifest theme `@android:style/Theme.Material.NoActionBar` (`app/src/main/AndroidManifest.xml:15`).
 - **Component library / design system:** Material 3 themed by the "Console" style (`.ux/style.md`, ADR `.vibe/decisions/022-app-theme-tokens-and-focus.md`); shared pieces in `ui/` (`OmniRetroTheme`, `Palette`, `FocusRing`, `ScreenHeader`, `SettingsGroup`, `Rows`, `AppButton`, `StatusLine`, `SystemBars`, `ContentWidth`, `GameCover`, `SystemName`, `SliderRow`, `Busy`).
-- **Styling approach:** theme tokens from `ui/Palette.kt` and `ui/OmniRetroTheme.kt` (colours, Lexend type scale, shapes); in-game touch buttons keep their own literals (top of `game/TouchControls.kt`; PlayStation symbols in `touch/PlayStationSymbol.kt`).
+- **Styling approach:** theme tokens from `ui/Palette.kt` and `ui/OmniRetroTheme.kt` (colours, Lexend type scale, shapes); in-game touch buttons keep their own literals (`touch/ButtonLook.kt`, one look per console; PlayStation symbols in `touch/PlayStationSymbol.kt`).
 - **UI state management:** Compose state (`remember`/`rememberSaveable`) fed by the application object and stores; no ViewModel.
 - **Routing / navigation:** state-based, no NavHost: `enum Tab` in `home/LibraryScreen.kt:37-45,65`; save states/backups swapped in at `LibraryScreen.kt:76-85`; console screen `opened` state `settings/SettingsScreen.kt:38-43`; pause sub-screens sealed `PauseScreen` (`game/PauseNavigation.kt`, `game/PausePanel.kt:95-107`); setup `enum SetupStep` (`settings/SetupActivity.kt:31,46`); `BackHandler` on each sub-screen.
 - **i18n:** Android string resources, snake_case keys, `app/src/main/res/values/strings.xml` (English) and one `values-<language>/` folder for each of the nine other languages (ADR 079); one hardcoded label `game/TouchEditScreen.kt:491`.
@@ -17,7 +17,7 @@
 
 | Token family | Source file | Values / scale |
 |---|---|---|
-| Colors | `ui/Palette.kt` | light and dark palettes (`.ux/style.md` Palette table); touch button literals at the top of `game/TouchControls.kt`; icon colors in `app/src/main/res/values/colors.xml` |
+| Colors | `ui/Palette.kt` | light and dark palettes (`.ux/style.md` Palette table); touch button colors in `touch/ButtonLook.kt`; icon colors in `app/src/main/res/values/colors.xml` |
 | Typography | `ui/OmniRetroTheme.kt` | Lexend (bundled, `res/font/`), scale 32/22/18/16/14/12 sp |
 | Spacing | none (style.md scale 4/8/12/16/24/32/48) | literals per composable; shared `ROW_MIN_HEIGHT`, `MIN_TOUCH_TARGET`, `FOCUS_RING_ROOM` (`ui/Rows.kt`, `ui/FocusRing.kt`) |
 | Radii / borders | `ui/OmniRetroTheme.kt` | shapes 12/16/24 dp; `outline` (≥ 3:1) for controls, `border` (decorative) on outlineVariant |

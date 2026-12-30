@@ -201,13 +201,14 @@ class PadArrangementTest {
     fun `the GameCube A is the largest button, B lower left of it, X right, Y above, the C stick below`() {
         onEverySize("gamecube") { placement, content ->
             val a = placement[TouchControl.A]
-            for (other in listOf(TouchControl.B, TouchControl.X, TouchControl.Y)) {
-                assertTrue(a.radius > placement[other].radius)
+            assertTrue(a.radius > placement[TouchControl.B].radius)
+            for (other in listOf(TouchControl.KidneyX, TouchControl.KidneyY)) {
+                assertTrue(a.radius > placement[other].bounds.let { minOf(it.width, it.height) } / 2)
             }
             assertLeftOf(placement[TouchControl.B], a)
             assertAbove(a, placement[TouchControl.B])
-            assertLeftOf(a, placement[TouchControl.X])
-            assertAbove(placement[TouchControl.Y], a)
+            assertLeftOf(a, placement[TouchControl.KidneyX])
+            assertAbove(placement[TouchControl.KidneyY], a)
             assertAbove(a, placement[TouchControl.RightStick])
             assertShoulderRows(content, placement[TouchControl.R2], placement[TouchControl.R])
         }

@@ -746,6 +746,22 @@ class TouchEditorTest {
     }
 
     @Test
+    fun `the X of the GameCube snaps to its own default size and not to the size of the Y`() {
+        val content = ContentSize(411f, 923f)
+        val insets = Insets(0f, 0f, 0f, 0f)
+        val placement = splitScreen(content, insets, TouchLayout(4f / 3f), "gamecube")
+        val yBig =
+            defaultEditor(
+                placement,
+                touchArea(content, insets),
+            ).select(TouchControl.KidneyY).resizeRelative(1.5f, false)
+        val x = yBig.select(TouchControl.KidneyX)
+
+        assertEquals(1f, x.resizeRelative(0.98f, true).selectedRelativeSize, DELTA)
+        assertEquals(1.48f, x.resizeRelative(1.48f, true).selectedRelativeSize, DELTA)
+    }
+
+    @Test
     fun `resizing with the magnet off does not snap`() {
         val resized = sizedEditor().toggleMagnet().select(TouchControl.A).resizeRelative(0.98f, true)
 

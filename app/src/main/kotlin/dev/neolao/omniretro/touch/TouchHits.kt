@@ -1,10 +1,15 @@
 package dev.neolao.omniretro.touch
 
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.floor
 import kotlin.math.hypot
 
-private const val MIN_HIT_SIZE = 48f
+/** The least a button is wide and tall to the finger, in dp. */
+internal const val MIN_HIT_SIZE = 48f
+
+/** How much thicker a band is to the finger, as a share of its half thickness: small, so it never reaches the A button. */
+private const val KIDNEY_HIT_GROWTH = 0.18f
 private const val DEAD_ZONE_FRACTION = 0.2f
 private const val SECTOR_DEGREES = 45.0
 
@@ -82,16 +87,37 @@ private fun buttonsOf(
     if (arms != null) {
         val directions = dpadDirections(shape, point)
         if (control == TouchControl.Cpad && directions.size > 1) {
-            return emptySet()
+            return directions.filter { isOnCButton(shape, it, point) }.map { arms.getValue(it) }.toSet()
         }
         return directions.map { arms.getValue(it) }.toSet()
     }
     return control.buttons
 }
 
+/** Whether [point] is on the round C button of [cross] on the side of [direction]; the point must be on that side. */
+private fun isOnCButton(
+    cross: Shape,
+    direction: PadButton,
+    point: Point,
+): Boolean {
+    val radius = cross.bounds.width / 2
+    val dx = abs(point.x - cross.center.x)
+    val dy = abs(point.y - cross.center.y)
+    var along = dx
+    var across = dy
+    if (direction == PadButton.Up || direction == PadButton.Down) {
+        along = dy
+        across = dx
+    }
+    return hypot(along - radius * C_BUTTON_DISTANCE, across) <= radius * C_BUTTON_RADIUS
+}
+
 private fun hitArea(shape: Shape): Shape {
     if (shape is Rect) {
         return shape.atLeast(MIN_HIT_SIZE)
+    }
+    if (shape is Kidney) {
+        return shape.grown(shape.halfThickness * KIDNEY_HIT_GROWTH)
     }
     return shape
 }

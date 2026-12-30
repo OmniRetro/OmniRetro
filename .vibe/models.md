@@ -264,7 +264,7 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/settings/RomFolderChoice.k
 | picture | Rect | where the game picture goes, in dp |
 | scale | Float | base default control scale, 0.75..1, down to 0.5 on a very low landscape screen; the menu button keeps its 48 dp |
 | landscape | Boolean | content wider than tall |
-| controls | Map<TouchControl, Shape> | one shape per control (Circle or Rect), the menu button included, draw and hit order |
+| controls | Map<TouchControl, Shape> | one shape per control (Circle, Rect or Kidney), the menu button included, draw and hit order |
 | abSpot | Circle? | spot between A and B pressing both, only while they are close |
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/touch/ScreenSplit.kt`
 
