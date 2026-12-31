@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -22,10 +23,10 @@ import dev.neolao.omniretro.options.listedOptions
 import dev.neolao.omniretro.settings.ConfigResult
 import dev.neolao.omniretro.settings.ConfigStore
 import dev.neolao.omniretro.settings.CoreOptionsStore
-import dev.neolao.omniretro.settings.GameId
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.activeConfigStore
 import dev.neolao.omniretro.settings.deviceMadeOn
+import dev.neolao.omniretro.settings.gameIdOf
 import dev.neolao.omniretro.settings.settingsFile
 import dev.neolao.omniretro.share.GameConfig
 import dev.neolao.omniretro.share.ImportPlan
@@ -46,8 +47,9 @@ import java.io.IOException
 private const val SHARED_DIR = "shared"
 private const val MAX_CONFIG_BYTES = 1 shl 20
 
-/** What the game menu does with a game's config file; both open on a game, the import after its file is picked. */
+/** What the page of a game does with its config file; both open on a game, the import after its file is picked. [importCount] grows with each import done. */
 class ConfigShare(
+    val importCount: Int,
     val export: (Game) -> Unit,
     val import: (Game) -> Unit,
 )
@@ -64,7 +66,7 @@ private class PendingImport(
 )
 
 /**
- * Export through the share sheet and import from a picked file. The import acts on the game whose menu was opened and
+ * Export through the share sheet and import from a picked file. The import acts on the game whose page was opened and
  * writes its overrides only after the user confirms; a file that is not a config changes nothing.
  */
 @Composable
@@ -76,6 +78,7 @@ fun rememberConfigShare(games: List<Game>): ConfigShare {
     var targetKey by rememberSaveable { mutableStateOf<String?>(null) }
     var pending by remember { mutableStateOf<PendingImport?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var importCount by remember { mutableIntStateOf(0) }
     var work by remember { mutableStateOf<ConfigWork?>(null) }
     val invalid = stringResource(R.string.config_import_invalid)
     val failed = stringResource(R.string.config_export_failed)
@@ -143,10 +146,11 @@ fun rememberConfigShare(games: List<Game>): ConfigShare {
         work = work,
         onApply = { applied ->
             start(ConfigWork.Applying) {
-                val id = idOf(context, applied.game)
+                val id = gameIdOf(context, applied.game)
                 val written = activeConfigStore(context).changeGame(id) { applied.plan.overrides }
                 pending = null
                 if (written is ConfigResult.Ready) {
+                    importCount++
                     notice = context.getString(R.string.config_import_done, applied.game.title)
                 } else {
                     notice = unreachable
@@ -156,7 +160,7 @@ fun rememberConfigShare(games: List<Game>): ConfigShare {
         onCancel = { pending = null },
         onCloseNotice = { notice = null },
     )
-    return ConfigShare(export, import)
+    return ConfigShare(importCount, export, import)
 }
 
 @Composable
@@ -208,14 +212,6 @@ private fun targetOf(
     return ImportTarget(game.system, core, game.title, game.key.text)
 }
 
-private fun idOf(
-    context: Context,
-    game: Game,
-): GameId {
-    val core = Settings(context).chosenCore(game.system)?.id.orEmpty()
-    return GameId(game.system, game.key.text, game.fileName, game.title, core)
-}
-
 /** The plan to apply [config] to [game], or null when the config folder cannot be reached. */
 private suspend fun planFor(
     context: Context,
@@ -226,7 +222,7 @@ private suspend fun planFor(
 ): ImportPlan? {
     val target = targetOf(context, game)
     val values = store.systemValues(game.system)
-    val overrides = store.game(idOf(context, game))
+    val overrides = store.game(gameIdOf(context, game))
     if (values !is ConfigResult.Ready || overrides !is ConfigResult.Ready) {
         return null
     }
@@ -247,7 +243,7 @@ private suspend fun writeConfig(
     game: Game,
 ): Uri? {
     val target = targetOf(context, game)
-    val read = store.game(idOf(context, game))
+    val read = store.game(gameIdOf(context, game))
     if (read !is ConfigResult.Ready) {
         return null
     }

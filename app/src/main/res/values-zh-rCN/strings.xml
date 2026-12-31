@@ -154,7 +154,7 @@
         <item quantity="other">%1$d 份报告</item>
     </plurals>
     <string name="settings_reports_none">无</string>
-    <string name="reports_empty">还没有报告。游戏意外停止时会写入崩溃报告。在游戏中打开暂停菜单并选择“记录性能”，可获得性能报告。如果想连启动过程一起记录，请在游戏库中长按游戏，然后选择“启动并诊断”。</string>
+    <string name="reports_empty">还没有报告。游戏意外停止时会写入崩溃报告。在游戏中打开暂停菜单并选择“记录性能”，可获得性能报告。如果想连启动过程一起记录，请在游戏库中长按游戏，打开“游戏页面”，然后选择“启动并诊断”。</string>
     <string name="reports_kind_crash">崩溃</string>
     <string name="reports_kind_performance">性能</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -765,4 +765,23 @@
     <string name="addons_failed">无法添加文件。请确认文件仍在原处，然后重试。</string>
     <string name="addons_remove_failed">无法移除。请重试。</string>
     <string name="addons_game_open">有游戏正在运行，因此无法更改任何内容。请关闭游戏，然后重试。</string>
+    <string name="game_menu_page">游戏页面</string>
+    <string name="game_page_settings">此游戏的设置</string>
+    <string name="game_page_like_console">与主机相同</string>
+    <string name="game_page_saves">存档</string>
+    <string name="game_page_companion">游戏伴侣</string>
+    <string name="game_page_companion_author">作者：%1$s</string>
+    <string name="game_page_companion_unreadable">无法读取此游戏伴侣。</string>
+    <string name="game_page_cover">封面</string>
+    <string name="game_page_cover_and_shortcut">封面和快捷方式</string>
+    <string name="game_page_tools">工具</string>
+    <string name="game_page_last_played">上次游玩：%1$s</string>
+    <string name="game_page_touch_profile_portrait">触屏方案（竖屏）</string>
+    <string name="game_page_touch_profile_landscape">触屏方案（横屏）</string>
+    <string name="game_page_follow_console">使用主机设置</string>
+    <string name="game_page_follow_console_title">使用主机设置？</string>
+    <string name="game_page_follow_console_message">您在此处为此游戏更改的内容将恢复为主机设定值。</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="other">%1$d 项单独设置</item>
+    </plurals>
 </resources>

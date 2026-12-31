@@ -160,7 +160,7 @@
         <item quantity="other">%1$d relatórios</item>
     </plurals>
     <string name="settings_reports_none">Nenhum</string>
-    <string name="reports_empty">Nenhum relatório ainda. Um relatório de falha é criado quando um jogo para de repente. Durante um jogo, abra o menu de pausa e escolha “Gravar desempenho” para ter um relatório de desempenho. Para gravar também o início, mantenha um jogo pressionado na biblioteca e escolha “Iniciar com diagnóstico”.</string>
+    <string name="reports_empty">Nenhum relatório ainda. Um relatório de falha é criado quando um jogo para de repente. Durante um jogo, abra o menu de pausa e escolha “Gravar desempenho” para ter um relatório de desempenho. Para gravar também o início, mantenha um jogo pressionado na biblioteca, abra “Página do jogo” e escolha “Iniciar com diagnóstico”.</string>
     <string name="reports_kind_crash">Falha</string>
     <string name="reports_kind_performance">Desempenho</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -781,4 +781,25 @@
     <string name="addons_failed">Não foi possível adicionar o arquivo. Verifique se ele ainda está no lugar e tente de novo.</string>
     <string name="addons_remove_failed">Não foi possível remover. Tente de novo.</string>
     <string name="addons_game_open">Há um jogo aberto, por isso nada pode ser alterado. Feche o jogo e tente de novo.</string>
+    <string name="game_menu_page">Página do jogo</string>
+    <string name="game_page_settings">Ajustes deste jogo</string>
+    <string name="game_page_like_console">Como o console</string>
+    <string name="game_page_saves">Jogos salvos</string>
+    <string name="game_page_companion">Companheiro</string>
+    <string name="game_page_companion_author">Por %1$s</string>
+    <string name="game_page_companion_unreadable">Não é possível ler este companheiro.</string>
+    <string name="game_page_cover">Capa</string>
+    <string name="game_page_cover_and_shortcut">Capa e atalho</string>
+    <string name="game_page_tools">Ferramentas</string>
+    <string name="game_page_last_played">Última partida: %1$s</string>
+    <string name="game_page_touch_profile_portrait">Perfil de toque, retrato</string>
+    <string name="game_page_touch_profile_landscape">Perfil de toque, paisagem</string>
+    <string name="game_page_follow_console">Usar os ajustes do console</string>
+    <string name="game_page_follow_console_title">Usar os ajustes do console?</string>
+    <string name="game_page_follow_console_message">O que você mudou aqui para este jogo volta ao valor do console.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d ajuste próprio</item>
+        <item quantity="many">%1$d ajustes próprios</item>
+        <item quantity="other">%1$d ajustes próprios</item>
+    </plurals>
 </resources>

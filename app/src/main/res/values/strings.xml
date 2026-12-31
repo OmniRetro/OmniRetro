@@ -158,7 +158,7 @@
         <item quantity="other">%1$d reports</item>
     </plurals>
     <string name="settings_reports_none">None</string>
-    <string name="reports_empty">No report yet. A crash report is written when a game stops unexpectedly. During a game, open the pause menu and choose Record performance to get a performance report. To record the start too, hold a game in the library and choose Start with diagnostic.</string>
+    <string name="reports_empty">No report yet. A crash report is written when a game stops unexpectedly. During a game, open the pause menu and choose Record performance to get a performance report. To record the start too, hold a game in the library, open its Game page and choose Start with diagnostic.</string>
     <string name="reports_kind_crash">Crash</string>
     <string name="reports_kind_performance">Performance</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -774,4 +774,24 @@
     <string name="addons_failed">The file could not be added. Check that it is still there, then try again.</string>
     <string name="addons_remove_failed">It could not be removed. Try again.</string>
     <string name="addons_game_open">A game is open, so nothing can be changed. Close the game, then try again.</string>
+    <string name="game_menu_page">Game page</string>
+    <string name="game_page_settings">Settings for this game</string>
+    <string name="game_page_like_console">Same as the system</string>
+    <string name="game_page_saves">Saves</string>
+    <string name="game_page_companion">Companion</string>
+    <string name="game_page_companion_author">By %1$s</string>
+    <string name="game_page_companion_unreadable">This companion cannot be read.</string>
+    <string name="game_page_cover">Cover</string>
+    <string name="game_page_cover_and_shortcut">Cover and shortcut</string>
+    <string name="game_page_tools">Tools</string>
+    <string name="game_page_last_played">Last played: %1$s</string>
+    <string name="game_page_touch_profile_portrait">Touch profile, portrait</string>
+    <string name="game_page_touch_profile_landscape">Touch profile, landscape</string>
+    <string name="game_page_follow_console">Use the system\'s settings</string>
+    <string name="game_page_follow_console_title">Use the system\'s settings?</string>
+    <string name="game_page_follow_console_message">What you changed here for this game goes back to the value of the system.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d setting of its own</item>
+        <item quantity="other">%1$d settings of its own</item>
+    </plurals>
 </resources>

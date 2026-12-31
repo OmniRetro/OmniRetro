@@ -160,7 +160,7 @@
         <item quantity="other">%1$d informes</item>
     </plurals>
     <string name="settings_reports_none">Ninguno</string>
-    <string name="reports_empty">Aún no hay informes. Se escribe un informe de fallo cuando un juego se cierra de forma inesperada. Durante un juego, abre el menú de pausa y elige “Registrar el rendimiento” para obtener un informe de rendimiento. Para registrar también el inicio, mantén pulsado un juego en la biblioteca y elige “Iniciar con diagnóstico”.</string>
+    <string name="reports_empty">Aún no hay informes. Se escribe un informe de fallo cuando un juego se cierra de forma inesperada. Durante un juego, abre el menú de pausa y elige “Registrar el rendimiento” para obtener un informe de rendimiento. Para registrar también el inicio, mantén pulsado un juego en la biblioteca, abre “Página del juego” y elige “Iniciar con diagnóstico”.</string>
     <string name="reports_kind_crash">Fallo</string>
     <string name="reports_kind_performance">Rendimiento</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -781,4 +781,25 @@
     <string name="addons_failed">No se pudo añadir el archivo. Comprueba que siga ahí e inténtalo de nuevo.</string>
     <string name="addons_remove_failed">No se pudo quitar. Inténtalo de nuevo.</string>
     <string name="addons_game_open">Hay un juego abierto, así que no se puede cambiar nada. Cierra el juego e inténtalo de nuevo.</string>
+    <string name="game_menu_page">Página del juego</string>
+    <string name="game_page_settings">Ajustes de este juego</string>
+    <string name="game_page_like_console">Como la consola</string>
+    <string name="game_page_saves">Partidas guardadas</string>
+    <string name="game_page_companion">Acompañante</string>
+    <string name="game_page_companion_author">De %1$s</string>
+    <string name="game_page_companion_unreadable">No se puede leer este acompañante.</string>
+    <string name="game_page_cover">Carátula</string>
+    <string name="game_page_cover_and_shortcut">Carátula y acceso directo</string>
+    <string name="game_page_tools">Herramientas</string>
+    <string name="game_page_last_played">Última partida: %1$s</string>
+    <string name="game_page_touch_profile_portrait">Perfil táctil, vertical</string>
+    <string name="game_page_touch_profile_landscape">Perfil táctil, horizontal</string>
+    <string name="game_page_follow_console">Usar los ajustes de la consola</string>
+    <string name="game_page_follow_console_title">¿Usar los ajustes de la consola?</string>
+    <string name="game_page_follow_console_message">Lo que has cambiado aquí para este juego vuelve al valor de la consola.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d ajuste propio</item>
+        <item quantity="many">%1$d ajustes propios</item>
+        <item quantity="other">%1$d ajustes propios</item>
+    </plurals>
 </resources>

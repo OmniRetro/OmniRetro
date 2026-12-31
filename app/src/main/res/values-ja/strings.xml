@@ -154,7 +154,7 @@
         <item quantity="other">%1$d件</item>
     </plurals>
     <string name="settings_reports_none">なし</string>
-    <string name="reports_empty">レポートはまだありません。ゲームが予期せず停止すると、クラッシュレポートが作成されます。パフォーマンスレポートを作成するには、ゲーム中にポーズメニューを開いて「パフォーマンスを記録」を選びます。起動時から記録するには、ライブラリでゲームを長押しして「診断付きで起動」を選びます。</string>
+    <string name="reports_empty">レポートはまだありません。ゲームが予期せず停止すると、クラッシュレポートが作成されます。パフォーマンスレポートを作成するには、ゲーム中にポーズメニューを開いて「パフォーマンスを記録」を選びます。起動時から記録するには、ライブラリでゲームを長押しし、「ゲームのページ」を開いて「診断付きで起動」を選びます。</string>
     <string name="reports_kind_crash">クラッシュ</string>
     <string name="reports_kind_performance">パフォーマンス</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -765,4 +765,23 @@
     <string name="addons_failed">ファイルを追加できませんでした。ファイルが元の場所にあることを確認して、もう一度お試しください。</string>
     <string name="addons_remove_failed">削除できませんでした。もう一度お試しください。</string>
     <string name="addons_game_open">ゲームが開いているため、変更できません。ゲームを終了してから、もう一度お試しください。</string>
+    <string name="game_menu_page">ゲームのページ</string>
+    <string name="game_page_settings">このゲームの設定</string>
+    <string name="game_page_like_console">ゲーム機と同じ</string>
+    <string name="game_page_saves">セーブ</string>
+    <string name="game_page_companion">コンパニオン</string>
+    <string name="game_page_companion_author">作者: %1$s</string>
+    <string name="game_page_companion_unreadable">このコンパニオンを読み込めません。</string>
+    <string name="game_page_cover">カバー</string>
+    <string name="game_page_cover_and_shortcut">カバーとショートカット</string>
+    <string name="game_page_tools">ツール</string>
+    <string name="game_page_last_played">最後のプレイ: %1$s</string>
+    <string name="game_page_touch_profile_portrait">パッド配置（縦向き）</string>
+    <string name="game_page_touch_profile_landscape">パッド配置（横向き）</string>
+    <string name="game_page_follow_console">ゲーム機の設定を使う</string>
+    <string name="game_page_follow_console_title">ゲーム機の設定を使いますか？</string>
+    <string name="game_page_follow_console_message">ここでこのゲーム用に変更した内容が、ゲーム機の値に戻ります。</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="other">%1$d 件の個別設定</item>
+    </plurals>
 </resources>

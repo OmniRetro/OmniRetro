@@ -46,7 +46,10 @@ class GameRecordStore(
 
     fun toggleFavorite(key: GameKey) = change { it.toggleFavorite(key) }
 
-    fun recordLaunch(key: GameKey) = change { it.recordLaunch(key) }
+    fun recordLaunch(
+        key: GameKey,
+        time: Long,
+    ) = change { it.recordLaunch(key, time) }
 
     private fun change(edit: (GameRecords) -> GameRecords) {
         edits.trySend(edit)

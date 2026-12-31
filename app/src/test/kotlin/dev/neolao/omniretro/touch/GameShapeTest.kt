@@ -188,4 +188,41 @@ class GameShapeTest {
             }
         }
     }
+
+    @Test
+    fun `a game that is not running has the pad of its screen layout, its orientation and the way it is held`() {
+        val hybrid = DsOrientationSetting(DsLayout.HYBRID, swap = false)
+        val base = settingWith(DsLayout.STACKED)
+        val display = base.copy(dsScreens = base.dsScreens.copy(landscape = hybrid))
+
+        fun padAtStart(
+            system: String,
+            held: ConsoleHeld,
+            game: ArcadeGame?,
+            landscape: Boolean,
+        ) = gameShapeAtStart(system, display, held, DsScreen.TOP, game, landscape).padId
+        val flat = ConsoleHeld.HORIZONTALLY
+        assertEquals(dsPadId("nds", DsLayout.STACKED), padAtStart("nds", flat, null, landscape = false))
+        assertEquals(dsPadId("nds", DsLayout.HYBRID), padAtStart("nds", flat, null, landscape = true))
+        assertEquals("ws", padAtStart("ws", flat, null, landscape = false))
+        assertEquals("ws_vertical", padAtStart("ws", ConsoleHeld.VERTICALLY, null, landscape = false))
+        assertEquals("arcade", padAtStart("arcade", flat, null, landscape = false))
+        assertEquals("arcade_vertical", padAtStart("arcade", flat, TALL_GAME, landscape = false))
+        assertEquals("gba", padAtStart("gba", ConsoleHeld.VERTICALLY, TALL_GAME, landscape = true))
+    }
+
+    @Test
+    fun `a 3DS game that opens on its bottom screen has the size of that screen`() {
+        fun sizeOn(screen: DsScreen) =
+            gameShapeAtStart(
+                "3ds",
+                settingWith(DsLayout.ONE_SCREEN),
+                ConsoleHeld.HORIZONTALLY,
+                screen,
+                null,
+                landscape = false,
+            ).size
+        assertEquals(GameSize(400, 240), sizeOn(DsScreen.TOP))
+        assertEquals(GameSize(320, 240), sizeOn(DsScreen.BOTTOM))
+    }
 }

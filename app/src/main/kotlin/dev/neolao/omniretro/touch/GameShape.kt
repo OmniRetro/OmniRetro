@@ -15,6 +15,7 @@ import dev.neolao.omniretro.display.resolve
 import dev.neolao.omniretro.display.twoScreenCoreOf
 import dev.neolao.omniretro.display.verticalArcadeView
 import dev.neolao.omniretro.display.wonderSwanView
+import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.rom.ARCADE_DEFAULT_SIZE
 import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.GameSize
@@ -49,6 +50,27 @@ fun gameShapeOf(
     }
     // Unknown system: Game Boy Advance size.
     return GameShape(system, gameSizeOf(system) ?: GameSize(240, 160), keepClear = false, twoScreens = null)
+}
+
+/** The shape in portrait or [landscape] of a game that is not running, opened on [screen] when it has two; [arcadeGame] is null for a game the arcade list does not know. */
+fun gameShapeAtStart(
+    system: String,
+    display: DisplaySettings,
+    held: ConsoleHeld,
+    screen: DsScreen,
+    arcadeGame: ArcadeGame?,
+    landscape: Boolean,
+): GameShape {
+    var twoScreens: TwoScreenView? = null
+    val core = twoScreenCoreOf(system)
+    if (core != null) {
+        twoScreens = TwoScreenView(core, resolve(display.dsScreens, landscape, screen))
+    }
+    var arcade: ArcadeView? = null
+    if (system == ARCADE_SYSTEM) {
+        arcade = arcadeView(arcadeGame)
+    }
+    return gameShapeOf(system, twoScreens, wonderSwanView(system, held), arcade)
 }
 
 /**

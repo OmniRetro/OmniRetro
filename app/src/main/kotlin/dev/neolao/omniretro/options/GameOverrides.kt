@@ -128,6 +128,28 @@ data class DisplayOverrides(
         )
     }
 
+    /** How many fields this game sets itself, [consoleHeld] left out as it follows nothing. */
+    fun ownCount(): Int =
+        listOfNotNull(
+            filter,
+            hdMode,
+            hdQuality,
+            aspect,
+            integerScaling,
+            ds.portrait.layout,
+            ds.portrait.swap,
+            ds.landscape.layout,
+            ds.landscape.swap,
+            ds.hybridRatio,
+            ds.gap,
+            sideBands,
+            sideBandWidth,
+            picturePosition,
+        ).size
+
+    /** These overrides with every field back to the console's; the game stays held as it was. */
+    fun followingConsole(): DisplayOverrides = NONE.copy(consoleHeld = consoleHeld)
+
     companion object {
         val NONE =
             DisplayOverrides(null, null, null, null, null, DsOverrides.NONE, null, null, null, ConsoleHeld.HORIZONTALLY)

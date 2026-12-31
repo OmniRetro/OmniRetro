@@ -160,7 +160,7 @@
         <item quantity="other">%1$d report</item>
     </plurals>
     <string name="settings_reports_none">Nessuno</string>
-    <string name="reports_empty">Ancora nessun report. Quando un gioco si interrompe in modo imprevisto viene creato un report di crash. Per ottenere un report sulle prestazioni, apri il menu di pausa durante un gioco e scegli «Registra prestazioni». Per registrare anche l\'avvio, tieni premuto un gioco nella libreria e scegli «Avvia con diagnostica».</string>
+    <string name="reports_empty">Ancora nessun report. Quando un gioco si interrompe in modo imprevisto viene creato un report di crash. Per ottenere un report sulle prestazioni, apri il menu di pausa durante un gioco e scegli «Registra prestazioni». Per registrare anche l\'avvio, tieni premuto un gioco nella libreria, apri «Pagina del gioco» e scegli «Avvia con diagnostica».</string>
     <string name="reports_kind_crash">Crash</string>
     <string name="reports_kind_performance">Prestazioni</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -781,4 +781,25 @@
     <string name="addons_failed">Impossibile aggiungere il file. Controlla che ci sia ancora, poi riprova.</string>
     <string name="addons_remove_failed">Rimozione non riuscita. Riprova.</string>
     <string name="addons_game_open">Un gioco è aperto, quindi non è possibile modificare nulla. Chiudi il gioco, poi riprova.</string>
+    <string name="game_menu_page">Pagina del gioco</string>
+    <string name="game_page_settings">Impostazioni di questo gioco</string>
+    <string name="game_page_like_console">Come la console</string>
+    <string name="game_page_saves">Salvataggi</string>
+    <string name="game_page_companion">Companion</string>
+    <string name="game_page_companion_author">Di %1$s</string>
+    <string name="game_page_companion_unreadable">Questo companion non è leggibile.</string>
+    <string name="game_page_cover">Copertina</string>
+    <string name="game_page_cover_and_shortcut">Copertina e scorciatoia</string>
+    <string name="game_page_tools">Strumenti</string>
+    <string name="game_page_last_played">Ultima partita: %1$s</string>
+    <string name="game_page_touch_profile_portrait">Profilo touch, verticale</string>
+    <string name="game_page_touch_profile_landscape">Profilo touch, orizzontale</string>
+    <string name="game_page_follow_console">Usa le impostazioni della console</string>
+    <string name="game_page_follow_console_title">Usare le impostazioni della console?</string>
+    <string name="game_page_follow_console_message">Ciò che hai modificato qui per questo gioco torna al valore della console.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d impostazione propria</item>
+        <item quantity="many">%1$d impostazioni proprie</item>
+        <item quantity="other">%1$d impostazioni proprie</item>
+    </plurals>
 </resources>

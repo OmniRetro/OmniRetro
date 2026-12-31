@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **A page for each game**, opened from the menu of a game (long press) with **Game page**: its cover, its console, its file and when you last played it, with everything you can set or do for this game in one place. You can now change its picture, emulator options, touch profile, tilt control and extra players without starting it; the changes apply at the next start, and the pause menu still has them all.
+- The page shows the companion of the game and its author.
+
+### Changed
+- The menu of a game (long press) is shorter: play, favorite, home screen shortcut, save states and **Game page**. The other actions (earlier saves, cover, config, start with diagnostic, updates and DLC) are on the page.
+
 ## [0.34.0] - 2026-12-31
 
 ### Changed

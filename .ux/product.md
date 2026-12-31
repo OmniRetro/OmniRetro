@@ -36,4 +36,4 @@ OmniRetro is an Android retro-gaming frontend: it lists the games found in the p
 
 ## Vocabulary
 
-Glossary: `.vibe/glossary.md`. Terms used in the UI: ROM, ROM folder, Save folder, BIOS, BIOS folder, System (console), Library, Favorite, Recent games, Cover, Setup, Touch controls, Custom touch layout (touch profile), Save state, Slot, Quick save, Game menu, Pause panel, Display settings, Picture filter, HD mode, Aspect ratio, Integer scaling, Core options, Fast forward, Rewind.
+Glossary: `.vibe/glossary.md`. Terms used in the UI: ROM, ROM folder, Save folder, BIOS, BIOS folder, System (console), Library, Favorite, Recent games, Cover, Setup, Touch controls, Custom touch layout (touch profile), Save state, Slot, Quick save, Game menu, Game page, Pause panel, Display settings, Picture filter, HD mode, Aspect ratio, Integer scaling, Core options, Fast forward, Rewind.

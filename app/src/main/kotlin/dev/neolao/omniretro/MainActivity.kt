@@ -43,6 +43,7 @@ import dev.neolao.omniretro.bios.systemDirectory
 import dev.neolao.omniretro.bios.usableBios
 import dev.neolao.omniretro.companion.COMPANION_CONSOLES
 import dev.neolao.omniretro.companion.findCompanionFile
+import dev.neolao.omniretro.companion.readManifestIn
 import dev.neolao.omniretro.cover.keptCoverOf
 import dev.neolao.omniretro.external.ExternalChoice
 import dev.neolao.omniretro.external.ExternalLaunch
@@ -66,6 +67,7 @@ import dev.neolao.omniretro.game.supportsGles32
 import dev.neolao.omniretro.game.supportsVulkan
 import dev.neolao.omniretro.game.waitsForGameEnd
 import dev.neolao.omniretro.home.ACTION_PLAY_GAME
+import dev.neolao.omniretro.home.CompanionCard
 import dev.neolao.omniretro.home.CrashDialog
 import dev.neolao.omniretro.home.HomeMessage
 import dev.neolao.omniretro.home.LibraryScreen
@@ -82,6 +84,7 @@ import dev.neolao.omniretro.home.pinGameShortcut
 import dev.neolao.omniretro.home.shortcutKeyOf
 import dev.neolao.omniretro.home.tabStepFor
 import dev.neolao.omniretro.home.warnsAboutSpeed
+import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.findGame
 import dev.neolao.omniretro.library.isIgnoredName
@@ -148,6 +151,7 @@ import java.io.IOException
 import java.io.InputStream
 import android.provider.Settings as AndroidSettings
 
+private const val MAX_COMPANION_TEXT = 100
 private const val LIBRARY_STATE = "library"
 private const val VIEWED_REPORT_KEY = "viewed_report"
 private const val LOG_TAG = "OmniRetro"
@@ -282,6 +286,8 @@ class MainActivity : ComponentActivity() {
                             onFetchCover = app.coverFetcher::request,
                             backups = backups,
                             addOns = app.addOns,
+                            arcadeGameOf = ::arcadeGameOf,
+                            companionOf = ::companionCardOf,
                             saveFolderVersion = saveFolderVersion,
                             onChooseSaveFolder = { folderPicker.launch(FolderRole.Save) },
                             theme = theme,
@@ -491,7 +497,9 @@ class MainActivity : ComponentActivity() {
         game: Game,
         diagnostic: Boolean,
     ) {
-        open(onPrepared = { app.records.recordLaunch(game.key) }) { prepareGame(game)?.copy(diagnostic = diagnostic) }
+        open(onPrepared = {
+            app.records.recordLaunch(game.key, System.currentTimeMillis())
+        }) { prepareGame(game)?.copy(diagnostic = diagnostic) }
     }
 
     /** Another emulator app cannot be recorded. */
@@ -527,7 +535,7 @@ class MainActivity : ComponentActivity() {
             val launch = externalLaunchOf(choice, documentUri.toString())
             try {
                 startActivity(externalIntent(launch))
-                app.records.recordLaunch(game.key)
+                app.records.recordLaunch(game.key, System.currentTimeMillis())
             } catch (e: ActivityNotFoundException) {
                 Log.w(LOG_TAG, "Cannot start ${choice.emulator.label}", e)
                 message = HomeMessage(getString(R.string.external_failed, choice.emulator.label))
@@ -886,9 +894,52 @@ class MainActivity : ComponentActivity() {
         game: Game,
         tree: ReadTree,
     ): String? {
-        val console = COMPANION_CONSOLES[game.system]
         val treeUri = romFolderUriOf(game)
-        if (console == null || treeUri == null) {
+        val companion = companionFileOf(game, tree)
+        if (treeUri == null || companion == null) {
+            return null
+        }
+        return DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), companion.id).toString()
+    }
+
+    /** What the arcade list knows of [game]; null for another console. Blocking. */
+    private fun arcadeGameOf(game: Game): ArcadeGame? {
+        if (game.system != ARCADE_SYSTEM) {
+            return null
+        }
+        return app.arcadeList.game(game.crc)
+    }
+
+    /** The companion of [game] for its page; null without one. Blocking. */
+    private fun companionCardOf(game: Game): CompanionCard? {
+        val tree = gameFileOf(game)?.first
+        if (tree == null) {
+            return null
+        }
+        val file = companionFileOf(game, tree)
+        if (file == null) {
+            return null
+        }
+        try {
+            val manifest = readManifestIn(tree.open(file.id))
+            if (manifest != null) {
+                return CompanionCard(shownText(manifest.name), shownText(manifest.author), isReadable = true)
+            }
+        } catch (e: IOException) {
+            Log.w(LOG_TAG, "Cannot read the companion beside ${game.path}", e)
+        }
+        return CompanionCard("", "", isReadable = false)
+    }
+
+    /** A companion comes from a stranger: a text without end would push the rest of the page away. */
+    private fun shownText(text: String): String = text.take(MAX_COMPANION_TEXT)
+
+    private fun companionFileOf(
+        game: Game,
+        tree: ReadTree,
+    ): TreeNode? {
+        val console = COMPANION_CONSOLES[game.system]
+        if (console == null) {
             return null
         }
         val siblings =
@@ -898,8 +949,7 @@ class MainActivity : ComponentActivity() {
                 Log.w(LOG_TAG, "Cannot look for a companion beside ${game.path}", e)
                 return null
             }
-        val companion = findCompanionFile(siblings, game.fileName, console.id, game.crc) { tree.open(it.id) }
-        return companion?.let { DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), it.id).toString() }
+        return findCompanionFile(siblings, game.fileName, console.id, game.crc) { tree.open(it.id) }
     }
 
     // A disc is too big to copy at each launch: the game process reads its files from their documents (null for a cartridge or a zipped disc).

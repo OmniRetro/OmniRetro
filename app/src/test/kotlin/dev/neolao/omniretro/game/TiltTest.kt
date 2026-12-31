@@ -2,6 +2,7 @@ package dev.neolao.omniretro.game
 
 import dev.neolao.omniretro.options.TILT_ANGLES
 import dev.neolao.omniretro.options.TiltControl
+import dev.neolao.omniretro.options.TiltSetting
 import dev.neolao.omniretro.touch.TouchControl
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -321,5 +322,19 @@ class TiltTest {
     fun `maps an unknown display rotation to the upright turn`() {
         assertEquals(ScreenTurn.R0, screenTurnOf(-1))
         assertEquals(ScreenTurn.R0, screenTurnOf(4))
+    }
+
+    @Test
+    fun `tilt is offered with a sensor and never on a television`() {
+        assertEquals(tiltControlsOf("gba"), offeredTiltControls("gba", hasSensor = true, television = false))
+        assertEquals(emptyList<TiltControl>(), offeredTiltControls("gba", hasSensor = false, television = false))
+        assertEquals(emptyList<TiltControl>(), offeredTiltControls("gba", hasSensor = true, television = true))
+    }
+
+    @Test
+    fun `a kept control that is not offered is off`() {
+        val kept = TiltSetting.OFF.copy(control = TiltControl.DPAD)
+        assertEquals(TiltControl.DPAD, kept.controlAmong(tiltControlsOf("gba")))
+        assertEquals(TiltControl.OFF, kept.controlAmong(emptyList()))
     }
 }

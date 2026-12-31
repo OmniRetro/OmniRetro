@@ -72,6 +72,7 @@ private const val LOG_TAG = "OmniRetro"
 private const val RECORDS_FILE = "game_records"
 private const val FAVORITES_KEY = "favorites"
 private const val HISTORY_KEY = "history"
+private const val LAUNCH_TIMES_KEY = "launch_times"
 private const val COVERS_CACHE_DIR = "covers"
 private const val COVER_LOOKUP_GAP_MS = 1_200L
 private const val COVERS_CACHE_BYTES = 100L * 1024 * 1024
@@ -260,6 +261,7 @@ class OmniRetroApplication :
                     StoredRecords(
                         preferences.getString(FAVORITES_KEY, "").orEmpty(),
                         preferences.getString(HISTORY_KEY, "").orEmpty(),
+                        preferences.getString(LAUNCH_TIMES_KEY, "").orEmpty(),
                     )
                 decodeRecords(stored) { Log.w(LOG_TAG, "Skipped a garbled game record: $it") }
             },
@@ -270,6 +272,7 @@ class OmniRetroApplication :
                         .edit()
                         .putString(FAVORITES_KEY, stored.favorites)
                         .putString(HISTORY_KEY, stored.history)
+                        .putString(LAUNCH_TIMES_KEY, stored.launchTimes)
                         .commit()
                 if (!written) {
                     throw IOException("Cannot write the game records")

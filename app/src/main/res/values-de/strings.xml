@@ -157,7 +157,7 @@
         <item quantity="other">%1$d Berichte</item>
     </plurals>
     <string name="settings_reports_none">Keine</string>
-    <string name="reports_empty">Noch kein Bericht. Ein Absturzbericht wird geschrieben, wenn ein Spiel unerwartet beendet wird. Für einen Leistungsbericht öffne während eines Spiels das Pausenmenü und wähle „Leistung aufzeichnen“. Um auch den Start aufzuzeichnen, halte ein Spiel in der Bibliothek gedrückt und wähle „Mit Diagnose starten“.</string>
+    <string name="reports_empty">Noch kein Bericht. Ein Absturzbericht wird geschrieben, wenn ein Spiel unerwartet beendet wird. Für einen Leistungsbericht öffne während eines Spiels das Pausenmenü und wähle „Leistung aufzeichnen“. Um auch den Start aufzuzeichnen, halte ein Spiel in der Bibliothek gedrückt, öffne „Seite des Spiels“ und wähle „Mit Diagnose starten“.</string>
     <string name="reports_kind_crash">Absturz</string>
     <string name="reports_kind_performance">Leistung</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -773,4 +773,24 @@
     <string name="addons_failed">Die Datei konnte nicht hinzugefügt werden. Prüfe, ob sie noch da ist, und versuche es dann noch einmal.</string>
     <string name="addons_remove_failed">Das Entfernen ist fehlgeschlagen. Versuche es noch einmal.</string>
     <string name="addons_game_open">Ein Spiel ist geöffnet, daher kann nichts geändert werden. Schließe das Spiel und versuche es dann noch einmal.</string>
+    <string name="game_menu_page">Seite des Spiels</string>
+    <string name="game_page_settings">Einstellungen für dieses Spiel</string>
+    <string name="game_page_like_console">Wie die Konsole</string>
+    <string name="game_page_saves">Spielstände</string>
+    <string name="game_page_companion">Begleiter</string>
+    <string name="game_page_companion_author">Von %1$s</string>
+    <string name="game_page_companion_unreadable">Dieser Begleiter ist nicht lesbar.</string>
+    <string name="game_page_cover">Cover</string>
+    <string name="game_page_cover_and_shortcut">Cover und Verknüpfung</string>
+    <string name="game_page_tools">Werkzeuge</string>
+    <string name="game_page_last_played">Zuletzt gespielt: %1$s</string>
+    <string name="game_page_touch_profile_portrait">Touch-Profil, Hochformat</string>
+    <string name="game_page_touch_profile_landscape">Touch-Profil, Querformat</string>
+    <string name="game_page_follow_console">Einstellungen der Konsole verwenden</string>
+    <string name="game_page_follow_console_title">Einstellungen der Konsole verwenden?</string>
+    <string name="game_page_follow_console_message">Was du hier für dieses Spiel geändert hast, erhält wieder den Wert der Konsole.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d eigene Einstellung</item>
+        <item quantity="other">%1$d eigene Einstellungen</item>
+    </plurals>
 </resources>

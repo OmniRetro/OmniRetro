@@ -33,27 +33,14 @@ import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.ui.MIN_TOUCH_TARGET
 import dev.neolao.omniretro.ui.focusRing
 
-/** What the game menu can do; each choice closes the menu, then acts. */
+/** What the game menu can do, the frequent actions only: the page of the game has them all. Each choice closes the menu, then acts. */
 class GameMenuActions(
     val onPlay: () -> Unit,
     val onToggleFavorite: () -> Unit,
     val onSaveStates: () -> Unit,
-    val onRestoreSave: () -> Unit,
-    /** Null where the system folder picker is missing: it stands in for the file pickers and the share sheet, so the entry is not shown. */
-    val onExportConfig: (() -> Unit)?,
-    val onImportConfig: (() -> Unit)?,
-    /** Null when covers from ScreenScraper are not wanted: the entry is then not shown. */
-    val onSearchCover: (() -> Unit)?,
-    /** Null where the file picker is missing; the entry reads "Change" when [onRemoveCover] shows a cover is set. */
-    val onChooseCover: (() -> Unit)?,
-    /** Null when no custom cover is set. */
-    val onRemoveCover: (() -> Unit)?,
-    /** Null unless the game is a 3DS one played here and the file picker exists. */
-    val onAddOns: (() -> Unit)?,
-    /** Null when the console is played in another emulator app, which cannot be recorded. */
-    val onDiagnose: (() -> Unit)?,
     /** Null when the launcher cannot pin a shortcut: the entry is then not shown. */
     val onAddToHome: (() -> Unit)?,
+    val onOpenPage: () -> Unit,
     val onDismiss: () -> Unit,
 )
 
@@ -112,55 +99,9 @@ fun GameMenu(
                 actions.onDismiss()
                 actions.onSaveStates()
             }
-            MenuEntry(stringResource(R.string.game_menu_restore_save)) {
+            MenuEntry(stringResource(R.string.game_menu_page)) {
                 actions.onDismiss()
-                actions.onRestoreSave()
-            }
-            actions.onExportConfig?.let { exportConfig ->
-                MenuEntry(stringResource(R.string.game_menu_export_config)) {
-                    actions.onDismiss()
-                    exportConfig()
-                }
-            }
-            actions.onImportConfig?.let { importConfig ->
-                MenuEntry(stringResource(R.string.game_menu_import_config)) {
-                    actions.onDismiss()
-                    importConfig()
-                }
-            }
-            actions.onSearchCover?.let { searchCover ->
-                MenuEntry(stringResource(R.string.cover_search_title)) {
-                    actions.onDismiss()
-                    searchCover()
-                }
-            }
-            actions.onChooseCover?.let { chooseCover ->
-                var label = R.string.game_menu_choose_cover
-                if (actions.onRemoveCover != null) {
-                    label = R.string.game_menu_change_cover
-                }
-                MenuEntry(stringResource(label)) {
-                    actions.onDismiss()
-                    chooseCover()
-                }
-            }
-            actions.onRemoveCover?.let { removeCover ->
-                MenuEntry(stringResource(R.string.game_menu_remove_cover)) {
-                    actions.onDismiss()
-                    removeCover()
-                }
-            }
-            actions.onAddOns?.let { addOns ->
-                MenuEntry(stringResource(R.string.game_menu_add_ons)) {
-                    actions.onDismiss()
-                    addOns()
-                }
-            }
-            actions.onDiagnose?.let { diagnose ->
-                MenuEntry(stringResource(R.string.game_menu_diagnose)) {
-                    actions.onDismiss()
-                    diagnose()
-                }
+                actions.onOpenPage()
             }
         }
     }

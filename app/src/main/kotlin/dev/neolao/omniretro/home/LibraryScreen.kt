@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.home
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,7 @@ import dev.neolao.omniretro.R
 import dev.neolao.omniretro.cover.CoverSearch
 import dev.neolao.omniretro.cover.KeptCovers
 import dev.neolao.omniretro.cover.MissingCovers
+import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.GameKey
 import dev.neolao.omniretro.library.GameRecords
@@ -81,6 +83,17 @@ private fun LibraryTab.icon(): ImageVector =
         LibraryTab.Settings -> Icons.Rounded.Settings
     }
 
+/** [action] when it [isOffered], else null: an entry without action is not shown. */
+private fun offered(
+    isOffered: Boolean,
+    action: () -> Unit,
+): (() -> Unit)? {
+    if (isOffered) {
+        return action
+    }
+    return null
+}
+
 /** The four tabs of the library, L1 and R1 switch them. Back leaves a system's games, then any other tab for Home, then the app. */
 @Composable
 fun LibraryScreen(
@@ -101,6 +114,8 @@ fun LibraryScreen(
     onFetchCover: (GameKey) -> Unit,
     backups: GameBackupsSource,
     addOns: AddOnsSource,
+    arcadeGameOf: (Game) -> ArcadeGame?,
+    companionOf: (Game) -> CompanionCard?,
     saveFolderVersion: Int,
     onChooseSaveFolder: () -> Unit,
     theme: ThemeChoice,
@@ -144,6 +159,9 @@ fun LibraryScreen(
     var statesGame by remember { mutableStateOf<Game?>(null) }
     var backupsGame by remember { mutableStateOf<Game?>(null) }
     var addOnsKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var pageKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var pageRow by rememberSaveable { mutableStateOf(GamePageRow.Play) }
+    val pageScroll = rememberSaveable(pageKey, saver = ScrollState.Saver) { ScrollState(0) }
     var coverSearchGame by remember { mutableStateOf<Game?>(null) }
     val configShare = rememberConfigShare(state.games)
     val coverPicker = rememberCoverPicker(covers)
@@ -182,6 +200,39 @@ fun LibraryScreen(
         AddOnsScreen(openedAddOns, addOns) { addOnsKey = null }
         return
     }
+    val canPin = canPinShortcut(LocalContext.current) && !television
+    val addToHomeOf = { game: Game -> offered(canPin) { onAddToHome(game) } }
+    val pageGame = state.games.firstOrNull { it.key.text == pageKey }
+    if (pageGame != null) {
+        val playedHere = remember(pageGame) { canDiagnose(pageGame) }
+        val hasAddOns = playedHere && pickerAvailable && pageGame.system == THREE_DS_SYSTEM
+        val actions =
+            GamePageActions(
+                onPlay = { onLaunch(pageGame) },
+                onToggleFavorite = { onToggleFavorite(pageGame) },
+                onSaveStates = { statesGame = pageGame },
+                onRestoreSave = { backupsGame = pageGame },
+                onExportConfig = offered(pickerAvailable) { configShare.export(pageGame) },
+                onImportConfig = offered(pickerAvailable) { configShare.import(pageGame) },
+                onSearchCover = offered(canSearchCover) { coverSearchGame = pageGame },
+                onChooseCover = offered(pickerAvailable) { coverPicker.choose(pageGame) },
+                onRemoveCover = offered(customCovers[pageGame.key] != null) { coverPicker.remove(pageGame) },
+                onAddOns = offered(hasAddOns) { addOnsKey = pageGame.key.text },
+                onDiagnose = offered(playedHere) { onDiagnose(pageGame) },
+                onAddToHome = addToHomeOf(pageGame),
+                onBack = { pageKey = null },
+            )
+        val facts =
+            GamePageFacts(
+                lastPlayed = records.launchedAt[pageGame.key],
+                playedHere = playedHere,
+                importCount = configShare.importCount,
+                arcadeGameOf = arcadeGameOf,
+                companionOf = companionOf,
+            )
+        GamePage(pageGame, ui, facts, actions, message, pageScroll, pageRow) { pageRow = it }
+        return
+    }
     BackHandler(enabled = tab != LibraryTab.Home) {
         if (tab == LibraryTab.Systems && system != null) {
             leaveSystem()
@@ -191,53 +242,17 @@ fun LibraryScreen(
     }
     openedMenu?.let { menu ->
         val game = menu.game
-        val close = { openedMenu = null }
-        var addToHome: (() -> Unit)? = null
-        if (canPinShortcut(LocalContext.current) && !television) {
-            addToHome = { onAddToHome(game) }
-        }
-        var exportConfig: (() -> Unit)? = null
-        var importConfig: (() -> Unit)? = null
-        if (pickerAvailable) {
-            exportConfig = { configShare.export(game) }
-            importConfig = { configShare.import(game) }
-        }
-        var searchCover: (() -> Unit)? = null
-        if (canSearchCover) {
-            searchCover = { coverSearchGame = game }
-        }
-        var chooseCover: (() -> Unit)? = null
-        if (pickerAvailable) {
-            chooseCover = { coverPicker.choose(game) }
-        }
-        var removeCover: (() -> Unit)? = null
-        if (customCovers[game.key] != null) {
-            removeCover = { coverPicker.remove(game) }
-        }
-        val playedHere = remember(game) { canDiagnose(game) }
-        var diagnose: (() -> Unit)? = null
-        if (playedHere) {
-            diagnose = { onDiagnose(game) }
-        }
-        var addOnsEntry: (() -> Unit)? = null
-        if (playedHere && pickerAvailable && game.system == THREE_DS_SYSTEM) {
-            addOnsEntry = { addOnsKey = game.key.text }
-        }
         val actions =
             GameMenuActions(
                 onPlay = { onLaunch(game) },
-                onAddOns = addOnsEntry,
-                onDiagnose = diagnose,
                 onToggleFavorite = { onToggleFavorite(game) },
                 onSaveStates = { statesGame = game },
-                onRestoreSave = { backupsGame = game },
-                onExportConfig = exportConfig,
-                onImportConfig = importConfig,
-                onSearchCover = searchCover,
-                onChooseCover = chooseCover,
-                onRemoveCover = removeCover,
-                onAddToHome = addToHome,
-                onDismiss = close,
+                onAddToHome = addToHomeOf(game),
+                onOpenPage = {
+                    pageRow = GamePageRow.Play
+                    pageKey = game.key.text
+                },
+                onDismiss = { openedMenu = null },
             )
         GameMenu(game, ui.isFavorite(game), menu.opener, actions)
     }

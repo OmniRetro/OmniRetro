@@ -157,7 +157,7 @@
         <item quantity="other">%1$d rapports</item>
     </plurals>
     <string name="settings_reports_none">Aucun</string>
-    <string name="reports_empty">Aucun rapport. Un rapport de plantage est écrit quand un jeu s\'arrête de façon inattendue. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances » pour obtenir un rapport de performances. Pour enregistrer aussi le démarrage, maintenez un jeu dans la bibliothèque et choisissez « Lancer avec diagnostic ».</string>
+    <string name="reports_empty">Aucun rapport. Un rapport de plantage est écrit quand un jeu s\'arrête de façon inattendue. Pendant un jeu, ouvrez le menu pause et choisissez « Enregistrer les performances » pour obtenir un rapport de performances. Pour enregistrer aussi le démarrage, maintenez un jeu dans la bibliothèque, ouvrez « Page du jeu » et choisissez « Lancer avec diagnostic ».</string>
     <string name="reports_kind_crash">Plantage</string>
     <string name="reports_kind_performance">Performances</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -773,4 +773,24 @@
     <string name="addons_failed">Le fichier n\'a pas pu être ajouté. Vérifiez qu\'il est toujours là, puis réessayez.</string>
     <string name="addons_remove_failed">Le retrait a échoué. Réessayez.</string>
     <string name="addons_game_open">Un jeu est ouvert, donc rien ne peut être modifié. Fermez le jeu, puis réessayez.</string>
+    <string name="game_menu_page">Page du jeu</string>
+    <string name="game_page_settings">Réglages de ce jeu</string>
+    <string name="game_page_like_console">Comme la console</string>
+    <string name="game_page_saves">Sauvegardes</string>
+    <string name="game_page_companion">Compagnon</string>
+    <string name="game_page_companion_author">Par %1$s</string>
+    <string name="game_page_companion_unreadable">Ce compagnon est illisible.</string>
+    <string name="game_page_cover">Jaquette</string>
+    <string name="game_page_cover_and_shortcut">Jaquette et raccourci</string>
+    <string name="game_page_tools">Outils</string>
+    <string name="game_page_last_played">Dernière partie : %1$s</string>
+    <string name="game_page_touch_profile_portrait">Profil tactile, portrait</string>
+    <string name="game_page_touch_profile_landscape">Profil tactile, paysage</string>
+    <string name="game_page_follow_console">Reprendre les réglages de la console</string>
+    <string name="game_page_follow_console_title">Reprendre les réglages de la console ?</string>
+    <string name="game_page_follow_console_message">Ce que vous avez changé ici pour ce jeu reprend la valeur de la console.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d réglage propre à ce jeu</item>
+        <item quantity="other">%1$d réglages propres à ce jeu</item>
+    </plurals>
 </resources>

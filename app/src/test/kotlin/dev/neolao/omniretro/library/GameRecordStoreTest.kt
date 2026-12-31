@@ -72,18 +72,18 @@ class GameRecordStoreTest {
         val gate = CountDownLatch(1)
         loadGate = gate
         val store = store()
-        store.recordLaunch(a)
+        store.recordLaunch(a, 7)
         gate.countDown()
         val records = store.await { it.favorites.isNotEmpty() && it.history.isNotEmpty() }
-        assertEquals(GameRecords(setOf(b), listOf(a)), records)
+        assertEquals(GameRecords(setOf(b), listOf(a), mapOf(a to 7L)), records)
     }
 
     @Test
     fun `records launches newest first`() {
         val store = store()
-        store.recordLaunch(a)
-        store.recordLaunch(b)
-        store.recordLaunch(a)
+        store.recordLaunch(a, 1)
+        store.recordLaunch(b, 1)
+        store.recordLaunch(a, 1)
         awaitSaves(3)
         assertEquals(listOf(a, b), store.records.value.history)
         assertEquals(listOf(a, b), saved.last().history)
@@ -93,7 +93,7 @@ class GameRecordStoreTest {
     fun `applies and saves many launches in call order`() {
         val store = store()
         val keys = (1..40).map { GameKey("gba", it.toLong()) }
-        keys.forEach { store.recordLaunch(it) }
+        keys.forEach { store.recordLaunch(it, 1) }
         awaitSaves(40)
         assertEquals(keys.reversed(), store.records.value.history)
         assertEquals(keys.reversed(), saved.last().history)

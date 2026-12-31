@@ -34,9 +34,7 @@ fun ScreenHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
-            IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.states_back))
-            }
+            BackButton(onBack)
         }
         Text(
             title,
@@ -46,5 +44,12 @@ fun ScreenHeader(
             style = MaterialTheme.typography.titleLarge,
         )
         action?.invoke()
+    }
+}
+
+@Composable
+fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack, modifier = Modifier.focusRing(CircleShape)) {
+        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.states_back))
     }
 }

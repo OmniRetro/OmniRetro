@@ -42,6 +42,7 @@ import dev.neolao.omniretro.rom.GameSize
 import dev.neolao.omniretro.rom.ScreenKind
 import dev.neolao.omniretro.settings.ChoiceDialog
 import dev.neolao.omniretro.settings.DisplayControls
+import dev.neolao.omniretro.settings.GameOptionsActions
 import dev.neolao.omniretro.state.STATE_SLOT_COUNT
 import dev.neolao.omniretro.state.StateListing
 import dev.neolao.omniretro.ui.AppButton

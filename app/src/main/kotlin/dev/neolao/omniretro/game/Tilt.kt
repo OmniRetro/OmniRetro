@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.game
 
 import dev.neolao.omniretro.options.TiltControl
+import dev.neolao.omniretro.options.TiltSetting
 import dev.neolao.omniretro.touch.TouchControl
 import dev.neolao.omniretro.touch.padOf
 import kotlin.math.abs
@@ -29,6 +30,26 @@ fun tiltControlsOf(system: String): List<TiltControl> {
         return listOf(TiltControl.OFF, TiltControl.DPAD, TiltControl.LEFT_STICK)
     }
     return listOf(TiltControl.OFF, TiltControl.DPAD)
+}
+
+/** What the device can tilt in a [system] game: nothing without a tilt sensor or on a television. */
+fun offeredTiltControls(
+    system: String,
+    hasSensor: Boolean,
+    television: Boolean,
+): List<TiltControl> {
+    if (!hasSensor || television) {
+        return emptyList()
+    }
+    return tiltControlsOf(system)
+}
+
+/** The control of this setting among the [offered] ones: off when the device or the console does not have it. */
+fun TiltSetting.controlAmong(offered: List<TiltControl>): TiltControl {
+    if (control in offered) {
+        return control
+    }
+    return TiltControl.OFF
 }
 
 /**

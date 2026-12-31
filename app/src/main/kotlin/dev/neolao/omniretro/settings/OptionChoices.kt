@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.options.ValueChoice
+import dev.neolao.omniretro.touch.ProfileOption
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.ListRow
@@ -111,4 +112,13 @@ fun valueChoiceText(choice: ValueChoice): String {
         return stringResource(R.string.core_option_default_mark, value)
     }
     return value
+}
+
+/** The name of a touch profile, the default one of the console marked unless its name says it already. */
+@Composable
+fun profileOptionLabel(option: ProfileOption): String {
+    if (option.isDefault && option.name != stringResource(R.string.profiles_default_name)) {
+        return stringResource(R.string.profiles_default_mark, option.name)
+    }
+    return option.name
 }

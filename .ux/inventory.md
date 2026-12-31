@@ -33,19 +33,20 @@
 | Systems tab — list | Systems tab | `home/Tabs.kt:95-122` | systems with game counts | `.ux/captures/baseline/systems.png` |
 | Systems tab — a system's games | tap a system | `home/Tabs.kt:101-104,151`, `home/GameRows.kt:71` | games of one system | `.ux/captures/baseline/system-games.png` |
 | Search tab | Search tab | `home/Tabs.kt:125-148` | find a game by title | `.ux/captures/baseline/search.png` |
-| Cover search | game menu > Search for a cover | `home/CoverSearchScreen.kt` | suggested name to edit, Search, covers found in a grid (waiting, loaded, unavailable), searching, no result, problem | — |
+| Cover search | Game page › Search for a cover | `home/CoverSearchScreen.kt` | suggested name to edit, Search, covers found in a grid (waiting, loaded, unavailable), searching, no result, problem | — |
 | Settings tab | Settings tab | `settings/SettingsScreen.kt`, `settings/*Section.kt` | folders, resume, save write, orientation, fast forward, rewind, covers (with the ScreenScraper choice, its account dialog, the search of missing covers with its progress and Stop, a status line and a deletion row), consoles, ROM and BIOS folders, updates | `.ux/captures/baseline/settings-1.png`…`settings-5.png`, `.ux/captures/baseline/settings-landscape.png` |
 | BIOS files | Settings › BIOS files | `settings/BiosScreen.kt` | one card per console, each file with its status; checking, found, missing (optional or required), wrong version, not prepared | — |
 | Reports | Settings › Reports; the "View report" button of the crash message (`ReportPage`) | `settings/ReportsScreen.kt` | the performance and crash reports newest first, each row with its kind and date, empty state; a report opens its actions (share, save a copy, open an issue, delete with confirmation) above its text | — |
 | Console screen | Settings › Systems › a console | `settings/ConsoleScreen.kt`, `settings/DisplaySection.kt`, `settings/CoreOptionsSection.kt`, `settings/TouchProfilesSection.kt` | per-console display, core options, touch profiles (each row chooses the default; its Edit button opens the touch controls editor) | `.ux/captures/baseline/console-screen.png`, `.ux/captures/baseline/console-screen-2.png` |
-| Save states screen | long press a game › Save states | `home/SaveStatesScreen.kt` | view and delete states | none — needs a game with states |
-| Save backups screen | long press a game › Restore previous save | `home/SaveBackupsScreen.kt` | restore an older save | none — needs backups |
-| Updates and DLC screen | long press a 3DS game › Updates and DLC | `home/AddOnsScreen.kt` | add, see and remove the update and DLC of a game | none — needs a 3DS game |
+| Game page | long press a game › Game page | `home/GamePage.kt` | everything about one game: facts, Play, favorite, own settings (Display and Game options open their own page), saves, companion, cover, tools; two columns in a wide landscape window | none |
+| Save states screen | long press a game › Save states, or Game page | `home/SaveStatesScreen.kt` | view and delete states | none — needs a game with states |
+| Save backups screen | Game page › Restore previous save | `home/SaveBackupsScreen.kt` | restore an older save | none — needs backups |
+| Updates and DLC screen | Game page of a 3DS game › Updates and DLC | `home/AddOnsScreen.kt` | add, see and remove the update and DLC of a game | none — needs a 3DS game |
 | Setup (3 steps) | first launch, or Settings › Set up again | `settings/SetupActivity.kt` | ROM, save and BIOS folders | `.ux/captures/baseline/setup.png` |
 | Pause menu | Back during a game | `game/PausePanel.kt:94-246` | resume, states, display, options, touch, restart, quit | `.ux/captures/baseline/pause-menu.png` |
 | Pause › slot grid | Save to slot / Load slot | `game/PausePanel.kt:267-366` | pick a slot | `.ux/captures/baseline/pause-slots.png` |
 | Pause › Display | Display | `game/PausePanel.kt:548`, `settings/DisplayControls.kt` | picture settings over the game | `.ux/captures/baseline/pause-display.png` |
-| Pause › Game options | Game options | `game/GameOptionsScreen.kt` | per-game core options and display overrides (side bands included) | none |
+| Pause › Game options | Game options | `game/GameOptionsScreen.kt`, rows in `settings/GameOptionRows.kt` | per-game core options and display overrides (side bands included) | none |
 | Pause › Touch profiles | Touch profile: X | `game/ProfileDialog.kt` | choose/manage touch profiles | none |
 | Touch controls editor | Pause › Touch controls; Settings › Systems › a console › Edit on a touch profile (grey rectangles in place of the game; a message when Android refuses to turn the screen) | `game/TouchEditScreen.kt`, `settings/TouchEditorActivity.kt` | select, move (drag, arrows, TalkBack actions) and resize touch buttons; the toolbar folds into a bar (Collapse) | none |
 | Save problem / error screen | automatic on a save or load error | `game/GameActivity.kt:2002` | explain and choose what to do | none — error path |
@@ -66,6 +67,8 @@
 | `AppButton`, `ListRow` | `ui/AppButton.kt`, `ui/Rows.kt` | every button and list row | title on up to two lines, enabled, disabled (dimmed), a row without action only informs, busy (spinner, taps ignored, focus kept, announced "In progress") |
 | `SymbolText` | `ui/SymbolText.kt` | gamepad screen rows, combination dialog, hidden buttons menu | a text, with a PlayStation symbol before it when the button has one; the symbol follows the text size and is not announced |
 | `CompanionArea`, `UnfoldButton` | `companion/CompanionArea.kt` | the companion of a game, under its picture or beside it | a bar with its name folds it, a round-cornered 48 dp button shows it again; neither takes the gamepad focus; no bar on a television|
+| `GameCoreOptionRows`, `GamePlayRows`, `GameDisplayRows` | `settings/GameOptionRows.kt` | the own settings of a game: pause Game options, game page | each row opens its dialog; a hidden row does not apply to the game |
+| `BackButton` | `ui/ScreenHeader.kt` | `ScreenHeader`, game page | default |
 | `Chip` | `game/Chip.kt` | rewind and fast forward indicators, on-screen measures | a label over the picture, takes no touch, optional text style |
 | `BusyDialog` | `ui/Busy.kt` | copy of saves, config export and read | cannot be dismissed |
 | `ConfigUnreachableGroup` | `settings/ConfigUnreachableGroup.kt` | console screen without the config folder | error line under the group title |

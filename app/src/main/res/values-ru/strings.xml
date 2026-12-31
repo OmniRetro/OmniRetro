@@ -163,7 +163,7 @@
         <item quantity="other">%1$d отчёта</item>
     </plurals>
     <string name="settings_reports_none">Нет</string>
-    <string name="reports_empty">Отчётов пока нет. Отчёт о сбое создаётся, когда игра неожиданно завершается. Чтобы получить отчёт о производительности, во время игры откройте меню паузы и выберите «Записать производительность». Чтобы записать и запуск, удерживайте игру в библиотеке и выберите «Запустить с диагностикой».</string>
+    <string name="reports_empty">Отчётов пока нет. Отчёт о сбое создаётся, когда игра неожиданно завершается. Чтобы получить отчёт о производительности, во время игры откройте меню паузы и выберите «Записать производительность». Чтобы записать и запуск, удерживайте игру в библиотеке, откройте «Страница игры» и выберите «Запустить с диагностикой».</string>
     <string name="reports_kind_crash">Сбой</string>
     <string name="reports_kind_performance">Производительность</string>
     <string name="reports_row_supporting">%1$s · %2$s</string>
@@ -789,4 +789,26 @@
     <string name="addons_failed">Не удалось добавить файл. Проверьте, что он на месте, и повторите попытку.</string>
     <string name="addons_remove_failed">Не удалось убрать. Повторите попытку.</string>
     <string name="addons_game_open">Открыта игра, поэтому ничего изменить нельзя. Закройте игру и повторите попытку.</string>
+    <string name="game_menu_page">Страница игры</string>
+    <string name="game_page_settings">Настройки этой игры</string>
+    <string name="game_page_like_console">Как у консоли</string>
+    <string name="game_page_saves">Сохранения</string>
+    <string name="game_page_companion">Компаньон</string>
+    <string name="game_page_companion_author">Автор: %1$s</string>
+    <string name="game_page_companion_unreadable">Не удаётся прочитать этого компаньона.</string>
+    <string name="game_page_cover">Обложка</string>
+    <string name="game_page_cover_and_shortcut">Обложка и ярлык</string>
+    <string name="game_page_tools">Инструменты</string>
+    <string name="game_page_last_played">Последний запуск: %1$s</string>
+    <string name="game_page_touch_profile_portrait">Сенсорный профиль, книжная</string>
+    <string name="game_page_touch_profile_landscape">Сенсорный профиль, альбомная</string>
+    <string name="game_page_follow_console">Использовать настройки консоли</string>
+    <string name="game_page_follow_console_title">Использовать настройки консоли?</string>
+    <string name="game_page_follow_console_message">Для всего, что вы изменили здесь для этой игры, снова будут действовать значения консоли.</string>
+    <plurals name="game_page_own_settings">
+        <item quantity="one">%1$d своя настройка</item>
+        <item quantity="few">%1$d свои настройки</item>
+        <item quantity="many">%1$d своих настроек</item>
+        <item quantity="other">%1$d своей настройки</item>
+    </plurals>
 </resources>

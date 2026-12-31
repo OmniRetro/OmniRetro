@@ -168,6 +168,7 @@ import dev.neolao.omniretro.settings.DsLastScreens
 import dev.neolao.omniretro.settings.FastForwardSpeed
 import dev.neolao.omniretro.settings.FolderRole
 import dev.neolao.omniretro.settings.GameId
+import dev.neolao.omniretro.settings.GameOptionsActions
 import dev.neolao.omniretro.settings.PadMappings
 import dev.neolao.omniretro.settings.SaveWrite
 import dev.neolao.omniretro.settings.Settings
@@ -1330,20 +1331,9 @@ class GameActivity : HiddenBarsActivity() {
         rumbleMotors.apply(wanted)
     }
 
-    private fun tiltControl(): TiltControl {
-        val control = overrides.tilt.control
-        if (control in offeredTiltControls()) {
-            return control
-        }
-        return TiltControl.OFF
-    }
+    private fun tiltControl(): TiltControl = overrides.tilt.controlAmong(tiltControls())
 
-    private fun offeredTiltControls(): List<TiltControl> {
-        if (!tiltAvailable || television) {
-            return emptyList()
-        }
-        return tiltControlsOf(system)
-    }
+    private fun tiltControls(): List<TiltControl> = offeredTiltControls(system, tiltAvailable, television)
 
     /** Listens to the tilt only while it drives the game; stopping lets go of the direction it held. */
     private fun applyTilt() {
@@ -2550,7 +2540,7 @@ class GameActivity : HiddenBarsActivity() {
             gameSize = gameShape(areaLandscape).size,
             twoScreens = twoScreens,
             hasConsoleHeld = wonderSwan() != null,
-            tiltControls = offeredTiltControls(),
+            tiltControls = tiltControls(),
             tilt = overrides.tilt.copy(control = tiltControl()),
             multitaps = MULTITAPS[system].orEmpty(),
             multitap = multitap(),

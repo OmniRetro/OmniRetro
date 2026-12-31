@@ -29,6 +29,9 @@ class CompanionManifest private constructor(
     /** Shown to the player; empty when its author gave none. */
     val name: String get() = json.optString("name")
 
+    /** Shown to the player; empty when its author gave none. */
+    val author: String get() = json.optString("author")
+
     val isForAnyGame: Boolean get() = games.isEmpty()
 
     /** Whether it names the game of the content [crc] on [console], an id of the companion format. */

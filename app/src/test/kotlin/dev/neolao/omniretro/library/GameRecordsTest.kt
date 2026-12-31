@@ -30,10 +30,10 @@ class GameRecordsTest {
     fun `a launch goes first and a repeated one moves to the front without duplicate`() {
         val records =
             GameRecords()
-                .recordLaunch(a)
-                .recordLaunch(b)
-                .recordLaunch(c)
-                .recordLaunch(a)
+                .recordLaunch(a, 1)
+                .recordLaunch(b, 1)
+                .recordLaunch(c, 1)
+                .recordLaunch(a, 1)
         assertEquals(listOf(a, c, b), records.history)
     }
 
@@ -41,7 +41,7 @@ class GameRecordsTest {
     fun `keeps the 50 latest launches by count`() {
         var records = GameRecords()
         for (n in 1L..51L) {
-            records = records.recordLaunch(GameKey("gba", n))
+            records = records.recordLaunch(GameKey("gba", n), n)
         }
         assertEquals(50, records.history.size)
         assertEquals(GameKey("gba", 51), records.history.first())
@@ -52,9 +52,9 @@ class GameRecordsTest {
     fun `a relaunch at the bound keeps the others`() {
         var records = GameRecords()
         for (n in 1L..50L) {
-            records = records.recordLaunch(GameKey("gba", n))
+            records = records.recordLaunch(GameKey("gba", n), n)
         }
-        val again = records.recordLaunch(GameKey("gba", 1))
+        val again = records.recordLaunch(GameKey("gba", 1), 51)
         assertEquals(50, again.history.size)
         assertEquals(GameKey("gba", 1), again.history.first())
         assertEquals(GameKey("gba", 2), again.history.last())
@@ -69,13 +69,13 @@ class GameRecordsTest {
 
     @Test
     fun `decodes what it encoded`() {
-        val records = GameRecords(linkedSetOf(a, b), listOf(c, a))
+        val records = GameRecords(linkedSetOf(a, b), listOf(c, a), mapOf(c to 20L, a to 10L))
         assertEquals(records, decodeRecords(encodeRecords(records)) { error("skipped $it") })
     }
 
     @Test
     fun `decodes empty texts as empty records`() {
-        assertEquals(GameRecords(), decodeRecords(StoredRecords("", "")) { error("skipped $it") })
+        assertEquals(GameRecords(), decodeRecords(StoredRecords("", "", "")) { error("skipped $it") })
     }
 
     @Test
@@ -85,6 +85,7 @@ class GameRecordsTest {
             StoredRecords(
                 "gba:00abcdef\nnonsense\nnes:xyz\ngba:-0000001\n:00000001\nnes:ffffffff",
                 "gba:00000001\ngba:1\ngba:00000001",
+                "",
             )
 
         val records = decodeRecords(stored) { skipped += it }
@@ -96,12 +97,41 @@ class GameRecordsTest {
 
     @Test
     fun `decodes a system holding a colon`() {
-        assertEquals(setOf(GameKey("a:b", 1)), decodeRecords(StoredRecords("a:b:00000001", "")) { error(it) }.favorites)
+        val records = decodeRecords(StoredRecords("a:b:00000001", "", "a:b:00000001=7")) { error(it) }
+        assertEquals(setOf(GameKey("a:b", 1)), records.favorites)
+        assertEquals(mapOf(GameKey("a:b", 1) to 7L), records.launchedAt)
     }
 
     @Test
     fun `trims a stored history longer than 50`() {
         val text = (1L..60L).joinToString("\n") { GameKey("gba", it).text }
-        assertEquals(50, decodeRecords(StoredRecords("", text)) { error(it) }.history.size)
+        assertEquals(50, decodeRecords(StoredRecords("", text, "")) { error(it) }.history.size)
+    }
+
+    @Test
+    fun `keeps the time of the last launch of each game, past the history too`() {
+        var records = GameRecords().recordLaunch(a, 10).recordLaunch(a, 20)
+        for (n in 1L..50L) {
+            records = records.recordLaunch(GameKey("gb", n), 100 + n)
+        }
+        assertEquals(20L, records.launchedAt[a])
+        assertEquals(150L, records.launchedAt[GameKey("gb", 50)])
+        assertEquals(null, records.launchedAt[b])
+    }
+
+    @Test
+    fun `skips a launch time it cannot read and keeps the others`() {
+        val skipped = ArrayList<String>()
+        val stored = StoredRecords("", "", "gba:00abcdef=12\ngba:00000001\ngba:00000002=soon\n=5")
+        val records = decodeRecords(stored) { skipped += it }
+        assertEquals(mapOf(a to 12L), records.launchedAt)
+        assertEquals(listOf("gba:00000001", "gba:00000002=soon", "=5"), skipped)
+    }
+
+    @Test
+    fun `records of an older version have no launch time`() {
+        val records = decodeRecords(StoredRecords("", "gba:00000001", "")) { error("skipped $it") }
+        assertEquals(listOf(c), records.history)
+        assertEquals(emptyMap<GameKey, Long>(), records.launchedAt)
     }
 }

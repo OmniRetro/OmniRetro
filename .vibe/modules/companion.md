@@ -1,6 +1,6 @@
 # companion/
 
-Companions of the Game Companion format shown with a running game (item 121, ADR 067 and 085). Android types only in `CompanionView` and `CompanionArea`. `game/GameCompanion.kt` ties the page to the running game.
+Companions of the Game Companion format shown with a running game (item 121, ADR 067 and 085). Android types only in `CompanionView` and `CompanionArea`. `game/GameCompanion.kt` ties the page to the running game. The page of a game (ADR 086) names its companion and its author (`CompanionManifest.author`).
 
 - `CompanionMemory.kt` — `COMPANION_CONSOLES`, one row per system that can have companions (Mega Drive, Super Nintendo, Game Boy and Game Boy Color): id in the format, byte order and areas of its main memory (two for the Game Boy Color, whose banks each have their own address: ADR 074), and whether the core swaps its bytes. `offsetsOf` and `bytesAt` turn console addresses into what the core holds.
 - `CompanionManifest.kt` — `companion.json`: the games it names and its changes, each with the only places it may write.

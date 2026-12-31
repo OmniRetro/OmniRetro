@@ -105,4 +105,13 @@ class CompanionFileTest {
         assertNull(readManifestIn(zipOf("index.html" to ByteArray(1)).inputStream()))
         assertNull(readManifestIn("not a zip".toByteArray().inputStream()))
     }
+
+    @Test
+    fun `the author is empty when the companion names none`() {
+        val signed = zipOf("companion.json" to """{ "api": 1, "author": "Ada", "games": [] }""".toByteArray())
+        val anonymous = zipOf("companion.json" to """{ "api": 1, "games": [] }""".toByteArray())
+
+        assertEquals("Ada", readManifestIn(signed.inputStream())!!.author)
+        assertEquals("", readManifestIn(anonymous.inputStream())!!.author)
+    }
 }

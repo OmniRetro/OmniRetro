@@ -81,9 +81,14 @@ A snapshot of the whole emulator at one moment, with a screenshot and the time i
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/state/StateFile.kt`, `app/src/main/kotlin/dev/neolao/omniretro/state/StateStore.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameStates.kt`_
 
 ## Game menu
-The menu a long press on a game opens in the library (also the Y button of a gamepad or the MENU key of a remote on the selected game): play it, add it to or remove it from the favorites, open its Save states screen to see and delete its states, or, for a 3DS game, its Updates and DLC screen (see Add-on). Later items add a home shortcut and a reset of the game's own settings to it.
+The menu a long press on a game opens in the library (also the Y button of a gamepad or the MENU key of a remote on the selected game), kept to the frequent actions: play it, add it to or remove it from the favorites, add it to the home screen, see its save states, or open its game page.
 **Do not confuse with:** the pause panel, the in-game menu opened by Back while playing.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/GameMenu.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/LibraryNavigation.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/SaveStatesScreen.kt`_
+
+## Game page
+The screen of one game in the library, opened from the game menu: cover, console, last launch, file, then the game's own settings, its saves, its companion, its cover and shortcut, and the tools (config, diagnostic). Its settings are the ones of the pause menu, changed while the game is not running and applied at its next start (ADR 086).
+**Do not confuse with:** the game menu, which holds the frequent actions only, and the settings of a console, which every game without its own follows.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/GamePage.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/GameSettings.kt`_
 
 ## Slot
 One of the four numbered places of a game where the player saves or loads a state from the pause panel. Saving over a slot that holds a file, even an unreadable one, and loading a slot both ask for confirmation.
@@ -257,12 +262,12 @@ A file made by someone else (`.companion`) that shows information about a game b
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameCompanion.kt`_
 
 ## Diagnostic
-A way to start a game, "Start with diagnostic" in the menu of the game: the performance recording is on from the loading and the log of the engine is kept from the start. It leaves a performance report, or a crash report if the game stops unexpectedly.
+A way to start a game, "Start with diagnostic" on the page of the game: the performance recording is on from the loading and the log of the engine is kept from the start. It leaves a performance report, or a crash report if the game stops unexpectedly.
 **Do not confuse with:** Record performance, which starts from the pause menu and misses the start of the game.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/GameTrace.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PerformanceRecording.kt`_
 
 ## Add-on (3DS update or DLC)
-An update or a DLC of a Nintendo 3DS game, added from a `.cia` file the player picks in the game menu's "Updates and DLC" screen: the app installs its contents where the core reads them. A `.cia` that holds a game is not an add-on: it is a ROM, read in place (ADR 078).
+An update or a DLC of a Nintendo 3DS game, added from a `.cia` file the player picks in the "Updates and DLC" screen of the game page: the app installs its contents where the core reads them. A `.cia` that holds a game is not an add-on: it is a ROM, read in place (ADR 078).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/CiaFile.kt`, `app/src/main/kotlin/dev/neolao/omniretro/save/CiaInstall.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/AddOnsScreen.kt`_
 
 ## Crash report

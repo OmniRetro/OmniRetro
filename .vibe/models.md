@@ -189,6 +189,7 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/display/ArcadeView.kt`
 |---|---|---|
 | favorites | Set<GameKey> | starred games |
 | history | List<GameKey> | launches, newest first, each key once, at most 50 |
+| launchedAt | Map<GameKey, Long> | last launch of each game, milliseconds since 1970; no entry for a game launched only before the page of a game existed |
 Never pruned for an absent file; kept apart from the library index.
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/library/GameRecords.kt`
 
@@ -197,6 +198,7 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/library/GameRecords.kt`
 |---|---|---|
 | favorites | String | one key text per line |
 | history | String | one key text per line, newest first; a garbled line is skipped on decode |
+| launchTimes | String | `<key text>=<milliseconds>` per line; a garbled line is skipped on decode |
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/library/GameRecords.kt`
 
 ## LibraryState

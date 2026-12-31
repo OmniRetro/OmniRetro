@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.settings.Choice
+import dev.neolao.omniretro.settings.profileOptionLabel
 import dev.neolao.omniretro.touch.ProfileOption
 import dev.neolao.omniretro.touch.gamesText
 import dev.neolao.omniretro.ui.AppButton
@@ -87,7 +88,7 @@ private fun ProfileList(
     PausePage(stringResource(R.string.profiles_title), onClose) {
         for (option in options) {
             Choice(
-                label = optionLabel(option),
+                label = profileOptionLabel(option),
                 selected = option.checked,
                 onClick = {
                     actions.onPick(option.id)
@@ -107,14 +108,6 @@ private fun ProfileList(
             }
         }
     }
-}
-
-@Composable
-private fun optionLabel(option: ProfileOption): String {
-    if (option.isDefault) {
-        return stringResource(R.string.profiles_default_mark, option.name)
-    }
-    return option.name
 }
 
 @Composable

@@ -3,6 +3,7 @@ package dev.neolao.omniretro.library
 private const val MAX_HISTORY = 50
 private const val KEY_SEPARATOR = ':'
 private const val LINE_SEPARATOR = '\n'
+private const val TIME_SEPARATOR = '='
 
 /** A game by its system and the CRC32 of its content, so a moved or renamed file keeps its records. */
 data class GameKey(
@@ -15,10 +16,14 @@ data class GameKey(
 
 val Game.key: GameKey get() = GameKey(system, crc)
 
-/** What is kept per game besides the files: the favorites and the launch [history], newest first. */
+/**
+ * What is kept per game besides the files: the favorites, the launch [history], newest first, and when each game was
+ * last launched ([launchedAt], in milliseconds since 1970; a game launched only by an older version has none).
+ */
 data class GameRecords(
     val favorites: Set<GameKey> = emptySet(),
     val history: List<GameKey> = emptyList(),
+    val launchedAt: Map<GameKey, Long> = emptyMap(),
 ) {
     fun toggleFavorite(key: GameKey): GameRecords {
         if (key in favorites) {
@@ -27,20 +32,29 @@ data class GameRecords(
         return copy(favorites = favorites + key)
     }
 
-    /** Puts [key] first in the history, once, keeping the [MAX_HISTORY] latest. */
-    fun recordLaunch(key: GameKey): GameRecords = copy(history = (listOf(key) + (history - key)).take(MAX_HISTORY))
+    /** Puts [key], launched at [time], first in the history, once, keeping the [MAX_HISTORY] latest; its [time] stays after it leaves the history. */
+    fun recordLaunch(
+        key: GameKey,
+        time: Long,
+    ): GameRecords =
+        copy(
+            history = (listOf(key) + (history - key)).take(MAX_HISTORY),
+            launchedAt = launchedAt + (key to time),
+        )
 }
 
-/** The two texts a [GameRecords] is stored as, one key per line. */
+/** The texts a [GameRecords] is stored as, one key per line; a line of [launchTimes] is a key and its time. */
 data class StoredRecords(
     val favorites: String,
     val history: String,
+    val launchTimes: String,
 )
 
 fun encodeRecords(records: GameRecords): StoredRecords =
     StoredRecords(
         records.favorites.joinToString("$LINE_SEPARATOR") { it.text },
         records.history.joinToString("$LINE_SEPARATOR") { it.text },
+        records.launchedAt.entries.joinToString("$LINE_SEPARATOR") { "${it.key.text}$TIME_SEPARATOR${it.value}" },
     )
 
 /** The records of [stored]; each garbled line is passed to [onSkipped] and dropped, the valid ones are kept. */
@@ -50,7 +64,27 @@ fun decodeRecords(
 ): GameRecords {
     val favorites = decodeKeys(stored.favorites, onSkipped)
     val history = decodeKeys(stored.history, onSkipped).distinct().take(MAX_HISTORY)
-    return GameRecords(favorites.toSet(), history)
+    return GameRecords(favorites.toSet(), history, decodeTimes(stored.launchTimes, onSkipped))
+}
+
+private fun decodeTimes(
+    text: String,
+    onSkipped: (String) -> Unit,
+): Map<GameKey, Long> {
+    val times = LinkedHashMap<GameKey, Long>()
+    for (line in text.split(LINE_SEPARATOR)) {
+        if (line.isEmpty()) {
+            continue
+        }
+        val key = gameKeyOf(line.substringBeforeLast(TIME_SEPARATOR))
+        val time = line.substringAfterLast(TIME_SEPARATOR, "").toLongOrNull()
+        if (key == null || time == null) {
+            onSkipped(line)
+        } else {
+            times[key] = time
+        }
+    }
+    return times
 }
 
 private fun decodeKeys(
