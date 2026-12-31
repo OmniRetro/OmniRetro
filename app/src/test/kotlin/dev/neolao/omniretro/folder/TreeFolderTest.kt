@@ -244,6 +244,25 @@ class TreeFolderTest {
     }
 
     @Test
+    fun `subfolder returns the folder whose name differs only by its case`() {
+        store.add("sub", "GBA", isFolder = true)
+        // The storage of Android ignores the case: it would create "gba (1)" beside "GBA".
+        store.nameGivenOnCreate = { "$it (1)" }
+        for (create in listOf(false, true)) {
+            val sub = folder.subfolder("gba", create)
+            assertEquals("GBA", (sub as TreeFolder).displayName())
+        }
+    }
+
+    @Test
+    fun `subfolder prefers the folder of the exact name to one of another case`() {
+        store.add("upper", "GBA", isFolder = true)
+        store.add("exact", "gba", isFolder = true)
+        val sub = folder.subfolder("gba", create = true)
+        assertEquals("gba", (sub as TreeFolder).displayName())
+    }
+
+    @Test
     fun `subfolder refuses a file of that name`() {
         store.add("file", "gba")
         try {

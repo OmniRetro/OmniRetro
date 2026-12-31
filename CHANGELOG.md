@@ -19,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 - The Home and Search tabs, and L1 and R1 to change tab.
 
+### Fixed
+- A save folder that already holds a folder of a console in capitals (`GBA` for `gba`) is used as it is, instead of failing to save.
+
 ## [0.35.0] - 2026-12-31
 
 ### Added

@@ -61,12 +61,18 @@ class TreeFolder internal constructor(
         name: String,
         create: Boolean,
     ): Folder? {
-        val child = children().firstOrNull { it.name == name }
+        val children = children()
+        val child = children.firstOrNull { it.name == name }
         if (child != null && child.isFolder) {
             return TreeFolder(store, child.id)
         }
         if (child != null) {
             throw IOException("$name is not a folder")
+        }
+        // The storage of Android ignores the case of names: it refuses to create "gba" beside "GBA".
+        val otherCase = children.firstOrNull { it.isFolder && it.name.equals(name, ignoreCase = true) }
+        if (otherCase != null) {
+            return TreeFolder(store, otherCase.id)
         }
         if (!create) {
             return null
