@@ -250,13 +250,13 @@ class CoverSearchTest {
     @Test
     fun `a search ignores and never writes what a game has no cover for`() {
         val key = GameKey("gba", 1)
-        memory.rememberNoCover(key)
+        memory.rememberNone(GameMedia.Cover, key)
         memory.rememberNoAnswer(key)
         val search = search()
         search.search("gba", "metroid")
         settled(search)
-        assertTrue(memory.hasNoCover(key))
-        assertEquals(false, memory.hasNoCover(GameKey("gba", 2)))
+        assertTrue(memory.hasNone(GameMedia.Cover, key))
+        assertEquals(false, memory.hasNone(GameMedia.Cover, GameKey("gba", 2)))
         assertEquals(false, memory.isDailyLimited("me"))
     }
 

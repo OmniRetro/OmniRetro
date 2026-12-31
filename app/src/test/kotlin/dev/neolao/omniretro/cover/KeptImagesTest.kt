@@ -21,7 +21,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-class KeptCoversTest {
+class KeptImagesTest {
     @get:Rule
     val temporary = TemporaryFolder()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -31,9 +31,9 @@ class KeptCoversTest {
     @After
     fun tearDown() = scope.cancel()
 
-    private fun covers(dir: File) = KeptCovers(dir, scope)
+    private fun covers(dir: File) = KeptImages(dir, scope)
 
-    private fun loaded(covers: KeptCovers) =
+    private fun loaded(covers: KeptImages) =
         runBlocking { withTimeout(5000) { covers.byGame.first { it.isNotEmpty() } } }
 
     @Test
@@ -254,7 +254,7 @@ class KeptCoversTest {
     fun `a cover on disk is known before the folder is listed`() =
         runBlocking {
             File(temporary.root, "gba-00abcdef.jpg").writeBytes(byteArrayOf(1))
-            val stopped = KeptCovers(temporary.root, CoroutineScope(SupervisorJob().apply { cancel() }))
+            val stopped = KeptImages(temporary.root, CoroutineScope(SupervisorJob().apply { cancel() }))
             assertTrue(stopped.has(gba))
             assertFalse(stopped.has(atari))
         }

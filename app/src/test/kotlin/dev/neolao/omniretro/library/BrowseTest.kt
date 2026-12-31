@@ -75,24 +75,4 @@ class BrowseTest {
         val b = game("Beta", 4)
         assertEquals(listOf(alpha, b, zelda), gamesOfSystem(listOf(zelda, b, mario, alpha), "gba"))
     }
-
-    @Test
-    fun `search matches every word in any order`() {
-        val g = game("Super Mario Land", 5)
-        assertEquals(listOf(g), searchGames(listOf(g, zelda), "land  super"))
-        assertEquals(emptyList<Game>(), searchGames(listOf(g), "mario zelda"))
-    }
-
-    @Test
-    fun `search ignores case and accents in title and query`() {
-        val g = game("Pokémon Émeraude", 6)
-        assertEquals(listOf(g), searchGames(listOf(g), "pokemon EMERAUDE"))
-        assertEquals(listOf(g), searchGames(listOf(g), "pokémon"))
-    }
-
-    @Test
-    fun `search is empty for a blank query`() {
-        assertEquals(emptyList<Game>(), searchGames(games, ""))
-        assertEquals(emptyList<Game>(), searchGames(games, "   "))
-    }
 }

@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -55,6 +56,26 @@ class GameRecordStoreTest {
     fun `starts with the stored records`() {
         stored = GameRecords(setOf(a), listOf(b))
         assertEquals(stored, store().await { it.favorites.isNotEmpty() })
+    }
+
+    @Test
+    fun `tells when the stored records are there`() {
+        stored = GameRecords(setOf(a))
+        val gate = CountDownLatch(1)
+        loadGate = gate
+        val store = store()
+        assertFalse(store.loaded.value)
+        gate.countDown()
+
+        runBlocking { withTimeout(5000) { store.loaded.first { it } } }
+        assertEquals(stored, store.records.value)
+    }
+
+    @Test
+    fun `an unreadable value counts as loaded`() {
+        loadFailure = IllegalStateException("garbled")
+
+        assertTrue(runBlocking { withTimeout(5000) { store().loaded.first { it } } })
     }
 
     @Test

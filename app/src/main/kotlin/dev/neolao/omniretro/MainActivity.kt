@@ -17,8 +17,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -41,6 +41,7 @@ import dev.neolao.omniretro.bios.preparePs2Bios
 import dev.neolao.omniretro.bios.ps2RegionOf
 import dev.neolao.omniretro.bios.systemDirectory
 import dev.neolao.omniretro.bios.usableBios
+import dev.neolao.omniretro.cover.GameMedia
 import dev.neolao.omniretro.cover.keptCoverOf
 import dev.neolao.omniretro.external.ExternalChoice
 import dev.neolao.omniretro.external.ExternalLaunch
@@ -79,10 +80,11 @@ import dev.neolao.omniretro.home.homeMessageOf
 import dev.neolao.omniretro.home.lookupShortcutGame
 import dev.neolao.omniretro.home.pinGameShortcut
 import dev.neolao.omniretro.home.shortcutKeyOf
-import dev.neolao.omniretro.home.tabStepFor
+import dev.neolao.omniretro.home.switchesSettings
 import dev.neolao.omniretro.home.warnsAboutSpeed
 import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.library.Game
+import dev.neolao.omniretro.library.LibraryState
 import dev.neolao.omniretro.library.findGame
 import dev.neolao.omniretro.library.isIgnoredName
 import dev.neolao.omniretro.library.key
@@ -113,16 +115,17 @@ import dev.neolao.omniretro.save.coreSavesDirectory
 import dev.neolao.omniretro.save.gameName
 import dev.neolao.omniretro.save.repairInstallation
 import dev.neolao.omniretro.save.saveLock
+import dev.neolao.omniretro.settings.Appearance
 import dev.neolao.omniretro.settings.FolderRole
 import dev.neolao.omniretro.settings.PS2_REFUSAL_TEXTS
 import dev.neolao.omniretro.settings.ReportPage
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.SetupActivity
-import dev.neolao.omniretro.settings.ThemeChoice
+import dev.neolao.omniretro.settings.appearanceOf
 import dev.neolao.omniretro.settings.chooseSaveFolder
-import dev.neolao.omniretro.settings.isDarkTheme
 import dev.neolao.omniretro.settings.readPs2BiosFolder
 import dev.neolao.omniretro.settings.rememberFolderPicker
+import dev.neolao.omniretro.settings.rememberLook
 import dev.neolao.omniretro.settings.shouldShowSetup
 import dev.neolao.omniretro.ui.EdgeToEdgeBars
 import dev.neolao.omniretro.ui.OmniRetroTheme
@@ -176,11 +179,11 @@ private class SlowWarning(
 )
 
 class MainActivity : ComponentActivity() {
-    private val unfocusedTabSteps = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+    private val unfocusedStart = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     private var message by mutableStateOf<HomeMessage?>(null)
     private var saveFolderVersion by mutableIntStateOf(0)
-    private var theme by mutableStateOf(ThemeChoice.AUTOMATIC)
+    private lateinit var appearance: MutableState<Appearance>
     private var romOpening: Job? = null
     private var slowWarning by mutableStateOf<SlowWarning?>(null)
     private var crashed by mutableStateOf<CrashMarker?>(null)
@@ -200,7 +203,7 @@ class MainActivity : ComponentActivity() {
         app.keepBiosCurrent()
         // Not tied to the started state: it keeps listening while the setup is on top.
         lifecycleScope.launch { app.bios.folderChoices.collect { message = message.afterBiosFolderChosen() } }
-        theme = Settings(this).theme
+        appearance = mutableStateOf(appearanceOf(this))
         if (shouldShowSetup(savedInstanceState == null, Settings(this).romFolderUris)) {
             startActivity(Intent(this, SetupActivity::class.java))
         }
@@ -232,16 +235,17 @@ class MainActivity : ComponentActivity() {
                 }
             }
             val records by app.records.records.collectAsState()
+            val recordsLoaded by app.records.loaded.collectAsState()
             val syncNotice =
                 app.saveSync
                     ?.notice
                     ?.collectAsState()
                     ?.value
             val shownMessage = message?.text ?: syncNotice
-            val dark = isDarkTheme(theme, isSystemInDarkTheme())
-            EdgeToEdgeBars(dark)
+            val look = rememberLook(appearance.value)
+            EdgeToEdgeBars(look.dark)
             val libraryState = rememberSaveableStateHolder()
-            OmniRetroTheme(dark) {
+            OmniRetroTheme(look) {
                 val crashReport by app.crashReporter.lastReport.collectAsState()
                 // The page of the report covers the message, which comes back after it: the game can still be restarted.
                 crashed?.takeIf { viewedReportName == null }?.let { marker ->
@@ -261,10 +265,15 @@ class MainActivity : ComponentActivity() {
                 if (report != null) {
                     ReportPage(report, onBack = ::closeReport)
                 } else {
-                    // Kept while a report is read, so that the library comes back on the same tab.
+                    // Kept while a report is read, so that the library comes back as it was left.
                     libraryState.SaveableStateProvider(LIBRARY_STATE) {
+                        // The consoles wait for the games played last and the favorites, which are listed before them.
+                        var shownState = state
+                        if (!recordsLoaded) {
+                            shownState = LibraryState()
+                        }
                         LibraryScreen(
-                            state = state,
+                            state = shownState,
                             records = records,
                             message = shownMessage,
                             missing = app.missingCovers,
@@ -276,20 +285,19 @@ class MainActivity : ComponentActivity() {
                             onAddToHome = ::addToHome,
                             states = states,
                             covers = app.customCovers,
-                            fetchedCovers = app.fetchedCovers,
+                            fetchedImages = app.fetchedImages,
                             coverSearch = app.coverSearch,
-                            onFetchCover = app.coverFetcher::request,
                             backups = backups,
                             addOns = app.addOns,
                             arcadeGameOf = ::arcadeGameOf,
                             companions = app.companions,
                             saveFolderVersion = saveFolderVersion,
                             onChooseSaveFolder = { folderPicker.launch(FolderRole.Save) },
-                            theme = theme,
-                            onThemeChange = { theme = it },
+                            appearance = appearance.value,
+                            onAppearanceChange = { appearance.value = appearanceOf(this) },
                             updateState = update,
                             onCheckUpdates = onCheckUpdates,
-                            unfocusedTabSteps = unfocusedTabSteps,
+                            unfocusedStart = unfocusedStart,
                             saveSync = app.saveSync,
                         )
                     }
@@ -323,16 +331,15 @@ class MainActivity : ComponentActivity() {
         outState.putString(VIEWED_REPORT_KEY, viewedReportName)
     }
 
-    // Reached only when no view took the key: right after launch nothing is focused, so the library never sees L1/R1.
+    // Reached only when no view took the key: right after launch nothing is focused, so the library never sees START.
     override fun onKeyDown(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        val step = tabStepFor(keyCode)
-        if (step == 0) {
+        if (!switchesSettings(keyCode)) {
             return super.onKeyDown(keyCode, event)
         }
-        unfocusedTabSteps.tryEmit(step)
+        unfocusedStart.tryEmit(Unit)
         return true
     }
 
@@ -374,7 +381,9 @@ class MainActivity : ComponentActivity() {
         val kept =
             keptCoverOf(
                 app.customCovers.byGame.value[game.key],
-                app.fetchedCovers.byGame.value[game.key],
+                app.fetchedImages
+                    .kept(GameMedia.Cover)
+                    .byGame.value[game.key],
                 Settings(this).downloadCovers,
             )
         lifecycleScope.launch {
@@ -454,7 +463,7 @@ class MainActivity : ComponentActivity() {
     // The folders may have changed since the last look: scan each time the screen comes back. A game that ended comes back here too, its save written.
     override fun onStart() {
         super.onStart()
-        app.coverFetcher.resume()
+        app.fetchedImages.resume()
         library.requestScan()
         app.saveSync?.syncAll()
     }

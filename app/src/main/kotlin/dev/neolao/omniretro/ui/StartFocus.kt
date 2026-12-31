@@ -5,8 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 
 /**
@@ -19,6 +22,27 @@ fun Modifier.startFocus(
     key: Any? = Unit,
     enabled: Boolean = true,
 ): Modifier = focusRequester(rememberStartFocus(key, enabled)).focusGroup()
+
+/** Keeps the focus of a gamepad in this element at the end of a row: only up and down leave it. */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.focusLeavesUpOrDown(): Modifier =
+    focusProperties {
+        exit = { direction ->
+            if (direction == FocusDirection.Left || direction == FocusDirection.Right) {
+                FocusRequester.Cancel
+            } else {
+                FocusRequester.Default
+            }
+        }
+    }
+
+/**
+ * Sends the focus that comes into this element to what [target] gives, rather than to its first focusable;
+ * [FocusRequester.Default] leaves it there. The requester given must be on the screen.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+fun Modifier.focusEntersAt(target: () -> FocusRequester): Modifier =
+    focusProperties { enter = { target() } }.focusGroup()
 
 @Composable
 private fun rememberStartFocus(

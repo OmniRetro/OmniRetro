@@ -14,29 +14,30 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-private const val EXTENSION = ".jpg"
+const val IMAGE_EXTENSION = "jpg"
 private const val TEMPORARY_SUFFIX = ".tmp"
-private val COVER_FILE = Regex("(.+)-([0-9a-f]{8})\\.jpg")
 
 /** A kept cover; [changedAt] grows each time it is replaced, as the [file] keeps its name. */
-data class KeptCover(
+data class KeptImage(
     val file: File,
     val changedAt: Long,
 )
 
 /**
- * The covers kept in [dir], one image per game named `<system>-<crc8hex>.jpg` whatever the image format, so they
+ * The covers kept in [dir], one image per game named `<system>-<crc8hex>.<extension>` whatever its format, so they
  * outlive a rescan: the ones the player chose, and in another folder the ones fetched from ScreenScraper.
  * [byGame] is empty until the folder is listed, then holds the covers; a name of another shape is ignored. Work runs
  * one at a time on the IO dispatcher; a cover is written aside and renamed over the old one, so a failure keeps it.
  */
-class KeptCovers(
+class KeptImages(
     private val dir: File,
     scope: CoroutineScope,
+    private val extension: String = IMAGE_EXTENSION,
 ) {
+    private val fileName = Regex("(.+)-([0-9a-f]{8})\\.$extension")
     private val lock = Mutex()
-    private val current = MutableStateFlow<Map<GameKey, KeptCover>>(emptyMap())
-    val byGame: StateFlow<Map<GameKey, KeptCover>> = current
+    private val current = MutableStateFlow<Map<GameKey, KeptImage>>(emptyMap())
+    val byGame: StateFlow<Map<GameKey, KeptImage>> = current
 
     init {
         // What was set or removed before the listing got the lock is newer than the files it read.
@@ -103,7 +104,7 @@ class KeptCovers(
             // Two changes can fall in one tick of the file system's clock.
             changedAt = maxOf(changedAt, before.changedAt + 1)
         }
-        current.value = current.value + (key to KeptCover(target, changedAt))
+        current.value = current.value + (key to KeptImage(target, changedAt))
         return true
     }
 
@@ -116,17 +117,17 @@ class KeptCovers(
         return true
     }
 
-    private fun listCovers(): Map<GameKey, KeptCover> {
-        val covers = mutableMapOf<GameKey, KeptCover>()
+    private fun listCovers(): Map<GameKey, KeptImage> {
+        val covers = mutableMapOf<GameKey, KeptImage>()
         for (file in dir.listFiles().orEmpty()) {
-            val match = COVER_FILE.matchEntire(file.name)
+            val match = fileName.matchEntire(file.name)
             if (match != null && match.groupValues[1] in KNOWN_SYSTEMS) {
                 val key = GameKey(match.groupValues[1], match.groupValues[2].toLong(16))
-                covers[key] = KeptCover(file, file.lastModified())
+                covers[key] = KeptImage(file, file.lastModified())
             }
         }
         return covers
     }
 
-    private fun nameOf(key: GameKey): String = "${key.system}-${crcText(key.crc)}$EXTENSION"
+    private fun nameOf(key: GameKey): String = "${key.system}-${crcText(key.crc)}.$extension"
 }

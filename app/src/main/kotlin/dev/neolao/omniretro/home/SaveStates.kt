@@ -48,3 +48,10 @@ interface GameStatesSource {
         entry: StateEntry,
     ): Boolean
 }
+
+/** How many save states [game] has; none while the save folder cannot be reached. */
+suspend fun GameStatesSource.countOf(game: Game): Int =
+    when (val load = load(game)) {
+        is StatesLoad.Rows -> load.rows.count { it.content != StateContent.Empty }
+        StatesLoad.Unreachable -> 0
+    }

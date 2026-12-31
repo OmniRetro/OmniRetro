@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class FetchProblem {
-    /** The service asks to slow down; [CoverFetcher.resume] tries again. */
+    /** The service asks to slow down; [ImageFetcher.resume] tries again. */
     TooFast,
 
     /** The quota of the day is spent: no lookup for 24 hours. */
@@ -22,28 +22,28 @@ sealed interface FetchState {
 
     data object Working : FetchState
 
-    /** Fetching waits for [CoverFetcher.resume] or [CoverFetcher.startOver]. */
+    /** Fetching waits for [ImageFetcher.resume] or [ImageFetcher.startOver]. */
     data class Problem(
         val kind: FetchProblem,
     ) : FetchState
 }
 
-/** [found] is the number of covers kept since the process started. */
+/** [found] is the number of images kept since the process started. */
 data class FetchStatus(
     val state: FetchState,
     val found: Int,
 )
 
 /**
- * Fetches the covers of the requested games from ScreenScraper through the [asker], one at a time in the order
- * requested. [access] is null when covers are not to be asked on their own. A game is asked once until [startOver], and
+ * Fetches the images of the requested games from ScreenScraper through the [asker], one at a time in the order
+ * requested. [access] is null when images are not to be asked on their own. A game is asked once until [startOver], and
  * not at all when the [asker] says it may not be. A problem pauses the queue, with the game it met still first; with the daily limit the lookups of that
  * login are refused for 24 hours, so [resume] tries again by itself once they are over.
  */
-class CoverFetcher(
+class ImageFetcher(
     private val scope: CoroutineScope,
     private val access: () -> ScreenScraperAccess?,
-    private val asker: CoverAsker,
+    private val asker: ImageAsker,
 ) {
     private val lock = Any()
     private val queue = ArrayDeque<GameKey>()
@@ -77,7 +77,7 @@ class CoverFetcher(
         }
     }
 
-    /** Forgets the requests and the problem, after the access or the kept covers changed. */
+    /** Forgets the requests and the problem, after the access or the kept images changed. */
     fun startOver() {
         synchronized(lock) {
             queue.clear()

@@ -20,6 +20,10 @@ class GameRecordStore(
 ) {
     private val mutableRecords = MutableStateFlow(GameRecords())
     val records: StateFlow<GameRecords> = mutableRecords
+    private val mutableLoaded = MutableStateFlow(false)
+
+    /** Whether [records] are the stored ones, not yet the empty ones of the start. */
+    val loaded: StateFlow<Boolean> = mutableLoaded
 
     // One consumer applies the edits in call order; edits queued during the load wait in the channel.
     private val edits = Channel<(GameRecords) -> GameRecords>(Channel.UNLIMITED)
@@ -27,6 +31,7 @@ class GameRecordStore(
     init {
         scope.launch {
             mutableRecords.value = loadOrEmpty()
+            mutableLoaded.value = true
             for (edit in edits) {
                 val changed = edit(mutableRecords.value)
                 mutableRecords.value = changed

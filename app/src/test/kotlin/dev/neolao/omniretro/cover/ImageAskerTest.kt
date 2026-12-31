@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-class CoverAskerTest {
+class ImageAskerTest {
     @get:Rule
     val folder = TemporaryFolder()
     private val clock = 1_000_000_000_000L
@@ -26,10 +26,11 @@ class CoverAskerTest {
     private var downloaded = 0
     private var image: ImageResult = ImageResult.Failed
     private var access: ScreenScraperAccess? = first
-    private var answer: () -> ScreenScraperResult = { ScreenScraperResult.NoCover }
+    private var answer: () -> ScreenScraperResult = { ScreenScraperResult.NotFound }
 
     private fun asker() =
-        CoverAsker(
+        ImageAsker(
+            GameMedia.Cover,
             isKept = { it in kept },
             lookup = { _, _, _ ->
                 looked++
@@ -46,7 +47,7 @@ class CoverAskerTest {
             memory = memory,
         )
 
-    private fun ask(asker: CoverAsker = asker()) = runBlocking { asker.ask(key) { access } }
+    private fun ask(asker: ImageAsker = asker()) = runBlocking { asker.ask(key) { access } }
 
     @Test
     fun `a game may be asked when nothing says otherwise`() {
@@ -66,7 +67,7 @@ class CoverAskerTest {
 
     @Test
     fun `a game remembered with no cover or no answer may not be asked`() {
-        memory.rememberNoCover(key)
+        memory.rememberNone(GameMedia.Cover, key)
         assertFalse(runBlocking { asker().mayAsk(key) })
         memory.rememberNoAnswer(GameKey("gba", 2))
         assertFalse(runBlocking { asker().mayAsk(GameKey("gba", 2)) })
@@ -102,7 +103,7 @@ class CoverAskerTest {
 
     @Test
     fun `a game asked twice at once is looked up once`() {
-        answer = { ScreenScraperResult.Found("https://x/1.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/1.png")) }
         image = ImageResult.Image(byteArrayOf(7))
         val asker = asker()
         val results =
@@ -119,7 +120,7 @@ class CoverAskerTest {
     fun `an access gone after the lookup means no download`() {
         answer = {
             access = null
-            ScreenScraperResult.Found("https://x/1.png")
+            ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/1.png"))
         }
         assertEquals(Asked.NoAccess, ask())
         assertEquals(0, downloaded)

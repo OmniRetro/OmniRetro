@@ -20,27 +20,27 @@ class LookupMemoryTest {
     @Test
     fun `nothing is remembered at first`() {
         val memory = memory()
-        assertFalse(memory.hasNoCover(game))
+        assertFalse(memory.hasNone(GameMedia.Cover, game))
         assertFalse(memory.isDailyLimited(""))
     }
 
     @Test
     fun `an unanswered game is remembered by a new instance on the same file`() {
-        memory().rememberNoCover(game)
+        memory().rememberNone(GameMedia.Cover, game)
         val reloaded = memory()
-        assertTrue(reloaded.hasNoCover(game))
-        assertFalse(reloaded.hasNoCover(other))
+        assertTrue(reloaded.hasNone(GameMedia.Cover, game))
+        assertFalse(reloaded.hasNone(GameMedia.Cover, other))
     }
 
     @Test
     fun `an unanswered game is forgotten after 30 days to the millisecond`() {
         val memory = memory()
-        memory.rememberNoCover(game)
+        memory.rememberNone(GameMedia.Cover, game)
         clock += 2_591_999_999L
-        assertTrue(memory.hasNoCover(game))
+        assertTrue(memory.hasNone(GameMedia.Cover, game))
         clock += 1
-        assertFalse(memory.hasNoCover(game))
-        assertFalse(memory().hasNoCover(game))
+        assertFalse(memory.hasNone(GameMedia.Cover, game))
+        assertFalse(memory().hasNone(GameMedia.Cover, game))
     }
 
     @Test
@@ -49,7 +49,7 @@ class LookupMemoryTest {
         val reloaded = memory()
         assertTrue(reloaded.hasNoAnswer(game))
         assertFalse(reloaded.hasNoAnswer(other))
-        assertFalse(reloaded.hasNoCover(game))
+        assertFalse(reloaded.hasNone(GameMedia.Cover, game))
         clock += 86_399_999L
         assertTrue(reloaded.hasNoAnswer(game))
         clock += 1
@@ -92,12 +92,12 @@ class LookupMemoryTest {
     @Test
     fun `a date in the future counts as expired`() {
         val memory = memory()
-        memory.rememberNoCover(game)
+        memory.rememberNone(GameMedia.Cover, game)
         memory.rememberDailyLimit("player")
         clock -= 1
-        assertFalse(memory.hasNoCover(game))
+        assertFalse(memory.hasNone(GameMedia.Cover, game))
         assertFalse(memory.isDailyLimited("player"))
-        assertFalse(memory().hasNoCover(game))
+        assertFalse(memory().hasNone(GameMedia.Cover, game))
     }
 
     @Test
@@ -111,8 +111,8 @@ class LookupMemoryTest {
                 "no-cover\tnes:00000002\t$now\ndaily-limit\tplayer\t$now\n",
         )
         val memory = memory(file)
-        assertFalse(memory.hasNoCover(game))
-        assertTrue(memory.hasNoCover(other))
+        assertFalse(memory.hasNone(GameMedia.Cover, game))
+        assertTrue(memory.hasNone(GameMedia.Cover, other))
         assertTrue(memory.isDailyLimited("player"))
         assertFalse(memory.isDailyLimited("%zz"))
     }
@@ -122,18 +122,18 @@ class LookupMemoryTest {
         val binary = File(folder.root, "binary.tsv")
         binary.writeBytes(byteArrayOf(0, -1, -2, 9, 10, 0x55, 9))
         val memory = memory(binary)
-        assertFalse(memory.hasNoCover(game))
-        memory.rememberNoCover(game)
-        assertTrue(memory(binary).hasNoCover(game))
+        assertFalse(memory.hasNone(GameMedia.Cover, game))
+        memory.rememberNone(GameMedia.Cover, game)
+        assertTrue(memory(binary).hasNone(GameMedia.Cover, game))
     }
 
     @Test
     fun `a file that cannot be written keeps the memory in the process`() {
         val parent = folder.newFile("parent")
         val memory = memory(File(parent, "memory.tsv"))
-        memory.rememberNoCover(game)
+        memory.rememberNone(GameMedia.Cover, game)
         memory.rememberDailyLimit("player")
-        assertTrue(memory.hasNoCover(game))
+        assertTrue(memory.hasNone(GameMedia.Cover, game))
         assertTrue(memory.isDailyLimited("player"))
     }
 }

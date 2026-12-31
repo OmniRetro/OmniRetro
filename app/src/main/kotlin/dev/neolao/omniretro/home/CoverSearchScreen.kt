@@ -49,7 +49,7 @@ import dev.neolao.omniretro.R
 import dev.neolao.omniretro.cover.CoverSearch
 import dev.neolao.omniretro.cover.FetchProblem
 import dev.neolao.omniretro.cover.ImageState
-import dev.neolao.omniretro.cover.KeptCovers
+import dev.neolao.omniretro.cover.KeptImages
 import dev.neolao.omniretro.cover.SearchHit
 import dev.neolao.omniretro.cover.SearchState
 import dev.neolao.omniretro.cover.screenScraperSystemId
@@ -91,7 +91,7 @@ private fun searchProblemText(problem: FetchProblem): Int =
 fun CoverSearchScreen(
     game: Game,
     search: CoverSearch,
-    covers: KeptCovers,
+    covers: KeptImages,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current

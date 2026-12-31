@@ -1,0 +1,349 @@
+{
+  "format": 1,
+  "name": {
+    "en": "The bedroom",
+    "fr": "La chambre",
+    "de": "Das Zimmer",
+    "es": "La habitación",
+    "it": "La cameretta",
+    "pt-BR": "O quarto",
+    "ru": "Комната",
+    "ja": "子ども部屋",
+    "ko": "내 방",
+    "zh-CN": "我的房间"
+  },
+  "staging": "bedroom",
+  "dark": true,
+  "colors": {
+    "background": "#1B110C",
+    "surface": "#281A12",
+    "surfaceHigh": "#38261A",
+    "text": "#FFF4E6",
+    "textMuted": "#D9BFA3",
+    "border": "#6B4B34",
+    "outline": "#A98566",
+    "primary": "#FFC36B",
+    "onPrimary": "#2B1600",
+    "primaryContainer": "#5C3A14",
+    "onPrimaryContainer": "#FFE3B8",
+    "focus": "#FFFFFF",
+    "focusHalo": "#1B110C",
+    "error": "#F2B8B5",
+    "onError": "#601410",
+    "success": "#7DD99A",
+    "warning": "#F5C451",
+    "info": "#9CC5FF",
+    "symbolCross": "#8DB8FF",
+    "symbolCircle": "#FF8A8A",
+    "symbolSquare": "#F7A3D3",
+    "symbolTriangle": "#5FD99D"
+  },
+  "corner": 6,
+  "titleFont": "anton.ttf",
+  "dressing": {
+    "wood": "#6B3F22",
+    "woodLight": "#744627",
+    "woodDark": "#5F371D",
+    "woodDeep": "#1C110B",
+    "woodBack": "#4A2C1A",
+    "wall": "#1D3A35",
+    "wallLight": "#4FA06A",
+    "lamp": "#FFBE64",
+    "scanlines": "on",
+    "labelFont": "barlow_condensed.ttf",
+    "screenFont": "vt323.ttf",
+    "settingsIcon": "settings.webp",
+    "videoSound": "off"
+  },
+  "texts": {
+    "open": {
+      "en": "Open",
+      "fr": "Ouvrir",
+      "de": "Öffnen",
+      "es": "Abrir",
+      "it": "Apri",
+      "pt-BR": "Abrir",
+      "ru": "Открыть",
+      "ja": "開く",
+      "ko": "열기",
+      "zh-CN": "打开"
+    },
+    "play": {
+      "en": "Insert and play",
+      "fr": "Insérer et jouer",
+      "de": "Einlegen und spielen",
+      "es": "Insertar y jugar",
+      "it": "Inserisci e gioca",
+      "pt-BR": "Inserir e jogar",
+      "ru": "Вставить и играть",
+      "ja": "セットして遊ぶ",
+      "ko": "넣고 플레이",
+      "zh-CN": "插入并开始"
+    }
+  },
+  "settings": [
+    {
+      "id": "wood",
+      "name": {
+        "en": "Wood",
+        "fr": "Bois",
+        "de": "Holz",
+        "es": "Madera",
+        "it": "Legno",
+        "pt-BR": "Madeira",
+        "ru": "Дерево",
+        "ja": "木材",
+        "ko": "나무",
+        "zh-CN": "木材"
+      },
+      "options": [
+        {
+          "id": "walnut",
+          "name": {
+            "en": "Walnut",
+            "fr": "Noyer",
+            "de": "Nussbaum",
+            "es": "Nogal",
+            "it": "Noce",
+            "pt-BR": "Nogueira",
+            "ru": "Орех",
+            "ja": "ウォールナット",
+            "ko": "호두나무",
+            "zh-CN": "胡桃木"
+          },
+          "dressing": {
+            "wood": "#6B3F22",
+            "woodLight": "#744627",
+            "woodDark": "#5F371D",
+            "woodDeep": "#1C110B",
+            "woodBack": "#4A2C1A"
+          }
+        },
+        {
+          "id": "oak",
+          "name": {
+            "en": "Oak",
+            "fr": "Chêne",
+            "de": "Eiche",
+            "es": "Roble",
+            "it": "Rovere",
+            "pt-BR": "Carvalho",
+            "ru": "Дуб",
+            "ja": "オーク",
+            "ko": "참나무",
+            "zh-CN": "橡木"
+          },
+          "dressing": {
+            "wood": "#8C6235",
+            "woodLight": "#91673A",
+            "woodDark": "#7D5630",
+            "woodDeep": "#241809",
+            "woodBack": "#5E4323"
+          }
+        },
+        {
+          "id": "ebony",
+          "name": {
+            "en": "Ebony",
+            "fr": "Ébène",
+            "de": "Ebenholz",
+            "es": "Ébano",
+            "it": "Ebano",
+            "pt-BR": "Ébano",
+            "ru": "Чёрное дерево",
+            "ja": "黒檀",
+            "ko": "흑단",
+            "zh-CN": "乌木"
+          },
+          "dressing": {
+            "wood": "#38302D",
+            "woodLight": "#413835",
+            "woodDark": "#2F2825",
+            "woodDeep": "#100D0C",
+            "woodBack": "#2B2422"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wall",
+      "name": {
+        "en": "Wallpaper",
+        "fr": "Papier peint",
+        "de": "Tapete",
+        "es": "Papel pintado",
+        "it": "Carta da parati",
+        "pt-BR": "Papel de parede",
+        "ru": "Обои",
+        "ja": "壁紙",
+        "ko": "벽지",
+        "zh-CN": "墙纸"
+      },
+      "options": [
+        {
+          "id": "green",
+          "name": {
+            "en": "Green",
+            "fr": "Vert",
+            "de": "Grün",
+            "es": "Verde",
+            "it": "Verde",
+            "pt-BR": "Verde",
+            "ru": "Зелёные",
+            "ja": "緑",
+            "ko": "초록",
+            "zh-CN": "绿色"
+          },
+          "dressing": {
+            "wall": "#1D3A35",
+            "wallLight": "#4FA06A"
+          }
+        },
+        {
+          "id": "blue",
+          "name": {
+            "en": "Blue",
+            "fr": "Bleu",
+            "de": "Blau",
+            "es": "Azul",
+            "it": "Blu",
+            "pt-BR": "Azul",
+            "ru": "Синие",
+            "ja": "青",
+            "ko": "파랑",
+            "zh-CN": "蓝色"
+          },
+          "dressing": {
+            "wall": "#1D2A4C",
+            "wallLight": "#4F78C4"
+          }
+        },
+        {
+          "id": "red",
+          "name": {
+            "en": "Red",
+            "fr": "Rouge",
+            "de": "Rot",
+            "es": "Rojo",
+            "it": "Rosso",
+            "pt-BR": "Vermelho",
+            "ru": "Красные",
+            "ja": "赤",
+            "ko": "빨강",
+            "zh-CN": "红色"
+          },
+          "dressing": {
+            "wall": "#4A1D2B",
+            "wallLight": "#C05A62"
+          }
+        }
+      ]
+    },
+    {
+      "id": "screen",
+      "name": {
+        "en": "Old television effect",
+        "fr": "Effet de vieille télé",
+        "de": "Röhrenfernseher-Effekt",
+        "es": "Efecto de tele antigua",
+        "it": "Effetto vecchia TV",
+        "pt-BR": "Efeito de TV antiga",
+        "ru": "Эффект старого телевизора",
+        "ja": "ブラウン管の効果",
+        "ko": "옛날 TV 효과",
+        "zh-CN": "老电视效果"
+      },
+      "options": [
+        {
+          "id": "on",
+          "name": {
+            "en": "On",
+            "fr": "Activé",
+            "de": "Ein",
+            "es": "Activado",
+            "it": "Attivo",
+            "pt-BR": "Ativado",
+            "ru": "Вкл.",
+            "ja": "オン",
+            "ko": "켜기",
+            "zh-CN": "开启"
+          },
+          "dressing": {
+            "scanlines": "on"
+          }
+        },
+        {
+          "id": "off",
+          "name": {
+            "en": "Off",
+            "fr": "Désactivé",
+            "de": "Aus",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "pt-BR": "Desativado",
+            "ru": "Выкл.",
+            "ja": "オフ",
+            "ko": "끄기",
+            "zh-CN": "关闭"
+          },
+          "dressing": {
+            "scanlines": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": {
+        "en": "Sound of the videos",
+        "fr": "Son des vidéos",
+        "de": "Ton der Videos",
+        "es": "Sonido de los vídeos",
+        "it": "Audio dei video",
+        "pt-BR": "Som dos vídeos",
+        "ru": "Звук видео",
+        "ja": "動画の音",
+        "ko": "동영상 소리",
+        "zh-CN": "视频声音"
+      },
+      "options": [
+        {
+          "id": "off",
+          "name": {
+            "en": "Off",
+            "fr": "Désactivé",
+            "de": "Aus",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "pt-BR": "Desativado",
+            "ru": "Выкл.",
+            "ja": "オフ",
+            "ko": "끄기",
+            "zh-CN": "关闭"
+          },
+          "dressing": {
+            "videoSound": "off"
+          }
+        },
+        {
+          "id": "on",
+          "name": {
+            "en": "On",
+            "fr": "Activé",
+            "de": "Ein",
+            "es": "Activado",
+            "it": "Attivo",
+            "pt-BR": "Ativado",
+            "ru": "Вкл.",
+            "ja": "オン",
+            "ko": "켜기",
+            "zh-CN": "开启"
+          },
+          "dressing": {
+            "videoSound": "on"
+          }
+        }
+      ]
+    }
+  ]
+}

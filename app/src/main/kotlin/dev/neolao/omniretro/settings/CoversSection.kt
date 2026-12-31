@@ -24,7 +24,7 @@ fun CoversSection() {
         onCheckedChange = {
             download = it
             settings.downloadCovers = it
-            app.coverFetcher.startOver()
+            app.fetchedImages.startOver()
         },
     )
     if (download) {

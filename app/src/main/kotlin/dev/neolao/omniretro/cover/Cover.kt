@@ -16,17 +16,32 @@ private val PARENTHESISED = Regex("\\(.*\\)")
 fun coverUrl(
     system: String,
     title: String,
+): String? = thumbnailUrl(system, title, "Named_Boxarts")
+
+/** A picture of the game called [title] while it is played, named as its box art; null for an unknown system. */
+fun screenshotUrl(
+    system: String,
+    title: String,
+): String? = thumbnailUrl(system, title, "Named_Snaps")
+
+private fun thumbnailUrl(
+    system: String,
+    title: String,
+    folder: String,
 ): String? {
     val repository = thumbnailsOf(system)
     if (repository == null) {
         return null
     }
     val name = title.map { if (it in FORBIDDEN_IN_NAME) '_' else it }.joinToString("")
-    return "$THUMBNAILS_URL$repository/master/Named_Boxarts/${percentEncode(name)}.png"
+    return "$THUMBNAILS_URL$repository/master/$folder/${percentEncode(name)}.png"
 }
 
 /** The box art of the game, named after its [Game.coverTitle]; null for a system without thumbnails. */
 fun Game.coverUrl(): String? = coverUrl(system, coverTitle)
+
+/** A picture of the game being played, named after its [Game.coverTitle]; null for a system without thumbnails. */
+fun Game.screenshotUrl(): String? = screenshotUrl(system, coverTitle)
 
 private fun percentEncode(text: String): String {
     val encoded = StringBuilder()
@@ -66,10 +81,10 @@ fun coverHue(title: String): Int = Math.floorMod(title.hashCode(), HUES)
 
 /** The cover to show for a game: the player's own, else the fetched one unless covers are off. */
 fun keptCoverOf(
-    custom: KeptCover?,
-    fetched: KeptCover?,
+    custom: KeptImage?,
+    fetched: KeptImage?,
     download: Boolean,
-): KeptCover? {
+): KeptImage? {
     if (custom != null || !download) {
         return custom
     }

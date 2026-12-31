@@ -1,6 +1,5 @@
 package dev.neolao.omniretro.ui
 
-import android.provider.Settings
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -20,7 +19,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 private val RING_WIDTH = 3.dp
@@ -41,9 +39,6 @@ fun focusScale(animationsOn: Boolean): Float {
     return 1f
 }
 
-/** Whether the system animator duration scale leaves animations on (0 turns them off). */
-fun animationsEnabled(durationScale: Float): Boolean = durationScale > 0f
-
 /**
  * The one focus treatment: while the element or one of its children has focus, a ring with a halo outside follows
  * [shape] and the element grows a little. Put it before `clickable`, `selectable` or `toggleable` in the chain, so it
@@ -54,13 +49,7 @@ fun animationsEnabled(durationScale: Float): Boolean = durationScale > 0f
 fun Modifier.focusRing(shape: Shape): Modifier =
     composed {
         val colors = LocalExtraColors.current
-        val context = LocalContext.current
-        val animationsOn =
-            remember(context) {
-                val durationScale =
-                    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-                animationsEnabled(durationScale)
-            }
+        val animationsOn = rememberAnimationsOn()
         var focused by remember { mutableStateOf(false) }
         var target = 1f
         if (focused) {

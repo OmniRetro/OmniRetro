@@ -21,9 +21,9 @@ class ScreenScraperTest {
     private fun coverAddressIn(json: String): String? {
         val result = resultOfLookup(200) { json }
         if (result is ScreenScraperResult.Found) {
-            return result.coverAddress
+            return result.images[GameMedia.Cover]
         }
-        assertEquals(ScreenScraperResult.NoCover, result)
+        assertEquals(ScreenScraperResult.NotFound, result)
         return null
     }
 
@@ -126,8 +126,11 @@ class ScreenScraperTest {
     @Test
     fun `a 200 with a box is found and without one is no cover`() {
         val body = json(media("box-2D", "eu", "https://x/eu.png"))
-        assertEquals(ScreenScraperResult.Found("https://x/eu.png"), resultOfLookup(200) { body })
-        assertEquals(ScreenScraperResult.NoCover, resultOfLookup(200) { json() })
+        assertEquals(
+            ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/eu.png")),
+            resultOfLookup(200) { body },
+        )
+        assertEquals(ScreenScraperResult.NotFound, resultOfLookup(200) { json() })
     }
 
     @Test
@@ -141,14 +144,14 @@ class ScreenScraperTest {
 
     @Test
     fun `a 200 with a game but no medias or no front cover is no cover`() {
-        assertEquals(ScreenScraperResult.NoCover, resultOfLookup(200) { """{"response":{"jeu":{}}}""" })
+        assertEquals(ScreenScraperResult.NotFound, resultOfLookup(200) { """{"response":{"jeu":{}}}""" })
         val back = media("box-2D-back", "wor", "https://x/back.png")
-        assertEquals(ScreenScraperResult.NoCover, resultOfLookup(200) { json(back) })
+        assertEquals(ScreenScraperResult.NotFound, resultOfLookup(200) { json(back) })
     }
 
     @Test
     fun `a 404 is no cover`() {
-        assertEquals(ScreenScraperResult.NoCover, resultOfLookup(404) { error("body must not be read") })
+        assertEquals(ScreenScraperResult.NotFound, resultOfLookup(404) { error("body must not be read") })
     }
 
     @Test
@@ -221,23 +224,23 @@ class ScreenScraperTest {
 
     @Test
     fun `a 200 with image bytes is the image`() {
-        val result = resultOfImage(200) { imageBytes }
+        val result = resultOfImage(200, GameMedia.Cover) { imageBytes }
         assertTrue(result is ImageResult.Image)
         assertEquals(imageBytes.toList(), (result as ImageResult.Image).bytes.toList())
     }
 
     @Test
     fun `a 404 or a 200 that is not an image is no image`() {
-        assertEquals(ImageResult.NoImage, resultOfImage(404) { error("body must not be read") })
-        assertEquals(ImageResult.NoImage, resultOfImage(200) { "Image non trouvée".toByteArray() })
-        assertEquals(ImageResult.NoImage, resultOfImage(200) { byteArrayOf() })
+        assertEquals(ImageResult.NoImage, resultOfImage(404, GameMedia.Cover) { error("body must not be read") })
+        assertEquals(ImageResult.NoImage, resultOfImage(200, GameMedia.Cover) { "Image non trouvée".toByteArray() })
+        assertEquals(ImageResult.NoImage, resultOfImage(200, GameMedia.Cover) { byteArrayOf() })
     }
 
     @Test
     fun `an image answer of 429 is too fast and of 430 or 431 the daily limit`() {
-        assertEquals(ImageResult.TooFast, resultOfImage(429) { error("body must not be read") })
-        assertEquals(ImageResult.DailyLimit, resultOfImage(430) { error("body must not be read") })
-        assertEquals(ImageResult.DailyLimit, resultOfImage(431) { error("body must not be read") })
+        assertEquals(ImageResult.TooFast, resultOfImage(429, GameMedia.Cover) { error("body must not be read") })
+        assertEquals(ImageResult.DailyLimit, resultOfImage(430, GameMedia.Cover) { error("body must not be read") })
+        assertEquals(ImageResult.DailyLimit, resultOfImage(431, GameMedia.Cover) { error("body must not be read") })
     }
 
     @Test
@@ -246,10 +249,10 @@ class ScreenScraperTest {
             assertEquals(
                 status.toString(),
                 ImageResult.Failed,
-                resultOfImage(status) { error("body must not be read") },
+                resultOfImage(status, GameMedia.Cover) { error("body must not be read") },
             )
         }
-        assertEquals(ImageResult.Failed, resultOfImage(200) { throw IOException("too large") })
+        assertEquals(ImageResult.Failed, resultOfImage(200, GameMedia.Cover) { throw IOException("too large") })
     }
 
     private fun searchJson(vararg games: String) = """{"response":{"jeux":[${games.joinToString(",")}]}}"""
@@ -398,5 +401,30 @@ class ScreenScraperTest {
         val cover = listOf(media("box-2D", "wor", "https://x/a.png"))
         val body = searchJson(*Array(31) { game(listOf(name("wor", "Game $it")), cover) })
         assertEquals((0 until 30).map { "Game $it" }, gamesIn(body).map { it.name })
+    }
+
+    @Test
+    fun `a video is found by its smaller type first, then by the full one`() {
+        val full = media("video", "", "https://x/full.mp4")
+        val small = media("video-normalized", "", "https://x/small.mp4")
+
+        assertEquals("https://x/small.mp4", videoAddressIn(json(full, small)))
+        assertEquals("https://x/full.mp4", videoAddressIn(json(full)))
+        assertNull(
+            videoAddressIn(json(media("ss", "wor", "https://x/ss.png"), media("box-2D", "wor", "https://x/a.png"))),
+        )
+    }
+
+    private fun videoAddressIn(json: String): String? =
+        (resultOfLookup(200) { json } as ScreenScraperResult.Found).images[GameMedia.Video]
+
+    @Test
+    fun `only a file that starts like a video is one`() {
+        val video = byteArrayOf(0, 0, 0, 24) + "ftypisom".toByteArray()
+
+        assertTrue(resultOfImage(200, GameMedia.Video) { video } is ImageResult.Image)
+        assertEquals(ImageResult.NoImage, resultOfImage(200, GameMedia.Cover) { video })
+        assertEquals(ImageResult.NoImage, resultOfImage(200, GameMedia.Video) { "NOMEDIA".toByteArray() })
+        assertEquals(ImageResult.NoImage, resultOfImage(200, GameMedia.Video) { byteArrayOf() })
     }
 }

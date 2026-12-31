@@ -70,11 +70,21 @@ class CoverTest {
 
     @Test
     fun `the player's cover wins over a fetched one and a fetched one needs covers on`() {
-        val own = KeptCover(java.io.File("own"), 1)
-        val fetched = KeptCover(java.io.File("fetched"), 2)
+        val own = KeptImage(java.io.File("own"), 1)
+        val fetched = KeptImage(java.io.File("fetched"), 2)
         assertEquals(own, keptCoverOf(own, fetched, true))
         assertEquals(own, keptCoverOf(own, fetched, false))
         assertEquals(fetched, keptCoverOf(null, fetched, true))
         assertNull(keptCoverOf(null, fetched, false))
     }
+
+    @Test
+    fun `finds the picture of a game being played beside its box art`() {
+        val art = coverUrl("gb", "Tetris (World)").orEmpty()
+
+        assertEquals(art.replace("Named_Boxarts", "Named_Snaps"), screenshotUrl("gb", "Tetris (World)"))
+    }
+
+    @Test
+    fun `has no picture of a game of an unknown system`() = assertNull(screenshotUrl("saturn", "Zelda"))
 }

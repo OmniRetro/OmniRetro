@@ -176,12 +176,14 @@ import dev.neolao.omniretro.settings.PadMappings
 import dev.neolao.omniretro.settings.SaveWrite
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.activeConfigStore
+import dev.neolao.omniretro.settings.appearanceOf
 import dev.neolao.omniretro.settings.chooseSaveFolder
 import dev.neolao.omniretro.settings.defaultPadMapping
 import dev.neolao.omniretro.settings.isHdCapable
 import dev.neolao.omniretro.settings.loadGameStart
 import dev.neolao.omniretro.settings.numberedProfileName
 import dev.neolao.omniretro.settings.registerFolderPicker
+import dev.neolao.omniretro.settings.rememberGameLook
 import dev.neolao.omniretro.settings.saveRoot
 import dev.neolao.omniretro.settings.settingsFile
 import dev.neolao.omniretro.settings.tickMillis
@@ -500,7 +502,7 @@ class GameActivity : HiddenBarsActivity() {
         saveFile = saveFileName(saveBaseName, system)
         hideSystemBars()
         setContent {
-            OmniRetroTheme(dark = true) {
+            OmniRetroTheme(rememberGameLook(appearanceOf(this))) {
                 EdgeToEdgeBars(dark = true)
                 GameScreen()
             }

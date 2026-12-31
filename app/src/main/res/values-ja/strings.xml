@@ -90,12 +90,12 @@
     <string name="settings_rom_folder_remove_message">このフォルダのゲームがリストから消えます。フォルダ内のファイルは削除されません。</string>
     <string name="settings_cancel">キャンセル</string>
     <string name="settings_download_covers">カバー画像をダウンロード</string>
-    <string name="settings_screenscraper">ScreenScraperのカバー画像</string>
+    <string name="settings_screenscraper">ScreenScraperの画像と動画</string>
     <string name="settings_screenscraper_on_demand">手動</string>
     <string name="settings_screenscraper_automatic">自動</string>
     <string name="settings_screenscraper_off_description">ScreenScraperには一切アクセスしません。</string>
     <string name="settings_screenscraper_on_demand_description">ゲームのメニューまたは設定から検索したときだけ取得します。</string>
-    <string name="settings_screenscraper_automatic_description">カバー画像のないゲームが画面に表示されたときにも取得します。</string>
+    <string name="settings_screenscraper_automatic_description">カバー画像のないゲームや、テーマが使う動画やスクリーンショットのないゲームが表示されたときにも検索します。</string>
     <string name="settings_screenscraper_account">ScreenScraperアカウント</string>
     <string name="settings_screenscraper_account_hint">任意です。screenscraper.frで作成したアカウントを入力します。</string>
     <string name="settings_screenscraper_login">ユーザー名</string>
@@ -106,16 +106,16 @@
     <string name="settings_screenscraper_daily_limit">ScreenScraperの1日の利用上限に達しました。24時間後に再試行します。</string>
     <string name="settings_screenscraper_refused">ScreenScraperにアクセスを拒否されました。ScreenScraperアカウントを確認するか、OmniRetroをアップデートしてください。</string>
     <string name="settings_screenscraper_unreachable">ScreenScraperに接続できません。次にOmniRetroに戻ったときに再試行します。</string>
-    <string name="settings_screenscraper_search">足りないカバー画像を検索</string>
+    <string name="settings_screenscraper_search">足りないカバー画像と動画を検索</string>
     <string name="settings_screenscraper_search_progress">検索中: %2$d本中%1$d本目。見つかったカバー画像: %3$d枚</string>
     <string name="settings_screenscraper_search_stop">停止</string>
     <string name="settings_screenscraper_search_none">新しいカバー画像は見つかりませんでした。</string>
     <string name="settings_screenscraper_search_daily_limit">ScreenScraperの1日の利用上限に達しました。24時間後にもう一度検索すると、残りのゲームから続けます。</string>
-    <string name="settings_screenscraper_delete">ScreenScraperのカバー画像を削除</string>
-    <string name="settings_screenscraper_delete_title">ScreenScraperのカバー画像を削除しますか？</string>
+    <string name="settings_screenscraper_delete">ScreenScraperの画像と動画を削除</string>
+    <string name="settings_screenscraper_delete_title">ScreenScraperの画像と動画を削除しますか?</string>
     <string name="settings_screenscraper_delete_message">「自動」を選んでいる場合のみ、再び検索されます。自分で選んだカバー画像は残ります。</string>
     <string name="settings_screenscraper_delete_confirm">削除</string>
-    <string name="settings_screenscraper_delete_failed">一部のカバー画像を削除できませんでした。</string>
+    <string name="settings_screenscraper_delete_failed">一部の画像を削除できませんでした。</string>
     <string name="settings_screenscraper_save_failed">ScreenScraperの設定を保存できませんでした。</string>
     <plurals name="settings_screenscraper_found">
         <item quantity="other">カバー画像が%1$d枚見つかりました</item>
@@ -200,6 +200,7 @@
     <string name="touch_screen">画面切り替え</string>
     <string name="touch_menu">メニュー</string>
     <string name="settings_credits">ゲームタイトル: libretro-database、CC BY-SA 4.0</string>
+    <string name="settings_credits_consoles">ゲーム機の写真:Evan-Amos(切り抜き加工、一部はCC BY-SA 3.0)</string>
     <string name="settings_set_up_again">再セットアップ</string>
     <string name="settings_bios_folder">BIOSフォルダ</string>
     <string name="settings_bios_folder_none">BIOSフォルダがありません。ここから選択できます。</string>
@@ -364,6 +365,8 @@
     <string name="settings_library">ライブラリ</string>
     <string name="settings_folders">フォルダ</string>
     <string name="settings_theme">テーマ</string>
+    <string name="settings_theme_classic">クラシック</string>
+    <string name="settings_brightness">ライトまたはダーク</string>
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_theme_automatic">自動</string>
@@ -611,15 +614,17 @@
     <string name="dsv_ignored">DeSmuMEのセーブデータを認識できませんでした。ファイルはそのまま残っています。</string>
     <string name="dsv_unreadable">DeSmuMEのセーブデータを読み込めません。使用せずに起動します。</string>
     <string name="dsv_convert_failed">DeSmuMEのセーブデータを変換できませんでした。使用せずに起動します。</string>
-    <string name="library_tab_home">ホーム</string>
     <string name="library_tab_systems">ゲーム機</string>
-    <string name="library_tab_search">検索</string>
     <string name="library_recent">最近プレイ</string>
     <string name="library_favorites">お気に入り</string>
-    <string name="library_no_system">ゲーム機はまだありません。</string>
-    <string name="library_search_hint">ゲームを検索</string>
-    <string name="library_search_prompt">タイトルを入力してゲームを探せます。</string>
-    <string name="library_search_no_match">一致するゲームはありません</string>
+    <string name="library_never_played">未プレイ</string>
+    <string name="library_go_to_letter">文字へ移動</string>
+    <plurals name="library_games_on_shelf">
+        <item quantity="other">棚に%1$d本のゲーム</item>
+    </plurals>
+    <plurals name="library_state_count">
+        <item quantity="other">ステートセーブ%1$d件</item>
+    </plurals>
     <string name="library_add_favorite">お気に入りに追加</string>
     <string name="library_remove_favorite">お気に入りから削除</string>
     <string name="game_menu_play">プレイ</string>

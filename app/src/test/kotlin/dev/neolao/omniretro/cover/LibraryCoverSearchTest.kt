@@ -37,7 +37,13 @@ class LibraryCoverSearchTest {
     private var access: ScreenScraperAccess? = complete
     private var library = listOf(game("a", 1), game("b", 2), game("c", 3))
     private var libretro: (String) -> LibretroCover = { LibretroCover.Absent }
-    private var answer: (GameKey) -> ScreenScraperResult = { ScreenScraperResult.Found("https://x/${it.crc}.png") }
+    private var answer: (GameKey) -> ScreenScraperResult = {
+        ScreenScraperResult.Found(
+            mapOf(
+                GameMedia.Cover to "https://x/${it.crc}.png",
+            ),
+        )
+    }
     private var beforeAnswer: suspend (GameKey) -> Unit = {}
     private var beforeStore: suspend (GameKey) -> Unit = {}
 
@@ -61,7 +67,8 @@ class LibraryCoverSearchTest {
                 libretro(it)
             },
             asker =
-                CoverAsker(
+                ImageAsker(
+                    GameMedia.Cover,
                     isKept = { it in stored },
                     lookup = { _, system, crc ->
                         val key = GameKey(system, crc)
@@ -78,7 +85,56 @@ class LibraryCoverSearchTest {
                     gate = RequestGate {},
                     memory = memory,
                 ),
+            played = { playedKinds.map(::playedAsker) },
         )
+
+    private var playedKinds = emptyList<GameMedia>()
+    private val playedStored = mutableListOf<Pair<GameMedia, Long>>()
+    private var playedAnswer: (Long) -> ScreenScraperResult = { ScreenScraperResult.NotFound }
+
+    private fun playedAsker(media: GameMedia) =
+        ImageAsker(
+            media,
+            isKept = { (media to it.crc) in playedStored },
+            lookup = { _, _, crc -> playedAnswer(crc) },
+            download = { ImageResult.Image(byteArrayOf(7)) },
+            store = { key, _ -> playedStored.add(media to key.crc) },
+            gate = RequestGate {},
+            memory = memory,
+        )
+
+    @Test
+    fun `fetches the video of every game, else its screenshot, even with a libretro cover`() {
+        libretro = { LibretroCover.Present }
+        playedKinds = listOf(GameMedia.Video, GameMedia.Screenshot)
+        val screenshot = GameMedia.Screenshot to "https://x/ss.png"
+        playedAnswer = { crc ->
+            if (crc == 2L) {
+                ScreenScraperResult.Found(mapOf(screenshot))
+            } else {
+                ScreenScraperResult.Found(mapOf(screenshot, GameMedia.Video to "https://x/v.mp4"))
+            }
+        }
+        val search = search()
+        search.start()
+
+        assertEquals(LibrarySearchState.Ended(0), finished(search))
+        assertEquals(
+            listOf(GameMedia.Video to 1L, GameMedia.Screenshot to 2L, GameMedia.Video to 3L),
+            playedStored.toList(),
+        )
+    }
+
+    @Test
+    fun `the daily limit met by a video ends the search`() {
+        libretro = { LibretroCover.Present }
+        playedKinds = listOf(GameMedia.Video)
+        playedAnswer = { ScreenScraperResult.DailyLimit }
+        val search = search()
+        search.start()
+
+        assertEquals(LibrarySearchState.Ended(0, FetchProblem.DailyLimit), finished(search))
+    }
 
     private fun finished(search: LibraryCoverSearch) =
         runBlocking {
@@ -131,7 +187,7 @@ class LibraryCoverSearchTest {
 
     @Test
     fun `a game remembered with no cover or no answer is neither checked nor asked`() {
-        memory.rememberNoCover(GameKey("gba", 1))
+        memory.rememberNone(GameMedia.Cover, GameKey("gba", 1))
         memory.rememberNoAnswer(GameKey("gba", 2))
         val search = search()
         search.start()
@@ -218,7 +274,16 @@ class LibraryCoverSearchTest {
     @Test
     fun `the progress counts each game gone through with or without a cover`() {
         library = listOf(game("a", 1), game("b", 2), game("c", 3))
-        answer = { if (it.crc == 1L) ScreenScraperResult.NoCover else ScreenScraperResult.Found("https://x") }
+        answer =
+            {
+                if (it.crc ==
+                    1L
+                ) {
+                    ScreenScraperResult.NotFound
+                } else {
+                    ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x"))
+                }
+            }
         val third = CompletableDeferred<Unit>()
         beforeAnswer = { if (it.crc == 3L) third.await() }
         val search = search()
@@ -337,7 +402,16 @@ class LibraryCoverSearchTest {
 
     @Test
     fun `starting again skips what is kept and remembered`() {
-        answer = { if (it.crc == 2L) ScreenScraperResult.NoCover else ScreenScraperResult.Found("https://x") }
+        answer =
+            {
+                if (it.crc ==
+                    2L
+                ) {
+                    ScreenScraperResult.NotFound
+                } else {
+                    ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x"))
+                }
+            }
         val search = search()
         search.start()
         finished(search)
@@ -372,7 +446,7 @@ class LibraryCoverSearchTest {
             )
         for ((result, problem) in problems) {
             asked.clear()
-            answer = { if (it.crc == 2L) result else ScreenScraperResult.Found("https://x") }
+            answer = { if (it.crc == 2L) result else ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x")) }
             clock += 2 * 24 * 60 * 60 * 1000L
             val search = search()
             search.start()
@@ -404,7 +478,7 @@ class LibraryCoverSearchTest {
     @Test
     fun `a game answered between two without an answer resets the count`() {
         library = listOf(game("a", 1), game("b", 2), game("c", 3), game("d", 4))
-        answer = { if (it.crc == 3L) ScreenScraperResult.NoCover else ScreenScraperResult.NoAnswer }
+        answer = { if (it.crc == 3L) ScreenScraperResult.NotFound else ScreenScraperResult.NoAnswer }
         val search = search()
         search.start()
         assertEquals(LibrarySearchState.Ended(0), finished(search))

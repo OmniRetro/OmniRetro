@@ -1,0 +1,50 @@
+package dev.neolao.omniretro.theme
+
+import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+// The tests run in the app module directory.
+private val ASSETS = File("src/main/assets")
+
+fun builtInThemes(): List<Theme> =
+    BUILT_IN_THEME_IDS.map { parseTheme(it, File(ASSETS, "${themeDir(it)}/theme.json").readText()) }
+
+class BuiltInThemesTest {
+    private val languages = setOf("en", "fr", "de", "es", "it", "pt-BR", "ru", "ja", "ko", "zh-CN")
+
+    private fun textsOf(theme: Theme): List<ThemeText> {
+        val settings = theme.settings.flatMap { setting -> listOf(setting.name) + setting.options.map { it.name } }
+        return listOf(theme.name) + theme.texts.values + settings
+    }
+
+    @Test
+    fun `every text of a theme exists in the ten languages`() {
+        for (theme in builtInThemes()) {
+            for (text in textsOf(theme)) {
+                assertEquals("${theme.id}: $text", languages, text.byLanguage.keys)
+            }
+        }
+    }
+
+    @Test
+    fun `every theme has its files and its preview, as the Classic look`() {
+        for (theme in builtInThemes()) {
+            val icon = theme.dressing["settingsIcon"]
+            assertTrue(theme.id, icon == null || File(ASSETS, "${themeDir(theme.id)}/$icon").exists())
+            assertTrue(theme.id, File(ASSETS, "${themeDir(theme.id)}/${theme.titleFont}").exists())
+        }
+        for (id in BUILT_IN_THEME_IDS + "classic") {
+            assertTrue(id, File(ASSETS, "${themeDir(id)}/preview.webp").exists())
+        }
+    }
+
+    @Test
+    fun `every known system has a picture of its console, as the groups of games`() {
+        val missing = (KNOWN_SYSTEMS + "recent" + "favorites").filterNot { File(ASSETS, "consoles/$it.webp").exists() }
+
+        assertEquals(emptyList<String>(), missing)
+    }
+}

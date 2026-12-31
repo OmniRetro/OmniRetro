@@ -19,7 +19,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.util.Collections
 
-class CoverFetcherTest {
+class ImageFetcherTest {
     @get:Rule
     val folder = TemporaryFolder()
     private var clock = 1_000_000_000_000L
@@ -34,17 +34,24 @@ class CoverFetcherTest {
     private var access: ScreenScraperAccess? = complete
     private var storeWorks = true
     private var image: ImageResult = ImageResult.Image(byteArrayOf(7))
-    private var answer: (GameKey) -> ScreenScraperResult = { ScreenScraperResult.Found("https://x/${it.crc}.png") }
+    private var answer: (GameKey) -> ScreenScraperResult = {
+        ScreenScraperResult.Found(
+            mapOf(
+                GameMedia.Cover to "https://x/${it.crc}.png",
+            ),
+        )
+    }
 
     @After
     fun tearDown() = scope.cancel()
 
     private fun fetcher(memory: LookupMemory = LookupMemory(File(folder.root, "lookups.tsv"), { clock })) =
-        CoverFetcher(
+        ImageFetcher(
             scope = scope,
             access = { access },
             asker =
-                CoverAsker(
+                ImageAsker(
+                    GameMedia.Cover,
                     isKept = { it in stored },
                     lookup = { _, system, crc ->
                         val key = GameKey(system, crc)
@@ -63,7 +70,7 @@ class CoverFetcherTest {
                 ),
         )
 
-    private fun finished(fetcher: CoverFetcher) =
+    private fun finished(fetcher: ImageFetcher) =
         runBlocking {
             withTimeout(5000) { fetcher.status.first { it.state != FetchState.Working } }
         }
@@ -104,7 +111,7 @@ class CoverFetcherTest {
 
     @Test
     fun `a game with no cover is not asked again`() {
-        answer = { ScreenScraperResult.NoCover }
+        answer = { ScreenScraperResult.NotFound }
         val fetcher = fetcher()
         fetcher.request(first)
         val status = finished(fetcher)
@@ -179,7 +186,7 @@ class CoverFetcherTest {
             if (it in keys) {
                 ScreenScraperResult.NoAnswer
             } else {
-                ScreenScraperResult.Found("https://x/${it.crc}.png")
+                ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/${it.crc}.png"))
             }
         }
     }
@@ -219,7 +226,7 @@ class CoverFetcherTest {
         fetcher.request(first)
         finished(fetcher)
         clock += 86_400_000L
-        answer = { ScreenScraperResult.Found("https://x/a.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
         val restarted = fetcher()
         restarted.request(first)
         assertEquals(1, finished(restarted).found)
@@ -269,7 +276,7 @@ class CoverFetcherTest {
     fun `a game with no cover between unanswered games resets the count`() {
         answer = {
             if (it == third) {
-                ScreenScraperResult.NoCover
+                ScreenScraperResult.NotFound
             } else {
                 ScreenScraperResult.NoAnswer
             }
@@ -298,7 +305,7 @@ class CoverFetcherTest {
     @Test
     fun `a game skipped by the memory does not reset the count`() {
         val memory = LookupMemory(File(folder.root, "lookups.tsv"), { clock })
-        memory.rememberNoCover(second)
+        memory.rememberNone(GameMedia.Cover, second)
         unanswered(first, third, fourth)
         val fetcher = fetcher(memory)
         for (key in listOf(first, second, third, fourth)) {
@@ -321,7 +328,7 @@ class CoverFetcherTest {
             val beforeRestart = fetcher()
             beforeRestart.request(first)
             finished(beforeRestart)
-            answer = { ScreenScraperResult.Found("https://x/a.png") }
+            answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
             val afterRestart = fetcher()
             afterRestart.request(first)
             assertEquals(result.toString(), 1, finished(afterRestart).found)
@@ -336,7 +343,7 @@ class CoverFetcherTest {
         fetcher.request(first)
         finished(fetcher)
         fetcher.request(second)
-        answer = { ScreenScraperResult.Found("https://x/a.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
         fetcher.resume()
         val status = finished(fetcher)
         assertEquals(listOf(first, first, second), asked.toList())
@@ -351,7 +358,7 @@ class CoverFetcherTest {
         finished(fetcher)
         fetcher.resume()
         assertEquals(problem(FetchProblem.Refused), fetcher.status.value.state)
-        answer = { ScreenScraperResult.Found("https://x/a.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
         fetcher.startOver()
         assertEquals(FetchState.Idle, fetcher.status.value.state)
         fetcher.request(first)
@@ -366,7 +373,7 @@ class CoverFetcherTest {
                 access = complete.copy(developer = ScreenScraperDeveloper("dev", "corrected"))
                 ScreenScraperResult.Refused
             } else {
-                ScreenScraperResult.NoCover
+                ScreenScraperResult.NotFound
             }
         }
         val fetcher = fetcher()
@@ -405,7 +412,7 @@ class CoverFetcherTest {
         val fetcher = fetcher()
         fetcher.request(first)
         assertEquals(problem(FetchProblem.Unreachable), finished(fetcher).state)
-        answer = { ScreenScraperResult.Found("https://x/a.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
         fetcher.resume()
         assertEquals(1, finished(fetcher).found)
     }
@@ -415,17 +422,18 @@ class CoverFetcherTest {
         val release = CompletableDeferred<Unit>()
         val started = CompletableDeferred<Unit>()
         val blockedFetcher =
-            CoverFetcher(
+            ImageFetcher(
                 scope = scope,
                 access = { access },
                 asker =
-                    CoverAsker(
+                    ImageAsker(
+                        GameMedia.Cover,
                         isKept = { false },
                         lookup = { _, system, crc ->
                             asked.add(GameKey(system, crc))
                             started.complete(Unit)
                             release.await()
-                            ScreenScraperResult.NoCover
+                            ScreenScraperResult.NotFound
                         },
                         download = { image },
                         store = { _, _ -> true },
@@ -445,7 +453,7 @@ class CoverFetcherTest {
 
     @Test
     fun `a game with no cover is not asked again by a fetcher started later`() {
-        answer = { ScreenScraperResult.NoCover }
+        answer = { ScreenScraperResult.NotFound }
         val firstRun = fetcher()
         firstRun.request(first)
         finished(firstRun)
@@ -458,7 +466,7 @@ class CoverFetcherTest {
 
     @Test
     fun `a game with no cover is not asked again after starting over`() {
-        answer = { ScreenScraperResult.NoCover }
+        answer = { ScreenScraperResult.NotFound }
         val fetcher = fetcher()
         fetcher.request(first)
         finished(fetcher)
@@ -470,7 +478,7 @@ class CoverFetcherTest {
 
     @Test
     fun `a game with no cover is asked again after 30 days`() {
-        answer = { ScreenScraperResult.NoCover }
+        answer = { ScreenScraperResult.NotFound }
         val firstRun = fetcher()
         firstRun.request(first)
         finished(firstRun)
@@ -505,7 +513,7 @@ class CoverFetcherTest {
         fetcher.request(first)
         finished(fetcher)
         clock += 24L * 60 * 60 * 1000
-        answer = { ScreenScraperResult.Found("https://x/a.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
         fetcher.resume()
         val status = finished(fetcher)
         assertEquals(FetchState.Idle, status.state)
@@ -520,7 +528,7 @@ class CoverFetcherTest {
         fetcher.request(first)
         finished(fetcher)
         access = ScreenScraperAccess(complete.developer, ScreenScraperAccount("other", "pw"))
-        answer = { ScreenScraperResult.Found("https://x/a.png") }
+        answer = { ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png")) }
         fetcher.startOver()
         fetcher.request(first)
         assertEquals(1, finished(fetcher).found)
@@ -532,11 +540,12 @@ class CoverFetcherTest {
         val release = CompletableDeferred<Unit>()
         val memory = LookupMemory(File(folder.root, "slow.tsv"), { clock })
         val slow =
-            CoverFetcher(
+            ImageFetcher(
                 scope = scope,
                 access = { access },
                 asker =
-                    CoverAsker(
+                    ImageAsker(
+                        GameMedia.Cover,
                         isKept = { false },
                         lookup = { _, _, _ ->
                             started.complete(Unit)
@@ -635,15 +644,16 @@ class CoverFetcherTest {
     fun `each request of a game, the lookup then the image, goes through the gate with its gap`() {
         val events = Collections.synchronizedList(mutableListOf<String>())
         val fetcher =
-            CoverFetcher(
+            ImageFetcher(
                 scope = scope,
                 access = { access },
                 asker =
-                    CoverAsker(
+                    ImageAsker(
+                        GameMedia.Cover,
                         isKept = { false },
                         lookup = { _, _, _ ->
                             events.add("lookup")
-                            ScreenScraperResult.Found("https://x/a.png")
+                            ScreenScraperResult.Found(mapOf(GameMedia.Cover to "https://x/a.png"))
                         },
                         download = {
                             events.add("image")
@@ -663,13 +673,14 @@ class CoverFetcherTest {
     fun `a game with no cover costs one gap, and a kept one none`() {
         var gaps = 0
         stored[second] = byteArrayOf(1)
-        answer = { ScreenScraperResult.NoCover }
+        answer = { ScreenScraperResult.NotFound }
         val fetcher =
-            CoverFetcher(
+            ImageFetcher(
                 scope = scope,
                 access = { access },
                 asker =
-                    CoverAsker(
+                    ImageAsker(
+                        GameMedia.Cover,
                         isKept = { it in stored },
                         lookup = { _, system, crc -> answer(GameKey(system, crc)) },
                         download = { image },

@@ -13,7 +13,6 @@ import kotlin.io.encoding.Base64
 
 private const val LOOKUP_ADDRESS = "https://www.screenscraper.fr/api2/jeuInfos.php"
 private const val SEARCH_ADDRESS = "https://www.screenscraper.fr/api2/jeuRecherche.php"
-private const val COVER_TYPE = "box-2D"
 private val PREFERRED_REGIONS = listOf("wor", "eu", "us")
 
 // The service documents up to 30 games in an answer.
@@ -191,20 +190,31 @@ private fun responseOf(json: String): JSONObject? {
     }
 }
 
-/** The address of the front cover of [game], from the world, Europe, United States, then any region, spaces escaped; null if none. */
-private fun coverAddressOf(game: JSONObject): String? {
+/**
+ * The address of each kind of media [game] has: of its preferred type, then from the world, Europe, United States, then
+ * any region, spaces escaped.
+ */
+private fun mediaOf(game: JSONObject): Map<GameMedia, String> {
     val medias = game.optJSONArray("medias") ?: JSONArray()
-    val covers = mutableMapOf<String, String>()
+    val byType = mutableMapOf<String, MutableMap<String, String>>()
     for (index in 0 until medias.length()) {
         val media = medias.optJSONObject(index)
-        if (media != null && media.optString("type") == COVER_TYPE) {
+        if (media != null) {
             val url = media.optString("url").replace(" ", "%20")
             if (url.isNotEmpty()) {
-                covers.putIfAbsent(media.optString("region"), url)
+                byType.getOrPut(media.optString("type")) { mutableMapOf() }.putIfAbsent(media.optString("region"), url)
             }
         }
     }
-    return preferredByRegion(covers, PREFERRED_REGIONS)
+    val found = mutableMapOf<GameMedia, String>()
+    for (kind in GameMedia.entries) {
+        val byRegion = kind.types.firstNotNullOfOrNull { byType[it] }.orEmpty()
+        val address = preferredByRegion(byRegion, PREFERRED_REGIONS)
+        if (address != null) {
+            found[kind] = address
+        }
+    }
+    return found
 }
 
 /** The value of the first of [order] that has one, else any; null when there is none. */
@@ -248,14 +258,44 @@ private fun ByteArray.hasAt(
     expected: ByteArray,
 ): Boolean = size >= offset + expected.size && expected.indices.all { this[offset + it] == expected[it] }
 
-/** What asking ScreenScraper for the cover of a game gave. */
+/** An image or a video of a game that ScreenScraper gives, by the [types] its answers name, the preferred one first. */
+enum class GameMedia(
+    val types: List<String>,
+    val maxBytes: Int,
+) {
+    /** The front of the box. */
+    Cover(listOf("box-2D"), MAX_IMAGE_BYTES),
+
+    /** The game being played. */
+    Screenshot(listOf("ss"), MAX_IMAGE_BYTES),
+
+    /** The game being played, in motion; the first type is the same video made smaller. */
+    Video(listOf("video-normalized", "video"), MAX_VIDEO_BYTES),
+    ;
+
+    /** Whether [bytes] start like a file of this kind: the service can answer a missing one with a text and a success status. */
+    fun accepts(bytes: ByteArray): Boolean {
+        if (this == Video) {
+            return bytes.hasAt(MP4_MARK_OFFSET, MP4_MARK)
+        }
+        return isImage(bytes)
+    }
+}
+
+private const val MAX_IMAGE_BYTES = 5 * 1024 * 1024
+private const val MAX_VIDEO_BYTES = 20 * 1024 * 1024
+private const val MP4_MARK_OFFSET = 4
+private val MP4_MARK = "ftyp".toByteArray()
+
+/** What asking ScreenScraper for a game gave. */
 sealed interface ScreenScraperResult {
+    /** The address of each kind of media the service has of the game, at least one. */
     data class Found(
-        val coverAddress: String,
+        val images: Map<GameMedia, String>,
     ) : ScreenScraperResult
 
-    /** The service does not know the game, or answers a game with no front cover. */
-    data object NoCover : ScreenScraperResult
+    /** The service does not know the game, or has no [GameMedia] of it. */
+    data object NotFound : ScreenScraperResult
 
     /** The service asks to slow down: the per-minute rate is exceeded. */
     data object TooFast : ScreenScraperResult
@@ -284,7 +324,7 @@ fun resultOfReadFailure(failure: IOException): ScreenScraperResult {
 /** The result of a non-200 [status]; null for a 200, whose body tells. */
 private fun resultOfStatus(status: Int): ScreenScraperResult? {
     if (status == HTTP_NOT_FOUND) {
-        return ScreenScraperResult.NoCover
+        return ScreenScraperResult.NotFound
     }
     if (status == HTTP_TOO_MANY_REQUESTS) {
         return ScreenScraperResult.TooFast
@@ -335,11 +375,11 @@ internal fun lookupResultOf(text: String): ScreenScraperResult {
     if (game == null) {
         return ScreenScraperResult.NoAnswer
     }
-    val address = coverAddressOf(game)
-    if (address == null) {
-        return ScreenScraperResult.NoCover
+    val images = mediaOf(game)
+    if (images.isEmpty()) {
+        return ScreenScraperResult.NotFound
     }
-    return ScreenScraperResult.Found(address)
+    return ScreenScraperResult.Found(images)
 }
 
 data class FoundGame(
@@ -373,10 +413,10 @@ internal fun searchEnded(result: ScreenScraperResult): SearchResult {
     return SearchResult.Problem(problem)
 }
 
-/** The problem a result stands for; null when it is not one (a cover found, or none for the game). */
+/** The problem a result stands for; null when it is not one (images found, or none for the game). */
 fun problemOf(result: ScreenScraperResult): FetchProblem? =
     when (result) {
-        is ScreenScraperResult.Found, ScreenScraperResult.NoCover -> null
+        is ScreenScraperResult.Found, ScreenScraperResult.NotFound -> null
         ScreenScraperResult.TooFast -> FetchProblem.TooFast
         ScreenScraperResult.DailyLimit -> FetchProblem.DailyLimit
         ScreenScraperResult.Refused -> FetchProblem.Refused
@@ -404,7 +444,7 @@ private fun foundGameOf(entry: JSONObject?): FoundGame? {
         return null
     }
     val name = nameOf(entry)
-    val address = coverAddressOf(entry)
+    val address = mediaOf(entry)[GameMedia.Cover]
     if (name == null || address == null) {
         return null
     }
@@ -429,9 +469,10 @@ sealed interface ImageResult {
     data object Failed : ImageResult
 }
 
-/** Maps the HTTP [status] of an image download to its result; [body] is only read on a 200. */
+/** Maps the HTTP [status] of the download of a [media] to its result; [body] is only read on a 200. */
 fun resultOfImage(
     status: Int,
+    media: GameMedia,
     body: () -> ByteArray,
 ): ImageResult {
     if (status == HTTP_NOT_FOUND) {
@@ -452,7 +493,7 @@ fun resultOfImage(
     } catch (_: IOException) {
         return ImageResult.Failed
     }
-    if (!isImage(bytes)) {
+    if (!media.accepts(bytes)) {
         return ImageResult.NoImage
     }
     return ImageResult.Image(bytes)

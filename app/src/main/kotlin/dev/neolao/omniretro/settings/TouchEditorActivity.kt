@@ -102,7 +102,7 @@ class TouchEditorActivity : HiddenBarsActivity() {
         hideSystemBars()
         lifecycleScope.launch { display = loadDisplay() }
         setContent {
-            OmniRetroTheme(dark = true) {
+            OmniRetroTheme(rememberGameLook(appearanceOf(this))) {
                 EdgeToEdgeBars(dark = true)
                 EditorScreen(profile)
             }

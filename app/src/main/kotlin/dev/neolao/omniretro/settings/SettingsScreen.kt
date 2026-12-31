@@ -45,8 +45,11 @@ private sealed interface SettingsPage {
 /** Every setting, in one scrolling column; a console, the BIOS files and the performance reports open their own screen. */
 @Composable
 fun SettingsScreen(
-    theme: ThemeChoice,
-    onThemeChange: (ThemeChoice) -> Unit,
+    onBack: () -> Unit,
+    appearance: Appearance,
+    onAppearanceChange: () -> Unit,
+    /** Null when the system has no file picker: the row is then not shown. */
+    onOpenRom: (() -> Unit)?,
     updateState: UpdateState,
     onCheckUpdates: (() -> Unit)?,
     saveSync: SaveSync?,
@@ -76,81 +79,93 @@ fun SettingsScreen(
         }
         null -> {}
     }
-    Column(modifier.verticalScroll(scrollState)) {
-        // Back from a page, the focus returns to the row that opened it.
-        Column(Modifier.readingWidth().startFocus(enabled = lastOpened == null)) {
-            ScreenHeader(stringResource(R.string.settings))
-            SettingsGroup(stringResource(R.string.settings_appearance)) { ThemeSection(theme, onThemeChange) }
-            SettingsGroup(stringResource(R.string.settings_playing)) {
-                ResumeSection()
-                SaveWriteSection()
-                if (!television) {
-                    OrientationSection()
-                }
-                FastForwardSection()
-                RewindSection()
-                VibrationSection(vibrateOnTouch = !television)
-                MeasuresSection()
-                ReportsSection(
-                    onOpen = {
-                        lastOpened = SettingsPage.Reports
-                        opened = SettingsPage.Reports
-                    },
-                    modifier = Modifier.startFocus(enabled = lastOpened == SettingsPage.Reports),
-                )
-            }
-            SettingsGroup(stringResource(R.string.settings_library)) {
-                CoversSection()
-                GroupSubtitle(stringResource(R.string.settings_rom_folders))
-                RomFoldersSection(onHasFoldersChange = {})
-            }
-            SettingsGroup(stringResource(R.string.settings_consoles)) {
-                for (console in consoles()) {
-                    ListRow(
-                        label = stringResource(console.nameRes),
-                        showChevron = true,
-                        modifier = Modifier.startFocus(enabled = SettingsPage.OfConsole(console.system) == lastOpened),
-                        onClick = {
-                            lastOpened = SettingsPage.OfConsole(console.system)
-                            opened = lastOpened
+    Column(modifier) {
+        ScreenHeader(stringResource(R.string.settings), onBack = onBack)
+        Column(Modifier.verticalScroll(scrollState)) {
+            // Back from a page, the focus returns to the row that opened it.
+            Column(Modifier.readingWidth().startFocus(enabled = lastOpened == null)) {
+                SettingsGroup(
+                    stringResource(R.string.settings_appearance),
+                ) { ThemeSection(appearance, onAppearanceChange) }
+                SettingsGroup(stringResource(R.string.settings_playing)) {
+                    ResumeSection()
+                    SaveWriteSection()
+                    if (!television) {
+                        OrientationSection()
+                    }
+                    FastForwardSection()
+                    RewindSection()
+                    VibrationSection(vibrateOnTouch = !television)
+                    MeasuresSection()
+                    ReportsSection(
+                        onOpen = {
+                            lastOpened = SettingsPage.Reports
+                            opened = SettingsPage.Reports
                         },
+                        modifier = Modifier.startFocus(enabled = lastOpened == SettingsPage.Reports),
                     )
                 }
-            }
-            if (saveSync != null) {
-                SettingsGroup(stringResource(saveSync.settingsTitle)) { saveSync.Settings() }
-            }
-            SettingsGroup(stringResource(R.string.settings_folders)) {
-                GroupSubtitle(stringResource(R.string.settings_save_folder))
-                SaveFolderSection(onChosenChange = {})
-                GroupSubtitle(stringResource(R.string.settings_config_folder))
-                ConfigFolderSection(onChanged = { configVersion += 1 })
-                GroupSubtitle(stringResource(R.string.settings_bios_folder))
-                BiosSection(
-                    onOpenFiles = {
-                        lastOpened = SettingsPage.BiosFiles
-                        opened = SettingsPage.BiosFiles
-                    },
-                    filesModifier = Modifier.startFocus(enabled = lastOpened == SettingsPage.BiosFiles),
+                SettingsGroup(stringResource(R.string.settings_library)) {
+                    CoversSection()
+                    GroupSubtitle(stringResource(R.string.settings_rom_folders))
+                    RomFoldersSection(onHasFoldersChange = {})
+                    if (onOpenRom != null) {
+                        ListRow(stringResource(R.string.open_rom), showChevron = true, onClick = onOpenRom)
+                    }
+                }
+                SettingsGroup(stringResource(R.string.settings_consoles)) {
+                    for (console in consoles()) {
+                        ListRow(
+                            label = stringResource(console.nameRes),
+                            showChevron = true,
+                            modifier =
+                                Modifier.startFocus(
+                                    enabled =
+                                        SettingsPage.OfConsole(console.system) == lastOpened,
+                                ),
+                            onClick = {
+                                lastOpened = SettingsPage.OfConsole(console.system)
+                                opened = lastOpened
+                            },
+                        )
+                    }
+                }
+                if (saveSync != null) {
+                    SettingsGroup(stringResource(saveSync.settingsTitle)) { saveSync.Settings() }
+                }
+                SettingsGroup(stringResource(R.string.settings_folders)) {
+                    GroupSubtitle(stringResource(R.string.settings_save_folder))
+                    SaveFolderSection(onChosenChange = {})
+                    GroupSubtitle(stringResource(R.string.settings_config_folder))
+                    ConfigFolderSection(onChanged = { configVersion += 1 })
+                    GroupSubtitle(stringResource(R.string.settings_bios_folder))
+                    BiosSection(
+                        onOpenFiles = {
+                            lastOpened = SettingsPage.BiosFiles
+                            opened = SettingsPage.BiosFiles
+                        },
+                        filesModifier = Modifier.startFocus(enabled = lastOpened == SettingsPage.BiosFiles),
+                    )
+                }
+                if (onCheckUpdates != null) {
+                    SettingsGroup(
+                        stringResource(R.string.settings_update_title),
+                    ) { UpdatesSection(updateState, onCheckUpdates) }
+                }
+                // Aligned with the rows above.
+                AppButton(
+                    ButtonKind.Secondary,
+                    onClick = { context.startActivity(Intent(context, SetupActivity::class.java)) },
+                    modifier = Modifier.padding(start = 16.dp + FOCUS_RING_ROOM, top = 24.dp),
+                ) { Text(stringResource(R.string.settings_set_up_again)) }
+                val credits = listOf(R.string.settings_credits, R.string.settings_credits_consoles)
+                Text(
+                    credits.map { stringResource(it) }.joinToString("\n"),
+                    Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp, bottom = 16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
-            if (onCheckUpdates != null) {
-                SettingsGroup(
-                    stringResource(R.string.settings_update_title),
-                ) { UpdatesSection(updateState, onCheckUpdates) }
-            }
-            // Aligned with the rows above: further left, it would take the focus on D-pad left instead of the navigation rail.
-            AppButton(
-                ButtonKind.Secondary,
-                onClick = { context.startActivity(Intent(context, SetupActivity::class.java)) },
-                modifier = Modifier.padding(start = 16.dp + FOCUS_RING_ROOM, top = 24.dp),
-            ) { Text(stringResource(R.string.settings_set_up_again)) }
-            Text(
-                stringResource(R.string.settings_credits),
-                Modifier.padding(start = 16.dp, top = 24.dp, end = 16.dp, bottom = 16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
         }
     }
 }
