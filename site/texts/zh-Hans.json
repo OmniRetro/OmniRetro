@@ -19,7 +19,7 @@
   "resume_alt": "暂停菜单：继续游戏、快进、快速存档、槽位、显示和触屏按键",
   "touch_title": "贴合拇指的按键",
   "touch_text": "每种主机在屏幕上都有专属的按键。你可以移动每个按键、调整大小，保存多套布局，也可以倾斜手机来控制方向。接上手柄，屏幕按键就会消失。",
-  "touch_alt": "Mega Drive 游戏 Miniplanets，屏幕上有十字键和 A、B、C 键",
+  "touch_alt": "Mega Drive 游戏 Miniplanets，屏幕上有十字键和 A、B、C、X、Y、Z 键",
   "companion_title": "游戏伴侣，就在画面旁",
   "companion_text": "把伴侣文件放在对应的游戏旁边，它就会随游戏一起打开，在画面下方或旁边显示地图、状态槽或你的道具，随时可以收起。它也能对游戏进行操作，但只有经你允许才会作弊。图中是 Miniplanets，显示整个星球的地图和通往下一把钥匙的路线；还有 uCity，显示整座城市的地图。",
   "companion_link": "查找或制作游戏伴侣",
