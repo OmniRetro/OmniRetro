@@ -124,7 +124,7 @@
     </plurals>
     <string name="settings_update_title">Updates</string>
     <string name="settings_update_switch">Automatisch suchen</string>
-    <string name="settings_update_hint">Einmal am Tag beim Start von OmniRetro</string>
+    <string name="settings_update_hint">Einmal am Tag beim Start von OmniRetro. Begleiter auch, wenn ihr Spiel startet</string>
     <string name="settings_update_button">Jetzt suchen</string>
     <string name="settings_update_checking">Suche läuft…</string>
     <string name="settings_update_current">OmniRetro ist auf dem neuesten Stand (%1$s)</string>
@@ -243,7 +243,7 @@
     <string name="setup_bios_note">Welche BIOS-Dateien gefunden wurden, kannst du später in den Einstellungen prüfen.</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">Deine ROM-Ordner</string>
-    <string name="setup_rom_explanation">Wähle den Ordner, in dem deine Spiele liegen. Unterordner werden einbezogen. OmniRetro liest ihn nur und löscht niemals Dateien.</string>
+    <string name="setup_rom_explanation">Wähle den Ordner, in dem deine Spiele liegen. Unterordner werden einbezogen. OmniRetro ändert oder löscht niemals deine Spiele.</string>
     <string name="setup_save_title">Spielstand-Ordner</string>
     <string name="setup_save_explanation">Wähle, wo deine Spielstände gespeichert werden, zum Beispiel in einem Ordner, den Syncthing mit einem Handheld synchronisiert. Ohne Auswahl bleiben sie in der App.</string>
     <string name="setup_choose_folder">Ordner auswählen</string>
@@ -780,6 +780,25 @@
     <string name="game_page_companion">Begleiter</string>
     <string name="game_page_companion_author">Von %1$s</string>
     <string name="game_page_companion_unreadable">Dieser Begleiter ist nicht lesbar.</string>
+    <string name="companion_update_found">Eine neue Version des Begleiters ist verfügbar: %1$s. Installiere sie über das Menü oder die Seite dieses Spiels.</string>
+    <string name="companion_update_installing">Begleiter wird installiert…</string>
+    <string name="companion_update_done">Version %1$s des Begleiters ist installiert. Sie wird ab dem nächsten Start des Spiels verwendet.</string>
+    <string name="companion_update_folder_title">Schreiben in diesem ROM-Ordner erlauben?</string>
+    <string name="companion_update_folder_message">Um den Begleiter zu ersetzen, muss OmniRetro in den Ordner dieses Spiels schreiben dürfen. Wähle im nächsten Bildschirm denselben Ordner noch einmal. Das wird nur einmal pro Ordner gefragt.</string>
+    <string name="companion_update_folder_choose">Ordner wählen</string>
+    <string name="companion_update_not_downloaded">Der Begleiter konnte nicht heruntergeladen werden. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="companion_update_unusable">Die heruntergeladene Datei ist kein gültiger Begleiter für dieses Spiel. Dein Begleiter ist unverändert.</string>
+    <string name="companion_update_needs_app">Diese Version des Begleiters braucht ein neueres OmniRetro. Dein Begleiter ist unverändert.</string>
+    <string name="companion_update_other_folder">Das ist nicht der ROM-Ordner dieses Spiels. Dein Begleiter ist unverändert. Versuche es noch einmal und wähle denselben Ordner.</string>
+    <string name="companion_update_no_access">OmniRetro darf in diesen Ordner nicht schreiben. Dein Begleiter ist unverändert. Du kannst den neuen von seiner Seite herunterladen.</string>
+    <string name="companion_update_not_written">Der Begleiter konnte nicht ersetzt werden: Dieser Ordner ist vielleicht schreibgeschützt. Dein Begleiter ist unverändert. Du kannst den neuen von seiner Seite herunterladen.</string>
+    <string name="companion_update_changed">Der Begleiter dieses Spiels hat sich geändert. Es gibt nichts zu installieren.</string>
+    <string name="companion_update_open_page">Seite öffnen</string>
+    <string name="game_menu_update_companion">Begleiter aktualisieren</string>
+    <string name="game_page_companion_version">Version %1$s</string>
+    <string name="game_page_companion_search">Nach neuer Version suchen</string>
+    <string name="game_page_companion_install">Version %1$s installieren</string>
+    <string name="game_page_companion_current">Dieser Begleiter ist aktuell.</string>
     <string name="game_page_cover">Cover</string>
     <string name="game_page_cover_and_shortcut">Cover und Verknüpfung</string>
     <string name="game_page_tools">Werkzeuge</string>

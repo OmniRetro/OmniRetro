@@ -29,9 +29,9 @@ class CompanionFileTest {
     fun `a companion names the versions of the game it is made for`() {
         val companion = (read(companionZip()) as CompanionReading.Ready).companion
 
-        assertTrue(companion.suits("supernintendo", ZELDA_CRC))
-        assertFalse(companion.suits("supernintendo", 0x12345678))
-        assertFalse(companion.suits("megadrive", ZELDA_CRC))
+        assertTrue(companion.manifest.suits("supernintendo", ZELDA_CRC))
+        assertFalse(companion.manifest.suits("supernintendo", 0x12345678))
+        assertFalse(companion.manifest.suits("megadrive", ZELDA_CRC))
     }
 
     @Test
@@ -39,7 +39,7 @@ class CompanionFileTest {
         val manifest = """{ "api": 1, "name": "Any", "games": [] }"""
         val companion = (readManifest(manifest) as CompanionReading.Ready).companion
 
-        assertTrue(companion.suits("supernintendo", 0x12345678))
+        assertTrue(companion.manifest.suits("supernintendo", 0x12345678))
         assertTrue(companion.changes.isEmpty())
     }
 

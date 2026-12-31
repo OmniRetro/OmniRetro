@@ -125,7 +125,7 @@
     </plurals>
     <string name="settings_update_title">Updates</string>
     <string name="settings_update_switch">Check automatically</string>
-    <string name="settings_update_hint">Once a day, when OmniRetro starts</string>
+    <string name="settings_update_hint">Once a day, when OmniRetro starts. Companions too, when their game starts</string>
     <string name="settings_update_button">Check now</string>
     <string name="settings_update_checking">Checking…</string>
     <string name="settings_update_current">OmniRetro is up to date (%1$s)</string>
@@ -244,7 +244,7 @@
     <string name="setup_bios_note">You can check which BIOS files were found later in Settings.</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">Your ROM folders</string>
-    <string name="setup_rom_explanation">Choose the folder where your games are. Its subfolders are included. OmniRetro only reads it and never deletes files.</string>
+    <string name="setup_rom_explanation">Choose the folder where your games are. Its subfolders are included. OmniRetro never changes or deletes your games.</string>
     <string name="setup_save_title">Save folder</string>
     <string name="setup_save_explanation">Choose where your saves are written, for example a folder synced with a handheld by Syncthing. Without a choice, saves stay in the app.</string>
     <string name="setup_choose_folder">Choose folder</string>
@@ -781,6 +781,25 @@
     <string name="game_page_companion">Companion</string>
     <string name="game_page_companion_author">By %1$s</string>
     <string name="game_page_companion_unreadable">This companion cannot be read.</string>
+    <string name="companion_update_found">A newer companion is out: version %1$s. Install it from the menu or the page of this game.</string>
+    <string name="companion_update_installing">Installing the companion…</string>
+    <string name="companion_update_done">Version %1$s of the companion is installed. It is used from the next start of the game.</string>
+    <string name="companion_update_folder_title">Allow writing in this ROM folder?</string>
+    <string name="companion_update_folder_message">To replace the companion, OmniRetro needs the right to write in the folder of this game. On the next screen, choose the same folder again. You are asked only once per folder.</string>
+    <string name="companion_update_folder_choose">Choose the folder</string>
+    <string name="companion_update_not_downloaded">The companion could not be downloaded. Check your connection, then try again.</string>
+    <string name="companion_update_unusable">The downloaded file is not a valid companion for this game. Your companion is unchanged.</string>
+    <string name="companion_update_needs_app">This version of the companion needs a newer OmniRetro. Your companion is unchanged.</string>
+    <string name="companion_update_other_folder">This is not the ROM folder of this game. Your companion is unchanged. Try again and choose the same folder.</string>
+    <string name="companion_update_no_access">OmniRetro is not allowed to write in this folder. Your companion is unchanged. You can download the new one from its page.</string>
+    <string name="companion_update_not_written">The companion could not be replaced: this folder may be read-only. Your companion is unchanged. You can download the new one from its page.</string>
+    <string name="companion_update_changed">The companion beside this game has changed. There is nothing to install.</string>
+    <string name="companion_update_open_page">Open its page</string>
+    <string name="game_menu_update_companion">Update the companion</string>
+    <string name="game_page_companion_version">Version %1$s</string>
+    <string name="game_page_companion_search">Look for a newer version</string>
+    <string name="game_page_companion_install">Install version %1$s</string>
+    <string name="game_page_companion_current">This companion is up to date.</string>
     <string name="game_page_cover">Cover</string>
     <string name="game_page_cover_and_shortcut">Cover and shortcut</string>
     <string name="game_page_tools">Tools</string>

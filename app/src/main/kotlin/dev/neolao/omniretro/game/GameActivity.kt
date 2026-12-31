@@ -68,15 +68,18 @@ import dev.neolao.omniretro.companion.COMPANION_CONSOLES
 import dev.neolao.omniretro.companion.CompanionArea
 import dev.neolao.omniretro.companion.CompanionConsole
 import dev.neolao.omniretro.companion.CompanionContent
+import dev.neolao.omniretro.companion.CompanionManifest
 import dev.neolao.omniretro.companion.CompanionPlaces
 import dev.neolao.omniretro.companion.CompanionReading
 import dev.neolao.omniretro.companion.UNFOLD_BUTTON_SIZE
 import dev.neolao.omniretro.companion.UnfoldButton
 import dev.neolao.omniretro.companion.companionBesidePicture
 import dev.neolao.omniretro.companion.companionUnder
+import dev.neolao.omniretro.companion.followedCompanionOf
 import dev.neolao.omniretro.companion.gameContentOf
 import dev.neolao.omniretro.companion.isCovered
 import dev.neolao.omniretro.companion.readCompanion
+import dev.neolao.omniretro.companionSearchFor
 import dev.neolao.omniretro.display.ArcadeView
 import dev.neolao.omniretro.display.DisplaySettings
 import dev.neolao.omniretro.display.DsScreen
@@ -926,6 +929,10 @@ class GameActivity : HiddenBarsActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
+    private fun toastLong(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
     private fun toastLong(message: Int) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
@@ -1581,7 +1588,23 @@ class GameActivity : HiddenBarsActivity() {
                 toastLong(R.string.companion_damaged)
             }
             CompanionReading.NewerFormat -> toastLong(R.string.companion_newer)
-            is CompanionReading.Ready -> showCompanion(reading.companion, console, crc, view, romFile)
+            is CompanionReading.Ready -> {
+                lifecycleScope.launch { tellNewerCompanion(reading.companion.manifest) }
+                showCompanion(reading.companion, console, crc, view, romFile)
+            }
+        }
+    }
+
+    private suspend fun tellNewerCompanion(manifest: CompanionManifest) {
+        val companion = followedCompanionOf(manifest)
+        val settings = Settings(this)
+        // Switched off, the game says nothing, even about a version already found.
+        if (companion == null || !settings.checkForUpdates) {
+            return
+        }
+        val newer = withContext(Dispatchers.IO) { companionSearchFor(settings).look(gameKey, companion) }
+        if (newer != null) {
+            toastLong(getString(R.string.companion_update_found, newer.version.toString()))
         }
     }
 
@@ -1609,7 +1632,7 @@ class GameActivity : HiddenBarsActivity() {
         view: CoreSession,
         romFile: File,
     ) {
-        if (!content.suits(console.id, crc)) {
+        if (!content.manifest.suits(console.id, crc)) {
             toastLong(R.string.companion_other_version)
         }
         try {

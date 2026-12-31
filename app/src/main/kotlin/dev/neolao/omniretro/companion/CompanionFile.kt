@@ -10,20 +10,14 @@ import java.util.zip.ZipInputStream
 private const val MANIFEST_FILE = "companion.json"
 const val COMPANION_PAGE = "index.html"
 private const val MAX_FILE_BYTES = 8 * 1024 * 1024
-private const val MAX_TOTAL_BYTES = 32 * 1024 * 1024
+const val MAX_TOTAL_BYTES = 32 * 1024 * 1024
 
 /** A companion read from its file: everything stays in memory, nothing is unpacked. [changes] is what it can do to the game. */
 class CompanionContent(
     val manifest: CompanionManifest,
     val files: Map<String, ByteArray>,
     val changes: Map<String, CompanionChange>,
-) {
-    /** Whether it is made for this version of the game; one that names no game is made for any. */
-    fun suits(
-        console: String,
-        crc: Long,
-    ): Boolean = manifest.isForAnyGame || manifest.isFor(console, crc)
-}
+)
 
 sealed interface CompanionReading {
     class Ready(

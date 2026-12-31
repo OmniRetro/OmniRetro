@@ -41,6 +41,8 @@ class GameMenuActions(
     /** Null when the launcher cannot pin a shortcut: the entry is then not shown. */
     val onAddToHome: (() -> Unit)?,
     val onOpenPage: () -> Unit,
+    /** Null when no newer companion is known. */
+    val onUpdateCompanion: (() -> Unit)?,
     val onDismiss: () -> Unit,
 )
 
@@ -98,6 +100,12 @@ fun GameMenu(
             MenuEntry(stringResource(R.string.game_menu_save_states)) {
                 actions.onDismiss()
                 actions.onSaveStates()
+            }
+            actions.onUpdateCompanion?.let { updateCompanion ->
+                MenuEntry(stringResource(R.string.game_menu_update_companion)) {
+                    actions.onDismiss()
+                    updateCompanion()
+                }
             }
             MenuEntry(stringResource(R.string.game_menu_page)) {
                 actions.onDismiss()

@@ -2,6 +2,10 @@ package dev.neolao.omniretro.settings
 
 import android.content.Context
 import dev.neolao.omniretro.R
+import dev.neolao.omniretro.companion.CompanionCheck
+import dev.neolao.omniretro.companion.CompanionCheckStore
+import dev.neolao.omniretro.companion.decodeCompanionCheck
+import dev.neolao.omniretro.companion.encode
 import dev.neolao.omniretro.cover.ScreenScraperAccess
 import dev.neolao.omniretro.cover.ScreenScraperAccount
 import dev.neolao.omniretro.cover.ScreenScraperDeveloper
@@ -67,6 +71,8 @@ private const val GRAPHICS_API_KEY = "graphics_api_"
 
 private const val SLOW_WARNING_SILENCED_KEY = "slow_warning_silenced_"
 private const val COMPANION_FOLDED_KEY = "companion_folded_"
+private const val COMPANION_CHECK_KEY = "companion_check_"
+private const val COMPANION_REPLACING_KEY = "companion_replacing_"
 private const val DISPLAY_FILTER_KEY = "display_filter_"
 private const val DISPLAY_HD_KEY = "display_hd_"
 private const val DISPLAY_HD_QUALITY_KEY = "display_hd_quality_"
@@ -91,7 +97,7 @@ private const val ROM_FOLDERS_SEPARATOR = '\n'
 /** The user's settings, kept in a file every process of the app reads fresh. */
 class Settings(
     context: Context,
-) {
+) : CompanionCheckStore {
     private val store = settingsFile(context.applicationContext)
     private val resources = context.applicationContext.resources
     private val isCorePackaged = corePackagedIn(File(context.applicationContext.applicationInfo.nativeLibraryDir))
@@ -316,6 +322,24 @@ class Settings(
         gameKey: String,
         folded: Boolean,
     ) = store.set(COMPANION_FOLDED_KEY + gameKey, folded.toString())
+
+    override fun companionCheck(gameKey: String): CompanionCheck? =
+        decodeCompanionCheck(string(COMPANION_CHECK_KEY + gameKey))
+
+    override fun setCompanionCheck(
+        gameKey: String,
+        check: CompanionCheck,
+    ) = store.set(COMPANION_CHECK_KEY + gameKey, encode(check))
+
+    fun forgetCompanionCheck(gameKey: String) = store.set(COMPANION_CHECK_KEY + gameKey, null)
+
+    /** The name of the companion file being replaced for a game: still there at the next look, the replacement was cut. */
+    fun companionBeingReplaced(gameKey: String): String? = string(COMPANION_REPLACING_KEY + gameKey)
+
+    fun setCompanionBeingReplaced(
+        gameKey: String,
+        fileName: String?,
+    ) = store.set(COMPANION_REPLACING_KEY + gameKey, fileName)
 
     /** How the picture of [system] is drawn; the default for whatever was never chosen or cannot be read. */
     fun display(system: String): DisplaySettings =

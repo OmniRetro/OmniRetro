@@ -5,7 +5,7 @@ import dev.neolao.omniretro.library.isIgnoredName
 import java.io.IOException
 import java.io.InputStream
 
-private const val COMPANION_EXTENSION = ".companion"
+const val COMPANION_EXTENSION = ".companion"
 
 /**
  * The companion of the game [gameFileName] among its [siblings], null without one: the one with the name of the game,

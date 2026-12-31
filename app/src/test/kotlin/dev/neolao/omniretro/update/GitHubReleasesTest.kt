@@ -23,6 +23,8 @@ class GitHubReleasesTest {
         """{"tag_name":"v0.3.0","body":"Fixes","draft":false,"prerelease":false,"assets":[""" +
             """{"name":"OmniRetro-v0.3.0.apk","browser_download_url":"https://example.org/a.apk","size":5}]}"""
 
+    private fun parse64(json: String) = parseLatestRelease(json, DeviceAbi.With64Bit)
+
     private fun target() = File(folder.root, "OmniRetro-update.apk")
 
     private fun save(
@@ -42,33 +44,33 @@ class GitHubReleasesTest {
     @Test
     fun `a 200 with a release body is fetched`() {
         val expected = Release(Version(0, 3, 0), "Fixes", "https://example.org/a.apk", 5)
-        assertEquals(Fetch.Fetched(expected), fetchResult(200, DeviceAbi.With64Bit) { body })
+        assertEquals(Fetch.Fetched(expected), fetchResult(200, ::parse64) { body })
     }
 
     @Test
     fun `a 200 without the apk of this device has no release`() {
-        assertEquals(Fetch.Fetched(null), fetchResult(200, DeviceAbi.Only32Bit) { body })
+        assertEquals(Fetch.Fetched(null), fetchResult(200, { parseLatestRelease(it, DeviceAbi.Only32Bit) }) { body })
     }
 
     @Test
     fun `a 200 with an unreadable body has no release`() {
-        assertEquals(Fetch.Fetched(null), fetchResult(200, DeviceAbi.With64Bit) { "garbage" })
+        assertEquals(Fetch.Fetched(null), fetchResult(200, ::parse64) { "garbage" })
     }
 
     @Test
     fun `a 404 has no release`() {
-        assertEquals(Fetch.Fetched(null), fetchResult(404, DeviceAbi.With64Bit) { error("not read") })
+        assertEquals(Fetch.Fetched(null), fetchResult(404, ::parse64) { error("not read") })
     }
 
     @Test
     fun `a 403 or a 500 is unreachable`() {
-        assertEquals(Fetch.Unreachable, fetchResult(403, DeviceAbi.With64Bit) { body })
-        assertEquals(Fetch.Unreachable, fetchResult(500, DeviceAbi.With64Bit) { body })
+        assertEquals(Fetch.Unreachable, fetchResult(403, ::parse64) { body })
+        assertEquals(Fetch.Unreachable, fetchResult(500, ::parse64) { body })
     }
 
     @Test
     fun `a body read failing is unreachable`() {
-        assertEquals(Fetch.Unreachable, fetchResult(200, DeviceAbi.With64Bit) { throw IOException("reset") })
+        assertEquals(Fetch.Unreachable, fetchResult(200, ::parse64) { throw IOException("reset") })
     }
 
     @Test

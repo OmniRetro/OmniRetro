@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.companion
 
+import dev.neolao.omniretro.update.Version
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -32,6 +33,12 @@ class CompanionManifest private constructor(
     /** Shown to the player; empty when its author gave none. */
     val author: String get() = json.optString("author")
 
+    /** Null when its author gave none, or one that is not three numbers. */
+    val version: Version? get() = Version.parse(json.optString("version"))
+
+    /** Where its author says newer versions are found: any text, empty when they said nothing. */
+    val updates: String get() = json.optString("updates")
+
     val isForAnyGame: Boolean get() = games.isEmpty()
 
     /** Whether it names the game of the content [crc] on [console], an id of the companion format. */
@@ -39,6 +46,12 @@ class CompanionManifest private constructor(
         console: String,
         crc: Long,
     ): Boolean = games.any { it.console == console && it.crc.toLongOrNull(16) == crc }
+
+    /** Whether it is made for this version of the game; one that names no game is made for any. */
+    fun suits(
+        console: String,
+        crc: Long,
+    ): Boolean = isForAnyGame || isFor(console, crc)
 
     /**
      * What the companion can do to a game of [console], by name.

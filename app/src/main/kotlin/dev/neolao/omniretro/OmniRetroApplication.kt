@@ -54,6 +54,7 @@ import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.readBiosFolder
 import dev.neolao.omniretro.settings.readPs2BiosFolder
+import dev.neolao.omniretro.settings.romFolderId
 import dev.neolao.omniretro.settings.romFolderSource
 import dev.neolao.omniretro.sync.SaveSync
 import dev.neolao.omniretro.sync.saveSyncOf
@@ -251,6 +252,8 @@ class OmniRetroApplication :
     /** The updates and DLC added to 3DS games; the installation under way lives here, not in a screen. */
     val addOns by lazy { LibraryAddOns(this) }
 
+    val companions by lazy { LibraryCompanions(this) }
+
     /** The favorites and launch history, kept in their own preferences file apart from the rebuildable index. */
     val records: GameRecordStore by lazy {
         val preferences = getSharedPreferences(RECORDS_FILE, MODE_PRIVATE)
@@ -287,4 +290,8 @@ class OmniRetroApplication :
 
     /** The ROM folder [folderId], null when it is no longer one; blocking, call off the main thread. */
     fun romFolder(folderId: String) = romFolders().firstOrNull { it.id == folderId }
+
+    /** The address of the ROM folder [folderId] in the settings, null when it is no longer one. */
+    fun romFolderUri(folderId: String): String? =
+        Settings(this).romFolderUris.firstOrNull { romFolderId(it) == folderId }
 }

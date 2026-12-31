@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,12 +23,16 @@ private const val LOG_TAG = "OmniRetro"
 // The value of DocumentsContract.EXTRA_PROMPT (API 26), ignored by the picker of older versions.
 private const val EXTRA_PROMPT = "android.provider.extra.PROMPT"
 
+// The value of DocumentsContract.EXTRA_INITIAL_URI (API 26), ignored too.
+private const val EXTRA_INITIAL_URI = "android.provider.extra.INITIAL_URI"
+
 /** The folder a pick is for: the title of the folder browser says it, and the BIOS prompt of the system picker. */
 enum class FolderRole { Rom, Save, Bios, Config }
 
-/** A pick of [role]; [ownBrowser] skips the system picker. */
+/** A pick of [role]; [ownBrowser] skips the system picker, which opens on the tree [start] when it is given. */
 class FolderRequest(
     val role: FolderRole,
+    val start: Uri? = null,
     val ownBrowser: Boolean = false,
 )
 
@@ -58,6 +63,11 @@ class PickFolder : ActivityResultContract<FolderRequest, Uri?>() {
         if (input.role == FolderRole.Bios) {
             intent.putExtra(EXTRA_PROMPT, context.getString(R.string.settings_bios_picker_prompt))
         }
+        if (input.start != null) {
+            val folderId = DocumentsContract.getTreeDocumentId(input.start)
+            val folder = DocumentsContract.buildDocumentUriUsingTree(input.start, folderId)
+            intent.putExtra(EXTRA_INITIAL_URI, folder)
+        }
         return intent
     }
 
@@ -79,9 +89,12 @@ class PickFolder : ActivityResultContract<FolderRequest, Uri?>() {
 class FolderPicker(
     private val launcher: ActivityResultLauncher<FolderRequest>,
 ) {
-    fun launch(role: FolderRole) {
+    fun launch(
+        role: FolderRole,
+        start: Uri? = null,
+    ) {
         try {
-            launcher.launch(FolderRequest(role))
+            launcher.launch(FolderRequest(role, start))
         } catch (e: ActivityNotFoundException) {
             Log.w(LOG_TAG, "No folder picker answers: using the folder browser", e)
             launcher.launch(FolderRequest(role, ownBrowser = true))

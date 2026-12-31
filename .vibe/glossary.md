@@ -28,7 +28,7 @@ The progress of a play session kept in the app when the same game's save was cha
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/save/SaveStore.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameSaves.kt`_
 
 ## ROM folder
-A folder the user added in Settings so its games, subfolders included, appear in the library. OmniRetro only reads it; removing it from the list never deletes its files. One ROM folder may not contain another.
+A folder the user added in Settings so its games, subfolders included, appear in the library. OmniRetro only reads it, except to replace a companion the player updates; removing it from the list never deletes its files. One ROM folder may not contain another.
 **Do not confuse with:** the save folder (where saves are written).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/settings/RomFolderChoice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/RomFolders.kt`_
 

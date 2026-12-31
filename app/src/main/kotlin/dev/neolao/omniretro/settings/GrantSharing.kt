@@ -13,8 +13,8 @@ data class GrantNeeds(
 
 /**
  * What the other roles still need of the tree [releasedId] once a role releases it. The save and config folders
- * hold read and write grants, the ROM and BIOS folders hold read grants. Each argument is a tree id, null when
- * the role has no folder; the released role must already be absent from them.
+ * hold read and write grants, the ROM and BIOS folders need read grants: a ROM folder that lost its right to write asks
+ * for it again when a companion is updated. Each argument is a tree id, null when the role has no folder; the released role must already be absent from them.
  */
 fun grantsStillNeeded(
     releasedId: String,

@@ -41,9 +41,6 @@ import dev.neolao.omniretro.bios.preparePs2Bios
 import dev.neolao.omniretro.bios.ps2RegionOf
 import dev.neolao.omniretro.bios.systemDirectory
 import dev.neolao.omniretro.bios.usableBios
-import dev.neolao.omniretro.companion.COMPANION_CONSOLES
-import dev.neolao.omniretro.companion.findCompanionFile
-import dev.neolao.omniretro.companion.readManifestIn
 import dev.neolao.omniretro.cover.keptCoverOf
 import dev.neolao.omniretro.external.ExternalChoice
 import dev.neolao.omniretro.external.ExternalLaunch
@@ -67,7 +64,7 @@ import dev.neolao.omniretro.game.supportsGles32
 import dev.neolao.omniretro.game.supportsVulkan
 import dev.neolao.omniretro.game.waitsForGameEnd
 import dev.neolao.omniretro.home.ACTION_PLAY_GAME
-import dev.neolao.omniretro.home.CompanionCard
+import dev.neolao.omniretro.home.CompanionInstallDialog
 import dev.neolao.omniretro.home.CrashDialog
 import dev.neolao.omniretro.home.HomeMessage
 import dev.neolao.omniretro.home.LibraryScreen
@@ -126,7 +123,6 @@ import dev.neolao.omniretro.settings.chooseSaveFolder
 import dev.neolao.omniretro.settings.isDarkTheme
 import dev.neolao.omniretro.settings.readPs2BiosFolder
 import dev.neolao.omniretro.settings.rememberFolderPicker
-import dev.neolao.omniretro.settings.romFolderId
 import dev.neolao.omniretro.settings.shouldShowSetup
 import dev.neolao.omniretro.ui.EdgeToEdgeBars
 import dev.neolao.omniretro.ui.OmniRetroTheme
@@ -151,7 +147,6 @@ import java.io.IOException
 import java.io.InputStream
 import android.provider.Settings as AndroidSettings
 
-private const val MAX_COMPANION_TEXT = 100
 private const val LIBRARY_STATE = "library"
 private const val VIEWED_REPORT_KEY = "viewed_report"
 private const val LOG_TAG = "OmniRetro"
@@ -287,7 +282,7 @@ class MainActivity : ComponentActivity() {
                             backups = backups,
                             addOns = app.addOns,
                             arcadeGameOf = ::arcadeGameOf,
-                            companionOf = ::companionCardOf,
+                            companions = app.companions,
                             saveFolderVersion = saveFolderVersion,
                             onChooseSaveFolder = { folderPicker.launch(FolderRole.Save) },
                             theme = theme,
@@ -306,6 +301,8 @@ class MainActivity : ComponentActivity() {
                         onCancel = { slowWarning = null },
                     )
                 }
+                val companionInstall by app.companions.install.collectAsState()
+                CompanionInstallDialog(companionInstall, app.companions)
                 if (crashed == null) {
                     UpdateDialog(
                         state = update,
@@ -583,7 +580,7 @@ class MainActivity : ComponentActivity() {
 
     /** The document link of [game] in its ROM folder, null when the folder or the file is gone. */
     private fun documentUriOf(game: Game): Uri? {
-        val treeUri = romFolderUriOf(game)
+        val treeUri = app.romFolderUri(game.folderId)
         if (treeUri == null) {
             return null
         }
@@ -594,9 +591,6 @@ class MainActivity : ComponentActivity() {
         val (_, file) = found
         return DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), file.id)
     }
-
-    private fun romFolderUriOf(game: Game): String? =
-        Settings(this).romFolderUris.firstOrNull { romFolderId(it) == game.folderId }
 
     /** The ROM folder tree of [game] and its file in it, null when the folder or the file is gone. */
     private fun gameFileOf(game: Game): Pair<ReadTree, TreeNode>? {
@@ -886,20 +880,8 @@ class MainActivity : ComponentActivity() {
             resolution,
             game.key.text,
             game.serial,
-            companionUriOf(game, tree),
+            app.companions.documentUriOf(game),
         )
-    }
-
-    private fun companionUriOf(
-        game: Game,
-        tree: ReadTree,
-    ): String? {
-        val treeUri = romFolderUriOf(game)
-        val companion = companionFileOf(game, tree)
-        if (treeUri == null || companion == null) {
-            return null
-        }
-        return DocumentsContract.buildDocumentUriUsingTree(Uri.parse(treeUri), companion.id).toString()
     }
 
     /** What the arcade list knows of [game]; null for another console. Blocking. */
@@ -910,48 +892,6 @@ class MainActivity : ComponentActivity() {
         return app.arcadeList.game(game.crc)
     }
 
-    /** The companion of [game] for its page; null without one. Blocking. */
-    private fun companionCardOf(game: Game): CompanionCard? {
-        val tree = gameFileOf(game)?.first
-        if (tree == null) {
-            return null
-        }
-        val file = companionFileOf(game, tree)
-        if (file == null) {
-            return null
-        }
-        try {
-            val manifest = readManifestIn(tree.open(file.id))
-            if (manifest != null) {
-                return CompanionCard(shownText(manifest.name), shownText(manifest.author), isReadable = true)
-            }
-        } catch (e: IOException) {
-            Log.w(LOG_TAG, "Cannot read the companion beside ${game.path}", e)
-        }
-        return CompanionCard("", "", isReadable = false)
-    }
-
-    /** A companion comes from a stranger: a text without end would push the rest of the page away. */
-    private fun shownText(text: String): String = text.take(MAX_COMPANION_TEXT)
-
-    private fun companionFileOf(
-        game: Game,
-        tree: ReadTree,
-    ): TreeNode? {
-        val console = COMPANION_CONSOLES[game.system]
-        if (console == null) {
-            return null
-        }
-        val siblings =
-            try {
-                siblingsOf(tree, game.path)
-            } catch (e: IOException) {
-                Log.w(LOG_TAG, "Cannot look for a companion beside ${game.path}", e)
-                return null
-            }
-        return findCompanionFile(siblings, game.fileName, console.id, game.crc) { tree.open(it.id) }
-    }
-
     // A disc is too big to copy at each launch: the game process reads its files from their documents (null for a cartridge or a zipped disc).
     private fun discOf(
         game: Game,
@@ -960,7 +900,7 @@ class MainActivity : ComponentActivity() {
         if (!readsInPlace(game.system, game.fileName)) {
             return null
         }
-        val treeUri = romFolderUriOf(game)
+        val treeUri = app.romFolderUri(game.folderId)
         if (treeUri == null) {
             return null
         }

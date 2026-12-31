@@ -126,7 +126,7 @@
     </plurals>
     <string name="settings_update_title">Aggiornamenti</string>
     <string name="settings_update_switch">Controlla automaticamente</string>
-    <string name="settings_update_hint">Una volta al giorno, all\'avvio di OmniRetro</string>
+    <string name="settings_update_hint">Una volta al giorno, all\'avvio di OmniRetro. Anche i companion, all\'avvio del loro gioco</string>
     <string name="settings_update_button">Controlla ora</string>
     <string name="settings_update_checking">Controllo…</string>
     <string name="settings_update_current">OmniRetro è aggiornato (%1$s)</string>
@@ -247,7 +247,7 @@
     <string name="setup_bios_note">Più tardi, nelle impostazioni, potrai controllare quali file BIOS sono stati trovati.</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">Le tue cartelle ROM</string>
-    <string name="setup_rom_explanation">Scegli la cartella in cui si trovano i tuoi giochi. Le sottocartelle sono incluse. OmniRetro si limita a leggerla e non elimina mai i file.</string>
+    <string name="setup_rom_explanation">Scegli la cartella in cui si trovano i tuoi giochi. Le sottocartelle sono incluse. OmniRetro non modifica né elimina mai i tuoi giochi.</string>
     <string name="setup_save_title">Cartella dei salvataggi</string>
     <string name="setup_save_explanation">Scegli dove scrivere i salvataggi, per esempio una cartella sincronizzata con una console portatile tramite Syncthing. Se non scegli nulla, i salvataggi restano nell\'app.</string>
     <string name="setup_choose_folder">Scegli cartella</string>
@@ -788,6 +788,25 @@
     <string name="game_page_companion">Companion</string>
     <string name="game_page_companion_author">Di %1$s</string>
     <string name="game_page_companion_unreadable">Questo companion non è leggibile.</string>
+    <string name="companion_update_found">È disponibile una nuova versione del companion: %1$s. Installala dal menu o dalla pagina di questo gioco.</string>
+    <string name="companion_update_installing">Installazione del companion…</string>
+    <string name="companion_update_done">La versione %1$s del companion è installata. Verrà usata dal prossimo avvio del gioco.</string>
+    <string name="companion_update_folder_title">Consentire la scrittura in questa cartella ROM?</string>
+    <string name="companion_update_folder_message">Per sostituire il companion, OmniRetro deve poter scrivere nella cartella di questo gioco. Nella schermata successiva scegli di nuovo la stessa cartella. Viene chiesto una sola volta per cartella.</string>
+    <string name="companion_update_folder_choose">Scegli la cartella</string>
+    <string name="companion_update_not_downloaded">Impossibile scaricare il companion. Controlla la connessione, poi riprova.</string>
+    <string name="companion_update_unusable">Il file scaricato non è un companion valido per questo gioco. Il tuo companion non è cambiato.</string>
+    <string name="companion_update_needs_app">Questa versione del companion richiede un OmniRetro più recente. Il tuo companion non è cambiato.</string>
+    <string name="companion_update_other_folder">Questa non è la cartella ROM di questo gioco. Il tuo companion non è cambiato. Riprova e scegli la stessa cartella.</string>
+    <string name="companion_update_no_access">OmniRetro non può scrivere in questa cartella. Il tuo companion non è cambiato. Puoi scaricare quello nuovo dalla sua pagina.</string>
+    <string name="companion_update_not_written">Impossibile sostituire il companion: questa cartella potrebbe essere di sola lettura. Il tuo companion non è cambiato. Puoi scaricare quello nuovo dalla sua pagina.</string>
+    <string name="companion_update_changed">Il companion di questo gioco è cambiato. Non c\'è nulla da installare.</string>
+    <string name="companion_update_open_page">Apri la sua pagina</string>
+    <string name="game_menu_update_companion">Aggiorna il companion</string>
+    <string name="game_page_companion_version">Versione %1$s</string>
+    <string name="game_page_companion_search">Cerca una nuova versione</string>
+    <string name="game_page_companion_install">Installa la versione %1$s</string>
+    <string name="game_page_companion_current">Questo companion è aggiornato.</string>
     <string name="game_page_cover">Copertina</string>
     <string name="game_page_cover_and_shortcut">Copertina e scorciatoia</string>
     <string name="game_page_tools">Strumenti</string>

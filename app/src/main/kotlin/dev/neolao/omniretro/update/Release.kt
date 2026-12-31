@@ -20,6 +20,35 @@ fun parseLatestRelease(
     json: String,
     abi: DeviceAbi,
 ): Release? {
+    val published = parsePublishedRelease(json)
+    if (published == null) {
+        return null
+    }
+    val name = apkName(published.tag, abi)
+    val apk = published.assets.firstOrNull { it.name == name }
+    if (apk == null) {
+        return null
+    }
+    return Release(published.version, plainNotes(published.body), apk.url, apk.size)
+}
+
+/** A file of a GitHub release; [size] is in bytes. */
+class ReleaseAsset(
+    val name: String,
+    val url: String,
+    val size: Long,
+)
+
+/** A final release of any GitHub repository; [body] is Markdown, [assets] are those that can be downloaded. */
+class PublishedRelease(
+    val tag: String,
+    val version: Version,
+    val body: String,
+    val assets: List<ReleaseAsset>,
+)
+
+/** The release of a GitHub `releases/latest` body, or null when it is malformed, not final or not tagged with a version. */
+fun parsePublishedRelease(json: String): PublishedRelease? {
     val root = parseObject(json)
     if (root == null) {
         return null
@@ -36,14 +65,8 @@ fun parseLatestRelease(
     if (version == null || assets == null) {
         return null
     }
-    val name = apkName(tag, abi)
-    for (index in 0 until assets.length()) {
-        val asset = assets.optJSONObject(index)
-        if (asset != null && asset.opt("name") == name) {
-            return releaseOf(version, root.opt("body") as? String, asset)
-        }
-    }
-    return null
+    val usable = (0 until assets.length()).mapNotNull { assets.optJSONObject(it)?.let(::assetOf) }
+    return PublishedRelease(tag, version, (root.opt("body") as? String).orEmpty(), usable)
 }
 
 // The names .github/workflows/build-apk.yml publishes.
@@ -57,17 +80,14 @@ private fun apkName(
     return "OmniRetro-$tag.apk"
 }
 
-private fun releaseOf(
-    version: Version,
-    body: String?,
-    asset: JSONObject,
-): Release? {
+private fun assetOf(asset: JSONObject): ReleaseAsset? {
+    val name = asset.opt("name") as? String
     val url = asset.opt("browser_download_url") as? String
     val size = (asset.opt("size") as? Number)?.toLong()
-    if (url == null || !url.startsWith("https://") || size == null || size <= 0) {
+    if (name == null || url == null || !url.startsWith("https://") || size == null || size <= 0) {
         return null
     }
-    return Release(version, plainNotes(body.orEmpty()), url, size)
+    return ReleaseAsset(name, url, size)
 }
 
 private fun plainNotes(markdown: String): String =

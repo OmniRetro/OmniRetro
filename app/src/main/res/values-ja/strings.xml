@@ -122,7 +122,7 @@
     </plurals>
     <string name="settings_update_title">アップデート</string>
     <string name="settings_update_switch">自動的に確認</string>
-    <string name="settings_update_hint">1日1回、OmniRetroの起動時</string>
+    <string name="settings_update_hint">1日1回、OmniRetroの起動時。コンパニオンはそのゲームの起動時に確認します</string>
     <string name="settings_update_button">今すぐ確認</string>
     <string name="settings_update_checking">確認中…</string>
     <string name="settings_update_current">OmniRetroは最新です（%1$s）</string>
@@ -239,7 +239,7 @@
     <string name="setup_bios_note">見つかったBIOSファイルは、後で「設定」で確認できます。</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">ROMフォルダ</string>
-    <string name="setup_rom_explanation">ゲームの入ったフォルダを選択してください。サブフォルダも対象になります。OmniRetroは読み取るだけで、ファイルを削除することはありません。</string>
+    <string name="setup_rom_explanation">ゲームの入ったフォルダを選択してください。サブフォルダも対象になります。OmniRetroがゲームを変更したり削除したりすることはありません。</string>
     <string name="setup_save_title">セーブフォルダ</string>
     <string name="setup_save_explanation">セーブデータの保存先を選択してください。たとえば、Syncthingで携帯ゲーム機と同期しているフォルダを選べます。選択しない場合、セーブデータはアプリ内に保存されます。</string>
     <string name="setup_choose_folder">フォルダを選択</string>
@@ -772,6 +772,25 @@
     <string name="game_page_companion">コンパニオン</string>
     <string name="game_page_companion_author">作者: %1$s</string>
     <string name="game_page_companion_unreadable">このコンパニオンを読み込めません。</string>
+    <string name="companion_update_found">コンパニオンの新しいバージョン%1$sがあります。このゲームのメニューまたはページからインストールできます。</string>
+    <string name="companion_update_installing">コンパニオンをインストール中…</string>
+    <string name="companion_update_done">コンパニオンのバージョン%1$sをインストールしました。次にゲームを起動したときから使われます。</string>
+    <string name="companion_update_folder_title">このROMフォルダへの書き込みを許可しますか？</string>
+    <string name="companion_update_folder_message">コンパニオンを置き換えるには、このゲームのフォルダに書き込む権限が必要です。次の画面で同じフォルダをもう一度選択してください。確認はフォルダごとに1回だけです。</string>
+    <string name="companion_update_folder_choose">フォルダを選択</string>
+    <string name="companion_update_not_downloaded">コンパニオンをダウンロードできませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="companion_update_unusable">ダウンロードしたファイルは、このゲームで使えるコンパニオンではありません。今のコンパニオンは変更されていません。</string>
+    <string name="companion_update_needs_app">このバージョンのコンパニオンには、より新しいOmniRetroが必要です。今のコンパニオンは変更されていません。</string>
+    <string name="companion_update_other_folder">このゲームのROMフォルダではありません。今のコンパニオンは変更されていません。もう一度、同じフォルダを選択してください。</string>
+    <string name="companion_update_no_access">OmniRetroにはこのフォルダに書き込む権限がありません。今のコンパニオンは変更されていません。新しいものは配布ページからダウンロードできます。</string>
+    <string name="companion_update_not_written">コンパニオンを置き換えられませんでした。このフォルダは読み取り専用の可能性があります。今のコンパニオンは変更されていません。新しいものは配布ページからダウンロードできます。</string>
+    <string name="companion_update_changed">このゲームのコンパニオンが変わりました。インストールするものはありません。</string>
+    <string name="companion_update_open_page">配布ページを開く</string>
+    <string name="game_menu_update_companion">コンパニオンを更新</string>
+    <string name="game_page_companion_version">バージョン%1$s</string>
+    <string name="game_page_companion_search">新しいバージョンを探す</string>
+    <string name="game_page_companion_install">バージョン%1$sをインストール</string>
+    <string name="game_page_companion_current">このコンパニオンは最新です。</string>
     <string name="game_page_cover">カバー</string>
     <string name="game_page_cover_and_shortcut">カバーとショートカット</string>
     <string name="game_page_tools">ツール</string>

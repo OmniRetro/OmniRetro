@@ -20,7 +20,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,20 +64,11 @@ import dev.neolao.omniretro.ui.WIDE_WINDOW_DP
 import dev.neolao.omniretro.ui.readingWidth
 import dev.neolao.omniretro.ui.startFocus
 import dev.neolao.omniretro.ui.systemName
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private val COVER_WIDTH = 132.dp
 private val COMPACT_COVER_WIDTH = 96.dp
 private val SIDE_WIDTH = 304.dp
 private const val NARROW_WINDOW_DP = 400
-
-/** The companion beside a game; [name] and [author] are empty when it does not say them, and it is not [isReadable] when its description is damaged. */
-data class CompanionCard(
-    val name: String,
-    val author: String,
-    val isReadable: Boolean,
-)
 
 /** What the page of a game can be left by: the focus comes back to it. */
 enum class GamePageRow { Play, Display, Options, SaveStates, RestoreSave, SearchCover, AddOns }
@@ -107,8 +97,7 @@ class GamePageFacts(
     val playedHere: Boolean,
     val importCount: Int,
     val arcadeGameOf: (Game) -> ArcadeGame?,
-    /** Null without a companion; blocking. */
-    val companionOf: (Game) -> CompanionCard?,
+    val companions: CompanionsSource,
 )
 
 /**
@@ -157,7 +146,7 @@ fun GamePage(
         }
         SavesRows(actions, returnRow, open)
         if (facts.playedHere) {
-            CompanionRows(game, facts.companionOf)
+            GameCompanionRows(game, facts.companions)
         }
         CoverRows(actions, returnRow, open)
         ToolRows(actions)
@@ -360,30 +349,6 @@ private fun OpeningRow(
         modifier = Modifier.startFocus(enabled = returnRow == row),
         showChevron = true,
     )
-}
-
-@Composable
-private fun CompanionRows(
-    game: Game,
-    companionOf: (Game) -> CompanionCard?,
-) {
-    var companion by remember(game) { mutableStateOf<CompanionCard?>(null) }
-    LaunchedEffect(game) { companion = withContext(Dispatchers.IO) { companionOf(game) } }
-    val found = companion
-    if (found == null) {
-        return
-    }
-    SettingsGroup(stringResource(R.string.game_page_companion)) {
-        if (!found.isReadable) {
-            GroupNote(stringResource(R.string.game_page_companion_unreadable))
-        } else {
-            var author: String? = null
-            if (found.author.isNotBlank()) {
-                author = stringResource(R.string.game_page_companion_author, found.author)
-            }
-            ListRow(found.name.ifBlank { game.title }, onClick = null, supporting = author)
-        }
-    }
 }
 
 @Composable

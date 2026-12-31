@@ -13,6 +13,7 @@ import dev.neolao.omniretro.library.replaceRomFolder
 import java.io.IOException
 
 private const val READ = Intent.FLAG_GRANT_READ_URI_PERMISSION
+private const val READ_WRITE = READ or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
 /** Serializes the changes of the ROM folder list, a read then a write of the preferences. */
 private val romFoldersLock = Any()
@@ -46,7 +47,7 @@ fun romFolderName(
 
 /**
  * Adds the picked [tree] to the ROM folders, or makes it replace the folder [replacing] in place.
- * Files are only ever read.
+ * Access is read-only here; [allowWritingIn] adds the right to write.
  */
 fun chooseRomFolder(
     context: Context,
@@ -71,10 +72,27 @@ fun chooseRomFolder(
         }
         settings.romFolderUris = updated
         if (replacing != null) {
-            releaseUnneededGrant(context, replacing, READ)
+            releaseUnneededGrant(context, replacing, READ_WRITE)
         }
         return RomFolderResult.Done
     }
+}
+
+enum class WriteAccess { Granted, OtherFolder, Refused }
+
+/** Keeps the right to write in the ROM folder [uri] from the [picked] tree, which must be the same folder. */
+fun allowWritingIn(
+    context: Context,
+    uri: String,
+    picked: Uri,
+): WriteAccess {
+    if (romFolderId(picked.toString()) != romFolderId(uri)) {
+        return WriteAccess.OtherFolder
+    }
+    if (keepAccess(context, picked, READ_WRITE) && hasAccess(context, uri, write = true)) {
+        return WriteAccess.Granted
+    }
+    return WriteAccess.Refused
 }
 
 /** Forgets a ROM folder; its files are not touched. */
@@ -85,6 +103,6 @@ fun removeRomFolder(
     synchronized(romFoldersLock) {
         val settings = Settings(context)
         settings.romFolderUris = settings.romFolderUris - uri
-        releaseUnneededGrant(context, uri, READ)
+        releaseUnneededGrant(context, uri, READ_WRITE)
     }
 }

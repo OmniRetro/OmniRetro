@@ -126,7 +126,7 @@
     </plurals>
     <string name="settings_update_title">Atualizações</string>
     <string name="settings_update_switch">Verificar automaticamente</string>
-    <string name="settings_update_hint">Uma vez por dia, quando o OmniRetro abre</string>
+    <string name="settings_update_hint">Uma vez por dia, quando o OmniRetro abre. Os companheiros também, ao iniciar o jogo deles</string>
     <string name="settings_update_button">Verificar agora</string>
     <string name="settings_update_checking">Verificando…</string>
     <string name="settings_update_current">O OmniRetro está atualizado (%1$s)</string>
@@ -247,7 +247,7 @@
     <string name="setup_bios_note">Depois, você pode ver nas configurações quais arquivos de BIOS foram encontrados.</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">Suas pastas de ROMs</string>
-    <string name="setup_rom_explanation">Escolha a pasta onde estão seus jogos. As subpastas são incluídas. O OmniRetro apenas lê a pasta e nunca exclui arquivos.</string>
+    <string name="setup_rom_explanation">Escolha a pasta onde estão seus jogos. As subpastas são incluídas. O OmniRetro nunca altera nem exclui seus jogos.</string>
     <string name="setup_save_title">Pasta de saves</string>
     <string name="setup_save_explanation">Escolha onde seus saves são gravados, por exemplo uma pasta sincronizada com um console portátil pelo Syncthing. Se você não escolher, os saves ficam no app.</string>
     <string name="setup_choose_folder">Escolher pasta</string>
@@ -788,6 +788,25 @@
     <string name="game_page_companion">Companheiro</string>
     <string name="game_page_companion_author">Por %1$s</string>
     <string name="game_page_companion_unreadable">Não é possível ler este companheiro.</string>
+    <string name="companion_update_found">Há uma nova versão do companheiro: %1$s. Instale pelo menu ou pela página deste jogo.</string>
+    <string name="companion_update_installing">Instalando o companheiro…</string>
+    <string name="companion_update_done">A versão %1$s do companheiro está instalada. Ela será usada na próxima vez que o jogo iniciar.</string>
+    <string name="companion_update_folder_title">Permitir gravar nesta pasta de ROMs?</string>
+    <string name="companion_update_folder_message">Para substituir o companheiro, o OmniRetro precisa de permissão para gravar na pasta deste jogo. Na próxima tela, escolha a mesma pasta de novo. Isso é pedido só uma vez por pasta.</string>
+    <string name="companion_update_folder_choose">Escolher a pasta</string>
+    <string name="companion_update_not_downloaded">Não foi possível baixar o companheiro. Verifique sua conexão e tente de novo.</string>
+    <string name="companion_update_unusable">O arquivo baixado não é um companheiro válido para este jogo. Seu companheiro não mudou.</string>
+    <string name="companion_update_needs_app">Esta versão do companheiro precisa de um OmniRetro mais recente. Seu companheiro não mudou.</string>
+    <string name="companion_update_other_folder">Esta não é a pasta de ROMs deste jogo. Seu companheiro não mudou. Tente de novo e escolha a mesma pasta.</string>
+    <string name="companion_update_no_access">O OmniRetro não tem permissão para gravar nesta pasta. Seu companheiro não mudou. Você pode baixar o novo na página dele.</string>
+    <string name="companion_update_not_written">Não foi possível substituir o companheiro: esta pasta pode ser somente leitura. Seu companheiro não mudou. Você pode baixar o novo na página dele.</string>
+    <string name="companion_update_changed">O companheiro deste jogo mudou. Não há nada para instalar.</string>
+    <string name="companion_update_open_page">Abrir a página</string>
+    <string name="game_menu_update_companion">Atualizar o companheiro</string>
+    <string name="game_page_companion_version">Versão %1$s</string>
+    <string name="game_page_companion_search">Procurar uma nova versão</string>
+    <string name="game_page_companion_install">Instalar a versão %1$s</string>
+    <string name="game_page_companion_current">Este companheiro está atualizado.</string>
     <string name="game_page_cover">Capa</string>
     <string name="game_page_cover_and_shortcut">Capa e atalho</string>
     <string name="game_page_tools">Ferramentas</string>

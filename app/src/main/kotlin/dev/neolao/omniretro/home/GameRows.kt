@@ -95,14 +95,15 @@ fun Modifier.gameMenuAction(
         val keyCode = event.key.nativeKeyCode
         val isDown = event.type == KeyEventType.KeyDown
         val okAction = okHold.onKey(keyCode, isDown, event.nativeKeyEvent.repeatCount)
-        val opensWithKey = event.type == KeyEventType.KeyUp && opensGameMenu(keyCode)
-        if (opensWithKey) {
+        val isMenuKey = opensGameMenu(keyCode)
+        if (isMenuKey && event.type == KeyEventType.KeyUp) {
             ui.onMenu(game, MenuOpener.Key)
         }
         if (okAction == OkKeyAction.ConsumeAndOpenMenu) {
             ui.onMenu(game, MenuOpener.HoldOk)
         }
-        opensWithKey || okAction != OkKeyAction.Pass
+        // The press is consumed too: Android replaces a press of Y that nobody takes with Space or Back, depending on the pad.
+        isMenuKey || okAction != OkKeyAction.Pass
     }.semantics {
         customActions =
             listOf(

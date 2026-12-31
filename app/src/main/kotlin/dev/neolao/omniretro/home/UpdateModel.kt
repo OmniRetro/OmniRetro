@@ -152,7 +152,8 @@ class UpdateModel(
             viewModelScope.launch {
                 val done =
                     download(
-                        release,
+                        release.apkUrl,
+                        release.apkSize,
                         apk,
                     ) { received -> viewModelScope.launch { send(UpdateEvent.Progress(received)) } }
                 val genuine = done && keepIfGenuine(release)

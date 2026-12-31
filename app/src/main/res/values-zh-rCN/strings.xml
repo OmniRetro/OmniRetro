@@ -122,7 +122,7 @@
     </plurals>
     <string name="settings_update_title">更新</string>
     <string name="settings_update_switch">自动检查</string>
-    <string name="settings_update_hint">每天一次，在 OmniRetro 启动时</string>
+    <string name="settings_update_hint">每天一次，在 OmniRetro 启动时。游戏伴侣会在其游戏启动时检查</string>
     <string name="settings_update_button">立即检查</string>
     <string name="settings_update_checking">正在检查…</string>
     <string name="settings_update_current">OmniRetro 已是最新版本（%1$s）</string>
@@ -239,7 +239,7 @@
     <string name="setup_bios_note">以后可以在设置中查看找到了哪些 BIOS 文件。</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">你的 ROM 文件夹</string>
-    <string name="setup_rom_explanation">选择存放游戏的文件夹，子文件夹也包括在内。OmniRetro 只会读取它，绝不会删除文件。</string>
+    <string name="setup_rom_explanation">选择存放游戏的文件夹，子文件夹也包括在内。OmniRetro 绝不会更改或删除你的游戏。</string>
     <string name="setup_save_title">存档文件夹</string>
     <string name="setup_save_explanation">选择存档的写入位置，例如通过 Syncthing 与掌机同步的文件夹。如果不选择，存档会留在应用内。</string>
     <string name="setup_choose_folder">选择文件夹</string>
@@ -772,6 +772,25 @@
     <string name="game_page_companion">游戏伴侣</string>
     <string name="game_page_companion_author">作者：%1$s</string>
     <string name="game_page_companion_unreadable">无法读取此游戏伴侣。</string>
+    <string name="companion_update_found">游戏伴侣有新版本：%1$s。请从此游戏的菜单或页面安装。</string>
+    <string name="companion_update_installing">正在安装游戏伴侣…</string>
+    <string name="companion_update_done">游戏伴侣 %1$s 版已安装，下次启动游戏时生效。</string>
+    <string name="companion_update_folder_title">允许写入这个 ROM 文件夹吗？</string>
+    <string name="companion_update_folder_message">要替换游戏伴侣，OmniRetro 需要写入此游戏所在文件夹的权限。请在下一个屏幕中再次选择同一个文件夹。每个文件夹只会询问一次。</string>
+    <string name="companion_update_folder_choose">选择文件夹</string>
+    <string name="companion_update_not_downloaded">无法下载游戏伴侣。请检查网络连接，然后重试。</string>
+    <string name="companion_update_unusable">下载的文件不是适用于此游戏的有效游戏伴侣。你的游戏伴侣没有改变。</string>
+    <string name="companion_update_needs_app">此版本的游戏伴侣需要更新版本的 OmniRetro。你的游戏伴侣没有改变。</string>
+    <string name="companion_update_other_folder">这不是此游戏的 ROM 文件夹。你的游戏伴侣没有改变。请重试并选择同一个文件夹。</string>
+    <string name="companion_update_no_access">OmniRetro 没有写入此文件夹的权限。你的游戏伴侣没有改变。你可以从它的页面下载新版本。</string>
+    <string name="companion_update_not_written">无法替换游戏伴侣：此文件夹可能是只读的。你的游戏伴侣没有改变。你可以从它的页面下载新版本。</string>
+    <string name="companion_update_changed">此游戏的游戏伴侣已改变，没有需要安装的内容。</string>
+    <string name="companion_update_open_page">打开它的页面</string>
+    <string name="game_menu_update_companion">更新游戏伴侣</string>
+    <string name="game_page_companion_version">版本 %1$s</string>
+    <string name="game_page_companion_search">查找新版本</string>
+    <string name="game_page_companion_install">安装版本 %1$s</string>
+    <string name="game_page_companion_current">此游戏伴侣已是最新版本。</string>
     <string name="game_page_cover">封面</string>
     <string name="game_page_cover_and_shortcut">封面和快捷方式</string>
     <string name="game_page_tools">工具</string>

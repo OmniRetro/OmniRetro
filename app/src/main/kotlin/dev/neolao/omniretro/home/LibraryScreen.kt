@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -115,7 +116,7 @@ fun LibraryScreen(
     backups: GameBackupsSource,
     addOns: AddOnsSource,
     arcadeGameOf: (Game) -> ArcadeGame?,
-    companionOf: (Game) -> CompanionCard?,
+    companions: CompanionsSource,
     saveFolderVersion: Int,
     onChooseSaveFolder: () -> Unit,
     theme: ThemeChoice,
@@ -228,7 +229,7 @@ fun LibraryScreen(
                 playedHere = playedHere,
                 importCount = configShare.importCount,
                 arcadeGameOf = arcadeGameOf,
-                companionOf = companionOf,
+                companions = companions,
             )
         GamePage(pageGame, ui, facts, actions, message, pageScroll, pageRow) { pageRow = it }
         return
@@ -242,6 +243,10 @@ fun LibraryScreen(
     }
     openedMenu?.let { menu ->
         val game = menu.game
+        // Null until it is known: an entry added to an open menu would push the last one off the screen.
+        val hasNewerCompanion by produceState<Boolean?>(null, menu) {
+            value = canDiagnose(game) && companions.hasNewer(game)
+        }
         val actions =
             GameMenuActions(
                 onPlay = { onLaunch(game) },
@@ -252,9 +257,12 @@ fun LibraryScreen(
                     pageRow = GamePageRow.Play
                     pageKey = game.key.text
                 },
+                onUpdateCompanion = offered(hasNewerCompanion == true) { companions.startInstall(game) },
                 onDismiss = { openedMenu = null },
             )
-        GameMenu(game, ui.isFavorite(game), menu.opener, actions)
+        if (hasNewerCompanion != null) {
+            GameMenu(game, ui.isFavorite(game), menu.opener, actions)
+        }
     }
     val contentFocus = remember { FocusRequester() }
     var contentFocusRequested by remember { mutableStateOf(false) }

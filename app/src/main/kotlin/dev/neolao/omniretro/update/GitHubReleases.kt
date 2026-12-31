@@ -12,18 +12,17 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val LATEST_URL = "https://api.github.com/repos/$PROJECT_REPOSITORY/releases/latest"
 private const val TIMEOUT_MS = 15_000
 private const val BUFFER_BYTES = 64 * 1024
 
 /** What asking GitHub for the latest release gave. */
-sealed interface Fetch {
+sealed interface Fetch<out T : Any> {
     /** GitHub answered: [release] is null when there is no installable final release. */
-    data class Fetched(
-        val release: Release?,
-    ) : Fetch
+    data class Fetched<T : Any>(
+        val release: T?,
+    ) : Fetch<T>
 
-    data object Unreachable : Fetch
+    data object Unreachable : Fetch<Nothing>
 }
 
 /** Null when [address] cannot even be opened. */
@@ -40,12 +39,12 @@ private fun open(address: String): HttpURLConnection? {
     return connection
 }
 
-/** Maps the HTTP [status] of the latest-release call to its result; [readBody] is only called on a 200. */
-fun fetchResult(
+/** Maps the HTTP [status] of the latest-release call to its result, read by [parse]; [readBody] is only called on a 200. */
+fun <T : Any> fetchResult(
     status: Int,
-    abi: DeviceAbi,
+    parse: (String) -> T?,
     readBody: () -> String,
-): Fetch {
+): Fetch<T> {
     if (status == HttpURLConnection.HTTP_NOT_FOUND) {
         return Fetch.Fetched(null)
     }
@@ -53,25 +52,31 @@ fun fetchResult(
         return Fetch.Unreachable
     }
     try {
-        return Fetch.Fetched(parseLatestRelease(readBody(), abi))
+        return Fetch.Fetched(parse(readBody()))
     } catch (_: IOException) {
         return Fetch.Unreachable
     }
 }
 
-/** Asks GitHub for the latest final release; any network failure or refusal is [Fetch.Unreachable]. */
-suspend fun fetchLatest(): Fetch =
+/** Asks GitHub for the latest final release of OmniRetro. */
+suspend fun fetchLatest(): Fetch<Release> = fetchLatestOf(PROJECT_REPOSITORY) { parseLatestRelease(it, deviceAbi()) }
+
+/**
+ * Asks GitHub for the latest release of [repository], `owner/name`, read by [parse]; any network failure or refusal is
+ * [Fetch.Unreachable].
+ */
+suspend fun <T : Any> fetchLatestOf(
+    repository: String,
+    parse: (String) -> T?,
+): Fetch<T> =
     withContext(Dispatchers.IO) {
-        val connection = open(LATEST_URL)
+        val connection = open("https://api.github.com/repos/$repository/releases/latest")
         if (connection == null) {
             return@withContext Fetch.Unreachable
         }
         try {
             connection.setRequestProperty("Accept", "application/vnd.github+json")
-            fetchResult(
-                connection.responseCode,
-                deviceAbi(),
-            ) { readCapped(connection.inputStream).toString(Charsets.UTF_8) }
+            fetchResult(connection.responseCode, parse) { readCapped(connection.inputStream).toString(Charsets.UTF_8) }
         } catch (_: IOException) {
             Fetch.Unreachable
         } finally {
@@ -80,17 +85,18 @@ suspend fun fetchLatest(): Fetch =
     }
 
 /**
- * Downloads the APK of [release] to [target], reporting the bytes received; false when it fails or is incomplete.
+ * Downloads the [size] bytes of [url] to [target], reporting the bytes received; false when it fails or is incomplete.
  * Nothing is left behind on failure or cancellation.
  */
 suspend fun download(
-    release: Release,
+    url: String,
+    size: Long,
     target: File,
     onProgress: (Long) -> Unit,
 ): Boolean =
     withContext(Dispatchers.IO) {
         target.delete()
-        val connection = open(release.apkUrl)
+        val connection = open(url)
         if (connection == null) {
             return@withContext false
         }
@@ -98,7 +104,7 @@ suspend fun download(
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                 return@withContext false
             }
-            saveStream(connection.inputStream, release.apkSize, target, onProgress)
+            saveStream(connection.inputStream, size, target, onProgress)
         } catch (_: IOException) {
             false
         } finally {

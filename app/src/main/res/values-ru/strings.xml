@@ -128,7 +128,7 @@
     </plurals>
     <string name="settings_update_title">Обновления</string>
     <string name="settings_update_switch">Проверять автоматически</string>
-    <string name="settings_update_hint">Раз в день, при запуске OmniRetro</string>
+    <string name="settings_update_hint">Раз в день, при запуске OmniRetro. Компаньоны тоже, при запуске их игры</string>
     <string name="settings_update_button">Проверить сейчас</string>
     <string name="settings_update_checking">Проверка…</string>
     <string name="settings_update_current">Версия OmniRetro %1$s — последняя</string>
@@ -251,7 +251,7 @@
     <string name="setup_bios_note">Позже в настройках можно проверить, какие файлы BIOS найдены.</string>
     <string name="setup_step">%1$d/%2$d</string>
     <string name="setup_rom_title">Ваши папки с ROM</string>
-    <string name="setup_rom_explanation">Выберите папку, где лежат ваши игры. Вложенные папки тоже учитываются. OmniRetro только читает её и никогда не удаляет файлы.</string>
+    <string name="setup_rom_explanation">Выберите папку, где лежат ваши игры. Вложенные папки тоже учитываются. OmniRetro никогда не изменяет и не удаляет ваши игры.</string>
     <string name="setup_save_title">Папка сохранений</string>
     <string name="setup_save_explanation">Выберите, куда записывать сохранения, например в папку, которую Syncthing синхронизирует с портативной консолью. Если ничего не выбрать, сохранения останутся в приложении.</string>
     <string name="setup_choose_folder">Выбрать папку</string>
@@ -796,6 +796,25 @@
     <string name="game_page_companion">Компаньон</string>
     <string name="game_page_companion_author">Автор: %1$s</string>
     <string name="game_page_companion_unreadable">Не удаётся прочитать этого компаньона.</string>
+    <string name="companion_update_found">Вышла новая версия компаньона: %1$s. Установите её из меню или со страницы этой игры.</string>
+    <string name="companion_update_installing">Установка компаньона…</string>
+    <string name="companion_update_done">Версия компаньона %1$s установлена. Она будет использоваться со следующего запуска игры.</string>
+    <string name="companion_update_folder_title">Разрешить запись в эту папку с ROM?</string>
+    <string name="companion_update_folder_message">Чтобы заменить компаньона, OmniRetro нужно право записи в папку этой игры. На следующем экране снова выберите ту же папку. Это спрашивается один раз для каждой папки.</string>
+    <string name="companion_update_folder_choose">Выбрать папку</string>
+    <string name="companion_update_not_downloaded">Не удалось скачать компаньона. Проверьте подключение и повторите попытку.</string>
+    <string name="companion_update_unusable">Скачанный файл не подходит этой игре как компаньон. Ваш компаньон не изменился.</string>
+    <string name="companion_update_needs_app">Этой версии компаньона нужна более новая версия OmniRetro. Ваш компаньон не изменился.</string>
+    <string name="companion_update_other_folder">Это не папка с ROM этой игры. Ваш компаньон не изменился. Повторите попытку и выберите ту же папку.</string>
+    <string name="companion_update_no_access">У OmniRetro нет права записи в эту папку. Ваш компаньон не изменился. Новую версию можно скачать с его страницы.</string>
+    <string name="companion_update_not_written">Не удалось заменить компаньона: возможно, эта папка доступна только для чтения. Ваш компаньон не изменился. Новую версию можно скачать с его страницы.</string>
+    <string name="companion_update_changed">Компаньон этой игры изменился. Устанавливать нечего.</string>
+    <string name="companion_update_open_page">Открыть страницу</string>
+    <string name="game_menu_update_companion">Обновить компаньона</string>
+    <string name="game_page_companion_version">Версия %1$s</string>
+    <string name="game_page_companion_search">Искать новую версию</string>
+    <string name="game_page_companion_install">Установить версию %1$s</string>
+    <string name="game_page_companion_current">У этого компаньона последняя версия.</string>
     <string name="game_page_cover">Обложка</string>
     <string name="game_page_cover_and_shortcut">Обложка и ярлык</string>
     <string name="game_page_tools">Инструменты</string>
