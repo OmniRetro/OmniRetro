@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.33.1] - 2026-12-31
+
+### Fixed
+
+- American and Japanese GameCube games no longer run at twice their speed, as they did since version 0.22.0
+
 ## [0.33.0] - 2026-12-31
 
 ### Added
@@ -328,7 +334,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.33.1...HEAD
+[0.33.1]: https://github.com/OmniRetro/OmniRetro/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.30.0...v0.31.0
