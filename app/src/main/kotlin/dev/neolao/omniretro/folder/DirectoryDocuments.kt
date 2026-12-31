@@ -295,7 +295,7 @@ class DirectoryDocuments(
     }
 
     private fun checkName(name: String) {
-        if (name.isEmpty() || name == "." || name == ".." || name.contains('/') || name.contains('\u0000')) {
+        if (!isSafeName(name)) {
             throw FileNotFoundException("Bad name $name")
         }
     }

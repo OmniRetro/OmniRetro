@@ -1,6 +1,5 @@
 package dev.neolao.omniretro.game
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +51,7 @@ import dev.neolao.omniretro.ui.FOCUS_RING_ROOM
 import dev.neolao.omniretro.ui.GroupNote
 import dev.neolao.omniretro.ui.ScreenHeader
 import dev.neolao.omniretro.ui.busySemantics
+import dev.neolao.omniretro.ui.decodeSavedPicture
 import dev.neolao.omniretro.ui.focusRing
 import dev.neolao.omniretro.ui.idleOnly
 import dev.neolao.omniretro.ui.startFocus
@@ -630,7 +629,7 @@ private fun Slot(
 @Composable
 private fun Picture(png: ByteArray) {
     val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, png) {
-        value = withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(png, 0, png.size)?.asImageBitmap() }
+        value = withContext(Dispatchers.Default) { decodeSavedPicture(png) }
     }
     val decoded = bitmap
     if (decoded != null) {

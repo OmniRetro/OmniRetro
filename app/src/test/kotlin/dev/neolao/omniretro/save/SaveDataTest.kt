@@ -13,10 +13,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.TimeZone
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -638,6 +640,18 @@ class SaveDataTest {
             }
             assertThrows(name, IOException::class.java) { unpackSaveData(file.readBytes()) }
         }
+    }
+
+    @Test
+    fun `an archive that unpacks to more than the memory is a failure, not a crash`() {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.setLevel(Deflater.BEST_SPEED)
+            zip.putNextEntry(ZipEntry("$SAVE/DATA.BIN"))
+            val megabyte = ByteArray(1024 * 1024)
+            repeat(520) { zip.write(megabyte) }
+        }
+        assertThrows(IOException::class.java) { unpackSaveData(out.toByteArray()) }
     }
 
     @Test

@@ -2,6 +2,7 @@ package dev.neolao.omniretro.cover
 
 import dev.neolao.omniretro.AppInfo
 import dev.neolao.omniretro.library.crcText
+import dev.neolao.omniretro.untrusted.jsonObjectOf
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -184,7 +185,7 @@ private fun gameOf(json: String): JSONObject? = responseOf(json)?.optJSONObject(
 /** The "response" object of an answer; null when [json] is garbled or holds none. */
 private fun responseOf(json: String): JSONObject? {
     try {
-        return JSONObject(json).optJSONObject("response")
+        return jsonObjectOf(json).optJSONObject("response")
     } catch (_: JSONException) {
         return null
     }

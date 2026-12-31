@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- A game is saved when you open OmniRetro or another game over it from the home screen. What you had played since the last save was lost before.
+- A damaged save state, a very large zip file or folders nested without end no longer stop the app or fill the device.
+
+### Security
+- Files that come from elsewhere are checked more strictly: games, save states, companions, and the answers of other apps and of servers.
+- A downloaded update is offered for installation only when it is the announced version of OmniRetro, signed like the one you have.
+- Companions need a recent Android System WebView, updated through the Play Store. On a device where it is too old, a message says so and the game runs without its companion.
+- Performance and crash reports hide more folder names.
+
 ## [0.33.1] - 2026-12-31
 
 ### Fixed

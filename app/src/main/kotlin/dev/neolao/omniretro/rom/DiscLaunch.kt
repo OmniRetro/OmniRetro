@@ -19,6 +19,9 @@ data class DiscM3u(
 /** The virtual folder of every file of a set: a core finds a sheet's files beside it, and the names match exactly. */
 private const val DISC_FOLDER = "/disc/"
 
+/** Five discs of 99 tracks and their sheets fit; each file stays open during the game. */
+private const val MAX_DISC_FILES = 512
+
 /**
  * The launch of the disc game [fileName] of [system] among the [siblings] of its folder (ADR 036): every file of its set under
  * one virtual folder, named as the sheet spells them, in the order the core meets them. [referencesOf] gives the file
@@ -84,6 +87,9 @@ fun discLaunch(
             }
             planned[DISC_FOLDER + track] = trackFound
         }
+    }
+    if (planned.size > MAX_DISC_FILES) {
+        return RomResolution.Failure.Unreadable(fileName)
     }
     val files = ArrayList<DiscFile>()
     for ((virtualPath, document) in planned) {

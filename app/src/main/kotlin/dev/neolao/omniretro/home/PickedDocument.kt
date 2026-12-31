@@ -2,6 +2,7 @@ package dev.neolao.omniretro.home
 
 import android.content.ContentResolver
 import android.net.Uri
+import dev.neolao.omniretro.folder.isFromProvider
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
@@ -14,6 +15,9 @@ fun readPickedDocument(
     uri: Uri,
     limit: Int,
 ): ByteArray? {
+    if (!isFromProvider(uri)) {
+        return null
+    }
     try {
         val stream = resolver.openInputStream(uri)
         if (stream == null) {

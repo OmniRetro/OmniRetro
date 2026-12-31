@@ -146,8 +146,9 @@ class ArcadeLaunchTest {
     }
 
     @Test
-    fun `the parent of a previous launch is not left for another game`() {
+    fun `the parent of a previous launch, or its cartridge, is not left for another game`() {
         val dir = temp.newFolder("rom")
+        File(dir, "previous.nds").writeBytes(byteArrayOf(1))
         prepare(tree(), game(parent = "parent"), dir)
 
         prepare(tree(), game(), dir)

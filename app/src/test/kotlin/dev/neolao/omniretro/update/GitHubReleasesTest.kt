@@ -151,4 +151,27 @@ class GitHubReleasesTest {
         assertTrue(cancelled is CancellationException)
         assertEquals(emptyList<String>(), folder.root.list()!!.toList())
     }
+
+    @Test
+    fun `a body longer than announced stops there`() {
+        val endless =
+            object : InputStream() {
+                var given = 0L
+
+                override fun read(): Int = throw IOException("read in blocks")
+
+                override fun read(
+                    buffer: ByteArray,
+                    offset: Int,
+                    length: Int,
+                ): Int {
+                    given += length
+                    check(given < 10_000_000) { "still reading" }
+                    return length
+                }
+            }
+
+        assertFalse(runBlocking { saveStream(endless, 5, target()) {} })
+        assertEquals(emptyList<String>(), folder.root.list()?.toList())
+    }
 }

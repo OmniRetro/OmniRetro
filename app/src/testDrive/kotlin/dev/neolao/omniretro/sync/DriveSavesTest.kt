@@ -29,6 +29,7 @@ private class FakeDrive : Http {
     var pageSize = 1000
     var refusal: HttpResponse? = null
     var noLocation = false
+    var location = "https://www.googleapis.com/session"
     var wrongChecksum = false
     private var pending: Item? = null
     private var lastId = 0
@@ -82,7 +83,7 @@ private class FakeDrive : Http {
         if (noLocation) {
             return HttpResponse(200)
         }
-        return HttpResponse(200, location = "https://www.googleapis.com/session")
+        return HttpResponse(200, location = location)
     }
 
     private fun finishUpload(bytes: ByteArray): HttpResponse {
@@ -94,6 +95,9 @@ private class FakeDrive : Http {
     }
 
     private fun list(url: String): HttpResponse {
+        if (urlEncoded("'me' in owners") !in url) {
+            return HttpResponse(400)
+        }
         val from =
             Regex("pageToken=(\\d+)")
                 .find(url)
@@ -245,5 +249,31 @@ class DriveSavesTest {
         assertEquals(DriveProblem.DriveError, problemOf { saves().list() })
         drive.refusal = HttpResponse(200, "<html>".toByteArray())
         assertEquals(DriveProblem.DriveError, problemOf { saves().list() })
+    }
+
+    @Test
+    fun `an upload address outside Google gets neither the save nor the access token`() {
+        gbaFolder()
+        val addresses =
+            listOf(
+                "https://example.org/session",
+                "http://www.googleapis.com/session",
+                "https://www.googleapis.com.example.org/session",
+                "https://www.googleapis.com@example.org/session",
+                "not an address",
+            )
+        for (address in addresses) {
+            drive.location = address
+            drive.requests.clear()
+            val saves = saves()
+            saves.list()
+
+            assertEquals(
+                address,
+                DriveProblem.DriveError,
+                problemOf { saves.upload(SavePath("gba", "a.srm"), byteArrayOf(1), null, null) },
+            )
+            assertTrue(address, drive.requests.none { it.startsWith("PUT") })
+        }
     }
 }

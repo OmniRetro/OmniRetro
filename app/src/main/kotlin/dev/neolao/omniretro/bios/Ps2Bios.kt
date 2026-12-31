@@ -3,6 +3,7 @@ package dev.neolao.omniretro.bios
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.SCRATCH_PREFIX
 import dev.neolao.omniretro.folder.TreeNode
+import dev.neolao.omniretro.folder.forEachFile
 import dev.neolao.omniretro.rom.Ps2BiosProblem
 import dev.neolao.omniretro.rom.Ps2BiosRefusal
 import java.io.File
@@ -256,7 +257,7 @@ class Ps2BiosScanner(
     fun scan(tree: ReadTree): Ps2BiosScan {
         val found = mutableListOf<Ps2BiosFile>()
         try {
-            collect(tree, tree.rootId, found)
+            tree.forEachFile { collect(tree, it, found) }
         } catch (e: IOException) {
             onError(e)
             return Ps2BiosScan.Unreachable
@@ -267,27 +268,18 @@ class Ps2BiosScanner(
 
     private fun collect(
         tree: ReadTree,
-        dirId: String,
+        node: TreeNode,
         found: MutableList<Ps2BiosFile>,
     ) {
-        for (node in tree.children(dirId)) {
-            if (node.name.startsWith(SCRATCH_PREFIX)) {
-                continue
-            }
-            if (node.isFolder) {
-                collect(tree, node.id, found)
-                continue
-            }
-            val check: Ps2BiosCheck
-            if (isArchiveOfBios(node.name)) {
-                check = Ps2BiosCheck.Refused(Ps2BiosRefusal.Archive)
-            } else if (mayBeBios(node.name, node.size)) {
-                check = checkOf(tree, node)
-            } else {
-                continue
-            }
-            found += Ps2BiosFile(node.name, node.id, node.size, node.lastModified, check)
+        val check: Ps2BiosCheck
+        if (isArchiveOfBios(node.name)) {
+            check = Ps2BiosCheck.Refused(Ps2BiosRefusal.Archive)
+        } else if (mayBeBios(node.name, node.size)) {
+            check = checkOf(tree, node)
+        } else {
+            return
         }
+        found += Ps2BiosFile(node.name, node.id, node.size, node.lastModified, check)
     }
 
     private fun checkOf(

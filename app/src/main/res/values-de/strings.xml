@@ -726,7 +726,7 @@
     <string name="companion_damaged">Der Begleiter dieses Spiels ist beschädigt. Das Spiel startet ohne ihn.</string>
     <string name="companion_newer">Der Begleiter dieses Spiels benötigt eine neuere Version von OmniRetro. Das Spiel startet ohne ihn.</string>
     <string name="companion_other_version">Dieser Begleiter ist für eine andere Version des Spiels gemacht: Was er anzeigt, kann falsch sein.</string>
-    <string name="companion_no_web_view">Der Begleiter kann nicht angezeigt werden: Android System WebView fehlt auf diesem Gerät oder ist deaktiviert.</string>
+    <string name="companion_no_web_view">Der Begleiter kann nicht angezeigt werden: Android System WebView fehlt auf diesem Gerät, ist deaktiviert oder zu alt.</string>
     <string name="companion_stopped">Der Begleiter funktioniert nicht mehr. Das Spiel läuft ohne ihn weiter.</string>
     <string name="companion_cheats_refused">Der Begleiter möchte cheaten. Du kannst es im Pausenmenü erlauben.</string>
     <string name="companion_no_state">Der Begleiter kann das Spiel nicht verändern: OmniRetro konnte den aktuellen Zustand nicht sichern.</string>

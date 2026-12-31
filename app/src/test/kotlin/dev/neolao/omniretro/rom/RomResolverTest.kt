@@ -12,6 +12,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.util.zip.CRC32
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -1198,5 +1199,47 @@ class RomResolverTest {
             assertEquals(name, "segacd", discResolution("segacd", name) { "content://d" }?.system)
         }
         assertNull(discResolution("segacd", "G.pbp") { "content://d" })
+    }
+
+    @Test
+    fun `refuses a zipped cartridge larger than any and leaves no file`() {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.setLevel(Deflater.BEST_SPEED)
+            zip.putNextEntry(ZipEntry("a.gba"))
+            val megabyte = ByteArray(1024 * 1024)
+            repeat(520) { zip.write(megabyte) }
+        }
+        val dir = tmp.newFolder()
+
+        assertEquals(RomResolution.Failure.CorruptZip("a.zip"), resolve("a.zip", out.toByteArray(), dir))
+        assertEquals(emptyList<String>(), dir.list()?.toList())
+    }
+
+    @Test
+    fun `refuses a zip whose games together are larger than any, when it holds none of the game asked for`() {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.setLevel(Deflater.BEST_SPEED)
+            val megabyte = ByteArray(1024 * 1024)
+            for (name in listOf("a.gba", "b.gba")) {
+                zip.putNextEntry(ZipEntry(name))
+                repeat(260) { zip.write(megabyte) }
+            }
+        }
+
+        val result = prepareRom("a.zip", { ByteArrayInputStream(out.toByteArray()) }, tmp.newFolder(), "gba", 1L, {})
+
+        assertEquals(RomResolution.Failure.CorruptZip("a.zip"), result)
+    }
+
+    @Test
+    fun `the game of a previous launch is not left beside the next one`() {
+        val dir = tmp.newFolder("rom")
+        File(dir, "previous.nds").writeBytes(byteArrayOf(1))
+
+        prepareRom("game.gba", { ByteArrayInputStream(romBytes) }, dir, null, null, {})
+
+        assertEquals(listOf("game.gba"), dir.list()?.toList())
     }
 }

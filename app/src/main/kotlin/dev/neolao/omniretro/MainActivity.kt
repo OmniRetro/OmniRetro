@@ -52,6 +52,7 @@ import dev.neolao.omniretro.external.externalLaunchOf
 import dev.neolao.omniretro.external.installedEmulatorPackages
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.TreeNode
+import dev.neolao.omniretro.folder.isFromProvider
 import dev.neolao.omniretro.game.CrashMarker
 import dev.neolao.omniretro.game.GAME_PROCESS
 import dev.neolao.omniretro.game.GameActivity
@@ -1036,11 +1037,18 @@ class MainActivity : ComponentActivity() {
     ): RomResolution =
         prepareRom(
             displayName,
-            { contentResolver.openInputStream(uri) },
+            { openPicked(uri) },
             File(cacheDir, "rom"),
             null,
             null,
         ) { Log.w(LOG_TAG, "Cannot read ROM $displayName", it) }
+
+    private fun openPicked(uri: Uri): InputStream? {
+        if (!isFromProvider(uri)) {
+            return null
+        }
+        return contentResolver.openInputStream(uri)
+    }
 
     private fun displayNameOf(uri: Uri): String {
         try {

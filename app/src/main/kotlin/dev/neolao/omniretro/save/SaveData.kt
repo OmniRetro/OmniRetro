@@ -4,6 +4,7 @@ import dev.neolao.omniretro.folder.CONFLICT_MARK
 import dev.neolao.omniretro.folder.Entry
 import dev.neolao.omniretro.folder.Folder
 import dev.neolao.omniretro.folder.SCRATCH_PREFIX
+import dev.neolao.omniretro.folder.withinMemory
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -167,7 +168,7 @@ internal fun unpackSaveData(archive: ByteArray): Map<String, SaveFiles> {
             if (save == entry.name || path.isEmpty() || !isSafeSavePath(entry.name)) {
                 throw IOException("Unexpected file in the save archive: ${entry.name}")
             }
-            saves.getOrPut(save) { sortedMapOf() }[path] = zip.readBytes()
+            saves.getOrPut(save) { sortedMapOf() }[path] = withinMemory(entry.name) { zip.readBytes() }
             entry = zip.nextEntry
         }
     }

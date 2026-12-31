@@ -58,7 +58,7 @@ interface Folder {
     )
 }
 
-/** A [Folder] over a `java.io` directory. */
+/** A [Folder] over a `java.io` directory. A name that would leave it is refused. */
 class FileFolder(
     private val dir: File,
 ) : Folder {
@@ -93,11 +93,18 @@ class FileFolder(
         return children.toList()
     }
 
+    private fun childOf(name: String): File {
+        if (!isSafeName(name)) {
+            throw IOException("Not the name of a file: $name")
+        }
+        return File(dir, name)
+    }
+
     override fun subfolder(
         name: String,
         create: Boolean,
     ): Folder? {
-        val child = File(dir, name)
+        val child = childOf(name)
         if (child.isDirectory) {
             return FileFolder(child)
         }
@@ -114,7 +121,7 @@ class FileFolder(
     }
 
     override fun create(name: String): Entry {
-        val file = File(dir, name)
+        val file = childOf(name)
         if (!file.createNewFile()) {
             throw IOException("$file already exists")
         }
@@ -125,7 +132,7 @@ class FileFolder(
         entry: Entry,
         name: String,
     ): String {
-        val target = File(dir, name)
+        val target = childOf(name)
         if (target.exists()) {
             throw IOException("$target already exists")
         }
@@ -142,13 +149,13 @@ class FileFolder(
     }
 
     override fun deleteFolder(name: String) {
-        val child = File(dir, name)
+        val child = childOf(name)
         if (!child.isDirectory || !child.delete()) {
             throw IOException("Cannot delete the empty folder $child")
         }
     }
 
-    override fun read(entry: Entry): ByteArray = File(entry.id).readBytes()
+    override fun read(entry: Entry): ByteArray = withinMemory(entry.name) { File(entry.id).readBytes() }
 
     override fun writeSynced(
         entry: Entry,

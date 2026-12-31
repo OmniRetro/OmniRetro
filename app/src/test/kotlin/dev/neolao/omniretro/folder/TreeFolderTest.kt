@@ -340,4 +340,18 @@ class TreeFolderTest {
             }
         }
     }
+
+    @Test
+    fun `leaves out a document whose name could leave its folder`() {
+        for ((index, name) in listOf("../photo.jpg", "a/b.srm", "..", ".", "", "a\u0000b").withIndex()) {
+            store.add("file$index", name)
+            store.add("folder$index", name, isFolder = true)
+        }
+        store.add("good", "Game.srm")
+        store.add("sub", "ULES00000", isFolder = true)
+
+        assertEquals(listOf("Game.srm"), folder.names())
+        assertEquals(setOf("ULES00000"), folder.folders().keys)
+        assertNull(folder.find("../photo.jpg"))
+    }
 }

@@ -157,13 +157,25 @@ private fun inflated(
     if (inflatedLength(stored, size + 1L) != size.toLong()) {
         return null
     }
-    val state = ByteArray(size)
+    val state = arrayOrNull(size)
+    if (state == null) {
+        return null
+    }
     var filled = 0
     inflate(stored, limit = size.toLong()) { piece, count ->
         piece.copyInto(state, filled, 0, count)
         filled += count
     }
     return state
+}
+
+/** Null when the memory of the app cannot hold it: a state from elsewhere can really hold what it claims. */
+private fun arrayOrNull(size: Int): ByteArray? {
+    try {
+        return ByteArray(size)
+    } catch (_: OutOfMemoryError) {
+        return null
+    }
 }
 
 /** How many bytes [stored] inflates to, counted no further than [limit]; -1 when it is not a whole deflate stream. */

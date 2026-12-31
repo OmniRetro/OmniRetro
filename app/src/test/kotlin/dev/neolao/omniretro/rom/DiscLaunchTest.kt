@@ -396,4 +396,25 @@ class DiscLaunchTest {
 
         assertEquals(resolution, ciaLaunchOf(resolution, readerOf(ByteArray(0))))
     }
+
+    @Test
+    fun `refuses a sheet that names one file under thousands of spellings`() {
+        val spellings =
+            (0 until 2048).map { bits ->
+                "abcdefghijk.bin"
+                    .mapIndexed { i, c ->
+                        if (i < 11 &&
+                            bits shr i and 1 == 1
+                        ) {
+                            c.uppercaseChar()
+                        } else {
+                            c
+                        }
+                    }.joinToString("")
+            }
+
+        val result = launch("G.cue", listOf("G.cue", "abcdefghijk.bin"), mapOf("G.cue" to spellings))
+
+        assertEquals(RomResolution.Failure.Unreadable("G.cue"), result)
+    }
 }

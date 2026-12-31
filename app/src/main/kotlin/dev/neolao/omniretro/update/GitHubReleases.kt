@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.update
 
 import dev.neolao.omniretro.PROJECT_REPOSITORY
+import dev.neolao.omniretro.untrusted.readCapped
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -70,7 +71,7 @@ suspend fun fetchLatest(): Fetch =
             fetchResult(
                 connection.responseCode,
                 deviceAbi(),
-            ) { connection.inputStream.bufferedReader().use { it.readText() } }
+            ) { readCapped(connection.inputStream).toString(Charsets.UTF_8) }
         } catch (_: IOException) {
             Fetch.Unreachable
         } finally {
@@ -120,7 +121,7 @@ suspend fun saveStream(
     folder.mkdirs()
     val part = File.createTempFile("OmniRetro-update", ".part", folder)
     try {
-        val received = copy(input, part, onProgress)
+        val received = copy(input, size, part, onProgress)
         return received == size && part.renameTo(target)
     } catch (_: IOException) {
         return false
@@ -129,8 +130,10 @@ suspend fun saveStream(
     }
 }
 
+/** The bytes written to [part]; it stops at the first block past [size], so an endless [input] cannot fill the device. */
 private suspend fun copy(
     input: InputStream,
+    size: Long,
     part: File,
     onProgress: (Long) -> Unit,
 ): Long {
@@ -138,7 +141,7 @@ private suspend fun copy(
     val buffer = ByteArray(BUFFER_BYTES)
     input.use {
         part.outputStream().use { output ->
-            while (true) {
+            while (received <= size) {
                 currentCoroutineContext().ensureActive()
                 val count = input.read(buffer)
                 if (count < 0) {

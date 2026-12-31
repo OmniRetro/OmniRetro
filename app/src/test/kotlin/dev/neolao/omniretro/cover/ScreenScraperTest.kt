@@ -217,17 +217,6 @@ class ScreenScraperTest {
         assertFalse(printed.contains("hidden"))
     }
 
-    @Test
-    fun `reading stops past 5 MiB and keeps exactly 5 MiB`() {
-        val limit = 5 * 1024 * 1024
-        assertEquals(limit, readCapped(java.io.ByteArrayInputStream(ByteArray(limit))).size)
-        assertTrue(
-            runCatching {
-                readCapped(java.io.ByteArrayInputStream(ByteArray(limit + 1)))
-            }.exceptionOrNull() is IOException,
-        )
-    }
-
     private val imageBytes = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 1)
 
     @Test

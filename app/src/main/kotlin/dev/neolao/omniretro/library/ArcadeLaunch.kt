@@ -7,6 +7,7 @@ import dev.neolao.omniretro.rom.ARCADE_SYSTEM
 import dev.neolao.omniretro.rom.Core
 import dev.neolao.omniretro.rom.RomResolution
 import dev.neolao.omniretro.rom.baseName
+import dev.neolao.omniretro.rom.deletePreviousGame
 import java.io.File
 import java.io.IOException
 
@@ -57,7 +58,7 @@ fun planArcade(
 
 /**
  * Copies the arcade zip [file], and its parent romset when [game] has one, into [targetDir] for the FBNeo core, which
- * finds the parent next to the game under its lowercase name. Zips left there by a previous launch are deleted first. A
+ * finds the parent next to the game under its lowercase name. The game of a previous launch is deleted first. A
  * provider failure (IOException, SecurityException, IllegalArgumentException) is passed to [onError] and gives
  * [RomResolution.Failure.Unreadable].
  */
@@ -80,14 +81,7 @@ fun prepareArcade(
     val parent = (plan as ArcadePlan.Ready).parent
     try {
         targetDir.mkdirs()
-        targetDir
-            .listFiles {
-                _,
-                name,
-                ->
-                name.endsWith(ZIP_SUFFIX, ignoreCase = true)
-            }.orEmpty()
-            .forEach { it.delete() }
+        deletePreviousGame(targetDir)
         val copy = copyNode(tree, file, romsetZip(file.name), targetDir)
         if (copy.length() == 0L) {
             copy.delete()

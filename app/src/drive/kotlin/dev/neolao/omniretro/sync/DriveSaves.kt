@@ -6,6 +6,8 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.URI
+import java.net.URISyntaxException
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -16,6 +18,9 @@ private const val FILES_URL = "https://www.googleapis.com/drive/v3/files"
 private const val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
 private const val ROOT_FOLDER = "OmniRetro"
 private const val FOLDER_TYPE = "application/vnd.google-apps.folder"
+
+// A file another account shares is not a save of the player.
+private const val LIST_QUERY = "trashed=false and 'me' in owners"
 private const val LIST_FIELDS = "nextPageToken,files(id,name,mimeType,md5Checksum,modifiedTime,parents)"
 private const val JSON_TYPE = "application/json; charset=UTF-8"
 
@@ -81,7 +86,7 @@ class DriveSaves(
         val items = mutableListOf<DriveItem>()
         var page: String? = null
         do {
-            var url = "$FILES_URL?q=${urlEncoded("trashed=false")}&pageSize=1000&fields=${urlEncoded(LIST_FIELDS)}"
+            var url = "$FILES_URL?q=${urlEncoded(LIST_QUERY)}&pageSize=1000&fields=${urlEncoded(LIST_FIELDS)}"
             if (page != null) {
                 url += "&pageToken=${urlEncoded(page)}"
             }
@@ -162,6 +167,9 @@ class DriveSaves(
         val session = opened.location
         if (session == null) {
             throw DriveException(DriveProblem.DriveError, "Drive gave no upload address")
+        }
+        if (!isGoogleAddress(session)) {
+            throw DriveException(DriveProblem.DriveError, "Drive gave an upload address outside Google")
         }
         val sent = call(HttpRequest("PUT", session, body = bytes))
         if (jsonOf(sent).optString("md5Checksum") != md5Of(bytes)) {
@@ -248,4 +256,14 @@ private fun driveTimeFormat(): SimpleDateFormat {
     val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT)
     format.timeZone = TimeZone.getTimeZone("UTC")
     return format
+}
+
+/** The access token goes with every request: only an HTTPS address of the Google API may get it. */
+private fun isGoogleAddress(address: String): Boolean {
+    try {
+        val uri = URI(address)
+        return uri.scheme == "https" && uri.host.orEmpty().endsWith(".googleapis.com")
+    } catch (_: URISyntaxException) {
+        return false
+    }
 }

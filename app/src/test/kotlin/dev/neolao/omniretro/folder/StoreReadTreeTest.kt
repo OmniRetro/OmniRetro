@@ -136,4 +136,12 @@ class StoreReadTreeTest {
             assertTrue(expected.cause is SecurityException)
         }
     }
+
+    @Test
+    fun `leaves out a document whose name could leave its folder`() {
+        store.listing =
+            listOf("../a.gba", "a/b.gba", "..", ".", "", "good.gba").map { Document("id of $it", it, false) }
+
+        assertEquals(listOf("good.gba"), tree.children("primary:roms").map { it.name })
+    }
 }

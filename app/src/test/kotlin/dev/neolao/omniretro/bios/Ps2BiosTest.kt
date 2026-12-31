@@ -516,4 +516,15 @@ class Ps2BiosTest {
         assertEquals(BiosCounts(0, 1), biosCounts(lines, Ps2BiosScan.Unreachable))
         assertEquals(BiosCounts(0, 0), biosCounts(lines, null))
     }
+
+    @Test
+    fun `leaves out folders nested deeper than any library`() {
+        val tree =
+            treeWith(
+                "a/".repeat(20) + "scph10001.7z" to ByteArray(1),
+                "b/".repeat(200) + "scph10002.7z" to ByteArray(1),
+            )
+
+        assertEquals(listOf("scph10001.7z"), listed(Ps2BiosScanner {}.scan(tree)).map { it.name })
+    }
 }

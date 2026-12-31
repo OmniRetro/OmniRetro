@@ -128,6 +128,11 @@ class EngineLogTest {
                 "'/a/b/Alice Private' and '/c/d/x.gb'" to "'<folder>' and '<folder>/x.gb'",
                 "(/a/b/Alice Private) then [/c/My Roms/x.nes]" to "(<folder>) then [<folder>/x.nes]",
                 "/a/b/game.too-long" to "<folder>",
+                "Missing file for primary:Jane Example/Games/x.srm" to "Missing file for primary:<folder>/x.srm",
+                "Cannot list 1A2B-3C4D:2024 Jane/Games: failed" to "Cannot list 1A2B-3C4D:<folder>: failed",
+                "open failed: /storage/emulated/0/Games (Jane) Example/x.srm: ENOENT" to
+                    "open failed: <folder>/x.srm: ENOENT",
+                "at a.b.C.run(C.kt:12) in /a/b/x.gb" to "at a.b.C.run(C.kt:12) in <folder>/x.gb",
             )
         for ((input, expected) in cases) {
             assertEquals(expected, hidePathsAndAddresses(input))
@@ -167,7 +172,7 @@ class EngineLogTest {
             "open '<folder>/game.iso': denied",
             hidePathsAndAddresses("open '/storage/Alice/game.iso': denied"),
         )
-        assertEquals("<folder>)<folder>/game.iso", hidePathsAndAddresses("/storage/Roms (Alice)/Private/game.iso"))
+        assertEquals("<folder>/game.iso", hidePathsAndAddresses("/storage/Roms (Alice)/Private/game.iso"))
     }
 
     @Test

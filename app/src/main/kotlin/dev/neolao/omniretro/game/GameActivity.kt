@@ -169,7 +169,6 @@ import dev.neolao.omniretro.settings.FastForwardSpeed
 import dev.neolao.omniretro.settings.FolderRole
 import dev.neolao.omniretro.settings.GameId
 import dev.neolao.omniretro.settings.PadMappings
-import dev.neolao.omniretro.settings.SaveEvent
 import dev.neolao.omniretro.settings.SaveWrite
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.activeConfigStore
@@ -183,7 +182,6 @@ import dev.neolao.omniretro.settings.saveRoot
 import dev.neolao.omniretro.settings.settingsFile
 import dev.neolao.omniretro.settings.tickMillis
 import dev.neolao.omniretro.settings.touchProfiles
-import dev.neolao.omniretro.settings.writesOn
 import dev.neolao.omniretro.state.ResumeDecision
 import dev.neolao.omniretro.state.StateFile
 import dev.neolao.omniretro.state.StateKind
@@ -234,9 +232,11 @@ import dev.neolao.omniretro.ui.pictureSlotOf
 import dev.neolao.omniretro.ui.sizeAndLimitText
 import dev.neolao.omniretro.ui.startFocus
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -662,6 +662,7 @@ class GameActivity : HiddenBarsActivity() {
     }
 
     private suspend fun openThenStart() {
+        lastSaving?.join()
         val (opening, dsvFind) = withContext(Dispatchers.IO) { saveLock.withLock { openWithDsv() } }
         when (opening) {
             is SaveOpening.Ready -> offerDsvOrStart(opening, dsvFind)
@@ -1032,6 +1033,7 @@ class GameActivity : HiddenBarsActivity() {
      */
     private fun saveThen(
         periodic: Boolean = false,
+        scope: CoroutineScope = lifecycleScope,
         onSaved: () -> Unit,
     ): Job? {
         // After an engine failure there is nothing to read from the core: the problem screen stays, Back just closes.
@@ -1039,7 +1041,7 @@ class GameActivity : HiddenBarsActivity() {
             onSaved()
             return null
         }
-        return lifecycleScope.launch {
+        return scope.launch {
             if (!periodic) {
                 rewind?.stopAndJoin()
             }
@@ -1116,8 +1118,9 @@ class GameActivity : HiddenBarsActivity() {
 
     private val leaveSave = LeaveSave()
 
+    private var leaveSaving: Job? = null
+
     // The save is taken before the view goes away: LibretroDroid only stops its emulation thread on destroy.
-    // A finishing screen was already saved by Quit or Back on a problem screen, or the user chose to quit without saving.
     override fun onPause() {
         trace.event(APP_LEFT_EVENT)
         onScreen = false
@@ -1134,15 +1137,11 @@ class GameActivity : HiddenBarsActivity() {
         if (isFinishing) {
             // Quit: Android may kill this process before onDestroy, which is not a stop of the game.
             clearOwnCrashMarker(filesDir, launchId)
-        } else {
+        } else if (pendingPick == null) {
             // Leaving the screen drops a pending close: a later Retry only saves. Picking a folder is not leaving.
-            if (pendingPick == null) {
-                closing = false
-            }
-            if (writesOn(saveWrite, SaveEvent.LEAVE) && leaveSave.claim()) {
-                saveThen { }
-            }
+            closing = false
         }
+        saveOnLeave()
         getSystemService(InputManager::class.java).unregisterInputDeviceListener(inputDeviceListener)
         getSystemService(DisplayManager::class.java).unregisterDisplayListener(displayListener)
         super.onPause()
@@ -1160,25 +1159,48 @@ class GameActivity : HiddenBarsActivity() {
         super.onStop()
         rewind?.stop()
         if (!isFinishing) {
-            if (writesOn(saveWrite, SaveEvent.LEAVE) && leaveSave.claim()) {
-                saveThen { }
-            }
+            saveOnLeave()
             clearOwnCrashMarker(filesDir, launchId)
+        }
+    }
+
+    /**
+     * Saves once for the screen being left. Android also finishes this screen by itself, without Quit, when the player
+     * opens the app or another game from the launcher: the game is saved then too, whatever [saveWrite] says.
+     */
+    private fun saveOnLeave() {
+        if (leaveSave.claim(saveWrite, isFinishing)) {
+            leaveSaving = saveThen(scope = leaveScope) { }
         }
     }
 
     // Each game gets a fresh process: no core state or cache from the previous one.
     override fun onDestroy() {
         super.onDestroy()
+        if (isFinishing) {
+            // Finished while out of sight: neither onPause nor onStop came again.
+            saveOnLeave()
+        }
         recording = null
         closeCompanion()
         trace.close()
         rewind?.close()
-        val remaining = liveScreens.decrementAndGet()
+        liveScreens.decrementAndGet()
         if (isFinishing) {
             clearOwnCrashMarker(filesDir, launchId)
         }
-        if (shouldKillGameProcess(remaining, isFinishing)) {
+        val saving = leaveSaving
+        if (saving == null) {
+            releaseEngine()
+            return
+        }
+        // The save still reads the core: the engine, and the next game of this process, wait for it.
+        lastSaving = saving
+        saving.invokeOnCompletion { releaseEngine() }
+    }
+
+    private fun releaseEngine() {
+        if (shouldKillGameProcess(liveScreens.get(), isFinishing)) {
             Process.killProcess(Process.myPid())
         } else {
             // Process survives: release the engine. A killed process frees it itself, without waiting for the emulation thread.
@@ -2802,6 +2824,7 @@ class GameActivity : HiddenBarsActivity() {
      * for, 4 seconds at most, and a report that could not be written is told.
      */
     private fun leaveGame() {
+        leaveSave.leftByPlayer()
         val current = recording
         if (current == null) {
             finish()
@@ -3439,6 +3462,12 @@ class GameActivity : HiddenBarsActivity() {
 
         // The game process outlives a finishing screen when a new one already started in it.
         private val liveScreens = AtomicInteger()
+
+        /** For the save of a screen being left, which a destroyed screen must not cut short. */
+        private val leaveScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+        /** The save of the previous screen of this process, still running when it was destroyed. Main thread. */
+        private var lastSaving: Job? = null
 
         fun intent(
             context: Context,

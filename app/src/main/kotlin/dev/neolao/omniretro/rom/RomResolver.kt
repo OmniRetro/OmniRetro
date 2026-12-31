@@ -576,6 +576,7 @@ fun prepareRom(
     expectedCrc: Long?,
     onError: (Exception) -> Unit,
 ): RomResolution {
+    deletePreviousGame(targetDir)
     try {
         val resolution = resolveOpened(displayName, openStream, targetDir, listedSystem, expectedCrc)
         if (resolution is RomResolution.Failure.Unsupported && expectedCrc != null && isZip(displayName)) {
@@ -592,6 +593,11 @@ fun prepareRom(
         onError(e)
         return RomResolution.Failure.Unreadable(displayName)
     }
+}
+
+/** Two games would not always fit on the device: the copy the previous launch left in [targetDir] goes before the next one. */
+internal fun deletePreviousGame(targetDir: File) {
+    targetDir.listFiles().orEmpty().forEach { it.delete() }
 }
 
 private fun resolveOpened(
@@ -652,6 +658,43 @@ sealed interface ZipGame<out T> {
     data object Corrupt : ZipGame<Nothing>
 }
 
+/** The largest cartridge (Nintendo DS), and more than any arcade set unpacks to. */
+private const val MAX_CARTRIDGE_BYTES = 512L * 1024 * 1024
+
+/** A DVD of two layers. */
+private const val MAX_DISC_BYTES = 8_540_000_000L
+
+/**
+ * A zip that gives no more bytes in all than one game can have, the entries it skips or refuses included: a file of a few kilobytes can unpack to
+ * terabytes. Past that it is a corrupt zip.
+ */
+private class BoundedZip(
+    input: InputStream,
+) : ZipInputStream(input) {
+    private var limit = MAX_CARTRIDGE_BYTES
+    private var given = 0L
+
+    fun holdsGameOf(platform: Platform) {
+        if (platform.inPlaceExtensions.isNotEmpty()) {
+            limit = MAX_DISC_BYTES
+        }
+    }
+
+    // Skipping an entry goes through here too.
+    override fun read(
+        b: ByteArray,
+        off: Int,
+        len: Int,
+    ): Int {
+        val count = super.read(b, off, len)
+        given += maxOf(count, 0)
+        if (given > limit) {
+            throw ZipException("The zip unpacks to more than a game")
+        }
+        return count
+    }
+}
+
 /**
  * Walks the zip to its game, the first playable entry [read] accepts (it returns null to refuse one), and gives [read] that entry, its platform and
  * the stream positioned on its data. The launch and the library scan both go through here, so they
@@ -663,7 +706,7 @@ fun <T : Any> readZipGame(
     read: (ZipEntry, Platform, ZipInputStream) -> T?,
 ): ZipGame<T> {
     try {
-        val zip = ZipInputStream(input)
+        val zip = BoundedZip(input)
         var sawEntry = false
         while (true) {
             val entry = zip.nextEntry
@@ -673,6 +716,7 @@ fun <T : Any> readZipGame(
             sawEntry = true
             val platform = platformOfZipEntry(entry, platformOfEntry)
             if (platform != null) {
+                zip.holdsGameOf(platform)
                 val value = read(entry, platform, zip)
                 if (value != null) {
                     return ZipGame.Found(value)

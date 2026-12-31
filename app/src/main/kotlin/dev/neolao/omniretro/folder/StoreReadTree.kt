@@ -16,7 +16,9 @@ class StoreReadTree internal constructor(
         if (found == null) {
             throw IOException("Cannot list $dirId")
         }
-        return found.map { TreeNode(it.name, it.id, it.isFolder, it.size, it.lastModified) }
+        return found
+            .filter { isSafeName(it.name) }
+            .map { TreeNode(it.name, it.id, it.isFolder, it.size, it.lastModified) }
     }
 
     override fun open(id: String): InputStream {

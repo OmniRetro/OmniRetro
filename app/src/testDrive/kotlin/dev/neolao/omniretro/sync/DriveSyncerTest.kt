@@ -52,11 +52,16 @@ private class FakeGoogle : Http {
                 HttpResponse(200, """{"files":[$listed]}""".toByteArray())
             }
             request.method == "PUT" -> HttpResponse(200, """{"md5Checksum":"${md5Of(request.body!!)}"}""".toByteArray())
-            else -> HttpResponse(200, """{"id":"folder"}""".toByteArray(), location = "https://session")
+            else ->
+                HttpResponse(
+                    200,
+                    """{"id":"folder"}""".toByteArray(),
+                    location = "https://www.googleapis.com/session",
+                )
         }
     }
 
-    fun uploads() = synchronized(urls) { urls.count { it == "https://session" } }
+    fun uploads() = synchronized(urls) { urls.count { it == "https://www.googleapis.com/session" } }
 }
 
 private const val CODE_ANSWER =

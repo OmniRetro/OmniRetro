@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
+import dev.neolao.omniretro.folder.isFromProvider
 import dev.neolao.omniretro.report.ReportEntry
 import dev.neolao.omniretro.report.ReportFiles
 import dev.neolao.omniretro.report.ReportKind
@@ -341,6 +342,9 @@ private fun writeCopy(
     uri: Uri,
     text: String,
 ): Boolean {
+    if (!isFromProvider(uri)) {
+        return false
+    }
     try {
         val output = context.contentResolver.openOutputStream(uri) ?: return false
         output.use { it.write(text.toByteArray(Charsets.UTF_8)) }

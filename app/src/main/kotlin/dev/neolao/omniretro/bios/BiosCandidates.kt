@@ -1,8 +1,8 @@
 package dev.neolao.omniretro.bios
 
 import dev.neolao.omniretro.folder.ReadTree
-import dev.neolao.omniretro.folder.SCRATCH_PREFIX
 import dev.neolao.omniretro.folder.TreeNode
+import dev.neolao.omniretro.folder.forEachFile
 import dev.neolao.omniretro.library.LibraryIndex
 import dev.neolao.omniretro.rom.crcOf
 import java.io.IOException
@@ -48,30 +48,16 @@ fun scanBiosFolder(
 ): BiosFolderPass {
     val candidates = ArrayList<BiosCandidate>()
     try {
-        collect(tree, tree.rootId, catalog, candidates)
+        tree.forEachFile { node ->
+            if (mayBeBios(catalog, node.name, node.size)) {
+                candidates +=
+                    BiosCandidate(BiosSource.BiosFolder(node.id), node.name, node.size, crcOfNode(tree, node, catalog))
+            }
+        }
     } catch (e: IOException) {
         return BiosFolderPass.Unreachable
     }
     return BiosFolderPass.Listed(candidates)
-}
-
-private fun collect(
-    tree: ReadTree,
-    dirId: String,
-    catalog: List<BiosEntry>,
-    candidates: MutableList<BiosCandidate>,
-) {
-    for (node in tree.children(dirId)) {
-        if (node.name.startsWith(SCRATCH_PREFIX)) {
-            continue
-        }
-        if (node.isFolder) {
-            collect(tree, node.id, catalog, candidates)
-        } else if (mayBeBios(catalog, node.name, node.size)) {
-            candidates +=
-                BiosCandidate(BiosSource.BiosFolder(node.id), node.name, node.size, crcOfNode(tree, node, catalog))
-        }
-    }
 }
 
 /** The CRC of the file; one that has no catalog size, nor the name of an entry without size, is not read, it is no BIOS: [NO_CRC] matches nothing. */

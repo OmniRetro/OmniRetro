@@ -2,6 +2,9 @@ package dev.neolao.omniretro.companion
 
 private const val NANOS_PER_SECOND = 1_000_000_000L
 
+/** Each watch is compared with the memory up to 60 times per second: a page cannot ask for more of them than this. */
+const val MAX_WATCHES = 256
+
 /** The new [bytes] of the watch [id]. */
 class WatchedBytes(
     val id: Int,
@@ -22,8 +25,13 @@ class CompanionWatches(
 ) {
     private val watches = LinkedHashMap<Int, Watch>()
 
-    fun add(call: CompanionCall.Watch) {
+    /** False, and nothing followed, when [MAX_WATCHES] others are followed already. */
+    fun add(call: CompanionCall.Watch): Boolean {
+        if (call.watch !in watches && watches.size >= MAX_WATCHES) {
+            return false
+        }
         watches[call.watch] = Watch(call.places, NANOS_PER_SECOND / call.rate)
+        return true
     }
 
     fun remove(id: Int) {

@@ -789,4 +789,18 @@ class BiosTest {
         assertFalse(scph1001.isCopiedAs(otherCrc, null))
         assertFalse(scph1001.isCopiedAs(null, null))
     }
+
+    @Test
+    fun `bios folder pass leaves out folders nested deeper than any library`() {
+        val tree =
+            FakeReadTree().apply {
+                put("a/".repeat(20) + "my.bin", good)
+                put("b/".repeat(200) + "my.bin", good)
+            }
+
+        val pass = scanBiosFolder(tree, catalog) as BiosFolderPass.Listed
+
+        assertEquals(1, pass.candidates.size)
+        assertEquals(listOf("a/".repeat(20) + "my.bin"), tree.opened)
+    }
 }

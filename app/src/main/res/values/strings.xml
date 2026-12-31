@@ -727,7 +727,7 @@
     <string name="companion_damaged">The companion of this game is damaged. The game starts without it.</string>
     <string name="companion_newer">The companion of this game needs a newer version of OmniRetro. The game starts without it.</string>
     <string name="companion_other_version">This companion is made for another version of the game: what it shows may be wrong.</string>
-    <string name="companion_no_web_view">The companion cannot be shown: Android System WebView is missing or disabled on this device.</string>
+    <string name="companion_no_web_view">The companion cannot be shown: Android System WebView is missing, disabled or too old on this device.</string>
     <string name="companion_stopped">The companion stopped working. The game goes on without it.</string>
     <string name="companion_cheats_refused">The companion wants to cheat. You can allow it in the pause menu.</string>
     <string name="companion_no_state">The companion cannot change the game: OmniRetro could not keep its current state.</string>

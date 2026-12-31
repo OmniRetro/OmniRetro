@@ -108,7 +108,7 @@ private fun install(
     if (cia.kind == CiaKind.GAME) {
         return CiaInstall.IsGame
     }
-    if (cia.contents.isEmpty()) {
+    if (cia.contents.isEmpty() || cia.contents.any { it.size == 0L }) {
         return CiaInstall.Damaged
     }
     if (cia.titleId and LOW_WORD != gameTitleId and LOW_WORD) {

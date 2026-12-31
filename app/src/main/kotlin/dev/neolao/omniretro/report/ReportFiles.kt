@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.report
 
+import dev.neolao.omniretro.folder.isSafeName
 import java.io.File
 import java.io.IOException
 
@@ -115,13 +116,7 @@ class ReportFiles(
         return ReportEntry(file.name, header.game, header.date, header.kind)
     }
 
-    private fun isPlainName(name: String): Boolean =
-        name.isNotBlank() &&
-            name != "." &&
-            name != ".." &&
-            !name.contains('/') &&
-            !name.contains('\\') &&
-            !name.contains('\u0000')
+    private fun isPlainName(name: String): Boolean = name.isNotBlank() && isSafeName(name) && !name.contains('\\')
 }
 
 /** Where the reports are kept, under [filesDir]: the game and the settings screens are in two processes and share it. */

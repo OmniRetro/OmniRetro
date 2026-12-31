@@ -20,8 +20,14 @@ const val CRASH_LOG_LINES = 300
 
 private val ADDRESS = Regex("""[A-Za-z][A-Za-z0-9+.-]*://[^\s"']*""")
 private val EMAIL = Regex("""[\w.%+-]+@[\w-]+(\.[\w-]+)+""")
-private val FOLDER_START = Regex("""(?<!\w)/(?=[^\s/])""")
-private val PATH_END = Regex("""["'](?!\w)|:(?=\s|\d|$)|[)\]}>]""")
+
+/** The first `/` of a path, or what follows the volume in the id of a document (`primary:Games/x.gb`). */
+private val FOLDER_START =
+    Regex("""(?<!\w)/(?=[^\s/])|(?<=\b(?:primary|home|raw|[0-9A-F]{4}-[0-9A-F]{4}):)(?=[^\s"')\]}>:])""")
+
+/** A closing bracket ends a path only when no `/` of the same path follows it: `Games (Europe)/x.gb`. */
+private val PATH_END =
+    Regex("""["'](?!\w)|:(?=\s|\d|$)|[)\]}>](?!/|[^()\[\]{}<>"':/]*[^\s()\[\]{}<>"':/]/)""")
 private val FILE_NAME = Regex("""[^/]*\.[A-Za-z0-9]{1,5}""")
 
 /**

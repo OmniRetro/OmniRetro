@@ -18,6 +18,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.annotation.RequiresApi
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 import java.io.ByteArrayInputStream
 
 private const val LOG_TAG = "Companion"
@@ -32,8 +34,8 @@ private const val POLICY =
     "sandbox allow-scripts; default-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
         "object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'"
 
-// The policy does not cover WebRTC, which reaches the network: every script starts by taking it away from its page. No
-// line break after it: the line numbers of the errors stay right.
+// The policy does not cover WebRTC, which reaches the network. The web view runs this before anything of a page, frames
+// included: written at the start of the scripts of the companion, they could undo it.
 private const val NO_WEBRTC =
     "for(const n of['RTCPeerConnection','webkitRTCPeerConnection'])Object.defineProperty(globalThis,n,{value:undefined});"
 
@@ -41,7 +43,6 @@ private val HEADERS =
     mapOf(
         "Content-Security-Policy" to POLICY,
         "X-DNS-Prefetch-Control" to "off",
-        // A script under another type would not start by taking WebRTC away: only the script type may run.
         "X-Content-Type-Options" to "nosniff",
         // In the sandbox the page has no origin: without this it could not load its own files.
         "Access-Control-Allow-Origin" to "*",
@@ -65,7 +66,8 @@ private val TYPES =
 
 /**
  * The page of a companion, written by a stranger: it gets the [files] of the companion and the messages of its port,
- * nothing else. Creating it throws a [RuntimeException] on a device whose web view is missing or disabled.
+ * nothing else. Creating it throws a [RuntimeException] on a device whose web view is missing, disabled or too old to
+ * keep the page off the network.
  */
 class CompanionView(
     context: Context,
@@ -116,7 +118,20 @@ class CompanionView(
             isFocusable = false
             webViewClient = client()
             webChromeClient = consoleToLog()
+            try {
+                takeWebRtcAway(this)
+            } catch (e: RuntimeException) {
+                destroy()
+                throw e
+            }
         }
+
+    private fun takeWebRtcAway(web: WebView) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            throw UnsupportedOperationException("The web view is too old to take WebRTC away from a page")
+        }
+        WebViewCompat.addDocumentStartJavaScript(web, NO_WEBRTC, setOf("*"))
+    }
 
     private fun consoleToLog() =
         object : WebChromeClient() {
@@ -168,9 +183,6 @@ class CompanionView(
             return WebResourceResponse("text/plain", "utf-8", 404, "Not in the companion", emptyMap(), nothing)
         }
         val type = TYPES[path.substringAfterLast('.').lowercase()] ?: "application/octet-stream"
-        if (type == SCRIPT_TYPE) {
-            bytes = NO_WEBRTC.toByteArray() + bytes
-        }
         return WebResourceResponse(type, "utf-8", 200, "OK", HEADERS, ByteArrayInputStream(bytes))
     }
 

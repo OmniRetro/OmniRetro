@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.update
 
+import dev.neolao.omniretro.untrusted.jsonObjectOf
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -108,7 +109,7 @@ fun decodeRelease(text: String?): Release? {
 
 private fun parseObject(text: String): JSONObject? {
     try {
-        return JSONObject(text)
+        return jsonObjectOf(text)
     } catch (_: JSONException) {
         return null
     }

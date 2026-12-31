@@ -734,7 +734,7 @@
     <string name="companion_damaged">O companheiro deste jogo está danificado. O jogo inicia sem ele.</string>
     <string name="companion_newer">O companheiro deste jogo precisa de uma versão mais recente do OmniRetro. O jogo inicia sem ele.</string>
     <string name="companion_other_version">Este companheiro foi feito para outra versão do jogo: o que ele mostra pode estar errado.</string>
-    <string name="companion_no_web_view">Não é possível mostrar o companheiro: o Android System WebView está ausente ou desativado neste dispositivo.</string>
+    <string name="companion_no_web_view">Não é possível mostrar o companheiro: o Android System WebView está ausente, desativado ou é antigo demais neste dispositivo.</string>
     <string name="companion_stopped">O companheiro parou de funcionar. O jogo continua sem ele.</string>
     <string name="companion_cheats_refused">O companheiro quer usar trapaças. Você pode permitir isso no menu de pausa.</string>
     <string name="companion_no_state">O companheiro não pode alterar o jogo: o OmniRetro não conseguiu guardar o estado atual dele.</string>

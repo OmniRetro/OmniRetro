@@ -155,11 +155,22 @@ class UpdateModel(
                         release,
                         apk,
                     ) { received -> viewModelScope.launch { send(UpdateEvent.Progress(received)) } }
-                if (done) {
+                val genuine = done && keepIfGenuine(release)
+                if (genuine) {
                     send(UpdateEvent.Downloaded)
                 } else {
                     send(UpdateEvent.DownloadFailed)
                 }
             }
     }
+
+    /** False, and the file deleted, when what was downloaded is not the [release] of this app. */
+    private suspend fun keepIfGenuine(release: Release): Boolean =
+        withContext(Dispatchers.IO) {
+            val genuine = isUpdateOfThisApp(getApplication(), apk, release.version)
+            if (!genuine) {
+                apk.delete()
+            }
+            genuine
+        }
 }

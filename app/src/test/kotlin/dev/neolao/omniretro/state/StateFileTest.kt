@@ -381,4 +381,16 @@ class StateFileTest {
             encodeStateFile(StateFile("dolphin", 5L, null, null, ByteArray(0), ByteArray(stateSize)), compress = true)
         assertTrue(allocatedBy { decodeStateFile(bytes) } < stateSize * 1.2)
     }
+
+    @Test
+    fun `a state that does not fit in memory is invalid, not a crash`() {
+        val size = 512 * 1024 * 1024
+        val out = ByteArrayOutputStream()
+        DeflaterOutputStream(out, Deflater(Deflater.BEST_SPEED)).use { stream ->
+            val piece = ByteArray(1024 * 1024)
+            repeat(512) { stream.write(piece) }
+        }
+
+        assertTrue(invalid(withFooter(compressedBody(size, out.toByteArray()))))
+    }
 }

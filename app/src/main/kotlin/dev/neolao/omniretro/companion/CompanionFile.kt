@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.companion
 
+import dev.neolao.omniretro.untrusted.jsonObjectOf
 import org.json.JSONException
 import java.io.ByteArrayOutputStream
 import java.io.IOException

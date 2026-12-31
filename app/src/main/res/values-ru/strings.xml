@@ -742,7 +742,7 @@
     <string name="companion_damaged">Компаньон этой игры повреждён. Игра запускается без него.</string>
     <string name="companion_newer">Компаньону этой игры нужна более новая версия OmniRetro. Игра запускается без него.</string>
     <string name="companion_other_version">Этот компаньон сделан для другой версии игры: он может показывать неверные данные.</string>
-    <string name="companion_no_web_view">Не удаётся показать компаньона: на этом устройстве нет Android System WebView или он отключён.</string>
+    <string name="companion_no_web_view">Не удаётся показать компаньона: на этом устройстве нет Android System WebView, он отключён или слишком старый.</string>
     <string name="companion_stopped">Компаньон перестал работать. Игра продолжается без него.</string>
     <string name="companion_cheats_refused">Компаньон хочет использовать читы. Их можно разрешить в меню паузы.</string>
     <string name="companion_no_state">Компаньон не может изменить игру: OmniRetro не удалось сохранить её текущее состояние.</string>

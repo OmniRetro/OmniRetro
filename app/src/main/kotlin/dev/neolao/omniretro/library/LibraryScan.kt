@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.library
 
+import dev.neolao.omniretro.folder.MAX_FOLDER_DEPTH
 import dev.neolao.omniretro.folder.ReadTree
 import dev.neolao.omniretro.folder.TreeNode
 import dev.neolao.omniretro.rom.ARCADE_SYSTEM
@@ -93,7 +94,7 @@ private fun scanFolder(
             return FolderIndex(false, before)
         }
     val scan = FolderScan(tree, folder.id, folder.rootName, before, alsoRead, isArcadeGame, onEntry)
-    scan.scanChildren(rootChildren, "")
+    scan.scanChildren(rootChildren, "", depth = 0)
     return FolderIndex(true, scan.entries)
 }
 
@@ -113,6 +114,7 @@ private class FolderScan(
     fun scanChildren(
         children: List<TreeNode>,
         prefix: String,
+        depth: Int,
     ) {
         val files = children.filter { !it.isFolder }.associateBy { it.name }
         val siblings = namesByLowercase(files.keys.toList()).mapValues { files.getValue(it.value) }
@@ -122,7 +124,7 @@ private class FolderScan(
             }
             val path = prefix + node.name
             if (node.isFolder) {
-                scanSubfolder(node, path)
+                scanSubfolder(node, path, depth + 1)
             } else if (isCandidate(node.name, path) || alsoRead(node.name, node.size)) {
                 scanFile(node, path, siblings)
             }
@@ -132,7 +134,11 @@ private class FolderScan(
     private fun scanSubfolder(
         node: TreeNode,
         path: String,
+        depth: Int,
     ) {
+        if (depth > MAX_FOLDER_DEPTH) {
+            return
+        }
         val children =
             try {
                 tree.children(node.id)
@@ -141,7 +147,7 @@ private class FolderScan(
                 entries.putAll(before.filterKeys { it.startsWith(folderPrefix) })
                 return
             }
-        scanChildren(children, "$path/")
+        scanChildren(children, "$path/", depth)
     }
 
     private fun scanFile(

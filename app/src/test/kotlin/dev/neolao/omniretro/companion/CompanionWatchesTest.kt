@@ -60,4 +60,14 @@ class CompanionWatchesTest {
     fun `nothing is due without a watch`() {
         assertFalse(watches.isDue(0))
     }
+
+    @Test
+    fun `refuses a watch past the limit, and takes one again once another ends`() {
+        repeat(MAX_WATCHES) { assertTrue(add(id = it, rate = 10)) }
+
+        assertFalse(add(id = MAX_WATCHES, rate = 10))
+        assertTrue("an existing watch can still be replaced", add(id = 0, rate = 60))
+        watches.remove(3)
+        assertTrue(add(id = MAX_WATCHES, rate = 10))
+    }
 }

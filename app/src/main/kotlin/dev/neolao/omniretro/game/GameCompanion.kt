@@ -13,6 +13,7 @@ import dev.neolao.omniretro.companion.CompanionContent
 import dev.neolao.omniretro.companion.CompanionMessages
 import dev.neolao.omniretro.companion.CompanionView
 import dev.neolao.omniretro.companion.CompanionWatches
+import dev.neolao.omniretro.companion.MAX_WATCHES
 import dev.neolao.omniretro.companion.RefusalCode
 import dev.neolao.omniretro.companion.companionCallOf
 import dev.neolao.omniretro.companion.refusalOf
@@ -32,6 +33,9 @@ private const val WATCH_PERIOD_MILLIS = 16L
 
 /** A page can ask many times a second: the player is told once in this time. */
 private const val NOTICE_PERIOD_MILLIS = 5_000L
+
+/** Each call can hold 1 MB of the game until it is answered. */
+private const val MAX_CALLS = 64
 
 /** What the player is told about a companion. */
 enum class CompanionNotice { CheatsOff, NoStateKept }
@@ -70,6 +74,7 @@ class GameCompanion(
 
     /** One at a time, so that the last choice is the one kept. */
     private val settingWrites = Dispatchers.IO.limitedParallelism(1)
+    private var callsInProgress = 0
     private var noticedAt = -NOTICE_PERIOD_MILLIS
 
     val web: WebView get() = view.web
@@ -136,15 +141,39 @@ class GameCompanion(
 
     private fun receive(text: String) {
         when (val call = companionCallOf(text, console, companion.changes)) {
-            is CompanionCall.Watch -> {
-                watches.add(call)
-                view.send(CompanionMessages.answer(call.id))
-            }
+            is CompanionCall.Watch -> watch(call)
             is CompanionCall.Unwatch -> watches.remove(call.watch)
-            is CompanionCall.Read -> scope.launch { read(call) }
-            is CompanionCall.Rom -> scope.launch { readRom(call) }
-            is CompanionCall.Change -> scope.launch { change(call) }
+            is CompanionCall.Read -> launchCall(call.id) { read(call) }
+            is CompanionCall.Rom -> launchCall(call.id) { readRom(call) }
+            is CompanionCall.Change -> launchCall(call.id) { change(call) }
             is CompanionCall.Refused -> refuse(call.id, call.code, call.reason)
+        }
+    }
+
+    private fun watch(call: CompanionCall.Watch) {
+        if (!watches.add(call)) {
+            refuse(call.id, RefusalCode.UNAVAILABLE, "$MAX_WATCHES watches at most")
+            return
+        }
+        view.send(CompanionMessages.answer(call.id))
+    }
+
+    /** Runs [work], which answers the call [id], unless [MAX_CALLS] others are not answered yet. */
+    private fun launchCall(
+        id: Int,
+        work: suspend () -> Unit,
+    ) {
+        if (callsInProgress >= MAX_CALLS) {
+            refuse(id, RefusalCode.UNAVAILABLE, "$MAX_CALLS calls at once at most")
+            return
+        }
+        callsInProgress++
+        scope.launch {
+            try {
+                work()
+            } finally {
+                callsInProgress--
+            }
         }
     }
 

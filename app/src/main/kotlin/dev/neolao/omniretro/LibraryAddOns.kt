@@ -3,6 +3,7 @@ package dev.neolao.omniretro
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
+import dev.neolao.omniretro.folder.isFromProvider
 import dev.neolao.omniretro.game.gameProcessRunning
 import dev.neolao.omniretro.home.AddOnsLoad
 import dev.neolao.omniretro.home.AddOnsNotice
@@ -128,6 +129,9 @@ class LibraryAddOns(
     }
 
     private fun openInput(document: Uri): InputStream {
+        if (!isFromProvider(document)) {
+            throw IOException("Not the document of another app")
+        }
         try {
             val input = app.contentResolver.openInputStream(document)
             if (input == null) {

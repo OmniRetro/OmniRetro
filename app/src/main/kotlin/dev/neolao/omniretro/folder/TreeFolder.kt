@@ -21,7 +21,7 @@ class TreeFolder internal constructor(
         if (found == null) {
             throw IOException("Cannot list $documentId")
         }
-        return found
+        return found.filter { isSafeName(it.name) }
     }
 
     /** The display name of this folder, for showing the user which folder was chosen. */
@@ -127,7 +127,7 @@ class TreeFolder internal constructor(
     }
 
     override fun read(entry: Entry): ByteArray {
-        val bytes = guarded { store.read(entry.id) }
+        val bytes = withinMemory(entry.name) { guarded { store.read(entry.id) } }
         if (bytes == null) {
             throw IOException("Cannot open ${entry.id}")
         }

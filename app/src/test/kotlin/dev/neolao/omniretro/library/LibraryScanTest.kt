@@ -21,6 +21,7 @@ import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.zip.CRC32
+import java.util.zip.Deflater
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -1568,5 +1569,55 @@ class LibraryScanTest {
         val tree = FakeReadTree().apply { put("3DS/Games.zip", zipOf("Game.cia" to gameCia())) }
 
         assertEquals(null, entryOf(scanDiscs(tree), "3DS/Games.zip").system)
+    }
+
+    /** 520 MB of zeros under [name], then a real game: a few megabytes zipped. */
+    private fun bombZip(name: String): ByteArray {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.setLevel(Deflater.BEST_SPEED)
+            zip.putNextEntry(ZipEntry(name))
+            val megabyte = ByteArray(1024 * 1024)
+            repeat(520) { zip.write(megabyte) }
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("z.gba"))
+            zip.write(known)
+        }
+        return out.toByteArray()
+    }
+
+    @Test
+    fun `a zip that unpacks to more than any cartridge is not a game, and is not read again`() {
+        val tree =
+            FakeReadTree().apply {
+                put("game.zip", bombZip("a.sfc"))
+                put("skipped.zip", bombZip("readme.txt"))
+                put("known.gba", known)
+            }
+
+        val index = scan(LibraryIndex(), "f" to tree)
+        assertEquals(listOf("Known Game (World)"), titles(index))
+        tree.opened.clear()
+        scan(index, "f" to tree)
+        assertEquals(emptyList<String>(), tree.opened)
+    }
+
+    @Test
+    fun `folders nested deeper than any library are left out, the other games stay`() {
+        val tree =
+            FakeReadTree().apply {
+                put("a/".repeat(20) + "deep.gba", known)
+                put("b/".repeat(200) + "lost.gba", known)
+            }
+
+        val index = scan(LibraryIndex(), "f" to tree)
+
+        assertEquals(
+            listOf("a/".repeat(20) + "deep.gba"),
+            index.folders
+                .getValue("f")
+                .entries.keys
+                .toList(),
+        )
     }
 }

@@ -1,6 +1,5 @@
 package dev.neolao.omniretro.home
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
@@ -34,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
@@ -43,6 +41,7 @@ import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.ROW_MIN_HEIGHT
 import dev.neolao.omniretro.ui.ScreenHeader
+import dev.neolao.omniretro.ui.decodeSavedPicture
 import dev.neolao.omniretro.ui.focusRing
 import dev.neolao.omniretro.ui.startFocus
 import kotlinx.coroutines.Dispatchers
@@ -189,7 +188,7 @@ private fun statusText(content: StateContent): String =
 @Composable
 private fun Screenshot(png: ByteArray) {
     val bitmap by produceState<ImageBitmap?>(null, png) {
-        value = withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(png, 0, png.size)?.asImageBitmap() }
+        value = withContext(Dispatchers.Default) { decodeSavedPicture(png) }
     }
     val decoded = bitmap
     if (decoded != null) {

@@ -280,4 +280,15 @@ class CiaInstallTest {
         assertEquals(CiaInstall.Damaged, install(bytes))
         assertFalse(titles.exists())
     }
+
+    @Test
+    fun `refuses empty contents, which would each become a file without reading anything`() {
+        val empty = List(200) { TestContent(it + 1L, ByteArray(0)) }
+
+        // Placed first, each one starts where the real content does: it looks decrypted.
+        val result = install(update(*empty.toTypedArray(), TestContent(0, main)))
+
+        assertEquals(CiaInstall.Damaged, result)
+        assertFalse(titles.exists())
+    }
 }

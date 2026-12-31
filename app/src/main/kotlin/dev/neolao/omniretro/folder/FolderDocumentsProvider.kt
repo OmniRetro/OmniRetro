@@ -104,6 +104,9 @@ class FolderDocumentsProvider : DocumentsProvider() {
         mode: String,
         signal: CancellationSignal?,
     ): ParcelFileDescriptor {
+        if (!isOpenMode(mode)) {
+            throw IllegalArgumentException("Unknown mode: $mode")
+        }
         val file = documents().openableFile(documentId)
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
     }

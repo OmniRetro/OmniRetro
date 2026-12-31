@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 
 class FileFolderTest {
     @get:Rule
@@ -106,5 +107,28 @@ class FileFolderTest {
         assertThrows(IOException::class.java) { folder.deleteFolder("missing") }
         assertThrows(IOException::class.java) { folder.deleteFolder("a.bin") }
         assertTrue(File(tmp.root, "a.bin").exists())
+    }
+
+    @Test
+    fun `refuses a name that leaves the folder`() {
+        val outside = tmp.newFolder("outside")
+        File(outside, "photo.jpg").writeBytes(byteArrayOf(1))
+        val folder = FileFolder(tmp.newFolder("saves"))
+        for (name in listOf("../outside", "a/../../outside", "..", ".", "", "a/b")) {
+            assertThrows(name, IOException::class.java) { folder.subfolder(name, create = true) }
+            assertThrows(name, IOException::class.java) { folder.create(name) }
+            assertThrows(name, IOException::class.java) { folder.deleteFolder(name) }
+        }
+        val kept = folder.create("Game.srm")
+        assertThrows(IOException::class.java) { folder.rename(kept, "../outside/Game.srm") }
+        assertEquals(listOf("photo.jpg"), outside.list()?.toList())
+    }
+
+    @Test
+    fun `a file larger than the memory is a failure, not a crash`() {
+        val file = File(tmp.root, "Game.auto.omstate")
+        RandomAccessFile(file, "rw").use { it.setLength(3L * 1024 * 1024 * 1024) }
+        val folder = FileFolder(tmp.root)
+        assertThrows(IOException::class.java) { folder.read(folder.find("Game.auto.omstate")!!) }
     }
 }
