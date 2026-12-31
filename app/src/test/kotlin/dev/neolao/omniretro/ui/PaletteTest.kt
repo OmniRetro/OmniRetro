@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.ui
 
+import dev.neolao.omniretro.theme.builtInThemes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -83,6 +84,13 @@ class PaletteTest {
 
     @Test
     fun `every light pair reaches its minimum`() = assertReadable("light", LightPalette)
+
+    @Test
+    fun `every pair of each built-in theme reaches its minimum`() {
+        for (theme in builtInThemes()) {
+            assertReadable(theme.id, theme.palette)
+        }
+    }
 
     @Test
     fun `every dark pair reaches its minimum`() = assertReadable("dark", DarkPalette)

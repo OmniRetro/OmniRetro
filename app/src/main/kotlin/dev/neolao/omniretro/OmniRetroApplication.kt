@@ -18,17 +18,20 @@ import dev.neolao.omniretro.bios.isBios
 import dev.neolao.omniretro.bios.mayBeBios
 import dev.neolao.omniretro.bios.refreshBios
 import dev.neolao.omniretro.bios.systemDirectory
-import dev.neolao.omniretro.cover.CoverAsker
-import dev.neolao.omniretro.cover.CoverFetcher
 import dev.neolao.omniretro.cover.CoverSearch
-import dev.neolao.omniretro.cover.KeptCovers
+import dev.neolao.omniretro.cover.FetchedImages
+import dev.neolao.omniretro.cover.GameLookups
+import dev.neolao.omniretro.cover.GameMedia
+import dev.neolao.omniretro.cover.KeptImages
 import dev.neolao.omniretro.cover.LibraryCoverSearch
 import dev.neolao.omniretro.cover.LookupMemory
 import dev.neolao.omniretro.cover.MissingCovers
 import dev.neolao.omniretro.cover.RequestGate
+import dev.neolao.omniretro.cover.ScreenScraperAccess
 import dev.neolao.omniretro.cover.checkLibretroCover
-import dev.neolao.omniretro.cover.downloadImage
-import dev.neolao.omniretro.cover.lookupCover
+import dev.neolao.omniretro.cover.downloadCover
+import dev.neolao.omniretro.cover.downloadMedia
+import dev.neolao.omniretro.cover.lookupGame
 import dev.neolao.omniretro.cover.searchGames
 import dev.neolao.omniretro.game.CrashReporter
 import dev.neolao.omniretro.library.ArcadeList
@@ -52,12 +55,16 @@ import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
 import dev.neolao.omniretro.rom.SERIAL_SYSTEMS
 import dev.neolao.omniretro.save.saveLock
 import dev.neolao.omniretro.settings.Settings
+import dev.neolao.omniretro.settings.appearanceOf
 import dev.neolao.omniretro.settings.readBiosFolder
 import dev.neolao.omniretro.settings.readPs2BiosFolder
 import dev.neolao.omniretro.settings.romFolderId
 import dev.neolao.omniretro.settings.romFolderSource
 import dev.neolao.omniretro.sync.SaveSync
 import dev.neolao.omniretro.sync.saveSyncOf
+import dev.neolao.omniretro.theme.Theme
+import dev.neolao.omniretro.theme.loadBuiltInThemes
+import dev.neolao.omniretro.theme.playedMediaOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -114,6 +121,9 @@ class OmniRetroApplication :
             assets.open("gamedb/serial-$system.tsv").use { SerialDatabase.parse(it) }
         }
     }
+
+    /** The themes a player can pick in Settings, besides the Classic look. */
+    val themes: List<Theme> by lazy { loadBuiltInThemes(assets) }
 
     val arcadeList by lazy { assets.open("gamedb/arcade.tsv").use { ArcadeList.parse(it) } }
 
@@ -189,13 +199,8 @@ class OmniRetroApplication :
     }
 
     /** On this device only: neither synced nor in an exported config. */
-    val customCovers: KeptCovers by lazy {
-        KeptCovers(File(filesDir, "custom-covers"), CoroutineScope(SupervisorJob() + Dispatchers.IO))
-    }
-
-    /** The covers found on ScreenScraper, on this device only, until the player deletes them. */
-    val fetchedCovers: KeptCovers by lazy {
-        KeptCovers(File(filesDir, "fetched-covers"), CoroutineScope(SupervisorJob() + Dispatchers.IO))
+    val customCovers: KeptImages by lazy {
+        KeptImages(File(filesDir, "custom-covers"), CoroutineScope(SupervisorJob() + Dispatchers.IO))
     }
 
     /** Shared by every ScreenScraper request, images included. */
@@ -205,25 +210,26 @@ class OmniRetroApplication :
         LookupMemory(File(filesDir, "screenscraper-lookups.tsv"), System::currentTimeMillis)
     }
 
-    private suspend fun hasKeptCover(key: GameKey) = customCovers.has(key) || fetchedCovers.has(key)
-
-    private val coverAsker by lazy {
-        CoverAsker(
-            isKept = ::hasKeptCover,
-            lookup = ::lookupCover,
-            download = ::downloadImage,
-            store = { key, image -> fetchedCovers.set(key, image) },
+    /** The images found on ScreenScraper, on this device only, until the player deletes them. */
+    val fetchedImages: FetchedImages by lazy {
+        FetchedImages(
+            filesDir,
+            CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            access = ::automaticAccessFor,
+            hasOwn = { image, key -> image == GameMedia.Cover && customCovers.has(key) },
+            lookup = GameLookups(::lookupGame)::lookup,
+            download = ::downloadMedia,
             gate = screenScraperGate,
             memory = lookupMemory,
         )
     }
 
-    val coverFetcher: CoverFetcher by lazy {
-        CoverFetcher(
-            scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-            access = { Settings(this).automaticScreenScraperAccess() },
-            asker = coverAsker,
-        )
+    /** Null for a kind the chosen look does not show: a queue left by another theme ends without a download. */
+    private fun automaticAccessFor(media: GameMedia): ScreenScraperAccess? {
+        if (media != GameMedia.Cover && media !in playedMediaOf(appearanceOf(this).theme)) {
+            return null
+        }
+        return Settings(this).automaticScreenScraperAccess()
     }
 
     /** The covers of the whole library, asked on the player's request. */
@@ -234,7 +240,8 @@ class OmniRetroApplication :
             games = { library.state.value.games },
             missing = missingCovers,
             checkLibretro = ::checkLibretroCover,
-            asker = coverAsker,
+            asker = fetchedImages.asker(GameMedia.Cover),
+            played = { playedMediaOf(appearanceOf(this).theme).map(fetchedImages::asker) },
         )
     }
 
@@ -245,7 +252,7 @@ class OmniRetroApplication :
             gate = screenScraperGate,
             memory = lookupMemory,
             searchGames = ::searchGames,
-            download = ::downloadImage,
+            download = ::downloadCover,
         )
     }
 

@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.cover
 
+import dev.neolao.omniretro.folder.withinMemory
 import dev.neolao.omniretro.untrusted.readCapped
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,8 +31,8 @@ private fun open(address: String): HttpURLConnection? {
     return connection
 }
 
-/** Asks ScreenScraper for the cover of the game of [system] with content CRC [crc]; any failure is a result. */
-suspend fun lookupCover(
+/** Asks ScreenScraper for the game of [system] with content CRC [crc]; any failure is a result. */
+suspend fun lookupGame(
     access: ScreenScraperAccess,
     system: String,
     crc: Long,
@@ -90,15 +91,24 @@ private fun tryConnect(connection: HttpURLConnection): Boolean {
     return true
 }
 
-/** Downloads the image at the HTTPS [address]; any failure is a result. */
-suspend fun downloadImage(address: String): ImageResult =
+/** Downloads the cover at the HTTPS [address]; any failure is a result. */
+suspend fun downloadCover(address: String): ImageResult = downloadMedia(GameMedia.Cover, address)
+
+/** Downloads the [media] at the HTTPS [address]; any failure is a result. */
+suspend fun downloadMedia(
+    media: GameMedia,
+    address: String,
+): ImageResult =
     withContext(Dispatchers.IO) {
         val connection = open(address)
         if (connection == null) {
             return@withContext ImageResult.Failed
         }
         try {
-            resultOfImage(connection.responseCode) { readCapped(connection.inputStream) }
+            resultOfImage(connection.responseCode, media) {
+                // A video may not fit in the memory of a small phone.
+                withinMemory("The answer") { readCapped(connection.inputStream, media.maxBytes, media.deadlineSeconds) }
+            }
         } catch (_: IOException) {
             ImageResult.Failed
         } finally {

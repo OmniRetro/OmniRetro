@@ -13,4 +13,10 @@ class ReadCappedTest {
         assertEquals(limit, readCapped(ByteArrayInputStream(ByteArray(limit))).size)
         assertThrows(IOException::class.java) { readCapped(ByteArrayInputStream(ByteArray(limit + 1))) }
     }
+
+    @Test
+    fun `reading stops past the limit it is given`() {
+        assertEquals(3, readCapped(ByteArrayInputStream(ByteArray(3)), maxBytes = 3).size)
+        assertThrows(IOException::class.java) { readCapped(ByteArrayInputStream(ByteArray(4)), maxBytes = 3) }
+    }
 }

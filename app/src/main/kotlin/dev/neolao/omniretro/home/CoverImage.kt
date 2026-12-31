@@ -11,7 +11,7 @@ import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.size.Precision
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.cover.KeptCovers
+import dev.neolao.omniretro.cover.KeptImages
 import dev.neolao.omniretro.library.GameKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -61,7 +61,7 @@ suspend fun coverJpegOf(
 
 /** Keeps [jpeg] as the custom cover of [key]; the text id of the failure, null when it is kept. */
 suspend fun keepAsCover(
-    covers: KeptCovers,
+    covers: KeptImages,
     key: GameKey,
     jpeg: ByteArray?,
 ): Int? {

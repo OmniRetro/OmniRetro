@@ -255,7 +255,7 @@ private fun Detail(text: String) {
 
 /** "Yesterday, 21:14" for a close day, else the date. */
 @Composable
-private fun playedText(time: Long): String =
+internal fun playedText(time: Long): String =
     DateUtils
         .getRelativeDateTimeString(LocalContext.current, time, DateUtils.DAY_IN_MILLIS, 2 * DateUtils.DAY_IN_MILLIS, 0)
         .toString()

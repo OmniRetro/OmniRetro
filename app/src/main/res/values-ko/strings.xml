@@ -90,12 +90,12 @@
     <string name="settings_rom_folder_remove_message">이 폴더의 게임이 목록에서 사라집니다. 폴더 안의 파일은 삭제되지 않습니다.</string>
     <string name="settings_cancel">취소</string>
     <string name="settings_download_covers">커버 다운로드</string>
-    <string name="settings_screenscraper">ScreenScraper 커버</string>
+    <string name="settings_screenscraper">ScreenScraper 이미지와 동영상</string>
     <string name="settings_screenscraper_on_demand">요청 시</string>
     <string name="settings_screenscraper_automatic">자동</string>
     <string name="settings_screenscraper_off_description">ScreenScraper에 요청하지 않습니다.</string>
     <string name="settings_screenscraper_on_demand_description">게임 메뉴나 설정에서 직접 검색을 시작할 때만 요청합니다.</string>
-    <string name="settings_screenscraper_automatic_description">커버가 없는 게임이 화면에 표시될 때도 요청합니다.</string>
+    <string name="settings_screenscraper_automatic_description">커버가 없거나 테마에 쓰이는 동영상 또는 스크린샷이 없는 게임이 화면에 나타날 때도 찾습니다.</string>
     <string name="settings_screenscraper_account">ScreenScraper 계정</string>
     <string name="settings_screenscraper_account_hint">선택사항입니다. screenscraper.fr에서 만든 계정입니다.</string>
     <string name="settings_screenscraper_login">아이디</string>
@@ -106,16 +106,16 @@
     <string name="settings_screenscraper_daily_limit">ScreenScraper 일일 한도를 모두 사용했습니다. OmniRetro는 24시간 후에 다시 시도합니다.</string>
     <string name="settings_screenscraper_refused">ScreenScraper에서 액세스를 거부했습니다. ScreenScraper 계정을 확인하거나 OmniRetro를 업데이트하세요.</string>
     <string name="settings_screenscraper_unreachable">ScreenScraper에 연결할 수 없습니다. OmniRetro로 다시 돌아오면 재시도합니다.</string>
-    <string name="settings_screenscraper_search">없는 커버 검색</string>
+    <string name="settings_screenscraper_search">없는 커버와 동영상 검색</string>
     <string name="settings_screenscraper_search_progress">검색 중: 게임 %1$d/%2$d. 찾은 커버: %3$d개</string>
     <string name="settings_screenscraper_search_stop">중지</string>
     <string name="settings_screenscraper_search_none">새로 찾은 커버가 없습니다.</string>
     <string name="settings_screenscraper_search_daily_limit">ScreenScraper 일일 한도를 모두 사용했습니다. 24시간 후에 다시 검색을 시작하면 남은 게임부터 계속합니다.</string>
-    <string name="settings_screenscraper_delete">ScreenScraper 커버 삭제</string>
-    <string name="settings_screenscraper_delete_title">ScreenScraper 커버를 삭제할까요?</string>
-    <string name="settings_screenscraper_delete_message">‘자동’을 선택한 경우에만 커버를 다시 찾습니다. 직접 선택한 커버는 유지됩니다.</string>
+    <string name="settings_screenscraper_delete">ScreenScraper 이미지와 동영상 삭제</string>
+    <string name="settings_screenscraper_delete_title">ScreenScraper 이미지와 동영상을 삭제할까요?</string>
+    <string name="settings_screenscraper_delete_message">자동을 선택한 경우에만 다시 찾습니다. 직접 고른 커버는 유지됩니다.</string>
     <string name="settings_screenscraper_delete_confirm">삭제</string>
-    <string name="settings_screenscraper_delete_failed">일부 커버를 삭제하지 못했습니다.</string>
+    <string name="settings_screenscraper_delete_failed">일부 이미지를 삭제할 수 없습니다.</string>
     <string name="settings_screenscraper_save_failed">ScreenScraper 설정을 저장하지 못했습니다.</string>
     <plurals name="settings_screenscraper_found">
         <item quantity="other">커버 %1$d개 찾음</item>
@@ -200,6 +200,7 @@
     <string name="touch_screen">화면 전환</string>
     <string name="touch_menu">메뉴</string>
     <string name="settings_credits">게임 제목 출처: libretro-database, CC BY-SA 4.0</string>
+    <string name="settings_credits_consoles">게임기 사진: Evan-Amos(배경 제거, 일부는 CC BY-SA 3.0)</string>
     <string name="settings_set_up_again">다시 설정하기</string>
     <string name="settings_bios_folder">BIOS 폴더</string>
     <string name="settings_bios_folder_none">BIOS 폴더가 없습니다. 눌러서 선택하세요.</string>
@@ -364,6 +365,8 @@
     <string name="settings_library">라이브러리</string>
     <string name="settings_folders">폴더</string>
     <string name="settings_theme">테마</string>
+    <string name="settings_theme_classic">클래식</string>
+    <string name="settings_brightness">밝게 또는 어둡게</string>
     <string name="settings_theme_light">밝게</string>
     <string name="settings_theme_dark">어둡게</string>
     <string name="settings_theme_automatic">자동</string>
@@ -611,15 +614,17 @@
     <string name="dsv_ignored">DeSmuME 세이브를 인식할 수 없어 그대로 두었습니다.</string>
     <string name="dsv_unreadable">DeSmuME 세이브를 읽을 수 없어 세이브 없이 시작합니다.</string>
     <string name="dsv_convert_failed">DeSmuME 세이브를 변환하지 못해 세이브 없이 시작합니다.</string>
-    <string name="library_tab_home">홈</string>
     <string name="library_tab_systems">게임기</string>
-    <string name="library_tab_search">검색</string>
     <string name="library_recent">최근</string>
     <string name="library_favorites">즐겨찾기</string>
-    <string name="library_no_system">아직 게임기가 없습니다.</string>
-    <string name="library_search_hint">게임 검색</string>
-    <string name="library_search_prompt">게임을 찾으려면 제목을 입력하세요.</string>
-    <string name="library_search_no_match">일치하는 게임 없음</string>
+    <string name="library_never_played">플레이한 적 없음</string>
+    <string name="library_go_to_letter">글자로 이동</string>
+    <plurals name="library_games_on_shelf">
+        <item quantity="other">선반에 게임 %1$d개</item>
+    </plurals>
+    <plurals name="library_state_count">
+        <item quantity="other">상태 저장 %1$d개</item>
+    </plurals>
     <string name="library_add_favorite">즐겨찾기에 추가</string>
     <string name="library_remove_favorite">즐겨찾기에서 삭제</string>
     <string name="game_menu_play">플레이</string>

@@ -33,21 +33,21 @@ A folder the user added in Settings so its games, subfolders included, appear in
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/settings/RomFolderChoice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/RomFolders.kt`_
 
 ## Library
-The games found in the ROM folders, one per file, browsed from the home screen: recent games and favorites on Home, games grouped by system, and a search by title words; each game shows its cover, its title and its favorite star. It is rebuilt by a scan each time the home screen comes back; a file unchanged in size and date is not read again. During a scan, games appear as they are confirmed and Home, Systems, Search and the Rescan button show how many were found; a vanished file leaves the list only when the scan ends.
-_Sources: `app/src/main/kotlin/dev/neolao/omniretro/library/Library.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryScan.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/Browse.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/Tabs.kt`_
+The games found in the ROM folders, one per file, browsed by groups: the recent games, the favorites, then each console; each game shows its cover, its title and its favorite star. It is rebuilt by a scan each time the library comes back; a file unchanged in size and date is not read again. During a scan, games appear as they are confirmed, and the library and the Rescan button show how many were found; a vanished file leaves the list only when the scan ends.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/library/Library.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryScan.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/Browse.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/GameGroup.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/GameGroups.kt`_
 
 ## Favorite
-A game the player starred from any card or row of the library; Home lists the favorites by title. A favorite belongs to the game's system and content, not to its file, so a moved or renamed file stays starred and two copies share the star; it is kept on the phone, apart from the rebuildable library, and stays even while the file is absent.
+A game the player starred in the library; the Favorites, beside the consoles, are listed by title. A favorite belongs to the game's system and content, not to its file, so a moved or renamed file stays starred and two copies share the star; it is kept on the phone, apart from the rebuildable library, and stays even while the file is absent.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/library/GameRecords.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/Browse.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/GameRows.kt`_
 
 ## Recent games (launch history)
-The games last launched from the library, newest first, each once; a launch counts once the game is prepared. Home shows the ten latest that are still in the library; the history keeps fifty, by system and content like favorites.
+The games last launched from the library, newest first, each once; a launch counts once the game is prepared. Recent, beside the consoles, shows the ten latest that are still in the library; the history keeps fifty, by system and content like favorites.
 **Do not confuse with:** the autosave (where a game was left, not when it was launched).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/library/GameRecords.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/Browse.kt`, `app/src/main/kotlin/dev/neolao/omniretro/MainActivity.kt`_
 
 ## Cover (box art)
-The picture of a game's box, found by its libretro title in the libretro-thumbnails collection of its system and downloaded unless "Download covers" is off in Settings. Until it arrives, or when there is none, a placeholder shows the title's initials on a colour of its own. When libretro has none and ScreenScraper is set to Automatic in Settings or the player starts a search, a cover found there by the game's content (ADR 052, 053) fills in, kept on the device until the player deletes the ScreenScraper covers. A custom cover, a picture the player chose for the game, replaces them everywhere until it is removed.
-_Sources: `app/src/main/kotlin/dev/neolao/omniretro/cover/Cover.kt`, `app/src/main/kotlin/dev/neolao/omniretro/cover/KeptCovers.kt`, `app/src/main/kotlin/dev/neolao/omniretro/cover/CoverFetcher.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/GameCover.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/CoversSection.kt`_
+The picture of a game's box, found by its libretro title in the libretro-thumbnails collection of its system and downloaded unless "Download covers" is off in Settings. Until it arrives, or when there is none, a placeholder shows the title's initials on a colour of its own. When libretro has none and ScreenScraper is set to Automatic in Settings or the player starts a search, a cover found there by the game's content (ADR 052, 053) fills in, kept on the device until the player deletes the ScreenScraper pictures and videos. A custom cover, a picture the player chose for the game, replaces them everywhere until it is removed.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/cover/Cover.kt`, `app/src/main/kotlin/dev/neolao/omniretro/cover/KeptImages.kt`, `app/src/main/kotlin/dev/neolao/omniretro/cover/ImageFetcher.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/GameCover.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/CoversSection.kt`_
 
 ## Game database
 The list of known games of a system with their CRC and their libretro name, bundled with the app and generated from libretro-database (CC BY-SA 4.0). A game whose CRC is not in it is shown by its file name. Arcade titles come instead from the arcade list, generated from FinalBurn Neo's arcade dat and keyed by the CRC of the romset name, whose extra columns give each game's parent, BIOS, picture size and orientation.
@@ -100,7 +100,7 @@ The save state written each time the game screen is left, right after the save, 
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/state/StateStore.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameStates.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameActivity.kt`_
 
 ## Pause panel
-What Back (or a gamepad's pause combination) opens during a game: the emulation stops and the panel shows the game's title over grouped buttons: Resume; fast forward, quick save, quick load, save to slot, load slot; display, game options, touch controls (and the touch profile when there are profiles); restart and quit. The groups sit side by side on a landscape or wide screen and stack otherwise, and the panel is always dark, whatever the theme. Restart asks for confirmation and starts the game over from the beginning, keeping the in-game save. While an action runs, its entry shows a spinner and the ones that need the emulator at rest are greyed out.
+What Back (or a gamepad's pause combination) opens during a game: the emulation stops and the panel shows the game's title over grouped buttons: Resume; fast forward, quick save, quick load, save to slot, load slot; display, game options, touch controls (and the touch profile when there are profiles); restart and quit. The groups sit side by side on a landscape or wide screen and stack otherwise, and the panel is dark with Classic and takes the look of the theme otherwise (ADR 090). Restart asks for confirmation and starts the game over from the beginning, keeping the in-game save. While an action runs, its entry shows a spinner and the ones that need the emulator at rest are greyed out.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/PausePanel.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseMenu.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseNavigation.kt`_
 
 ## Pause combination
@@ -173,13 +173,18 @@ How the library places a file of an extension several consoles use (`.bin`, `.ch
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/FolderHint.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryScan.kt`, `app/src/main/kotlin/dev/neolao/omniretro/rom/RomResolver.kt`_
 
 ## Theme
-The look of the menus, chosen in Settings under Appearance: Light, Dark or Automatic (the default), which follows the phone's dark mode. A change applies at once to the library, Settings and the setup; the game screen, its pause panel and touch editor included, is always dark.
+How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, the default, or a theme such as The bedroom. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
 **Do not confuse with:** Display settings (how the game picture itself is drawn).
-_Sources: `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeChoice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeSection.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/OmniRetroTheme.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameActivity.kt`_
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/theme/Theme.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/Appearance.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeSection.kt`_
+
+## Device (of a chosen game)
+What the bedroom shows the chosen game on: the photo of its handheld console, a television of the years of its home console, or an arcade cabinet. Its screen shows the video of the game, else a screenshot, else its cover.
+**Do not confuse with:** the phone, handheld or TV OmniRetro runs on.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GameDevice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/HandheldPhoto.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GamePicture.kt`_
 
 ## Focus ring
-The visible selection drawn around the element a gamepad or a remote has selected: a ring with a halo outside it, following the element's shape, the element growing slightly unless the phone's animations are off. Every button, row, card and tab draws the same ring.
-**Do not confuse with:** the selected tab or chosen option (a state that stays while the selection moves elsewhere).
+The visible selection drawn around the element a gamepad or a remote has selected: a ring with a halo outside it, following the element's shape, the element growing slightly unless the phone's animations are off. Every button and row draws the same ring; the shelves of the bedroom show the selection by a lamp or a white frame (ADR 090).
+**Do not confuse with:** the chosen option (a state that stays while the selection moves elsewhere).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/ui/FocusRing.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/AppButton.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/Rows.kt`_
 
 ## Screen layout

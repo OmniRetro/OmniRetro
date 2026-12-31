@@ -1,10 +1,6 @@
 package dev.neolao.omniretro.library
 
-import java.text.Normalizer
-
 private const val RECENT_COUNT = 10
-private val WHITESPACE = Regex("\\s+")
-private val COMBINING_MARKS = Regex("\\p{Mn}+")
 
 private fun byTitle(games: List<Game>): List<Game> = games.sortedBy { it.title.lowercase() }
 
@@ -40,26 +36,3 @@ fun gamesOfSystem(
     games: List<Game>,
     system: String,
 ): List<Game> = byTitle(games.filter { it.system == system })
-
-private fun plain(text: String): String =
-    Normalizer
-        .normalize(
-            text,
-            Normalizer.Form.NFD,
-        ).replace(COMBINING_MARKS, "")
-        .lowercase()
-
-/** The games whose title holds every word of [query], in any order, ignoring case and accents; none for a blank query. */
-fun searchGames(
-    games: List<Game>,
-    query: String,
-): List<Game> {
-    if (query.isBlank()) {
-        return emptyList()
-    }
-    val words = plain(query).trim().split(WHITESPACE)
-    return games.filter { game ->
-        val title = plain(game.title)
-        words.all { it in title }
-    }
-}

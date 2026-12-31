@@ -30,7 +30,8 @@ sealed interface LibrarySearchState {
 /**
  * Looks on ScreenScraper through the [asker], one game at a time, for the cover of every game of the library as listed
  * when [start] is called that the asker may ask, whose libretro cover is missing ([checkLibretro]; the addresses found
- * missing are added to [missing]). A problem, [stop], or ScreenScraper turned off ([access] null) ends it. A search
+ * missing are added to [missing]), and for the first it has of what the theme shows of a game being played ([played]);
+ * only covers are counted. A problem, [stop], or ScreenScraper turned off ([access] null) ends it. A search
  * stopped never changes the state.
  */
 class LibraryCoverSearch(
@@ -39,7 +40,8 @@ class LibraryCoverSearch(
     private val games: () -> List<Game>,
     private val missing: MissingCovers,
     private val checkLibretro: suspend (String) -> LibretroCover,
-    private val asker: CoverAsker,
+    private val asker: ImageAsker,
+    private val played: () -> List<ImageAsker>,
 ) {
     private val current = MutableStateFlow<LibrarySearchState>(LibrarySearchState.Idle)
     val state: StateFlow<LibrarySearchState> = current
@@ -125,6 +127,33 @@ class LibraryCoverSearch(
             if (access() == null) {
                 return LibrarySearchState.Idle
             }
+            val ended = searchCover(game)
+            if (ended != null) {
+                return ended
+            }
+            return searchPlayed(game)
+        }
+
+        private suspend fun searchPlayed(game: Game): LibrarySearchState? {
+            for (source in played()) {
+                if (source.has(game.key)) {
+                    return null
+                }
+                if (source.mayAsk(game.key)) {
+                    val asked = source.ask(game.key, access)
+                    if (asked == Asked.NoAccess) {
+                        return LibrarySearchState.Idle
+                    }
+                    val ended = endedBy(noAnswers.problemAfter(asked))
+                    if (ended != null || asked == Asked.Stored) {
+                        return ended
+                    }
+                }
+            }
+            return null
+        }
+
+        private suspend fun searchCover(game: Game): LibrarySearchState? {
             if (!asker.mayAsk(game.key)) {
                 return null
             }

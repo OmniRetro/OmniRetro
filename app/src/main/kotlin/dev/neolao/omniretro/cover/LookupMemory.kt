@@ -17,11 +17,20 @@ private enum class Kind(
     val lifetimeMillis: Long,
 ) {
     NoCover("no-cover", 30 * DAY_MILLIS),
+    NoScreenshot("no-screenshot", 30 * DAY_MILLIS),
+    NoVideo("no-video", 30 * DAY_MILLIS),
     NoAnswer("no-answer", DAY_MILLIS),
 
     // Its lifetime is also written in the text settings_screenscraper_daily_limit.
     DailyLimit("daily-limit", DAY_MILLIS),
 }
+
+private fun noneKind(image: GameMedia): Kind =
+    when (image) {
+        GameMedia.Cover -> Kind.NoCover
+        GameMedia.Screenshot -> Kind.NoScreenshot
+        GameMedia.Video -> Kind.NoVideo
+    }
 
 private data class Entry(
     val kind: Kind,
@@ -30,7 +39,7 @@ private data class Entry(
 
 /**
  * What is not worth asking ScreenScraper again, kept in [file] so that it outlives the process: for 30 days the games
- * it has no usable cover for (unknown, no front cover, or an image address that gives no image), and for 24 hours the
+ * it has no usable image of a kind for (unknown, no such image, or an address that gives no image), and for 24 hours the
  * games it gave no answer for and the logins whose daily limit was met. Only a game key, a login and a time are
  * written, never a password. A date after [now] counts as expired. Calls block on the file: run them on the IO
  * dispatcher.
@@ -42,9 +51,16 @@ class LookupMemory(
     private val lock = Any()
     private val times by lazy { load() }
 
-    fun hasNoCover(key: GameKey): Boolean = holds(Entry(Kind.NoCover, key.text))
+    /** Whether the service was found to have no usable [image] of the game. */
+    fun hasNone(
+        image: GameMedia,
+        key: GameKey,
+    ): Boolean = holds(Entry(noneKind(image), key.text))
 
-    fun rememberNoCover(key: GameKey) = remember(Entry(Kind.NoCover, key.text))
+    fun rememberNone(
+        image: GameMedia,
+        key: GameKey,
+    ) = remember(Entry(noneKind(image), key.text))
 
     fun hasNoAnswer(key: GameKey): Boolean = holds(Entry(Kind.NoAnswer, key.text))
 

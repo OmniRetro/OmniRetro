@@ -12,6 +12,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,25 +63,35 @@ private fun text(
     size: Int,
     line: Int,
     weight: FontWeight,
-): TextStyle = TextStyle(fontFamily = Lexend, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
+    family: FontFamily = Lexend,
+): TextStyle = TextStyle(fontFamily = family, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
-private val Display = text(32, 40, FontWeight.Bold)
-private val Title = text(22, 28, FontWeight.SemiBold)
-private val Subtitle = text(18, 24, FontWeight.SemiBold)
 private val Body = text(16, 24, FontWeight.Normal)
 private val Label = text(14, 20, FontWeight.SemiBold)
 private val Caption = text(12, 16, FontWeight.Normal)
 
-private val OmniRetroTypography =
-    Typography(
-        displayLarge = Display,
-        displayMedium = Display,
-        displaySmall = Display,
-        headlineLarge = Display,
-        headlineMedium = Title,
-        headlineSmall = Subtitle,
-        titleLarge = Title,
-        titleMedium = Subtitle,
+/** The type scale; [titleFont] writes the titles, in the one weight it has. */
+private fun typographyOf(titleFont: FontFamily?): Typography {
+    var titles = Lexend
+    var strong = FontWeight.Bold
+    var medium = FontWeight.SemiBold
+    if (titleFont != null) {
+        titles = titleFont
+        strong = FontWeight.Normal
+        medium = FontWeight.Normal
+    }
+    val display = text(32, 40, strong, titles)
+    val title = text(22, 28, medium, titles)
+    val subtitle = text(18, 24, medium, titles)
+    return Typography(
+        displayLarge = display,
+        displayMedium = display,
+        displaySmall = display,
+        headlineLarge = display,
+        headlineMedium = title,
+        headlineSmall = subtitle,
+        titleLarge = title,
+        titleMedium = subtitle,
         titleSmall = Label,
         bodyLarge = Body,
         bodyMedium = Body,
@@ -89,15 +100,39 @@ private val OmniRetroTypography =
         labelMedium = Label,
         labelSmall = Caption,
     )
+}
 
-private val OmniRetroShapes =
-    Shapes(
-        extraSmall = RoundedCornerShape(12.dp),
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(16.dp),
-        large = RoundedCornerShape(24.dp),
-        extraLarge = RoundedCornerShape(24.dp),
+private const val CORNER = 12
+
+/** The shapes, from the radius of the small ones in dp. */
+private fun shapesOf(corner: Int): Shapes {
+    val small = RoundedCornerShape(corner.dp)
+    val large = RoundedCornerShape((corner * 2).dp)
+    return Shapes(
+        extraSmall = small,
+        small = small,
+        medium = RoundedCornerShape((corner * 4 / 3).dp),
+        large = large,
+        extraLarge = large,
     )
+}
+
+/** What the menus are drawn with; [titleFont] is null for the font of the texts. */
+@Immutable
+data class Look(
+    val dark: Boolean,
+    val palette: Palette,
+    val titleFont: FontFamily? = null,
+    val corner: Int = CORNER,
+)
+
+/** The look of the app without a theme, light or [dark]. */
+fun classicLook(dark: Boolean): Look {
+    if (dark) {
+        return Look(dark = true, DarkPalette)
+    }
+    return Look(dark = false, LightPalette)
+}
 
 private fun Long.color(): Color = Color(this)
 
@@ -166,18 +201,16 @@ private fun extraColors(palette: Palette): ExtraColors =
 
 @Composable
 fun OmniRetroTheme(
-    dark: Boolean,
+    look: Look,
     content: @Composable () -> Unit,
 ) {
-    var palette = LightPalette
-    if (dark) {
-        palette = DarkPalette
-    }
-    CompositionLocalProvider(LocalExtraColors provides extraColors(palette)) {
+    val typography = remember(look) { typographyOf(look.titleFont) }
+    val shapes = remember(look) { shapesOf(look.corner) }
+    CompositionLocalProvider(LocalExtraColors provides extraColors(look.palette)) {
         MaterialTheme(
-            colorScheme = colorScheme(palette, dark),
-            typography = OmniRetroTypography,
-            shapes = OmniRetroShapes,
+            colorScheme = colorScheme(look.palette, look.dark),
+            typography = typography,
+            shapes = shapes,
         ) {
             Surface(
                 modifier = Modifier.fillMaxSize(),

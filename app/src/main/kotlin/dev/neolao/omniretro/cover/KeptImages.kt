@@ -1,0 +1,133 @@
+package dev.neolao.omniretro.cover
+
+import dev.neolao.omniretro.library.GameKey
+import dev.neolao.omniretro.library.crcText
+import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+
+private const val IMAGE_EXTENSION = "jpg"
+private const val TEMPORARY_SUFFIX = ".tmp"
+
+/** A kept file; [changedAt] grows each time it is replaced, as the [file] keeps its name. */
+data class KeptImage(
+    val file: File,
+    val changedAt: Long,
+)
+
+/**
+ * The images, or the videos, kept in [dir], one per game named `<system>-<crc8hex>.<extension>` whatever its format, so
+ * they outlive a rescan: the covers the player chose, and in other folders what was fetched from ScreenScraper.
+ * [byGame] is empty until the folder is listed, then holds the files; a name of another shape is ignored. Work runs
+ * one at a time on the IO dispatcher; a file is written aside and renamed over the old one, so a failure keeps it.
+ */
+class KeptImages(
+    private val dir: File,
+    scope: CoroutineScope,
+    private val extension: String = IMAGE_EXTENSION,
+) {
+    private val fileName = Regex("(.+)-([0-9a-f]{8})\\.$extension")
+    private val lock = Mutex()
+    private val current = MutableStateFlow<Map<GameKey, KeptImage>>(emptyMap())
+    val byGame: StateFlow<Map<GameKey, KeptImage>> = current
+
+    init {
+        // What was set or removed before the listing got the lock is newer than the files it read.
+        scope.launch(Dispatchers.IO) { lock.withLock { current.value = listKept() + current.value } }
+    }
+
+    /** Keeps [bytes] as the file of [key]; false, with the previous one kept, when it cannot be written. */
+    suspend fun set(
+        key: GameKey,
+        bytes: ByteArray,
+    ): Boolean {
+        if (key.system !in KNOWN_SYSTEMS) {
+            return false
+        }
+        return withContext(Dispatchers.IO) { lock.withLock { write(key, bytes) } }
+    }
+
+    /** Deletes the file of [key]; false when its file cannot be deleted. */
+    suspend fun remove(key: GameKey): Boolean {
+        if (key.system !in KNOWN_SYSTEMS) {
+            return false
+        }
+        return withContext(Dispatchers.IO) { lock.withLock { delete(key) } }
+    }
+
+    /** Whether a file of [key] is on disk, right even before [byGame] is loaded. */
+    suspend fun has(key: GameKey): Boolean = withContext(Dispatchers.IO) { File(dir, nameOf(key)).exists() }
+
+    /** Deletes every file of the folder, leftovers included; false when one cannot be deleted. */
+    suspend fun clear(): Boolean = withContext(Dispatchers.IO) { lock.withLock { deleteAll() } }
+
+    private fun deleteAll(): Boolean {
+        var allDeleted = true
+        for (file in dir.listFiles().orEmpty()) {
+            if (!file.delete()) {
+                allDeleted = false
+            }
+        }
+        current.value = listKept()
+        return allDeleted
+    }
+
+    private fun write(
+        key: GameKey,
+        bytes: ByteArray,
+    ): Boolean {
+        val target = File(dir, nameOf(key))
+        val temporary = File(dir, nameOf(key) + TEMPORARY_SUFFIX)
+        try {
+            dir.mkdirs()
+            temporary.writeBytes(bytes)
+        } catch (_: IOException) {
+            temporary.delete()
+            return false
+        }
+        // Renaming over an existing file is atomic on Android's file systems.
+        if (!temporary.renameTo(target)) {
+            temporary.delete()
+            return false
+        }
+        val before = current.value[key]
+        var changedAt = target.lastModified()
+        if (before != null) {
+            // Two changes can fall in one tick of the file system's clock.
+            changedAt = maxOf(changedAt, before.changedAt + 1)
+        }
+        current.value = current.value + (key to KeptImage(target, changedAt))
+        return true
+    }
+
+    private fun delete(key: GameKey): Boolean {
+        val target = File(dir, nameOf(key))
+        if (target.exists() && !target.delete()) {
+            return false
+        }
+        current.value = current.value - key
+        return true
+    }
+
+    private fun listKept(): Map<GameKey, KeptImage> {
+        val kept = mutableMapOf<GameKey, KeptImage>()
+        for (file in dir.listFiles().orEmpty()) {
+            val match = fileName.matchEntire(file.name)
+            if (match != null && match.groupValues[1] in KNOWN_SYSTEMS) {
+                val key = GameKey(match.groupValues[1], match.groupValues[2].toLong(16))
+                kept[key] = KeptImage(file, file.lastModified())
+            }
+        }
+        return kept
+    }
+
+    private fun nameOf(key: GameKey): String = "${key.system}-${crcText(key.crc)}.$extension"
+}

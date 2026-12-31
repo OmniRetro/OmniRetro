@@ -1,9 +1,7 @@
 package dev.neolao.omniretro.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -18,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
@@ -39,18 +36,16 @@ import dev.neolao.omniretro.ui.ROW_MIN_HEIGHT
 import dev.neolao.omniretro.ui.focusRing
 
 private val ROW_COVER = 48.dp
-private val STAR_SCRIM = 32.dp
 
-/**
- * The favorite toggle of a game: a 48 dp touch target of its own, apart from the card or row it sits on. Over a cover
- * ([onCover]) the star sits on a round scrim so it reads on any art.
- */
+/** What tells [this] from the other games of a list: the same content can be in several files. */
+internal fun Game.listId(): String = "$folderId/$path"
+
+/** The favorite toggle of a game: a 48 dp touch target of its own, apart from the row it sits on. */
 @Composable
 fun FavoriteStar(
     favorite: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
-    onCover: Boolean = false,
 ) {
     val label = if (favorite) R.string.library_remove_favorite else R.string.library_add_favorite
     val icon = if (favorite) R.drawable.ic_star else R.drawable.ic_star_border
@@ -59,16 +54,7 @@ fun FavoriteStar(
         onCheckedChange = { onToggle() },
         modifier = modifier.focusRing(CircleShape),
     ) {
-        if (onCover) {
-            Box(
-                Modifier.size(STAR_SCRIM).background(MaterialTheme.colorScheme.scrim, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), contentDescription = stringResource(label), tint = Color.White)
-            }
-        } else {
-            Icon(painterResource(icon), contentDescription = stringResource(label))
-        }
+        Icon(painterResource(icon), contentDescription = stringResource(label))
     }
 }
 

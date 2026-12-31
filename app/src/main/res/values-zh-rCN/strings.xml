@@ -90,12 +90,12 @@
     <string name="settings_rom_folder_remove_message">其中的游戏会从列表中消失，但文件夹里的文件不会被删除。</string>
     <string name="settings_cancel">取消</string>
     <string name="settings_download_covers">下载封面</string>
-    <string name="settings_screenscraper">ScreenScraper 封面</string>
+    <string name="settings_screenscraper">来自 ScreenScraper 的图片和视频</string>
     <string name="settings_screenscraper_on_demand">手动</string>
     <string name="settings_screenscraper_automatic">自动</string>
     <string name="settings_screenscraper_off_description">不向 ScreenScraper 发送任何请求。</string>
     <string name="settings_screenscraper_on_demand_description">仅当你从游戏菜单或设置中开始搜索时。</string>
-    <string name="settings_screenscraper_automatic_description">屏幕上出现没有封面的游戏时也会搜索。</string>
+    <string name="settings_screenscraper_automatic_description">当屏幕上的游戏没有封面,或缺少主题所用的视频或截图时,也会查找。</string>
     <string name="settings_screenscraper_account">ScreenScraper 账号</string>
     <string name="settings_screenscraper_account_hint">可选。即你在 screenscraper.fr 上注册的账号。</string>
     <string name="settings_screenscraper_login">用户名</string>
@@ -106,16 +106,16 @@
     <string name="settings_screenscraper_daily_limit">今天的 ScreenScraper 配额已用完。OmniRetro 会在 24 小时后重试。</string>
     <string name="settings_screenscraper_refused">ScreenScraper 拒绝了访问。请检查你的 ScreenScraper 账号，或更新 OmniRetro。</string>
     <string name="settings_screenscraper_unreachable">无法连接 ScreenScraper。你下次回到 OmniRetro 时会自动重试。</string>
-    <string name="settings_screenscraper_search">搜索缺少的封面</string>
+    <string name="settings_screenscraper_search">搜索缺少的封面和视频</string>
     <string name="settings_screenscraper_search_progress">正在搜索：第 %1$d 个游戏，共 %2$d 个。已找到封面：%3$d</string>
     <string name="settings_screenscraper_search_stop">停止</string>
     <string name="settings_screenscraper_search_none">没有找到新封面。</string>
     <string name="settings_screenscraper_search_daily_limit">今天的 ScreenScraper 配额已用完。请在 24 小时后重新开始搜索，会从剩下的游戏继续。</string>
-    <string name="settings_screenscraper_delete">删除 ScreenScraper 封面</string>
-    <string name="settings_screenscraper_delete_title">删除 ScreenScraper 封面？</string>
-    <string name="settings_screenscraper_delete_message">只有选择“自动”时才会重新搜索这些封面。你自己选择的封面会保留。</string>
+    <string name="settings_screenscraper_delete">删除 ScreenScraper 图片和视频</string>
+    <string name="settings_screenscraper_delete_title">要删除 ScreenScraper 图片和视频吗?</string>
+    <string name="settings_screenscraper_delete_message">只有选择“自动”时才会重新查找。你自己选择的封面会保留。</string>
     <string name="settings_screenscraper_delete_confirm">删除</string>
-    <string name="settings_screenscraper_delete_failed">部分封面无法删除。</string>
+    <string name="settings_screenscraper_delete_failed">有些图片无法删除。</string>
     <string name="settings_screenscraper_save_failed">无法保存 ScreenScraper 设置。</string>
     <plurals name="settings_screenscraper_found">
         <item quantity="other">找到 %1$d 张封面</item>
@@ -200,6 +200,7 @@
     <string name="touch_screen">切换屏幕</string>
     <string name="touch_menu">菜单</string>
     <string name="settings_credits">游戏名称来自 libretro-database，CC BY-SA 4.0</string>
+    <string name="settings_credits_consoles">主机照片:Evan-Amos(已抠图,部分采用 CC BY-SA 3.0 许可)</string>
     <string name="settings_set_up_again">重新进行初始设置</string>
     <string name="settings_bios_folder">BIOS 文件夹</string>
     <string name="settings_bios_folder_none">没有 BIOS 文件夹。点按即可选择。</string>
@@ -364,6 +365,8 @@
     <string name="settings_library">游戏库</string>
     <string name="settings_folders">文件夹</string>
     <string name="settings_theme">主题</string>
+    <string name="settings_theme_classic">经典</string>
+    <string name="settings_brightness">浅色或深色</string>
     <string name="settings_theme_light">浅色</string>
     <string name="settings_theme_dark">深色</string>
     <string name="settings_theme_automatic">自动</string>
@@ -611,15 +614,17 @@
     <string name="dsv_ignored">无法识别 DeSmuME 存档：已保持原样。</string>
     <string name="dsv_unreadable">无法读取 DeSmuME 存档：启动游戏时不会使用它。</string>
     <string name="dsv_convert_failed">未能转换 DeSmuME 存档：启动游戏时不会使用它。</string>
-    <string name="library_tab_home">首页</string>
     <string name="library_tab_systems">主机</string>
-    <string name="library_tab_search">搜索</string>
     <string name="library_recent">最近玩过</string>
     <string name="library_favorites">收藏</string>
-    <string name="library_no_system">还没有主机。</string>
-    <string name="library_search_hint">搜索游戏</string>
-    <string name="library_search_prompt">输入名称来查找游戏。</string>
-    <string name="library_search_no_match">没有匹配的游戏</string>
+    <string name="library_never_played">从未玩过</string>
+    <string name="library_go_to_letter">跳转到字母</string>
+    <plurals name="library_games_on_shelf">
+        <item quantity="other">架上有 %1$d 个游戏</item>
+    </plurals>
+    <plurals name="library_state_count">
+        <item quantity="other">%1$d 个即时存档</item>
+    </plurals>
     <string name="library_add_favorite">添加到收藏</string>
     <string name="library_remove_favorite">取消收藏</string>
     <string name="game_menu_play">开始游戏</string>

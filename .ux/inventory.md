@@ -7,9 +7,9 @@
 
 - **Framework / UI layer:** Jetpack Compose (BOM 2024.10.01, `app/build.gradle.kts:153`) in three activities: `MainActivity` (library), `settings/SetupActivity` (setup), `game/GameActivity` (game, `:game` process). Manifest theme `@android:style/Theme.Material.NoActionBar` (`app/src/main/AndroidManifest.xml:15`).
 - **Component library / design system:** Material 3 themed by the "Console" style (`.ux/style.md`, ADR `.vibe/decisions/022-app-theme-tokens-and-focus.md`); shared pieces in `ui/` (`OmniRetroTheme`, `Palette`, `FocusRing`, `ScreenHeader`, `SettingsGroup`, `Rows`, `AppButton`, `StatusLine`, `SystemBars`, `ContentWidth`, `GameCover`, `SystemName`, `SliderRow`, `Busy`).
-- **Styling approach:** theme tokens from `ui/Palette.kt` and `ui/OmniRetroTheme.kt` (colours, Lexend type scale, shapes); in-game touch buttons keep their own literals (`touch/ButtonLook.kt`, one look per console; PlayStation symbols in `touch/PlayStationSymbol.kt`).
+- **Styling approach:** theme tokens from `ui/Palette.kt` and `ui/OmniRetroTheme.kt` (colours, Lexend type scale, shapes), or from the theme the player chose (`theme/`, ADR 088); in-game touch buttons keep their own literals (`touch/ButtonLook.kt`, one look per console; PlayStation symbols in `touch/PlayStationSymbol.kt`).
 - **UI state management:** Compose state (`remember`/`rememberSaveable`) fed by the application object and stores; no ViewModel.
-- **Routing / navigation:** state-based, no NavHost: `enum Tab` in `home/LibraryScreen.kt:37-45,65`; save states/backups swapped in at `LibraryScreen.kt:76-85`; console screen `opened` state `settings/SettingsScreen.kt:38-43`; pause sub-screens sealed `PauseScreen` (`game/PauseNavigation.kt`, `game/PausePanel.kt:95-107`); setup `enum SetupStep` (`settings/SetupActivity.kt:31,46`); `BackHandler` on each sub-screen.
+- **Routing / navigation:** state-based, no NavHost: the open group of games and the settings in `home/LibraryScreen.kt`, which also swaps in the game page, save states, backups; console screen `opened` state `settings/SettingsScreen.kt:38-43`; pause sub-screens sealed `PauseScreen` (`game/PauseNavigation.kt`, `game/PausePanel.kt:95-107`); setup `enum SetupStep` (`settings/SetupActivity.kt:31,46`); `BackHandler` on each sub-screen.
 - **i18n:** Android string resources, snake_case keys, `app/src/main/res/values/strings.xml` (English) and one `values-<language>/` folder for each of the nine other languages (ADR 079); one hardcoded label `game/TouchEditScreen.kt:491`.
 - **UI testing:** none (no `app/src/androidTest`); screens are checked on the emulator.
 
@@ -21,20 +21,20 @@
 | Typography | `ui/OmniRetroTheme.kt` | Lexend (bundled, `res/font/`), scale 32/22/18/16/14/12 sp |
 | Spacing | none (style.md scale 4/8/12/16/24/32/48) | literals per composable; shared `ROW_MIN_HEIGHT`, `MIN_TOUCH_TARGET`, `FOCUS_RING_ROOM` (`ui/Rows.kt`, `ui/FocusRing.kt`) |
 | Radii / borders | `ui/OmniRetroTheme.kt` | shapes 12/16/24 dp; `outline` (≥ 3:1) for controls, `border` (decorative) on outlineVariant |
-| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (rail vs bottom bar, pause columns); reading width 600 dp; card widths `home/LibraryNavigation.kt` |
-| Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; one `AnimatedVisibility` (`home/Tabs.kt`) |
-| Theming (dark mode…) | `settings/ThemeChoice.kt`, `ui/OmniRetroTheme.kt` | Light / Dark / Automatic setting (Automatic follows the phone); game process always dark; no dynamic color |
+| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (pause columns); reading width 600 dp; the bedroom scales as a whole (`home/bedroom/RoomScale.kt`) |
+| Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; springs for the light and the scrolling of the bedroom, and videos, off too |
+| Theming (dark mode…) | `theme/`, `settings/Appearance.kt`, `ui/OmniRetroTheme.kt` | Classic with Light / Dark / Automatic (Automatic follows the phone), or a theme with its own settings; menus over a game in the look of the theme, else dark; no dynamic color |
 
 ## Screens / views
 
 | Screen | Entry point (route / menu / panel) | Source | Purpose | Capture |
 |---|---|---|---|---|
-| Home tab | app launch, Home tab | `home/LibraryScreen.kt`, `home/Tabs.kt:42-75`, `home/GameCards.kt` | open a ROM file, Recent and Favorites rows | `.ux/captures/baseline/home.png`, `.ux/captures/baseline/home-landscape.png` |
-| Systems tab — list | Systems tab | `home/Tabs.kt:95-122` | systems with game counts | `.ux/captures/baseline/systems.png` |
-| Systems tab — a system's games | tap a system | `home/Tabs.kt:101-104,151`, `home/GameRows.kt:71` | games of one system | `.ux/captures/baseline/system-games.png` |
-| Search tab | Search tab | `home/Tabs.kt:125-148` | find a game by title | `.ux/captures/baseline/search.png` |
+| Consoles — Classic | app launch | `home/GameGroups.kt` | Recent, Favorites and the consoles with their game counts | none |
+| Games of a console — Classic | a console, Recent or Favorites | `home/GameGroups.kt`, `home/GameRows.kt` | list of games | none |
+| Consoles — The bedroom | app launch | `home/bedroom/ConsoleShelf.kt` | the consoles on a shelf, the chosen one lit; Open | none |
+| Games of a console — The bedroom | the chosen console | `home/bedroom/GameShelf.kt`, `home/bedroom/GameStage.kt` | covers on shelves, the chosen game on its device; play, favorite, jump by letter | none |
 | Cover search | Game page › Search for a cover | `home/CoverSearchScreen.kt` | suggested name to edit, Search, covers found in a grid (waiting, loaded, unavailable), searching, no result, problem | — |
-| Settings tab | Settings tab | `settings/SettingsScreen.kt`, `settings/*Section.kt` | folders, resume, save write, orientation, fast forward, rewind, covers (with the ScreenScraper choice, its account dialog, the search of missing covers with its progress and Stop, a status line and a deletion row), consoles, ROM and BIOS folders, updates | `.ux/captures/baseline/settings-1.png`…`settings-5.png`, `.ux/captures/baseline/settings-landscape.png` |
+| Settings | icon at the top of the library, or START | `settings/SettingsScreen.kt`, `settings/*Section.kt` | folders, resume, save write, orientation, fast forward, rewind, covers (with the ScreenScraper choice, its account dialog, the search of missing covers with its progress and Stop, a status line and a deletion row), consoles, ROM and BIOS folders, updates | `.ux/captures/baseline/settings-1.png`…`settings-5.png`, `.ux/captures/baseline/settings-landscape.png` |
 | BIOS files | Settings › BIOS files | `settings/BiosScreen.kt` | one card per console, each file with its status; checking, found, missing (optional or required), wrong version, not prepared | — |
 | Reports | Settings › Reports; the "View report" button of the crash message (`ReportPage`) | `settings/ReportsScreen.kt` | the performance and crash reports newest first, each row with its kind and date, empty state; a report opens its actions (share, save a copy, open an issue, delete with confirmation) above its text | — |
 | Console screen | Settings › Systems › a console | `settings/ConsoleScreen.kt`, `settings/DisplaySection.kt`, `settings/CoreOptionsSection.kt`, `settings/TouchProfilesSection.kt` | per-console display, core options, touch profiles (each row chooses the default; its Edit button opens the touch controls editor) | `.ux/captures/baseline/console-screen.png`, `.ux/captures/baseline/console-screen-2.png` |
@@ -55,13 +55,15 @@
 
 | Component | Source | Used for | States / variants supported |
 |---|---|---|---|
-| `OmniRetroTheme` | `ui/OmniRetroTheme.kt:11` | every activity | dark only |
+| `OmniRetroTheme` | `ui/OmniRetroTheme.kt` | every activity | light, dark, or the look of a theme |
 | `GameCover` | `ui/GameCover.kt:28-55` | cards and rows | placeholder (initials on a hue), art loaded, art known missing, kept cover (the player's or fetched from ScreenScraper) |
-| `FavoriteStar` | `home/GameRows.kt:31` | cards and rows | on, off |
-| `GameRow` / `GameCardRow` | `home/GameRows.kt:71`, `home/GameCards.kt:25` | lists, Home rows | default; long press opens Game menu |
+| `FavoriteStar` | `home/GameRows.kt` | rows, the bedroom | on, off |
+| `GameRow` | `home/GameRows.kt` | Classic lists | default; long press opens Game menu |
+| `Pill` / `DarkPill` | `home/bedroom/Pill.kt` | the bedroom | main action, other action |
+| `SettingsButton` | `home/SettingsAccess.kt` | top of the library | icon of the app or of the theme |
 | `GameMenu` | `home/GameMenu.kt:34` | long press on a game | bottom sheet of entries |
 | `ChoiceDialog` | `settings/OptionChoices.kt:24` | core options, game options | radio list, Cancel |
-| `ChoiceRow` | `settings/OptionChoices.kt:61` | picture filter, HD quality, aspect ratio, picture position (console Display, pause Display), Nintendo DS screens (console Display), theme, orientation, save writing, rewind and fast forward (Settings) | current value at the end of the row, or under the title for long values (`valueBelow`), opens `ChoiceDialog`; enabled/disabled |
+| `ChoiceRow` | `settings/OptionChoices.kt:61` | picture filter, HD quality, aspect ratio, picture position (console Display, pause Display), Nintendo DS screens (console Display), brightness, settings of a theme, orientation, save writing, rewind and fast forward (Settings) | current value at the end of the row, or under the title for long values (`valueBelow`), opens `ChoiceDialog`; enabled/disabled |
 | `Choice` | `settings/DisplayControls.kt:243` | radio rows | selected |
 | `DisplayControls` | `settings/DisplayControls.kt:60` | console screen, pause Display | enabled/disabled HD quality, band width slider shown while side bands are on |
 | `AppButton`, `ListRow` | `ui/AppButton.kt`, `ui/Rows.kt` | every button and list row | title on up to two lines, enabled, disabled (dimmed), a row without action only informs, busy (spinner, taps ignored, focus kept, announced "In progress") |
@@ -79,8 +81,8 @@
 - Settings change on tap, no Save button; switch rows are `toggleable` with an explanation line below (7 copies, e.g. `settings/ResumeSection.kt:30-43`).
 - Destructive actions confirmed by `AlertDialog` in the library, by inline confirmation screens in the pause menu (`game/PausePanel.kt:326,387,405`).
 - Long press on a game opens the Game menu; TalkBack gets it as a custom action (`home/GameRows.kt:53-67`).
-- Gamepad and TV remote: every screen asks for a start focus (`ui/StartFocus.kt`), Search excepted; holding OK on a game opens its menu (item 019).
-- Errors: plain text, error-colored text or Toasts (`home/Tabs.kt:108,141,143`, `game/GameOptionsScreen.kt:150,157`, `settings/DisplaySection.kt:51`).
+- Gamepad and TV remote: every screen asks for a start focus (`ui/StartFocus.kt`); holding OK on a game opens its menu (item 019).
+- Errors: plain text, error-colored text or Toasts (`game/GameOptionsScreen.kt:150,157`, `settings/DisplaySection.kt:51`).
 
 ## Known gaps
 

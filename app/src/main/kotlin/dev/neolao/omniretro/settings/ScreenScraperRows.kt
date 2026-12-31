@@ -51,9 +51,9 @@ fun ScreenScraperRows() {
     val app = context.applicationContext as OmniRetroApplication
     val settings = Settings(context)
     val scope = rememberCoroutineScope()
-    val status by app.coverFetcher.status.collectAsState()
+    val status by app.fetchedImages.status.collectAsState(FetchStatus(FetchState.Idle, 0))
     val search by app.libraryCoverSearch.state.collectAsState()
-    val fetched by app.fetchedCovers.byGame.collectAsState()
+    val fetchedCount by app.fetchedImages.count.collectAsState(0)
     val offered = remember { settings.screenScraperDeveloper() != null }
     var mode by remember { mutableStateOf(settings.screenScraperMode) }
     var choosing by remember { mutableStateOf(false) }
@@ -93,10 +93,10 @@ fun ScreenScraperRows() {
             FetchStatusLine(status)
         }
     }
-    if (fetched.isNotEmpty()) {
+    if (fetchedCount > 0) {
         ListRow(
             label = stringResource(R.string.settings_screenscraper_delete),
-            trailing = fetched.size.toString(),
+            trailing = fetchedCount.toString(),
             onClick = { deleting = true },
         )
     }
@@ -117,7 +117,7 @@ fun ScreenScraperRows() {
                 choosing = false
                 if (stored { settings.screenScraperMode = modes[it] }) {
                     mode = modes[it]
-                    app.coverFetcher.startOver()
+                    app.fetchedImages.startOver()
                 }
             },
             onDismiss = { choosing = false },
@@ -130,7 +130,7 @@ fun ScreenScraperRows() {
             onSave = {
                 if (stored { settings.saveScreenScraperAccount(it) }) {
                     account = it
-                    app.coverFetcher.startOver()
+                    app.fetchedImages.startOver()
                     editing = false
                 }
             },
@@ -142,8 +142,8 @@ fun ScreenScraperRows() {
             onDelete = {
                 deleting = false
                 scope.launch {
-                    deleteFailed = !app.fetchedCovers.clear()
-                    app.coverFetcher.startOver()
+                    deleteFailed = !app.fetchedImages.clear()
+                    app.fetchedImages.startOver()
                 }
             },
         )

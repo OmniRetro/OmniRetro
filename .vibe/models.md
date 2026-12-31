@@ -527,17 +527,30 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/game/GameState.kt`
 | primary, onPrimary, primaryContainer, onPrimaryContainer | Long | accent |
 | focus, focusHalo | Long | focus ring and its halo |
 | error, onError, success, warning, info | Long | status colours |
-Two values, `LightPalette` and `DarkPalette`, mapped onto the Material 3 colour scheme by `OmniRetroTheme`; a JVM test checks the contrast of their pairs.
+The Classic look has two values, `LightPalette` and `DarkPalette`; a theme gives its own (see Theme). `OmniRetroTheme` maps them onto the Material 3 colour scheme; a JVM test checks the contrast of their pairs.
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/ui/Palette.kt`
 
-## ThemeChoice
+## Theme
+| Field | Type | Notes |
+|---|---|---|
+| id | String | folder of the theme, `bedroom` |
+| name | ThemeText | by language tag, English required |
+| staging | Staging | how consoles and games are placed, and the media of a game it shows (`played`) |
+| dark, palette, corner, titleFont | | the look of the settings and of the pause menu |
+| dressing | Map | materials of the staging, by the names it reads |
+| texts | Map | words of the staging, by the names it reads |
+| settings | List of ThemeSetting | id, name and options; the first option is the default, each replaces some of the dressing |
+Read from `assets/themes/<id>/theme.json`; the chosen theme and its options are stored as `themeId` and per theme in the settings file.
+Defined in: `app/src/main/kotlin/dev/neolao/omniretro/theme/Theme.kt`
+
+## Brightness
 | Value | id | Notes |
 |---|---|---|
 | LIGHT | `light` | light palette |
 | DARK | `dark` | dark palette |
 | AUTOMATIC | `automatic` | the phone's dark mode; default, and read for a missing or unknown id |
-Stored as `theme` in the settings file; the game screen ignores it (always dark).
-Defined in: `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeChoice.kt`
+Of the Classic look only; stored as `theme` in the settings file, its name before the themes. The menus over a game ignore it (dark, or the look of the theme).
+Defined in: `app/src/main/kotlin/dev/neolao/omniretro/settings/Brightness.kt`
 
 ## BiosEntry
 | Field | Type | Notes |

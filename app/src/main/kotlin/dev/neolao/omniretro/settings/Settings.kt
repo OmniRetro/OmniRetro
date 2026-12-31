@@ -55,7 +55,9 @@ private const val LAST_UPDATE_CHECK_KEY = "last_update_check_at"
 private const val REMEMBERED_UPDATE_KEY = "remembered_update"
 private const val RESUME_WHERE_LEFT_KEY = "resume_where_left"
 private const val GAME_ORIENTATION_KEY = "game_orientation"
-private const val THEME_KEY = "theme"
+private const val BRIGHTNESS_KEY = "theme"
+private const val THEME_KEY = "app_theme"
+private const val THEME_OPTION_KEY = "theme_option."
 private const val SAVE_WRITE_KEY = "save_write"
 private const val SAVE_INTERVAL_KEY = "save_interval_minutes"
 private const val FAST_FORWARD_SPEED_KEY = "fast_forward_speed"
@@ -236,10 +238,27 @@ class Settings(
         get() = gameOrientationOf(string(GAME_ORIENTATION_KEY))
         set(value) = store.set(GAME_ORIENTATION_KEY, value.id)
 
-    /** Which palette the menus use; automatic when never chosen or unreadable. */
-    var theme: ThemeChoice
-        get() = themeChoiceOf(string(THEME_KEY))
-        set(value) = store.set(THEME_KEY, value.id)
+    /** Which palette the Classic look uses; automatic when never chosen or unreadable. */
+    var brightness: Brightness
+        get() = brightnessOf(string(BRIGHTNESS_KEY))
+        set(value) = store.set(BRIGHTNESS_KEY, value.id)
+
+    /** The id of the theme of the app; null for the Classic look. */
+    var themeId: String?
+        get() = string(THEME_KEY)
+        set(value) = store.set(THEME_KEY, value)
+
+    /** The option chosen for the setting [settingId] of the theme [themeId]; null when never chosen. */
+    fun themeOption(
+        themeId: String,
+        settingId: String,
+    ): String? = string("$THEME_OPTION_KEY$themeId.$settingId")
+
+    fun setThemeOption(
+        themeId: String,
+        settingId: String,
+        optionId: String,
+    ) = store.set("$THEME_OPTION_KEY$themeId.$settingId", optionId)
 
     /** How fast the game runs while fast forward is on; times two when never chosen or unreadable. */
     var fastForwardSpeed: FastForwardSpeed

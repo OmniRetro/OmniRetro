@@ -13,7 +13,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -82,9 +81,9 @@ class FolderBrowserActivity : ComponentActivity() {
         granted = hasStorageAccess(this)
         val role = FolderRole.valueOf(requireNotNull(intent.getStringExtra(EXTRA_ROLE)))
         setContent {
-            val dark = isDarkTheme(Settings(this).theme, isSystemInDarkTheme())
-            EdgeToEdgeBars(dark)
-            OmniRetroTheme(dark) {
+            val look = rememberLook(appearanceOf(this))
+            EdgeToEdgeBars(look.dark)
+            OmniRetroTheme(look) {
                 BrowserScreen(role)
             }
         }

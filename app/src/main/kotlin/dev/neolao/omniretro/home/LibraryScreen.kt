@@ -2,25 +2,14 @@ package dev.neolao.omniretro.home
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.List
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,58 +20,41 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.neolao.omniretro.R
 import dev.neolao.omniretro.cover.CoverSearch
-import dev.neolao.omniretro.cover.KeptCovers
+import dev.neolao.omniretro.cover.FetchedImages
+import dev.neolao.omniretro.cover.GameMedia
+import dev.neolao.omniretro.cover.KeptImages
 import dev.neolao.omniretro.cover.MissingCovers
+import dev.neolao.omniretro.home.bedroom.BedroomGroups
+import dev.neolao.omniretro.home.bedroom.rememberBedroomStyle
 import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.library.Game
-import dev.neolao.omniretro.library.GameKey
+import dev.neolao.omniretro.library.GameGroup
 import dev.neolao.omniretro.library.GameRecords
 import dev.neolao.omniretro.library.LibraryState
+import dev.neolao.omniretro.library.groupOf
 import dev.neolao.omniretro.library.key
 import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
+import dev.neolao.omniretro.settings.Appearance
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.SettingsScreen
-import dev.neolao.omniretro.settings.ThemeChoice
 import dev.neolao.omniretro.settings.rememberIsSystemPickerAvailable
+import dev.neolao.omniretro.settings.settingsIconOf
 import dev.neolao.omniretro.sync.SaveSync
-import dev.neolao.omniretro.ui.FOCUS_RING_ROOM
-import dev.neolao.omniretro.ui.FitText
-import dev.neolao.omniretro.ui.focusRing
+import dev.neolao.omniretro.theme.Staging
 import dev.neolao.omniretro.ui.rememberIsTelevision
 import dev.neolao.omniretro.update.UpdateState
 import kotlinx.coroutines.flow.Flow
-
-private fun LibraryTab.label(): Int =
-    when (this) {
-        LibraryTab.Home -> R.string.library_tab_home
-        LibraryTab.Systems -> R.string.library_tab_systems
-        LibraryTab.Search -> R.string.library_tab_search
-        LibraryTab.Settings -> R.string.settings
-    }
-
-private fun LibraryTab.icon(): ImageVector =
-    when (this) {
-        LibraryTab.Home -> Icons.Rounded.Home
-        LibraryTab.Systems -> Icons.AutoMirrored.Rounded.List
-        LibraryTab.Search -> Icons.Rounded.Search
-        LibraryTab.Settings -> Icons.Rounded.Settings
-    }
 
 /** [action] when it [isOffered], else null: an entry without action is not shown. */
 private fun offered(
@@ -95,7 +67,7 @@ private fun offered(
     return null
 }
 
-/** The four tabs of the library, L1 and R1 switch them. Back leaves a system's games, then any other tab for Home, then the app. */
+/** The games in their groups, and the settings, which START opens and closes. Back leaves the settings, then the games of a group, then the app. */
 @Composable
 fun LibraryScreen(
     state: LibraryState,
@@ -109,47 +81,48 @@ fun LibraryScreen(
     onToggleFavorite: (Game) -> Unit,
     onAddToHome: (Game) -> Unit,
     states: GameStatesSource,
-    covers: KeptCovers,
-    fetchedCovers: KeptCovers,
+    covers: KeptImages,
+    fetchedImages: FetchedImages,
     coverSearch: CoverSearch,
-    onFetchCover: (GameKey) -> Unit,
     backups: GameBackupsSource,
     addOns: AddOnsSource,
     arcadeGameOf: (Game) -> ArcadeGame?,
     companions: CompanionsSource,
     saveFolderVersion: Int,
     onChooseSaveFolder: () -> Unit,
-    theme: ThemeChoice,
-    onThemeChange: (ThemeChoice) -> Unit,
+    appearance: Appearance,
+    /** Called once the settings hold another appearance. */
+    onAppearanceChange: () -> Unit,
     updateState: UpdateState,
     /** Null in a build that never looks for updates. */
     onCheckUpdates: (() -> Unit)?,
-    /** L1/R1 steps pressed while nothing on the screen had focus (right after launch), which the screen never sees. */
-    unfocusedTabSteps: Flow<Int>,
+    /** START pressed while nothing on the screen had focus (right after launch), which the screen never sees. */
+    unfocusedStart: Flow<Unit>,
     saveSync: SaveSync?,
 ) {
-    var tab by rememberSaveable { mutableStateOf(LibraryTab.Home) }
-    var system by rememberSaveable { mutableStateOf<String?>(null) }
-    var systemReturn by rememberSaveable { mutableStateOf<String?>(null) }
-    val systemsList = rememberLazyListState()
-    // The one place a system's games are left, by the header's Back or the system Back.
-    val leaveSystem = {
-        systemReturn = system
-        system = null
+    var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var groupId by rememberSaveable { mutableStateOf<String?>(null) }
+    var groupReturnId by rememberSaveable { mutableStateOf<String?>(null) }
+    val groupsList = rememberLazyListState()
+    // Up here because the settings and the page of a game take the place of the groups.
+    val shelves = rememberSaveableStateHolder()
+    // The one place the games of a group are left, by the header's Back or the system Back.
+    val leaveGroup = {
+        groupReturnId = groupId
+        groupId = null
     }
-    var query by rememberSaveable { mutableStateOf("") }
     val settings = Settings(LocalContext.current)
-    // Read again after each tab change: the Settings tab may have switched the covers.
-    val download = remember(tab) { settings.downloadCovers }
-    val fetchCover =
-        remember(tab) {
+    // Read again when the settings close: they may have switched the covers.
+    val download = remember(settingsOpen) { settings.downloadCovers }
+    val fetchImage =
+        remember(settingsOpen) {
             if (settings.automaticScreenScraperAccess() == null) {
                 null
             } else {
-                onFetchCover
+                fetchedImages::request
             }
         }
-    val canSearchCover = remember(tab) { settings.searchScreenScraperAccess() != null }
+    val canSearchCover = remember(settingsOpen) { settings.searchScreenScraperAccess() != null }
     val television = rememberIsTelevision()
     val pickerAvailable = rememberIsSystemPickerAvailable()
     var openRom: (() -> Unit)? = null
@@ -167,7 +140,14 @@ fun LibraryScreen(
     val configShare = rememberConfigShare(state.games)
     val coverPicker = rememberCoverPicker(covers)
     val customCovers by covers.byGame.collectAsState()
-    val fetched by fetchedCovers.byGame.collectAsState()
+    val fetched =
+        GameMedia.entries.associateWith {
+            fetchedImages
+                .kept(it)
+                .byGame
+                .collectAsState()
+                .value
+        }
     val ui =
         GameUi(
             records.favorites,
@@ -175,7 +155,7 @@ fun LibraryScreen(
             missing,
             customCovers,
             fetched,
-            fetchCover,
+            fetchImage,
             onLaunch,
             onToggleFavorite,
         ) { game, opener ->
@@ -234,11 +214,11 @@ fun LibraryScreen(
         GamePage(pageGame, ui, facts, actions, message, pageScroll, pageRow) { pageRow = it }
         return
     }
-    BackHandler(enabled = tab != LibraryTab.Home) {
-        if (tab == LibraryTab.Systems && system != null) {
-            leaveSystem()
+    BackHandler(enabled = settingsOpen || groupId != null) {
+        if (settingsOpen) {
+            settingsOpen = false
         } else {
-            tab = LibraryTab.Home
+            leaveGroup()
         }
     }
     openedMenu?.let { menu ->
@@ -264,86 +244,87 @@ fun LibraryScreen(
             GameMenu(game, ui.isFavorite(game), menu.opener, actions)
         }
     }
-    val contentFocus = remember { FocusRequester() }
-    var contentFocusRequested by remember { mutableStateOf(false) }
-    val stepTab = { step: Int ->
-        tab = tabAfter(tab, step)
-        contentFocusRequested = true
+    LaunchedEffect(unfocusedStart) {
+        unfocusedStart.collect { settingsOpen = !settingsOpen }
     }
-    LaunchedEffect(unfocusedTabSteps) {
-        unfocusedTabSteps.collect(stepTab)
+    val settingsIcon = remember(appearance) { settingsIconOf(appearance) }
+    val settingsAccess = SettingsAccess(settingsIcon) { settingsOpen = true }
+    // The room of a theme is drawn behind the bars of the system, and keeps its controls clear of them.
+    var insets = WindowInsets.safeDrawing
+    if (appearance.theme != null && !settingsOpen) {
+        insets = WindowInsets(0)
     }
-    LaunchedEffect(tab, contentFocusRequested) {
-        if (contentFocusRequested) {
-            contentFocusRequested = false
-            contentFocus.requestFocus()
-        }
-    }
-    val form = navFormFor(LocalConfiguration.current.screenWidthDp)
-    val selectTab = { entry: LibraryTab -> tab = entry }
     Scaffold(
         modifier =
             Modifier.onPreviewKeyEvent { event ->
-                val step = tabStepFor(event.key.nativeKeyCode)
-                val switches = event.type == KeyEventType.KeyDown && step != 0
-                if (switches) {
-                    stepTab(step)
+                val isStart = switchesSettings(event.key.nativeKeyCode)
+                if (isStart && event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) {
+                    settingsOpen = !settingsOpen
                 }
-                switches
+                // Its other events stay here too: left alone, Android turns START into a press of OK.
+                isStart
             },
-        contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = {
-            if (form == NavForm.BOTTOM_BAR) {
-                NavigationBar {
-                    for (entry in LibraryTab.entries) {
-                        NavigationBarItem(
-                            selected = tab == entry,
-                            onClick = { selectTab(entry) },
-                            icon = { Icon(entry.icon(), contentDescription = null) },
-                            label = { FitText(stringResource(entry.label())) },
-                            modifier = Modifier.padding(FOCUS_RING_ROOM).focusRing(MaterialTheme.shapes.large),
-                        )
-                    }
-                }
-            }
-        },
+        contentWindowInsets = insets,
     ) { padding ->
-        Row(Modifier.padding(padding)) {
-            if (form == NavForm.RAIL) {
-                NavigationRail(windowInsets = WindowInsets(0)) {
-                    for (entry in LibraryTab.entries) {
-                        NavigationRailItem(
-                            selected = tab == entry,
-                            onClick = { selectTab(entry) },
-                            icon = { Icon(entry.icon(), contentDescription = null) },
-                            label = { FitText(stringResource(entry.label())) },
-                            modifier = Modifier.padding(FOCUS_RING_ROOM).focusRing(MaterialTheme.shapes.large),
-                        )
-                    }
+        Column(Modifier.padding(padding)) {
+            if (message != null) {
+                Text(
+                    message,
+                    Modifier
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(
+                                WindowInsetsSides.Horizontal + WindowInsetsSides.Top,
+                            ),
+                        ).padding(horizontal = 16.dp),
+                )
+            }
+            if (settingsOpen) {
+                SettingsScreen(
+                    onBack = { settingsOpen = false },
+                    appearance,
+                    onAppearanceChange,
+                    openRom,
+                    updateState,
+                    onCheckUpdates,
+                    saveSync,
+                )
+                return@Column
+            }
+            val onGroupChange = { next: GameGroup? ->
+                if (next == null) {
+                    leaveGroup()
+                } else {
+                    groupId = next.id
                 }
             }
-            Column(Modifier.weight(1f)) {
-                if (message != null) {
-                    Text(message, Modifier.padding(horizontal = 16.dp))
-                }
-                Box(Modifier.weight(1f).focusRequester(contentFocus).focusGroup()) {
-                    when (tab) {
-                        LibraryTab.Home -> HomeTab(state, records, ui, openRom) { tab = LibraryTab.Settings }
-                        LibraryTab.Systems ->
-                            SystemsTab(
-                                state,
-                                system,
-                                systemReturn,
-                                systemsList,
-                                ui,
-                                onSystemChange = { if (it == null) leaveSystem() else system = it },
-                                onReturnHandled = { systemReturn = null },
-                            )
-                        LibraryTab.Search -> SearchTab(state, query, ui) { query = it }
-                        LibraryTab.Settings ->
-                            SettingsScreen(theme, onThemeChange, updateState, onCheckUpdates, saveSync)
-                    }
-                }
+            val group = groupId?.let(::groupOf)
+            val groupReturn = groupReturnId?.let(::groupOf)
+            val theme = appearance.theme
+            when (theme?.staging) {
+                null ->
+                    ClassicGroups(
+                        state,
+                        records,
+                        group,
+                        groupReturn,
+                        groupsList,
+                        ui,
+                        settingsAccess,
+                        onGroupChange,
+                        onReturnHandled = { groupReturnId = null },
+                    )
+                Staging.Bedroom ->
+                    BedroomGroups(
+                        state,
+                        records,
+                        group,
+                        ui,
+                        rememberBedroomStyle(theme, appearance.dressing),
+                        settingsAccess,
+                        shelves,
+                        countStates = { states.countOf(it) },
+                        onGroupChange,
+                    )
             }
         }
     }
