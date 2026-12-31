@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+- **A companion can cheat right away**: touch a button such as **Refill** and it works, with nothing to allow first. The pause menu still takes you back to before the companion's changes.
+
 ### Fixed
 - A game is saved when you open OmniRetro or another game over it from the home screen. What you had played since the last save was lost before.
 - A damaged save state, a very large zip file or folders nested without end no longer stop the app or fill the device.

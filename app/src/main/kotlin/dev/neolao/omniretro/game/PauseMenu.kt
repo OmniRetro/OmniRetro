@@ -21,7 +21,6 @@ enum class PauseEntry(
     TouchProfile,
     RecalibrateTilt(needsIdleCore = true),
     CompanionShown,
-    CompanionCheats,
     CompanionUndo(needsIdleCore = true),
     Recording(needsIdleCore = true),
     Restart(needsIdleCore = true),
@@ -37,8 +36,6 @@ data class PauseWork(
 /** The companion of the game for the pause menu: [hasChanged] tells whether it changed the game. */
 data class CompanionPause(
     val isShown: Boolean,
-    val hasCheats: Boolean,
-    val cheatsAllowed: Boolean,
     val hasChanged: Boolean,
 )
 
@@ -124,9 +121,6 @@ fun pauseGroups(
     }
     if (companion != null) {
         settings.add(PauseEntry.CompanionShown)
-        if (companion.hasCheats) {
-            settings.add(PauseEntry.CompanionCheats)
-        }
         if (companion.hasChanged) {
             settings.add(PauseEntry.CompanionUndo)
         }

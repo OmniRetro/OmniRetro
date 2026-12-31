@@ -363,14 +363,10 @@ class PauseMenuTest {
 
     @Test
     fun `offers what the companion of the game allows`() {
-        val quiet = CompanionPause(isShown = true, hasCheats = false, cheatsAllowed = false, hasChanged = false)
+        val quiet = CompanionPause(isShown = true, hasChanged = false)
 
         assertEquals(emptyList<PauseEntry>(), companionEntries(null))
         assertEquals(listOf(PauseEntry.CompanionShown), companionEntries(quiet))
-        assertEquals(
-            listOf(PauseEntry.CompanionShown, PauseEntry.CompanionCheats),
-            companionEntries(quiet.copy(hasCheats = true)),
-        )
         assertEquals(
             listOf(PauseEntry.CompanionShown, PauseEntry.CompanionUndo),
             companionEntries(quiet.copy(hasChanged = true)),

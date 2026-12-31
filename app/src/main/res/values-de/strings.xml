@@ -728,13 +728,10 @@
     <string name="companion_other_version">Dieser Begleiter ist für eine andere Version des Spiels gemacht: Was er anzeigt, kann falsch sein.</string>
     <string name="companion_no_web_view">Der Begleiter kann nicht angezeigt werden: Android System WebView fehlt auf diesem Gerät, ist deaktiviert oder zu alt.</string>
     <string name="companion_stopped">Der Begleiter funktioniert nicht mehr. Das Spiel läuft ohne ihn weiter.</string>
-    <string name="companion_cheats_refused">Der Begleiter möchte cheaten. Du kannst es im Pausenmenü erlauben.</string>
     <string name="companion_no_state">Der Begleiter kann das Spiel nicht verändern: OmniRetro konnte den aktuellen Zustand nicht sichern.</string>
     <string name="companion_undone">Das Spiel ist wieder an der Stelle vor den Änderungen des Begleiters.</string>
     <string name="pause_companion_show">Begleiter anzeigen</string>
     <string name="pause_companion_hide">Begleiter ausblenden</string>
-    <string name="pause_companion_cheats_on">Begleiter-Cheats: Ein</string>
-    <string name="pause_companion_cheats_off">Begleiter-Cheats: Aus</string>
     <string name="pause_companion_undo">Änderungen des Begleiters rückgängig machen</string>
     <string name="pause_companion_undo_title">Zurückkehren?</string>
     <string name="pause_companion_undo_message">Das Spiel kehrt an die Stelle zurück, an der es war, bevor der Begleiter es zum ersten Mal verändert hat. Alles, was du seitdem getan hast, geht verloren.</string>

@@ -14,7 +14,6 @@ enum class RefusalCode(
 ) {
     INVALID("invalid"),
     NOT_DECLARED("not-declared"),
-    CHEATS_OFF("cheats-off"),
     PAUSED("paused"),
     UNAVAILABLE("unavailable"),
 }
@@ -47,7 +46,6 @@ sealed interface CompanionCall {
     /** Writes each of [bytes] at its place of [offsets] in the memory of the core. */
     class Change(
         val id: Int,
-        val isCheat: Boolean,
         val offsets: IntArray,
         val bytes: ByteArray,
     ) : CompanionCall
@@ -87,21 +85,6 @@ fun companionCallOf(
         // Bytes that are not base64 text.
         return CompanionCall.Refused(id, RefusalCode.INVALID, e.message.orEmpty())
     }
-}
-
-/** Why [change] cannot be written now, null when it can. */
-fun refusalOf(
-    change: CompanionCall.Change,
-    isRunning: Boolean,
-    cheatsAllowed: Boolean,
-): RefusalCode? {
-    if (!isRunning) {
-        return RefusalCode.PAUSED
-    }
-    if (change.isCheat && !cheatsAllowed) {
-        return RefusalCode.CHEATS_OFF
-    }
-    return null
 }
 
 private fun placesOf(
@@ -163,5 +146,5 @@ private fun changeCallOf(
         offsets += console.offsetsOf(place).asList()
         bytes += written.asList()
     }
-    return CompanionCall.Change(id, change.isCheat, offsets.toIntArray(), bytes.toByteArray())
+    return CompanionCall.Change(id, offsets.toIntArray(), bytes.toByteArray())
 }

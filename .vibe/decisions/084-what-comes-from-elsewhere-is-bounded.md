@@ -27,6 +27,6 @@ flowchart LR
 - A downloaded update is given to the installer only when its package, its signature and its version are those expected. Android refuses another signature for the same package, but would install another package as a new app.
 - A game that Android closes by itself is saved like one the player quits. The end of the game process waits for that save.
 
-**What stays open:** a change of memory is a cheat only when the companion says so: nothing can tell whether a value of a game matters. The way back in the pause menu covers a change that does not say it.
+**What stays open:** a companion can change the values it declares without the player asking for it: nothing can tell whether a value of a game matters. The way back in the pause menu covers it until the game is left (ADR 085).
 
 **Rejected alternatives:** Keeping companions on an old web view with the former line: the protection would only be apparent. Checking each use instead of each entry: one forgotten use is enough. A limit on the free space left during a copy: the copy is already deleted when it fails, and the previous one now goes first.

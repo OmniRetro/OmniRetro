@@ -119,7 +119,6 @@ class PauseActions(
     /** The companion of the game, null without one. */
     val companion: CompanionPause?,
     val onFoldCompanion: (Boolean) -> Unit,
-    val onAllowCompanionCheats: (Boolean) -> Unit,
     /** Brings the game back to where it was before the companion changed it. */
     val onUndoCompanion: () -> Unit,
     /** Whether a performance recording runs, which the entry then stops. */
@@ -211,8 +210,6 @@ fun PausePanel(actions: PauseActions) {
                         PauseEntry.TouchProfile -> screen = PauseScreen.Profiles
                         PauseEntry.RecalibrateTilt -> actions.onRecalibrateTilt()
                         PauseEntry.CompanionShown -> actions.onFoldCompanion(actions.companion?.isShown == true)
-                        PauseEntry.CompanionCheats ->
-                            actions.onAllowCompanionCheats(actions.companion?.cheatsAllowed == false)
                         PauseEntry.CompanionUndo -> screen = PauseScreen.ConfirmCompanionUndo
                         PauseEntry.Recording -> actions.onRecording()
                         PauseEntry.Restart -> screen = PauseScreen.ConfirmRestart
@@ -479,7 +476,6 @@ private fun entryLabel(
         PauseEntry.TouchProfile -> stringResource(R.string.pause_touch_profile, actions.profiles?.usedName.orEmpty())
         PauseEntry.RecalibrateTilt -> stringResource(R.string.pause_recalibrate_tilt)
         PauseEntry.CompanionShown -> companionShownLabel(actions.companion?.isShown == true)
-        PauseEntry.CompanionCheats -> companionCheatsLabel(actions.companion?.cheatsAllowed == true)
         PauseEntry.CompanionUndo -> stringResource(R.string.pause_companion_undo)
         PauseEntry.Recording -> recordingLabel(actions.recording)
         PauseEntry.Restart -> stringResource(R.string.pause_restart)
@@ -492,14 +488,6 @@ private fun companionShownLabel(shown: Boolean): String {
         return stringResource(R.string.pause_companion_hide)
     }
     return stringResource(R.string.pause_companion_show)
-}
-
-@Composable
-private fun companionCheatsLabel(allowed: Boolean): String {
-    if (allowed) {
-        return stringResource(R.string.pause_companion_cheats_on)
-    }
-    return stringResource(R.string.pause_companion_cheats_off)
 }
 
 @Composable

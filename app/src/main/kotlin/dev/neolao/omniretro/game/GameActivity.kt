@@ -1633,7 +1633,7 @@ class GameActivity : HiddenBarsActivity() {
                     view,
                     { start, size -> gameContentOf(romFile, system, start, size) },
                     gameKey,
-                    ::tellAboutCompanion,
+                    onNoStateKept = { toastLong(R.string.companion_no_state) },
                     onGone = {
                         closeCompanion()
                         toastLong(R.string.companion_stopped)
@@ -1644,13 +1644,6 @@ class GameActivity : HiddenBarsActivity() {
             // What Android throws when its web view is missing, disabled or being updated.
             Log.w(LOG_TAG, "Cannot show a web view", e)
             toastLong(R.string.companion_no_web_view)
-        }
-    }
-
-    private fun tellAboutCompanion(notice: CompanionNotice) {
-        when (notice) {
-            CompanionNotice.CheatsOff -> toastLong(R.string.companion_cheats_refused)
-            CompanionNotice.NoStateKept -> toastLong(R.string.companion_no_state)
         }
     }
 
@@ -2784,7 +2777,6 @@ class GameActivity : HiddenBarsActivity() {
         onRecalibrateTilt = { recalibrateTilt() },
         companion = companion?.pause,
         onFoldCompanion = { companion?.fold(it) },
-        onAllowCompanionCheats = { companion?.allowCheats(it) },
         onUndoCompanion = { undoCompanion() },
         recording = recording != null,
         onRecording = { toggleRecording() },

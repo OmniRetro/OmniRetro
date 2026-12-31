@@ -12,7 +12,6 @@ private val ADDRESS = Regex("0x[0-9a-fA-F]{1,8}")
 
 /** Something a companion says it can do to the game: write at these [places] and nowhere else. */
 class CompanionChange(
-    val isCheat: Boolean,
     val places: Set<MemoryPlace>,
 )
 
@@ -49,7 +48,7 @@ class CompanionManifest private constructor(
         for (name in described.keys()) {
             val change = described.getJSONObject(name)
             val places = change.getJSONArray("values").strings().map { placeOf(values.getJSONObject(it), console) }
-            changes[name] = CompanionChange(change.optBoolean("cheat"), places.toSet())
+            changes[name] = CompanionChange(places.toSet())
         }
         return changes
     }

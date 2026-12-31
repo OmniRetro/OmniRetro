@@ -720,13 +720,10 @@
     <string name="companion_other_version">このコンパニオンは別バージョンのゲーム用です。表示内容が正しくない可能性があります。</string>
     <string name="companion_no_web_view">コンパニオンを表示できません。このデバイスにAndroid System WebViewがないか、無効になっているか、古すぎます。</string>
     <string name="companion_stopped">コンパニオンが停止しました。ゲームはそのまま続きます。</string>
-    <string name="companion_cheats_refused">コンパニオンがチートを使おうとしています。ポーズメニューで許可できます。</string>
     <string name="companion_no_state">コンパニオンはゲームを変更できません。OmniRetroが現在の状態を保存できなかったためです。</string>
     <string name="companion_undone">コンパニオンが変更する前の状態にゲームを戻しました。</string>
     <string name="pause_companion_show">コンパニオンを表示</string>
     <string name="pause_companion_hide">コンパニオンを非表示</string>
-    <string name="pause_companion_cheats_on">コンパニオンのチート: オン</string>
-    <string name="pause_companion_cheats_off">コンパニオンのチート: オフ</string>
     <string name="pause_companion_undo">コンパニオンの変更を取り消す</string>
     <string name="pause_companion_undo_title">元に戻しますか？</string>
     <string name="pause_companion_undo_message">コンパニオンが最初に変更する直前の状態に、ゲームを戻します。それ以降のプレイ内容は失われます。</string>

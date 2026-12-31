@@ -744,13 +744,10 @@
     <string name="companion_other_version">Этот компаньон сделан для другой версии игры: он может показывать неверные данные.</string>
     <string name="companion_no_web_view">Не удаётся показать компаньона: на этом устройстве нет Android System WebView, он отключён или слишком старый.</string>
     <string name="companion_stopped">Компаньон перестал работать. Игра продолжается без него.</string>
-    <string name="companion_cheats_refused">Компаньон хочет использовать читы. Их можно разрешить в меню паузы.</string>
     <string name="companion_no_state">Компаньон не может изменить игру: OmniRetro не удалось сохранить её текущее состояние.</string>
     <string name="companion_undone">Игра вернулась к моменту до изменений компаньона.</string>
     <string name="pause_companion_show">Показать компаньона</string>
     <string name="pause_companion_hide">Скрыть компаньона</string>
-    <string name="pause_companion_cheats_on">Читы компаньона: вкл.</string>
-    <string name="pause_companion_cheats_off">Читы компаньона: выкл.</string>
     <string name="pause_companion_undo">Отменить изменения компаньона</string>
     <string name="pause_companion_undo_title">Вернуться назад?</string>
     <string name="pause_companion_undo_message">Игра вернётся к моменту перед первым изменением, которое сделал компаньон. Всё, что вы сделали с тех пор, будет потеряно.</string>

@@ -50,8 +50,8 @@ class CompanionMessagesTest {
     @Test
     fun `tells why a call is refused and when the game stops`() {
         assertMessage(
-            """{ "answer": 4, "error": { "code": "cheats-off", "message": "no" } }""",
-            CompanionMessages.refusal(4, RefusalCode.CHEATS_OFF, "no"),
+            """{ "answer": 4, "error": { "code": "paused", "message": "no" } }""",
+            CompanionMessages.refusal(4, RefusalCode.PAUSED, "no"),
         )
         assertMessage("""{ "event": "pause" }""", CompanionMessages.running(false))
         assertMessage("""{ "event": "resume" }""", CompanionMessages.running(true))

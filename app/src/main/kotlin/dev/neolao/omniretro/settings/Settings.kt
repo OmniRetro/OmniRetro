@@ -67,7 +67,6 @@ private const val GRAPHICS_API_KEY = "graphics_api_"
 
 private const val SLOW_WARNING_SILENCED_KEY = "slow_warning_silenced_"
 private const val COMPANION_FOLDED_KEY = "companion_folded_"
-private const val COMPANION_CHEATS_KEY = "companion_cheats_"
 private const val DISPLAY_FILTER_KEY = "display_filter_"
 private const val DISPLAY_HD_KEY = "display_hd_"
 private const val DISPLAY_HD_QUALITY_KEY = "display_hd_quality_"
@@ -317,13 +316,6 @@ class Settings(
         gameKey: String,
         folded: Boolean,
     ) = store.set(COMPANION_FOLDED_KEY + gameKey, folded.toString())
-
-    fun companionCheatsAllowed(gameKey: String): Boolean = boolean(COMPANION_CHEATS_KEY + gameKey, false)
-
-    fun setCompanionCheatsAllowed(
-        gameKey: String,
-        allowed: Boolean,
-    ) = store.set(COMPANION_CHEATS_KEY + gameKey, allowed.toString())
 
     /** How the picture of [system] is drawn; the default for whatever was never chosen or cannot be read. */
     fun display(system: String): DisplaySettings =

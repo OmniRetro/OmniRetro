@@ -22,9 +22,7 @@ class CompanionFileTest {
 
         assertEquals("<p>", companion.files.getValue("index.html").toString(Charsets.UTF_8))
         assertEquals(setOf(MemoryPlace(0x7E0202, 1)), companion.changes.getValue("choose").places)
-        assertFalse(companion.changes.getValue("choose").isCheat)
         assertEquals(setOf(MemoryPlace(0x7EF360, 2)), companion.changes.getValue("rich").places)
-        assertTrue(companion.changes.getValue("rich").isCheat)
     }
 
     @Test

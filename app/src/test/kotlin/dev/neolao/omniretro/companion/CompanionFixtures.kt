@@ -6,7 +6,7 @@ import java.util.zip.ZipOutputStream
 
 const val ZELDA_CRC = 0x777AAC2FL
 
-/** A manifest with one plain change, one cheat, and values that no change names. */
+/** A manifest with two changes, one with the mark `cheat` that older companions carry, and values that no change names. */
 const val MANIFEST = """{
   "api": 1,
   "name": "Test",

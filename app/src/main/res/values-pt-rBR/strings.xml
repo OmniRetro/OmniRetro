@@ -736,13 +736,10 @@
     <string name="companion_other_version">Este companheiro foi feito para outra versão do jogo: o que ele mostra pode estar errado.</string>
     <string name="companion_no_web_view">Não é possível mostrar o companheiro: o Android System WebView está ausente, desativado ou é antigo demais neste dispositivo.</string>
     <string name="companion_stopped">O companheiro parou de funcionar. O jogo continua sem ele.</string>
-    <string name="companion_cheats_refused">O companheiro quer usar trapaças. Você pode permitir isso no menu de pausa.</string>
     <string name="companion_no_state">O companheiro não pode alterar o jogo: o OmniRetro não conseguiu guardar o estado atual dele.</string>
     <string name="companion_undone">O jogo voltou ao ponto anterior às mudanças do companheiro.</string>
     <string name="pause_companion_show">Mostrar o companheiro</string>
     <string name="pause_companion_hide">Ocultar o companheiro</string>
-    <string name="pause_companion_cheats_on">Trapaças do companheiro: ativadas</string>
-    <string name="pause_companion_cheats_off">Trapaças do companheiro: desativadas</string>
     <string name="pause_companion_undo">Desfazer as mudanças do companheiro</string>
     <string name="pause_companion_undo_title">Voltar ao ponto anterior?</string>
     <string name="pause_companion_undo_message">O jogo volta ao ponto em que estava antes da primeira mudança do companheiro. O que você fez desde então será perdido.</string>

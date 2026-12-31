@@ -728,13 +728,10 @@
     <string name="companion_other_version">Ce compagnon est fait pour une autre version du jeu : ce qu\'il affiche peut être faux.</string>
     <string name="companion_no_web_view">Le compagnon ne peut pas s\'afficher : Android System WebView est absent, désactivé ou trop ancien sur cet appareil.</string>
     <string name="companion_stopped">Le compagnon s\'est arrêté. Le jeu continue sans lui.</string>
-    <string name="companion_cheats_refused">Le compagnon veut tricher. Vous pouvez l\'autoriser dans le menu de pause.</string>
     <string name="companion_no_state">Le compagnon ne peut pas modifier le jeu : OmniRetro n\'a pas pu garder son état actuel.</string>
     <string name="companion_undone">Le jeu est revenu avant les changements du compagnon.</string>
     <string name="pause_companion_show">Afficher le compagnon</string>
     <string name="pause_companion_hide">Masquer le compagnon</string>
-    <string name="pause_companion_cheats_on">Triches du compagnon : activées</string>
-    <string name="pause_companion_cheats_off">Triches du compagnon : désactivées</string>
     <string name="pause_companion_undo">Annuler les changements du compagnon</string>
     <string name="pause_companion_undo_title">Revenir en arrière ?</string>
     <string name="pause_companion_undo_message">Le jeu revient là où il était avant le premier changement du compagnon. Ce que vous avez fait depuis sera perdu.</string>

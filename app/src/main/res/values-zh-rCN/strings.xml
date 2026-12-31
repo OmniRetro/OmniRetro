@@ -720,13 +720,10 @@
     <string name="companion_other_version">这个伴侣是为游戏的其他版本制作的：显示的内容可能有误。</string>
     <string name="companion_no_web_view">无法显示游戏伴侣：此设备上缺少 Android System WebView，或者它已被停用或版本过旧。</string>
     <string name="companion_stopped">游戏伴侣已停止工作。游戏会继续运行。</string>
-    <string name="companion_cheats_refused">游戏伴侣想要作弊。你可以在暂停菜单中允许。</string>
     <string name="companion_no_state">游戏伴侣无法更改游戏：OmniRetro 未能保留游戏的当前状态。</string>
     <string name="companion_undone">游戏已回到伴侣更改之前的状态。</string>
     <string name="pause_companion_show">显示游戏伴侣</string>
     <string name="pause_companion_hide">隐藏游戏伴侣</string>
-    <string name="pause_companion_cheats_on">伴侣作弊：开启</string>
-    <string name="pause_companion_cheats_off">伴侣作弊：关闭</string>
     <string name="pause_companion_undo">撤消伴侣所做的更改</string>
     <string name="pause_companion_undo_title">要回到之前吗？</string>
     <string name="pause_companion_undo_message">游戏会回到伴侣首次更改之前的状态。此后的进度都会丢失。</string>

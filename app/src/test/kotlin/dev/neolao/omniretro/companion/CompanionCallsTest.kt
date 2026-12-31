@@ -46,7 +46,6 @@ class CompanionCallsTest {
 
         val change = call as CompanionCall.Change
         assertEquals(6, change.id)
-        assertEquals(true, change.isCheat)
         assertArrayEquals(intArrayOf(0xF360, 0xF361), change.offsets)
         assertArrayEquals(byteArrayOf(0xE7.toByte(), 3), change.bytes)
     }
@@ -119,17 +118,5 @@ class CompanionCallsTest {
     fun `refuses an address so far that adding to it starts again from the lowest`() {
         assertRefused(RefusalCode.INVALID, 8, """{ "call": "read", "id": 8, "ranges": [[9223372036854775807, 1]] }""")
         assertRefused(RefusalCode.INVALID, 8, """{ "call": "rom", "id": 8, "start": 9223372036854775807, "size": 1 }""")
-    }
-
-    @Test
-    fun `a change is written only in a running game, and a cheat only when the player allows it`() {
-        val cheat = CompanionCall.Change(1, isCheat = true, IntArray(0), ByteArray(0))
-        val change = CompanionCall.Change(1, isCheat = false, IntArray(0), ByteArray(0))
-
-        assertEquals(null, refusalOf(change, isRunning = true, cheatsAllowed = false))
-        assertEquals(null, refusalOf(cheat, isRunning = true, cheatsAllowed = true))
-        assertEquals(RefusalCode.CHEATS_OFF, refusalOf(cheat, isRunning = true, cheatsAllowed = false))
-        assertEquals(RefusalCode.PAUSED, refusalOf(change, isRunning = false, cheatsAllowed = true))
-        assertEquals(RefusalCode.PAUSED, refusalOf(cheat, isRunning = false, cheatsAllowed = false))
     }
 }

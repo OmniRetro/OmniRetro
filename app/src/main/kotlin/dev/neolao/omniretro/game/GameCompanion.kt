@@ -16,7 +16,6 @@ import dev.neolao.omniretro.companion.CompanionWatches
 import dev.neolao.omniretro.companion.MAX_WATCHES
 import dev.neolao.omniretro.companion.RefusalCode
 import dev.neolao.omniretro.companion.companionCallOf
-import dev.neolao.omniretro.companion.refusalOf
 import dev.neolao.omniretro.settings.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,9 +36,6 @@ private const val NOTICE_PERIOD_MILLIS = 5_000L
 /** Each call can hold 1 MB of the game until it is answered. */
 private const val MAX_CALLS = 64
 
-/** What the player is told about a companion. */
-enum class CompanionNotice { CheatsOff, NoStateKept }
-
 /**
  * The companion shown with a running game: answers its page from the memory of [session] and [readGame], and keeps what
  * the player chose for the game [gameKey]. To be called from the main thread. Creating it throws a [RuntimeException] on
@@ -55,7 +51,8 @@ class GameCompanion(
     /** Bytes of the game from a start, at most a size. Blocking. */
     private val readGame: (Long, Int) -> ByteArray,
     private val gameKey: String,
-    private val onNotice: (CompanionNotice) -> Unit,
+    /** A change was refused, as the state of the game before it could not be kept. */
+    private val onNoStateKept: () -> Unit,
     /** Its page crashed: it must be closed and forgotten. */
     onGone: () -> Unit,
 ) {
@@ -79,11 +76,8 @@ class GameCompanion(
 
     val web: WebView get() = view.web
     val name: String = companion.manifest.name
-    private val hasCheats: Boolean = companion.changes.values.any { it.isCheat }
 
     var isFolded by mutableStateOf(settings.companionFolded(gameKey))
-        private set
-    var cheatsAllowed by mutableStateOf(settings.companionCheatsAllowed(gameKey))
         private set
 
     /** The state of the game before the companion changed it for the first time, null while it changed nothing. */
@@ -103,19 +97,12 @@ class GameCompanion(
         get() =
             CompanionPause(
                 isShown = !isFolded,
-                hasCheats = hasCheats,
-                cheatsAllowed = cheatsAllowed,
                 hasChanged = stateBeforeChanges != null,
             )
 
     fun fold(folded: Boolean) {
         isFolded = folded
         keep { settings.setCompanionFolded(gameKey, folded) }
-    }
-
-    fun allowCheats(allowed: Boolean) {
-        cheatsAllowed = allowed
-        keep { settings.setCompanionCheatsAllowed(gameKey, allowed) }
     }
 
     /** A choice that cannot be written still holds until the game is left. */
@@ -177,11 +164,11 @@ class GameCompanion(
         }
     }
 
-    private fun tell(notice: CompanionNotice) {
+    private fun tellNoStateKept() {
         val now = SystemClock.elapsedRealtime()
         if (now - noticedAt >= NOTICE_PERIOD_MILLIS) {
             noticedAt = now
-            onNotice(notice)
+            onNoStateKept()
         }
     }
 
@@ -221,17 +208,13 @@ class GameCompanion(
     /** One at a time: the state kept before the first change must not hold the second. */
     private suspend fun change(call: CompanionCall.Change) =
         changeLock.withLock {
-            val refusal = refusalOf(call, isRunning, cheatsAllowed)
-            if (refusal == RefusalCode.CHEATS_OFF) {
-                tell(CompanionNotice.CheatsOff)
-            }
-            if (refusal != null) {
-                refuse(call.id, refusal, "not written: the game is stopped or its cheats are off")
+            if (!isRunning) {
+                refuse(call.id, RefusalCode.PAUSED, "not written: the game is stopped")
                 return@withLock
             }
             val before = stateBeforeChanges ?: session.serializeState()
             if (before == null) {
-                tell(CompanionNotice.NoStateKept)
+                tellNoStateKept()
                 refuse(call.id, RefusalCode.UNAVAILABLE, "the state of the game could not be kept")
                 return@withLock
             }
