@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.35.0] - 2026-12-31
+
 ### Added
 - **A page for each game**, opened from the menu of a game (long press) with **Game page**: its cover, its console, its file and when you last played it, with everything you can set or do for this game in one place. You can now change its picture, emulator options, touch profile, tilt control and extra players without starting it; the changes apply at the next start, and the pause menu still has them all.
 - The page shows the companion of the game, its author and its version.
@@ -357,7 +359,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A save the emulator did not take (for example a file from another emulator), or that the game erased or rewrote right after starting, was silently replaced by the game's blank save when leaving the game. The game now pauses and explains it, naming the sizes, the original file is never overwritten, and you can quit or play on with your progress set aside.
 - Force-stopping OmniRetro during a game no longer shows "stopped unexpectedly" at the next launch; the crash screen appears only after a real crash of the game (on Android 11 and later, which record why the game ended).
 
-[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.34.0...HEAD
+[Unreleased]: https://github.com/OmniRetro/OmniRetro/compare/v0.35.0...HEAD
+[0.35.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.34.0...v0.35.0
 [0.34.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.33.1...v0.34.0
 [0.33.1]: https://github.com/OmniRetro/OmniRetro/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/OmniRetro/OmniRetro/compare/v0.32.0...v0.33.0
