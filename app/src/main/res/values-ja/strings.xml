@@ -350,7 +350,16 @@
     <string name="gamepad_in_chord">ポーズの同時押しで使用中です</string>
     <string name="gamepad_chord_reset">%1$sに戻す</string>
     <string name="gamepad_reset">リセット</string>
-    <string name="gamepad_reset_confirm">%2$sの%1$s用ボタン設定をリセットしますか？</string>
+    <string name="gamepad_used">使用するコントローラー</string>
+    <string name="gamepad_used_hint">コントローラーのボタンを押すか、リストから選んでください。</string>
+    <string name="gamepad_automatic">自動</string>
+    <string name="gamepad_not_connected">未接続</string>
+    <string name="gamepad_general_note">独自のボタン設定があるゲーム機を除き、すべてのゲーム機がこのボタン設定に従います。ショートカットのボタンをゲームで使うゲーム機では、そのショートカットは無効です。</string>
+    <string name="gamepad_follows_note">このボタンはコントローラーの共通設定に従っています。変更すると、このゲーム機独自のボタン設定になります。</string>
+    <string name="gamepad_own_note">このゲーム機には独自のボタン設定があり、コントローラーの共通設定には従いません。</string>
+    <string name="gamepad_follow_general">共通のボタン設定に戻す</string>
+    <string name="gamepad_follow_general_confirm">%2$sの%1$s用ボタンを共通の設定に戻しますか？</string>
+    <string name="gamepad_reset_general_confirm">%1$sの共通のボタン設定をリセットしますか？</string>
     <string name="gamepad_configured">設定済みのコントローラー</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">セーブデータの書き込み</string>

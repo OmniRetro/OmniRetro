@@ -47,6 +47,7 @@ internal fun chordText(
 @Composable
 internal fun ChordCaptureDialog(
     pad: String,
+    chosenPad: String?,
     held: Set<Int>,
     mapping: PadMapping,
     texts: InputTexts,
@@ -83,7 +84,7 @@ internal fun ChordCaptureDialog(
                         if (key.action == KeyEvent.ACTION_DOWN) {
                             triggers.keyDown(key.deviceId, key.keyCode, key.repeatCount)
                         }
-                        currentFeed(captureKeyOf(key))
+                        currentFeed(captureKeyOf(key, chosenPad))
                     }.focusable(),
             ) {
                 Text(stringResource(R.string.gamepad_chord_text))

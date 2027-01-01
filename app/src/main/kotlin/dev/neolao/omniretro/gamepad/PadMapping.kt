@@ -24,12 +24,25 @@ fun Role.mayBeNone(): Boolean = this !is Role.Game && this != Role.Pause
  * The physical input (an Android key code) of each role of one console on one pad model; null is a shortcut with
  * no input. The keys are the roles the console has, and no input serves two roles. [pauseChord] is the two inputs
  * that open the pause menu when held together (null: none). They may be keys of game buttons, but never of a shortcut
- * role, Pause excepted: Pause opens the menu either way.
+ * role, Pause excepted: Pause opens the menu either way. In the general table of a pad ([general]), a shortcut may share
+ * the input of a game button: a console that has the button keeps it, and the shortcut serves the others.
  */
 data class PadMapping(
     val inputs: Map<Role, Int?>,
     val pauseChord: Pair<Int, Int>? = null,
+    val general: Boolean = false,
 )
+
+/** Whether [first] and [second] may hold the same input. */
+private fun PadMapping.mayShare(
+    first: Role,
+    second: Role,
+): Boolean {
+    if (!general) {
+        return false
+    }
+    return (first is Role.Game && second.mayBeNone()) || (second is Role.Game && first.mayBeNone())
+}
 
 /** The pause combination of [a] and [b], the greater key code first so the same two keys are always the same pair. */
 fun chordOf(
@@ -93,7 +106,7 @@ sealed interface Assignment {
 private fun PadMapping.holderOf(
     input: Int,
     except: Role,
-): Role? = inputs.entries.firstOrNull { it.key != except && it.value == input }?.key
+): Role? = inputs.entries.firstOrNull { it.key != except && it.value == input && !mayShare(it.key, except) }?.key
 
 /** [role] on [input], unless another role holds it or a shortcut would sit on the pause combination. A role the mapping does not have is left alone. */
 fun assign(
@@ -145,7 +158,14 @@ fun canSwap(
     if (mapping.shortcutOnChord(holder, former)) {
         return SwapCheck.InChord
     }
-    if (former == null && !holder.mayBeNone()) {
+    if (former == null) {
+        if (holder.mayBeNone()) {
+            return SwapCheck.Possible
+        }
+        return SwapCheck.NeedsInput
+    }
+    val otherHolder = mapping.copy(inputs = mapping.inputs - role).holderOf(former, holder)
+    if (otherHolder != null) {
         return SwapCheck.NeedsInput
     }
     return SwapCheck.Possible
@@ -172,7 +192,20 @@ fun swap(
         return mapping
     }
     val former = mapping.inputs[role]
-    return mapping.copy(inputs = mapping.inputs + (role to input) + (holder to former))
+    val swapped = mapping.inputs + (role to input) + (holder to former)
+    return mapping.copy(inputs = withoutShortcutOnPause(swapped))
+}
+
+/** In a general table, Pause may take a key that a game button and a shortcut shared: the shortcut gives way. */
+private fun withoutShortcutOnPause(inputs: Map<Role, Int?>): Map<Role, Int?> {
+    val pause = inputs[Role.Pause]
+    return inputs.mapValues { (role, input) ->
+        if (role.mayBeNone() && input == pause) {
+            null
+        } else {
+            input
+        }
+    }
 }
 
 /** [role] with no input; unchanged for a role that must keep one. */

@@ -34,13 +34,13 @@ fun encodeMappings(mappings: Map<String, PadMapping>): String {
 }
 
 /**
- * The tables [encodeMappings] wrote, each repaired against [default] (the mapping of a pad never edited, which gives
- * the roles the console has): an entry that is missing, unreadable, none for a role that needs an input, or on an
+ * The tables [encodeMappings] wrote, each repaired against [defaultOf] its pad (the mapping it has when never edited,
+ * which gives the roles the console has): an entry that is missing, unreadable, none for a role that needs an input, or on an
  * input another role has taken falls back to the default's. Nothing readable gives no table.
  */
 fun decodeMappings(
     text: String?,
-    default: PadMapping,
+    defaultOf: (padName: String) -> PadMapping,
 ): Map<String, PadMapping> {
     if (text.isNullOrEmpty()) {
         return emptyMap()
@@ -54,7 +54,7 @@ fun decodeMappings(
         val fields = line.split(FIELD)
         val padName = unescapeOrNull(fields.first())
         if (padName != null) {
-            result[padName] = repair(fields.drop(1), default)
+            result[padName] = repair(fields.drop(1), defaultOf(padName))
         }
     }
     return result
@@ -71,16 +71,19 @@ private fun repair(
     for ((role, defaultInput) in default.inputs) {
         inputs[role] = if (role in kept) kept[role] else defaultInput
     }
-    val used = inputs.values.filterNotNull()
+    val used = inputs.filterKeys { default.needsOwnInput(it) }.values.filterNotNull()
     if (used.size != used.toSet().size) {
         return default
     }
     val chord = chordFrom(stored[CHORD], default.pauseChord)
     if (chord == null) {
-        return PadMapping(inputs)
+        return default.copy(inputs = inputs)
     }
-    return PadMapping(inputs).withChord(chord)
+    return default.copy(inputs = inputs).withChord(chord)
 }
+
+/** False for the shortcuts of a general table, which may hold an input another role has. */
+private fun PadMapping.needsOwnInput(role: Role): Boolean = !general || !role.mayBeNone()
 
 /** The stored input of each role that has a readable one not already taken by an earlier role. */
 private fun keptInputs(
@@ -93,7 +96,7 @@ private fun keptInputs(
         val value = stored[role.id()]
         val input = value?.toIntOrNull()
         val readable = input != null || (value == NONE && role.mayBeNone())
-        if (readable && (input == null || taken.add(input))) {
+        if (readable && (input == null || !default.needsOwnInput(role) || taken.add(input))) {
             kept[role] = input
         }
     }

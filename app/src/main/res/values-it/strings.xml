@@ -364,7 +364,16 @@
     <string name="gamepad_in_chord">In uso per la combinazione di pausa</string>
     <string name="gamepad_chord_reset">Reimposta su %1$s</string>
     <string name="gamepad_reset">Reimposta</string>
-    <string name="gamepad_reset_confirm">Reimpostare i tasti %1$s per %2$s?</string>
+    <string name="gamepad_used">Controller usato</string>
+    <string name="gamepad_used_hint">Premi un tasto del tuo controller, o sceglilo nell\'elenco.</string>
+    <string name="gamepad_automatic">Automatico</string>
+    <string name="gamepad_not_connected">Non collegato</string>
+    <string name="gamepad_general_note">Tutte le console seguono questi tasti, tranne quelle che hanno i propri. Una scorciatoia è disattivata su una console che usa il suo tasto per giocare.</string>
+    <string name="gamepad_follows_note">Questi tasti seguono le impostazioni generali del controller. Cambiarne uno dà a questa console i propri tasti.</string>
+    <string name="gamepad_own_note">Questa console ha i propri tasti: non segue più le impostazioni generali del controller.</string>
+    <string name="gamepad_follow_general">Torna ai tasti generali</string>
+    <string name="gamepad_follow_general_confirm">Ridare a %1$s i tasti generali per %2$s?</string>
+    <string name="gamepad_reset_general_confirm">Reimpostare i tasti generali per %1$s?</string>
     <string name="gamepad_configured">Controller configurati</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Scrittura del salvataggio del gioco</string>

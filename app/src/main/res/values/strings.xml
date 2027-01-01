@@ -358,7 +358,16 @@
     <string name="gamepad_in_chord">Used by the pause combination</string>
     <string name="gamepad_chord_reset">Reset to %1$s</string>
     <string name="gamepad_reset">Reset</string>
-    <string name="gamepad_reset_confirm">Reset the %1$s buttons for %2$s?</string>
+    <string name="gamepad_used">Gamepad used</string>
+    <string name="gamepad_used_hint">Press a button of your gamepad, or pick it in the list.</string>
+    <string name="gamepad_automatic">Automatic</string>
+    <string name="gamepad_not_connected">Not connected</string>
+    <string name="gamepad_general_note">Every system follows these buttons, unless it has its own. A shortcut is off on a system that uses its button to play.</string>
+    <string name="gamepad_follows_note">These buttons follow the general gamepad settings. Changing one gives this system its own buttons.</string>
+    <string name="gamepad_own_note">This system has its own buttons: it no longer follows the general gamepad settings.</string>
+    <string name="gamepad_follow_general">Back to the general buttons</string>
+    <string name="gamepad_follow_general_confirm">Give %1$s the general buttons again for %2$s?</string>
+    <string name="gamepad_reset_general_confirm">Reset the general buttons for %1$s?</string>
     <string name="gamepad_configured">Configured gamepads</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Write the in-game save</string>

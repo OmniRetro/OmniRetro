@@ -42,14 +42,17 @@ import dev.neolao.omniretro.gamepad.SwapCheck
 import dev.neolao.omniretro.gamepad.canSwap
 import dev.neolao.omniretro.gamepad.editedPad
 import dev.neolao.omniretro.gamepad.inputName
+import dev.neolao.omniretro.gamepad.keyCodeOf
 import dev.neolao.omniretro.gamepad.onlyPicksPad
 import dev.neolao.omniretro.gamepad.padNameOf
 import dev.neolao.omniretro.gamepad.rowOpens
+import dev.neolao.omniretro.touch.InputDeviceInfo
 import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.PlayStationSymbol
 import dev.neolao.omniretro.touch.buttonFaces
-import dev.neolao.omniretro.touch.isGamepad
-import dev.neolao.omniretro.touch.realPadsFirst
+import dev.neolao.omniretro.touch.isPad
+import dev.neolao.omniretro.touch.isPadKey
+import dev.neolao.omniretro.touch.padsInOrder
 import dev.neolao.omniretro.touch.symbolOrNull
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
@@ -94,19 +97,23 @@ private sealed interface Step {
     ) : Step
 }
 
-/** The buttons of one console on the gamepad being edited: its game buttons and shortcuts, each on a button the player presses. */
+/**
+ * The buttons of the gamepad being edited, each on a button the player presses: those of [system], or the general ones
+ * every console follows when it is null, with the choice of the gamepad.
+ */
 @Composable
 fun GamepadScreen(
-    system: String,
+    system: String?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
     val texts = remember(context) { inputTexts(context) }
-    val store = remember { PadMappings(settingsFile(context.applicationContext)) }
-    val default = remember(system) { defaultPadMapping(Settings(context), system) }
-    val connected = rememberConnectedPads(context)
+    val settings = remember { Settings(context) }
+    val store = remember(system) { mappingsOf(context, settings, system) }
+    var chosenPad by remember { mutableStateOf(settings.chosenPad) }
+    val connected = rememberConnectedPads(context, chosenPad)
     var lastPressed by remember { mutableStateOf<String?>(null) }
     val held = remember { mutableSetOf<Pair<String, Int>>() }
     val triggers = remember { AnalogTriggers() }
@@ -114,8 +121,9 @@ fun GamepadScreen(
     var step by remember { mutableStateOf<Step>(Step.Idle) }
     var confirmation by remember { mutableStateOf<String?>(null) }
     val pad = editedPad(lastPressed, connected)
-    val mapping = remember(pad, version) { pad?.let { store.mapping(system, it, default) } ?: default }
-    val storedPads = remember(version) { store.padNames(system, default) }
+    val mapping = remember(pad, version) { store.mapping(pad.orEmpty()) }
+    val default = remember(pad) { store.default(pad.orEmpty()) }
+    val storedPads = remember(version) { store.padNames() }
     val rootFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { rootFocus.requestFocus() }
     TriggerEffect(triggers) { name, edge ->
@@ -131,7 +139,7 @@ fun GamepadScreen(
             .onPreviewKeyEvent { event ->
                 val key = event.nativeKeyEvent
                 val keyPad = padNameOf(key.device?.name)
-                if (!isGamepad(key.source) || keyPad == null) {
+                if (keyPad == null || !isPadKey(key.keyCode, key.source, keyPad, chosenPad)) {
                     return@onPreviewKeyEvent false
                 }
                 trackKey(key, keyPad, held, triggers)
@@ -143,8 +151,19 @@ fun GamepadScreen(
             .verticalScroll(rememberScrollState()),
     ) {
         Column(Modifier.readingWidth()) {
-            ScreenHeader(stringResource(R.string.gamepad_title, systemName(system)), onBack = onBack)
+            ScreenHeader(gamepadTitle(system), onBack = onBack)
+            if (system == null) {
+                PadChoiceGroup(
+                    chosenPad = chosenPad,
+                    onChoose = { name ->
+                        settings.chosenPad = name
+                        chosenPad = name
+                        lastPressed = null
+                    },
+                )
+            }
             PadLine(pad)
+            BindingNote(system, own = pad in storedPads)
             confirmation?.let {
                 StatusLine(
                     StatusKind.Success,
@@ -179,7 +198,7 @@ fun GamepadScreen(
                     onEdit = { if (pad != null) step = Step.Chord(pad, heldOf(pad, held)) },
                     onReset = { defaultChord ->
                         if (pad != null) {
-                            store.setPauseChord(system, pad, default, defaultChord)
+                            store.setPauseChord(pad, defaultChord)
                             version += 1
                         }
                     },
@@ -188,8 +207,8 @@ fun GamepadScreen(
                     ButtonKind.Secondary,
                     onClick = { if (pad != null) step = Step.Reset(pad) },
                     modifier = Modifier.padding(8.dp),
-                    enabled = pad != null,
-                ) { Text(stringResource(R.string.gamepad_reset)) }
+                    enabled = pad in storedPads,
+                ) { Text(resetLabel(system)) }
             }
             if (storedPads.isNotEmpty()) {
                 SettingsGroup(stringResource(R.string.gamepad_configured)) {
@@ -216,7 +235,7 @@ fun GamepadScreen(
                 hasInput = mapping.inputs[open.role] != null,
                 onAssign = { step = Step.Capture(open.role, open.pad, heldOf(open.pad, held)) },
                 onNone = {
-                    store.clear(system, open.pad, default, open.role)
+                    store.clear(open.pad, open.role)
                     version += 1
                     announce(context.getString(R.string.gamepad_cleared, roleLabel(context, system, open.role)))
                     close()
@@ -227,9 +246,10 @@ fun GamepadScreen(
             PadCaptureDialog(
                 label = roleLabel(context, system, open.role),
                 pad = open.pad,
+                chosenPad = chosenPad,
                 held = open.held,
                 onInput = { input ->
-                    val outcome = store.assign(system, open.pad, default, open.role, input)
+                    val outcome = store.assign(open.pad, open.role, input)
                     when (outcome) {
                         is Assignment.Taken -> step = Step.Swap(open.role, open.pad, input, outcome.role)
                         is Assignment.InChord -> {
@@ -257,7 +277,7 @@ fun GamepadScreen(
                 input = inputName(open.input, texts),
                 check = canSwap(mapping, open.role, open.input),
                 onSwap = {
-                    store.swap(system, open.pad, default, open.role, open.input)
+                    store.swap(open.pad, open.role, open.input)
                     version += 1
                     announce(
                         context.getString(
@@ -273,12 +293,13 @@ fun GamepadScreen(
         is Step.Chord ->
             ChordCaptureDialog(
                 pad = open.pad,
+                chosenPad = chosenPad,
                 held = open.held,
                 mapping = mapping,
                 texts = texts,
                 roleLabel = { roleLabel(context, system, it) },
                 onConfirm = { chord ->
-                    store.setPauseChord(system, open.pad, default, chord)
+                    store.setPauseChord(open.pad, chord)
                     version += 1
                     close()
                 },
@@ -286,16 +307,71 @@ fun GamepadScreen(
             )
         is Step.Reset ->
             ConfirmDialog(
-                text = stringResource(R.string.gamepad_reset_confirm, systemName(system), open.pad),
-                confirmLabel = stringResource(R.string.gamepad_reset),
+                text = resetQuestion(system, open.pad),
+                confirmLabel = resetLabel(system),
                 onConfirm = {
-                    store.reset(system, open.pad, default)
+                    store.reset(open.pad)
                     version += 1
                     close()
                 },
                 onDismiss = close,
             )
     }
+}
+
+private fun mappingsOf(
+    context: Context,
+    settings: Settings,
+    system: String?,
+): PadMappings {
+    val file = settingsFile(context.applicationContext)
+    val general = generalPadMappings(file, settings)
+    if (system == null) {
+        return general
+    }
+    return consolePadMappings(file, general, system, settings.rewindEnabled)
+}
+
+@Composable
+private fun gamepadTitle(system: String?): String {
+    if (system == null) {
+        return stringResource(R.string.settings_gamepad)
+    }
+    return stringResource(R.string.gamepad_title, systemName(system))
+}
+
+@Composable
+private fun resetLabel(system: String?): String {
+    if (system == null) {
+        return stringResource(R.string.gamepad_reset)
+    }
+    return stringResource(R.string.gamepad_follow_general)
+}
+
+@Composable
+private fun resetQuestion(
+    system: String?,
+    pad: String,
+): String {
+    if (system == null) {
+        return stringResource(R.string.gamepad_reset_general_confirm, pad)
+    }
+    return stringResource(R.string.gamepad_follow_general_confirm, systemName(system), pad)
+}
+
+/** Says what these buttons apply to: every console, or this one, which follows the general ones unless it has its [own]. */
+@Composable
+private fun BindingNote(
+    system: String?,
+    own: Boolean,
+) {
+    val text =
+        when {
+            system == null -> R.string.gamepad_general_note
+            own -> R.string.gamepad_own_note
+            else -> R.string.gamepad_follows_note
+        }
+    GroupNote(stringResource(text), Modifier.padding(horizontal = 24.dp))
 }
 
 private fun openStep(
@@ -388,13 +464,17 @@ private fun inputTexts(context: Context): InputTexts =
         button = { context.getString(R.string.gamepad_input_button, it) },
     )
 
-/** The name of a game button, and its name when the console is held the other way when the console has two pads. */
+/** The name of a game button, as a gamepad prints it when no console is given, and its name when the console is held the other way when the console has two pads. */
 private fun gameButtonText(
     context: Context,
-    system: String,
+    system: String?,
     button: PadButton,
 ): String {
-    val names = buttonFaces(system, button).map { faceName(context, it) }
+    val key = keyCodeOf(button)
+    if (system == null && key != null) {
+        return inputName(key, inputTexts(context))
+    }
+    val names = buttonFaces(system.orEmpty(), button).map { faceName(context, it) }
     if (names.size == 2) {
         return context.getString(R.string.gamepad_button_both_pads, names[0], names[1])
     }
@@ -403,10 +483,10 @@ private fun gameButtonText(
 
 /** The symbol drawn before the name of [role], when it is one button shown the same on every pad of [system]. */
 private fun roleSymbol(
-    system: String,
+    system: String?,
     role: Role,
 ): PlayStationSymbol? {
-    if (role !is Role.Game) {
+    if (system == null || role !is Role.Game) {
         return null
     }
     return buttonFaces(system, role.button).singleOrNull()?.symbolOrNull
@@ -414,7 +494,7 @@ private fun roleSymbol(
 
 private fun roleLabel(
     context: Context,
-    system: String,
+    system: String?,
     role: Role,
 ): String =
     when (role) {
@@ -504,22 +584,25 @@ private fun ConfirmDialog(
 }
 
 @Composable
-private fun rememberConnectedPads(context: Context): List<String> {
-    var pads by remember { mutableStateOf(connectedPads(context)) }
-    DisposableEffect(context) {
+private fun rememberConnectedPads(
+    context: Context,
+    chosenPad: String?,
+): List<String> {
+    var pads by remember(chosenPad) { mutableStateOf(connectedPads(context, chosenPad)) }
+    DisposableEffect(context, chosenPad) {
         val manager = context.getSystemService(InputManager::class.java)
         val listener =
             object : InputManager.InputDeviceListener {
                 override fun onInputDeviceAdded(deviceId: Int) {
-                    pads = connectedPads(context)
+                    pads = connectedPads(context, chosenPad)
                 }
 
                 override fun onInputDeviceRemoved(deviceId: Int) {
-                    pads = connectedPads(context)
+                    pads = connectedPads(context, chosenPad)
                 }
 
                 override fun onInputDeviceChanged(deviceId: Int) {
-                    pads = connectedPads(context)
+                    pads = connectedPads(context, chosenPad)
                 }
             }
         manager.registerInputDeviceListener(listener, null)
@@ -528,13 +611,16 @@ private fun rememberConnectedPads(context: Context): List<String> {
     return pads
 }
 
-private fun connectedPads(context: Context): List<String> {
+private fun connectedPads(
+    context: Context,
+    chosenPad: String?,
+): List<String> {
     val manager = context.getSystemService(InputManager::class.java)
     val names =
         manager.inputDeviceIds
             .toList()
             .mapNotNull { manager.getInputDevice(it) }
-            .filter { !it.isVirtual && isGamepad(it.sources) }
+            .filter { isPad(InputDeviceInfo(it.sources, it.isVirtual, it.name), chosenPad) }
             .mapNotNull { padNameOf(it.name) }
-    return realPadsFirst(names)
+    return padsInOrder(names, chosenPad)
 }

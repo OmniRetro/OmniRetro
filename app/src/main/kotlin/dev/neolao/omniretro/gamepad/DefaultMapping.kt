@@ -16,32 +16,64 @@ fun gameButtonsOf(system: String): List<PadButton> =
         .filter { keyCodeOf(it) != null }
         .distinct()
 
+private val GENERAL_BUTTONS =
+    listOf(
+        PadButton.A,
+        PadButton.B,
+        PadButton.X,
+        PadButton.Y,
+        PadButton.L,
+        PadButton.R,
+        PadButton.L2,
+        PadButton.R2,
+        PadButton.Select,
+        PadButton.Start,
+    )
+
 /**
- * What a pad never edited does: each game button on its own key, Pause on Back, the pause chord on Select with Start, and the shortcuts as the global
- * settings give them ([fastForward], [rewind] and [dsScreen] are their keys, null for none). A shortcut on a key
- * the console uses as a game input is none; rewind exists only for a console that [rewinds] and is none while it is
- * off ([rewindEnabled]); when it is on it takes the key it shares with fast forward, and fast forward takes the key
- * the screen switch shares with it. The screen role exists only when the console [hasTwoScreens].
+ * The general table of a pad never edited: each button on its own key, Pause on Back, the pause combination on Select
+ * with Start, and the shortcuts as the global settings give them (null for none).
  */
-fun defaultMapping(
-    system: String,
+fun generalMapping(
     fastForward: Int?,
     rewind: Int?,
     dsScreen: Int?,
+): PadMapping {
+    val inputs = linkedMapOf<Role, Int?>()
+    for (button in GENERAL_BUTTONS) {
+        inputs[Role.Game(button)] = keyCodeOf(button)
+    }
+    inputs[Role.Pause] = KeyEvent.KEYCODE_BACK
+    inputs[Role.FastForward] = fastForward
+    inputs[Role.Rewind] = rewind
+    inputs[Role.DsScreen] = dsScreen
+    return PadMapping(inputs, KeyEvent.KEYCODE_BUTTON_SELECT to KeyEvent.KEYCODE_BUTTON_START, general = true)
+}
+
+/**
+ * What a pad does on a console it was never edited for: what its [general] table says, for the buttons and the
+ * shortcuts the console has. A shortcut on a key the console uses as a game input, or on the key of Pause, is none;
+ * rewind exists only for a console that [rewinds] and is none while it is off ([rewindEnabled]); when it is on it takes
+ * the key it shares with fast forward, and fast forward takes the key the screen switch shares with it. The screen role
+ * exists only when the console [hasTwoScreens].
+ */
+fun defaultMapping(
+    system: String,
+    general: PadMapping,
     rewindEnabled: Boolean,
     rewinds: Boolean,
     hasTwoScreens: Boolean,
 ): PadMapping {
-    val buttons = gameButtonsOf(system)
-    val gameKeys = buttons.mapNotNull { keyCodeOf(it) }.toSet()
     val inputs = linkedMapOf<Role, Int?>()
-    for (button in buttons) {
-        inputs[Role.Game(button)] = keyCodeOf(button)
+    for (button in gameButtonsOf(system)) {
+        val role = Role.Game(button)
+        inputs[role] = general.inputs[role]
     }
-    inputs[Role.Pause] = KeyEvent.KEYCODE_BACK
+    inputs[Role.Pause] = general.inputs[Role.Pause]
+    val usedKeys = inputs.values.filterNotNull().toSet()
 
-    val rewindKey = shortcutKey(rewind, gameKeys).takeIf { rewinds && rewindEnabled }
-    var fastForwardKey = shortcutKey(fastForward, gameKeys)
+    val rewindKey = shortcutKey(general, Role.Rewind, usedKeys).takeIf { rewinds && rewindEnabled }
+    var fastForwardKey = shortcutKey(general, Role.FastForward, usedKeys)
     if (rewindKey != null && rewindKey == fastForwardKey) {
         fastForwardKey = null
     }
@@ -50,20 +82,22 @@ fun defaultMapping(
         inputs[Role.Rewind] = rewindKey
     }
     if (hasTwoScreens) {
-        var screenKey = shortcutKey(dsScreen, gameKeys)
+        var screenKey = shortcutKey(general, Role.DsScreen, usedKeys)
         if (screenKey != null && screenKey == fastForwardKey) {
             screenKey = null
         }
         inputs[Role.DsScreen] = screenKey
     }
-    return PadMapping(inputs, KeyEvent.KEYCODE_BUTTON_SELECT to KeyEvent.KEYCODE_BUTTON_START)
+    return PadMapping(inputs, general.pauseChord)
 }
 
 private fun shortcutKey(
-    key: Int?,
-    gameKeys: Set<Int>,
+    general: PadMapping,
+    shortcut: Role,
+    usedKeys: Set<Int>,
 ): Int? {
-    if (key in gameKeys) {
+    val key = general.inputs[shortcut]
+    if (key in usedKeys) {
         return null
     }
     return key

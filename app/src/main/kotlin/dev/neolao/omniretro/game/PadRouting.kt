@@ -9,7 +9,7 @@ import dev.neolao.omniretro.gamepad.routeOf
 import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
 import dev.neolao.omniretro.settings.PadMappings
 
-/** What each pad does with its inputs: a pad with a stored table follows it, any other pad follows [default]. */
+/** What each pad does with its inputs: a pad edited for the console or in general follows its table in [stored], any other pad [default]. */
 class PadRouting(
     private val default: PadMapping,
     private val stored: Map<String, PadMapping>,
@@ -33,14 +33,13 @@ class PadRouting(
     }
 }
 
-/** The routing of [system], its stored tables read once so that no event reads a file. */
+/** The routing of the console of [mappings], every table read once so that no event reads a file. */
 fun padRoutingOf(
-    store: PadMappings,
-    system: String,
-    default: PadMapping,
+    mappings: PadMappings,
+    general: PadMappings,
 ): PadRouting {
-    val tables = store.padNames(system, default).associateWith { store.mapping(system, it, default) }
-    return PadRouting(default, tables)
+    val padNames = general.padNames() + mappings.padNames()
+    return PadRouting(mappings.default(padName = ""), padNames.associateWith { mappings.mapping(it) })
 }
 
 /** The route each held gamepad key took when it went down, so its release does what its press did. */

@@ -357,7 +357,16 @@
     <string name="gamepad_in_chord">Utilisé par la combinaison de pause</string>
     <string name="gamepad_chord_reset">Revenir à %1$s</string>
     <string name="gamepad_reset">Réinitialiser</string>
-    <string name="gamepad_reset_confirm">Réinitialiser les boutons %1$s pour %2$s ?</string>
+    <string name="gamepad_used">Manette utilisée</string>
+    <string name="gamepad_used_hint">Appuyez sur un bouton de votre manette, ou choisissez-la dans la liste.</string>
+    <string name="gamepad_automatic">Automatique</string>
+    <string name="gamepad_not_connected">Non connectée</string>
+    <string name="gamepad_general_note">Toutes les consoles suivent ces boutons, sauf celles qui ont les leurs. Un raccourci est inactif sur une console qui utilise son bouton pour jouer.</string>
+    <string name="gamepad_follows_note">Ces boutons suivent les réglages généraux de la manette. En changer un donne à cette console ses propres boutons.</string>
+    <string name="gamepad_own_note">Cette console a ses propres boutons : elle ne suit plus les réglages généraux de la manette.</string>
+    <string name="gamepad_follow_general">Revenir aux boutons généraux</string>
+    <string name="gamepad_follow_general_confirm">Redonner à %1$s les boutons généraux pour %2$s ?</string>
+    <string name="gamepad_reset_general_confirm">Réinitialiser les boutons généraux pour %1$s ?</string>
     <string name="gamepad_configured">Manettes configurées</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Écriture de la sauvegarde du jeu</string>

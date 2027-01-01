@@ -371,7 +371,16 @@
     <string name="gamepad_in_chord">Используется в комбинации паузы</string>
     <string name="gamepad_chord_reset">Вернуть %1$s</string>
     <string name="gamepad_reset">Сбросить</string>
-    <string name="gamepad_reset_confirm">Сбросить кнопки %1$s для геймпада «%2$s»?</string>
+    <string name="gamepad_used">Используемый геймпад</string>
+    <string name="gamepad_used_hint">Нажмите кнопку на геймпаде или выберите его в списке.</string>
+    <string name="gamepad_automatic">Автоматически</string>
+    <string name="gamepad_not_connected">Не подключён</string>
+    <string name="gamepad_general_note">Эти кнопки действуют на всех консолях, кроме тех, у которых есть свои. Быстрая команда отключена на консоли, где её кнопка нужна для игры.</string>
+    <string name="gamepad_follows_note">Эти кнопки следуют общим настройкам геймпада. Если изменить одну из них, у этой консоли появятся свои кнопки.</string>
+    <string name="gamepad_own_note">У этой консоли свои кнопки: она больше не следует общим настройкам геймпада.</string>
+    <string name="gamepad_follow_general">Вернуть общие кнопки</string>
+    <string name="gamepad_follow_general_confirm">Вернуть для %1$s общие кнопки геймпада «%2$s»?</string>
+    <string name="gamepad_reset_general_confirm">Сбросить общие кнопки геймпада «%1$s»?</string>
     <string name="gamepad_configured">Настроенные геймпады</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Запись игрового сохранения</string>

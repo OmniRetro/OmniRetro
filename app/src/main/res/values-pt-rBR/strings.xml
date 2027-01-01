@@ -364,7 +364,16 @@
     <string name="gamepad_in_chord">Em uso na combinação de pausa</string>
     <string name="gamepad_chord_reset">Voltar para %1$s</string>
     <string name="gamepad_reset">Redefinir</string>
-    <string name="gamepad_reset_confirm">Redefinir os botões de %1$s no controle %2$s?</string>
+    <string name="gamepad_used">Controle usado</string>
+    <string name="gamepad_used_hint">Pressione um botão do seu controle ou escolha-o na lista.</string>
+    <string name="gamepad_automatic">Automático</string>
+    <string name="gamepad_not_connected">Não conectado</string>
+    <string name="gamepad_general_note">Todos os consoles seguem estes botões, exceto os que têm os próprios. Um atalho fica inativo em um console que usa o botão dele para jogar.</string>
+    <string name="gamepad_follows_note">Estes botões seguem as configurações gerais do controle. Mudar um deles dá a este console botões próprios.</string>
+    <string name="gamepad_own_note">Este console tem botões próprios: ele não segue mais as configurações gerais do controle.</string>
+    <string name="gamepad_follow_general">Voltar aos botões gerais</string>
+    <string name="gamepad_follow_general_confirm">Usar de novo os botões gerais em %1$s no controle %2$s?</string>
+    <string name="gamepad_reset_general_confirm">Redefinir os botões gerais do controle %1$s?</string>
     <string name="gamepad_configured">Controles configurados</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Gravar o save do jogo</string>

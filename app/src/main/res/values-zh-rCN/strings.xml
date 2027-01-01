@@ -350,7 +350,16 @@
     <string name="gamepad_in_chord">已用于暂停组合键</string>
     <string name="gamepad_chord_reset">恢复为 %1$s</string>
     <string name="gamepad_reset">重置</string>
-    <string name="gamepad_reset_confirm">重置 %2$s 的 %1$s 按键设置？</string>
+    <string name="gamepad_used">使用的手柄</string>
+    <string name="gamepad_used_hint">按下手柄上的任意按键，或在列表中选择。</string>
+    <string name="gamepad_automatic">自动</string>
+    <string name="gamepad_not_connected">未连接</string>
+    <string name="gamepad_general_note">所有主机都使用这些按键，有自己设置的主机除外。如果主机游戏要用到某个快捷键的按键，该快捷键在此主机上无效。</string>
+    <string name="gamepad_follows_note">这些按键使用手柄的通用设置。更改任意一个后，此主机将有自己的按键设置。</string>
+    <string name="gamepad_own_note">此主机有自己的按键设置，不再使用手柄的通用设置。</string>
+    <string name="gamepad_follow_general">恢复通用按键</string>
+    <string name="gamepad_follow_general_confirm">让 %1$s 在 %2$s 上重新使用通用按键？</string>
+    <string name="gamepad_reset_general_confirm">重置 %1$s 的通用按键设置？</string>
     <string name="gamepad_configured">已配置的手柄</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">写入游戏存档</string>

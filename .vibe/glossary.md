@@ -104,16 +104,21 @@ What Back (or a gamepad's pause combination) opens during a game: the emulation 
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/PausePanel.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseMenu.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseNavigation.kt`_
 
 ## Pause combination
-Two gamepad buttons held together that open the pause panel, from any gamepad, in addition to the Pause button: Select + Start unless changed in the system's Gamepad screen, kept per system and gamepad model; the order of the two buttons does not matter. Its buttons may also be game buttons, but no shortcut (fast forward, rewind, DS screen) may share one, Pause excepted: setting the combination clears such a shortcut and keeps every other button. Called the pause chord in code.
+Two gamepad buttons held together that open the pause panel, from any gamepad, in addition to the Pause button: Select + Start unless changed in the Gamepad settings, for every system or for one, kept per gamepad model; the order of the two buttons does not matter. Its buttons may also be game buttons, but no shortcut (fast forward, rewind, DS screen) may share one, Pause excepted: setting the combination clears such a shortcut and keeps every other button. Called the pause chord in code.
 **Do not confuse with:** the Pause button (a single input, the Pause role of the gamepad mapping).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/gamepad/PadMapping.kt`, `app/src/main/kotlin/dev/neolao/omniretro/gamepad/ChordCapture.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseChordDetector.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ChordCaptureDialog.kt`_
+
+## General buttons
+What each button of a gamepad does on every system that has no buttons of its own for it, set in Settings > Gamepad, with the shortcuts and the pause combination (ADR 092). Changing one button of a system gives it its own table, which no longer follows the general one.
+**Do not confuse with:** the gamepad used, the device the player chose as the gamepad, which applies everywhere.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/gamepad/DefaultMapping.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/PadMappings.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/PadChoice.kt`_
 
 ## Multitap (adapter)
 The accessory that plugs players 3 and 4 into a console: the Multitap on Super Nintendo and PlayStation, the Team Player or the 4-Way Play on Mega Drive and Sega CD. The player picks it per game ("Players 3 and 4"), none by default, because it can take player 2 away from a game for two.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/options/Multitap.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/ControllerTypes.kt`_
 
 ## Player (player port)
-The player a connected gamepad plays as: its rank among the connected gamepads (by controller number), so the remaining gamepad becomes player 1 when the first one leaves. A handheld console has 1 player, a home console 2 or 4 depending on what it can plug (ADR 050); a gamepad beyond them plays nobody. Each player gets the console's controller (6-button pad on Mega Drive, DualShock on PlayStation), and a player's gamepad disconnecting during a game pauses it. Called the port in code (player 1 = port 0).
+The player a connected gamepad plays as: its rank among the connected gamepads (the gamepad chosen in the settings first, then by controller number), so the remaining gamepad becomes player 1 when the first one leaves. A handheld console has 1 player, a home console 2 or 4 depending on what it can plug (ADR 050); a gamepad beyond them plays nobody. Each player gets the console's controller (6-button pad on Mega Drive, DualShock on PlayStation), and a player's gamepad disconnecting during a game pauses it. Called the port in code (player 1 = port 0).
 **Do not confuse with:** the controller number Android gives a gamepad, which does not shift when another gamepad leaves.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/PlayerPads.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/ControllerTypes.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameActivity.kt`_
 
