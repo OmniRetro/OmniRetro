@@ -189,4 +189,49 @@ class ReleaseTest {
         val assets = asset("OmniRetro-v0.3.0-32bit.apk")
         assertNull(parseLatestRelease(json(assets = assets), DeviceAbi.With64Bit))
     }
+
+    private fun trial(
+        tag: String,
+        prerelease: Boolean = true,
+        draft: Boolean = false,
+        apk: String = "OmniRetro-$tag.apk",
+    ) = json(tag = tag, prerelease = prerelease, draft = draft, assets = asset(apk))
+
+    private fun latestTrial(vararg releases: String) =
+        parseLatestTrial(releases.joinToString(",", "[", "]"), DeviceAbi.With64Bit)
+
+    @Test
+    fun `the newest trial is found whatever its place in the list`() {
+        val found =
+            latestTrial(
+                trial("0.35.0-essai-9"),
+                trial("0.35.0-essai-10"),
+                trial("essai-themes-4"),
+                trial("v0.40.0", prerelease = false),
+            )
+        assertEquals(Version(0, 35, 0, trial = 10), found?.version)
+        assertEquals("Fixes", found?.notes)
+        assertEquals(true, found?.apkUrl?.endsWith("/OmniRetro-0.35.0-essai-10.apk"))
+    }
+
+    @Test
+    fun `a trial that is a draft, a final release or without its apk is no update`() {
+        assertNull(latestTrial(trial("0.35.0-essai-5", draft = true)))
+        assertNull(latestTrial(trial("0.35.0-essai-5", prerelease = false)))
+        assertNull(latestTrial(trial("0.35.0-essai-5", apk = "other.apk")))
+    }
+
+    @Test
+    fun `no list of releases gives no trial`() {
+        assertNull(latestTrial())
+        for (text in listOf("", "{}", "null", "[", "<html>")) {
+            assertNull(text, parseLatestTrial(text, DeviceAbi.With64Bit))
+        }
+    }
+
+    @Test
+    fun `a remembered trial is read back`() {
+        val release = Release(Version(0, 35, 0, trial = 5), "Notes", "https://example.org/a.apk", 12)
+        assertEquals(release, decodeRelease(encode(release)))
+    }
 }

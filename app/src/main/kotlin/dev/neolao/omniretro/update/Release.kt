@@ -32,6 +32,37 @@ fun parseLatestRelease(
     return Release(published.version, plainNotes(published.body), apk.url, apk.size)
 }
 
+/** The newest trial of a GitHub `releases` body with the APK for [abi], or null when there is none or the body is malformed. */
+fun parseLatestTrial(
+    json: String,
+    abi: DeviceAbi,
+): Release? {
+    val releases = parseArray(json)
+    if (releases == null) {
+        return null
+    }
+    return (0 until releases.length())
+        .mapNotNull { releases.optJSONObject(it) }
+        .mapNotNull { trialOf(it, abi) }
+        .maxByOrNull { it.version }
+}
+
+private fun trialOf(
+    root: JSONObject,
+    abi: DeviceAbi,
+): Release? {
+    val tag = root.opt("tag_name") as? String
+    if (tag == null || root.opt("draft") == true || root.opt("prerelease") != true) {
+        return null
+    }
+    val version = Version.parseTrial(tag)
+    val apk = assetsOf(root)?.firstOrNull { it.name == apkName(tag, abi) }
+    if (version == null || apk == null) {
+        return null
+    }
+    return Release(version, plainNotes((root.opt("body") as? String).orEmpty()), apk.url, apk.size)
+}
+
 /** A file of a GitHub release; [size] is in bytes. */
 class ReleaseAsset(
     val name: String,
@@ -61,12 +92,20 @@ fun parsePublishedRelease(json: String): PublishedRelease? {
         return null
     }
     val version = Version.parse(tag)
-    val assets = root.opt("assets") as? JSONArray
+    val assets = assetsOf(root)
     if (version == null || assets == null) {
         return null
     }
-    val usable = (0 until assets.length()).mapNotNull { assets.optJSONObject(it)?.let(::assetOf) }
-    return PublishedRelease(tag, version, (root.opt("body") as? String).orEmpty(), usable)
+    return PublishedRelease(tag, version, (root.opt("body") as? String).orEmpty(), assets)
+}
+
+/** The files of a release that can be downloaded, null when it lists none. */
+private fun assetsOf(release: JSONObject): List<ReleaseAsset>? {
+    val assets = release.opt("assets") as? JSONArray
+    if (assets == null) {
+        return null
+    }
+    return (0 until assets.length()).mapNotNull { assets.optJSONObject(it)?.let(::assetOf) }
 }
 
 // The names .github/workflows/build-apk.yml publishes.
@@ -114,7 +153,7 @@ fun decodeRelease(text: String?): Release? {
     if (root == null) {
         return null
     }
-    val version = (root.opt("version") as? String)?.let { Version.parse(it) }
+    val version = (root.opt("version") as? String)?.let(::versionOf)
     val notes = root.opt("notes") as? String
     val url = root.opt("apkUrl") as? String
     val size = (root.opt("apkSize") as? Number)?.toLong()
@@ -125,6 +164,14 @@ fun decodeRelease(text: String?): Release? {
         return null
     }
     return Release(version, notes, url, size)
+}
+
+private fun parseArray(text: String): JSONArray? {
+    try {
+        return jsonObjectOf("{\"list\":$text}").optJSONArray("list")
+    } catch (_: JSONException) {
+        return null
+    }
 }
 
 private fun parseObject(text: String): JSONObject? {

@@ -21,5 +21,5 @@ fun isUpdateOf(
     }
     return found.packageName == installed.packageName &&
         found.certificates == installed.certificates &&
-        Version.parse(found.versionName) == announced
+        versionOf(found.versionName) == announced
 }

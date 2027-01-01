@@ -159,6 +159,11 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // The number of a published trial: with it the app looks for the next ones (update/Version.kt).
+            val trial = providers.gradleProperty("omniretro.trial").orNull
+            if (trial != null) {
+                versionNameSuffix = "-essai-$trial"
+            }
             if (debugKey.given) {
                 signingConfig = signingConfigs.getByName("fixedDebug")
             }

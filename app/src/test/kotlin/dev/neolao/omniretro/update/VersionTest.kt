@@ -52,4 +52,38 @@ class VersionTest {
     fun `prints major minor patch`() {
         assertEquals("0.3.12", Version(0, 3, 12).toString())
     }
+
+    @Test
+    fun `reads and prints the version of a trial`() {
+        assertEquals(Version(0, 35, 0, trial = 5), Version.parseTrial("0.35.0-essai-5"))
+        assertEquals("0.35.0-essai-5", Version(0, 35, 0, trial = 5).toString())
+    }
+
+    @Test
+    fun `a trial is read from nothing else`() {
+        for (text in listOf(
+            "0.35.0",
+            "essai-themes-4",
+            "0.35.0-essai-",
+            "0.35.0-essai-0",
+            "0.35.0-essai-x",
+            "0.35.0-essai-99999999999",
+        )) {
+            assertNull(text, Version.parseTrial(text))
+        }
+        assertNull(Version.parse("0.35.0-essai-5"))
+    }
+
+    @Test
+    fun `a later trial, or a trial of a later version, is newer`() {
+        assertTrue(Version(0, 35, 0, trial = 10) > Version(0, 35, 0, trial = 9))
+        assertTrue(Version(0, 36, 0, trial = 1) > Version(0, 35, 0, trial = 9))
+    }
+
+    @Test
+    fun `an app is named by its final or its trial version`() {
+        assertEquals(Version(0, 35, 0), versionOf("0.35.0"))
+        assertEquals(Version(0, 35, 0, trial = 5), versionOf("0.35.0-essai-5"))
+        assertNull(versionOf("dev"))
+    }
 }

@@ -264,6 +264,7 @@ ScreenScraper answers only an app that has a developer access, asked for on [its
 No Android toolchain is needed to get the app:
 
 - **Latest debug APK**: every push to `main` builds one. Open the repository's **Actions** tab, the latest **Build APK** run, and download `omniretro-debug-…` (a zip holding `app-debug.apk`; GitHub keeps it 90 days), or `omniretro-debug-32bit-…` (holding `app-debug-32bit.apk`) for a 32-bit device.
+- **Trial build**: pushing a branch named `X.Y.Z-essai-N` builds a debug APK with that number. Published as a pre-release of the same name, with the APK named `OmniRetro-X.Y.Z-essai-N.apk`, it is offered as an update by the trial builds of a lower number.
 - **Release APK**: pushing a version tag (for example `git tag v0.2.0 && git push origin v0.2.0`) publishes a GitHub release with two APKs signed with your release key: `OmniRetro-v0.2.0.apk` for 64-bit devices and `OmniRetro-v0.2.0-32bit.apk` for those Android refuses the first one on, such as some TVs. Later updates pick the right one by themselves. Its description is the version's section of `CHANGELOG.md`, ending with a link to every change since the previous version; without such a section, GitHub writes the notes and the run log shows a warning. Re-running the workflow, or a release created before it, keeps its description and only replaces the APKs. Without the release secrets the build fails with the list of missing secrets and publishes nothing.
 
 Secrets to set once (repository **Settings → Secrets and variables → Actions**, or `gh secret set NAME`):
