@@ -190,25 +190,36 @@ class PauseMenuTest {
     }
 
     @Test
-    fun `columns is one on a portrait phone`() {
-        assertEquals(1, pauseColumns(411f, 890f, groupCount = 4))
+    fun `as many columns as the width gives readable buttons`() {
+        assertEquals(1, pauseColumns(widthDp = 411f, fontScale = 1f))
+        assertEquals(2, pauseColumns(widthDp = 640f, fontScale = 1f))
+        assertEquals(3, pauseColumns(widthDp = 866f, fontScale = 1f))
+        assertEquals(4, pauseColumns(widthDp = 1280f, fontScale = 1f))
     }
 
     @Test
-    fun `columns is the group count on a landscape phone`() {
-        assertEquals(4, pauseColumns(866f, 363f, groupCount = 4))
+    fun `a larger text takes fewer columns`() {
+        assertEquals(1, pauseColumns(widthDp = 640f, fontScale = 1.3f))
+        assertEquals(2, pauseColumns(widthDp = 866f, fontScale = 1.3f))
     }
 
     @Test
-    fun `columns is the group count on a tablet taller than wide when it is 600 dp wide`() {
-        assertEquals(4, pauseColumns(600f, 900f, groupCount = 4))
-        assertEquals(1, pauseColumns(599f, 900f, groupCount = 4))
+    fun `never less than one column nor more than one per group`() {
+        assertEquals(1, pauseColumns(widthDp = 0f, fontScale = 1f))
+        assertEquals(4, pauseColumns(widthDp = 3000f, fontScale = 1f))
     }
 
     @Test
-    fun `columns is one on a degenerate window`() {
-        assertEquals(1, pauseColumns(0f, 0f, groupCount = 4))
-        assertEquals(1, pauseColumns(500f, 0f, groupCount = 4))
+    fun `the groups share the columns in their order, Restart and Quit under Resume on three`() {
+        val resume = listOf(PauseEntry.Resume)
+        val states = listOf(PauseEntry.QuickSave)
+        val settings = listOf(PauseEntry.Display)
+        val end = listOf(PauseEntry.Quit)
+        val groups = listOf(resume, states, settings, end)
+        assertEquals(listOf(groups), inColumns(groups, 1))
+        assertEquals(listOf(listOf(resume, states), listOf(settings, end)), inColumns(groups, 2))
+        assertEquals(listOf(listOf(resume, end), listOf(states), listOf(settings)), inColumns(groups, 3))
+        assertEquals(listOf(listOf(resume), listOf(states), listOf(settings), listOf(end)), inColumns(groups, 4))
     }
 
     @Test

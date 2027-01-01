@@ -1,7 +1,6 @@
 package dev.neolao.omniretro.game
 
 import dev.neolao.omniretro.state.StateKind
-import dev.neolao.omniretro.ui.WIDE_WINDOW_DP
 
 /** The entries of the pause menu; one that acts on the core or resumes the game [needsIdleCore]: it is refused while a pause action runs. */
 enum class PauseEntry(
@@ -140,20 +139,26 @@ fun pauseGroups(
     )
 }
 
-/**
- * How many columns the groups are laid out in: all side by side on a landscape or [WIDE_WINDOW_DP] wide window, else
- * one; one too when a size is not positive.
- */
+// Room for the usual labels on one line; the longest one, in French or German, may take two.
+private const val MIN_COLUMN_DP = 270f
+private const val MAX_COLUMNS = 4
+
+/** How many columns the menu has in a window [widthDp] wide: as many as keep its labels readable at [fontScale]. */
 fun pauseColumns(
     widthDp: Float,
-    heightDp: Float,
-    groupCount: Int,
-): Int {
-    if (widthDp <= 0f || heightDp <= 0f) {
-        return 1
+    fontScale: Float,
+): Int = (widthDp / (MIN_COLUMN_DP * fontScale)).toInt().coerceIn(1, MAX_COLUMNS)
+
+/** The [groups] of [pauseGroups] shared between [columns] columns, each the groups it holds from top to bottom. */
+fun inColumns(
+    groups: List<List<PauseEntry>>,
+    columns: Int,
+): List<List<List<PauseEntry>>> {
+    val (resume, states, settings, end) = groups
+    return when (columns) {
+        1 -> listOf(groups)
+        2 -> listOf(listOf(resume, states), listOf(settings, end))
+        3 -> listOf(listOf(resume, end), listOf(states), listOf(settings))
+        else -> groups.map { listOf(it) }
     }
-    if (widthDp > heightDp || widthDp >= WIDE_WINDOW_DP) {
-        return groupCount
-    }
-    return 1
 }

@@ -21,7 +21,7 @@
 | Typography | `ui/OmniRetroTheme.kt` | Lexend (bundled, `res/font/`), scale 32/22/18/16/14/12 sp |
 | Spacing | none (style.md scale 4/8/12/16/24/32/48) | literals per composable; shared `ROW_MIN_HEIGHT`, `MIN_TOUCH_TARGET`, `FOCUS_RING_ROOM` (`ui/Rows.kt`, `ui/FocusRing.kt`) |
 | Radii / borders | `ui/OmniRetroTheme.kt` | shapes 12/16/24 dp; `outline` (≥ 3:1) for controls, `border` (decorative) on outlineVariant |
-| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (pause columns); reading width 600 dp; a theme scales as a whole (`home/staging/StageScale.kt`) |
+| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (game page); the pause menu takes one to four columns by its width and the text size (`pauseColumns` in `game/PauseMenu.kt`); reading width 600 dp; a theme scales as a whole (`home/staging/StageScale.kt`) |
 | Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; springs for the light of the bedroom, the bands of Selection and the scrolling of the themes, the pages of Magazine, and videos, off too |
 | Theming (dark mode…) | `theme/`, `settings/Appearance.kt`, `ui/OmniRetroTheme.kt` | Classic with Light / Dark / Automatic (Automatic follows the phone), or a theme with its own settings; menus over a game in the look of the theme, else dark; no dynamic color |
 

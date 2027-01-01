@@ -49,6 +49,7 @@ import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.BusySpinner
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.FOCUS_RING_ROOM
+import dev.neolao.omniretro.ui.FitText
 import dev.neolao.omniretro.ui.GroupNote
 import dev.neolao.omniretro.ui.ScreenHeader
 import dev.neolao.omniretro.ui.busySemantics
@@ -367,30 +368,27 @@ private fun Menu(
             touchControls = !actions.television,
             companion = actions.companion,
         )
-    val columns = windowColumns(groups.size)
-    MenuTitle(actions.gameTitle, actions.system)
-    if (columns == 1) {
-        Column(
-            watchFocus.widthIn(max = MENU_WIDTH).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(GROUP_GAP),
-        ) {
-            for (group in groups) {
-                MenuGroup(group, actions, first, onEntry)
-            }
-        }
-        return
+    val columns = inColumns(groups, windowColumns())
+    var width: Modifier = Modifier.fillMaxWidth()
+    if (columns.size == 1) {
+        width = Modifier.widthIn(max = MENU_WIDTH).fillMaxWidth()
     }
-    Row(watchFocus.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
-        for (group in groups) {
-            MenuGroup(group, actions, first, onEntry, Modifier.weight(1f))
+    MenuTitle(actions.gameTitle, actions.system)
+    Row(watchFocus.then(width), horizontalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
+        for (column in columns) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
+                for (group in column) {
+                    MenuGroup(group, actions, first, onEntry)
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun windowColumns(groupCount: Int): Int {
+private fun windowColumns(): Int {
     val configuration = LocalConfiguration.current
-    return pauseColumns(configuration.screenWidthDp.toFloat(), configuration.screenHeightDp.toFloat(), groupCount)
+    return pauseColumns(configuration.screenWidthDp.toFloat(), configuration.fontScale)
 }
 
 @Composable
@@ -414,9 +412,8 @@ private fun MenuGroup(
     actions: PauseActions,
     first: FocusRequester,
     onEntry: (PauseEntry) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(ENTRY_GAP)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ENTRY_GAP)) {
         for (entry in entries) {
             var focus: Modifier = Modifier
             if (entry == PauseEntry.Resume) {
@@ -536,7 +533,7 @@ private fun Grid(
     onBack: () -> Unit,
     onPick: (Int) -> Unit,
 ) {
-    val wide = windowColumns(STATE_SLOT_COUNT) > 1
+    val wide = windowColumns() > 1
     var perRow = SLOTS_PER_ROW
     var maxWidth = PAGE_WIDTH
     if (wide) {
@@ -594,7 +591,7 @@ private fun Slot(
             shape = shape,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.pause_slot, number))
+                FitText(stringResource(R.string.pause_slot, number))
                 if (read is StateListing.Present) {
                     Picture(read.summary.png)
                     Text(formatDate(read.summary.takenAt), style = MaterialTheme.typography.bodySmall)

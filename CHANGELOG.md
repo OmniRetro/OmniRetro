@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 - A save folder that already holds a folder of a console in capitals (`GBA` for `gba`) is used as it is, instead of failing to save.
 - A gamepad button now plays the button you give it: a button set as **A** played **B**, and one set as **X** played **Y**. A gamepad you never changed plays as before, and the **Gamepad** screen now shows what its buttons really do. Buttons you had already set keep doing in the game what they did: check them, and set again those that are not what you want.
+- The pause menu takes as many columns as your screen has room for, two on a small handheld, so its buttons hold on one line instead of cutting words. The names of the save slots are no longer cut either.
 - On Anbernic handhelds, the built-in gamepad plays as player 1 even when Android also lists **joy2touch**, the tool that turns its buttons into touches, as a gamepad.
 
 ## [0.35.0] - 2026-12-31
