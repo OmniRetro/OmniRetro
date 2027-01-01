@@ -47,7 +47,7 @@ fun generalMapping(
     inputs[Role.FastForward] = fastForward
     inputs[Role.Rewind] = rewind
     inputs[Role.DsScreen] = dsScreen
-    return PadMapping(inputs, KeyEvent.KEYCODE_BUTTON_SELECT to KeyEvent.KEYCODE_BUTTON_START, general = true)
+    return PadMapping(inputs, KeyEvent.KEYCODE_BUTTON_SELECT to KeyEvent.KEYCODE_BUTTON_START, isGeneral = true)
 }
 
 /**

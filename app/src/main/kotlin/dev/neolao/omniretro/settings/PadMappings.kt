@@ -33,13 +33,14 @@ fun generalPadMappings(
     return PadMappings(store, GENERAL) { default }
 }
 
-/** The tables of [system]; a pad never edited for it follows its table in [general], as it is now. */
+/** The tables of [system]; a pad never edited for it follows its table in [general]. */
 fun consolePadMappings(
     store: SettingsFile,
     general: PadMappings,
     system: String,
     rewindEnabled: Boolean,
 ): PadMappings {
+    // Read now: the defaults are also asked for during an update of the store, which must not be read then.
     val generalTables = general.padNames().associateWith { general.mapping(it) }
     return PadMappings(store, system) { padName ->
         defaultMapping(
@@ -68,7 +69,6 @@ class PadMappings(
     /** The pad's stored mapping, else its default. */
     fun mapping(padName: String): PadMapping = load()[padName.trim()] ?: default(padName)
 
-    /** What the pad does here when it has no stored mapping. */
     fun default(padName: String): PadMapping = defaultOf(padName.trim())
 
     /** The pad models with a stored mapping. */

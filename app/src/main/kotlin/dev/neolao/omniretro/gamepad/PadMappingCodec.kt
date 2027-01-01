@@ -96,7 +96,7 @@ private fun repair(
 }
 
 /** False for the shortcuts of a general table, which may hold an input another role has. */
-private fun PadMapping.needsOwnInput(role: Role): Boolean = !general || !role.mayBeNone()
+private fun PadMapping.needsOwnInput(role: Role): Boolean = !isGeneral || !role.mayBeNone()
 
 /** The stored input of each role that has a readable one not already taken by an earlier role. */
 private fun keptInputs(

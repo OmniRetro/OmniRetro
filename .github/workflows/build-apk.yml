@@ -51,7 +51,7 @@ jobs:
         run: |
           set --
           case "$BRANCH" in
-            *-essai-*) set -- "-Pomniretro.trial=${BRANCH##*-essai-}" ;;
+            *-essai-*) set -- "-Pomniretro.trial=$BRANCH" ;;
           esac
           ./gradlew assembleStandardDebug "$@"
           cp app/build/outputs/apk/standard/debug/app-standard-debug.apk "$RUNNER_TEMP/app-debug.apk"

@@ -99,7 +99,7 @@ fun parsePublishedRelease(json: String): PublishedRelease? {
     return PublishedRelease(tag, version, (root.opt("body") as? String).orEmpty(), assets)
 }
 
-/** The files of a release that can be downloaded, null when it lists none. */
+/** The files of a release that can be downloaded, null when it has no readable list of them. */
 private fun assetsOf(release: JSONObject): List<ReleaseAsset>? {
     val assets = release.opt("assets") as? JSONArray
     if (assets == null) {
@@ -168,6 +168,7 @@ fun decodeRelease(text: String?): Release? {
 
 private fun parseArray(text: String): JSONArray? {
     try {
+        // Inside an object: jsonObjectOf is the reader that survives a hostile text.
         return jsonObjectOf("{\"list\":$text}").optJSONArray("list")
     } catch (_: JSONException) {
         return null

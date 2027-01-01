@@ -110,7 +110,7 @@ _Sources: `app/src/main/kotlin/dev/neolao/omniretro/gamepad/PadMapping.kt`, `app
 
 ## General buttons
 What each button of a gamepad does on every system that has no buttons of its own for it, set in Settings > Gamepad, with the shortcuts and the pause combination (ADR 092). Changing one button of a system gives it its own table, which no longer follows the general one.
-**Do not confuse with:** the gamepad used, the device the player chose as the gamepad, which applies everywhere.
+**Do not confuse with:** the gamepad used.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/gamepad/DefaultMapping.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/PadMappings.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/PadChoice.kt`_
 
 ## Multitap (adapter)
@@ -118,7 +118,7 @@ The accessory that plugs players 3 and 4 into a console: the Multitap on Super N
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/options/Multitap.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/ControllerTypes.kt`_
 
 ## Player (player port)
-The player a connected gamepad plays as: its rank among the connected gamepads (the gamepad chosen in the settings first, then by controller number), so the remaining gamepad becomes player 1 when the first one leaves. A handheld console has 1 player, a home console 2 or 4 depending on what it can plug (ADR 050); a gamepad beyond them plays nobody. Each player gets the console's controller (6-button pad on Mega Drive, DualShock on PlayStation), and a player's gamepad disconnecting during a game pauses it. Called the port in code (player 1 = port 0).
+The player a connected gamepad plays as: its rank among the connected gamepads (the gamepad used first when one is chosen, then by controller number, joy2touch last), so the remaining gamepad becomes player 1 when the first one leaves. A handheld console has 1 player, a home console 2 or 4 depending on what it can plug (ADR 050); a gamepad beyond them plays nobody. Each player gets the console's controller (6-button pad on Mega Drive, DualShock on PlayStation), and a player's gamepad disconnecting during a game pauses it. Called the port in code (player 1 = port 0).
 **Do not confuse with:** the controller number Android gives a gamepad, which does not shift when another gamepad leaves.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/PlayerPads.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/ControllerTypes.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameActivity.kt`_
 
@@ -153,8 +153,18 @@ _Sources: `app/src/main/kotlin/dev/neolao/omniretro/display/DisplaySettings.kt`,
 Drawing each game pixel as a whole number of screen pixels: the picture's width in portrait, or its height in landscape, is the largest whole multiple of the game's size that fits, the other side follows the aspect ratio, and the picture is centred; off by default.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/display/PictureRect.kt`_
 
+## Gamepad used
+The device the player chose as the gamepad in Settings > Gamepad, for every console: its keys are gamepad keys whatever Android says it is, and it is player 1. On Automatic, the default, every device Android calls a gamepad counts (ADR 092).
+**Do not confuse with:** the general buttons, what its buttons do.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/settings/PadChoice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/touch/Gamepads.kt`_
+
+## Trial
+A debug build published as the GitHub pre-release `X.Y.Z-essai-N`, for the Product Owner to try a change. It looks for the next trial at every launch (ADR 093); a released app never sees one.
+**Do not confuse with:** a release, the version players install.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/update/Version.kt`, `.github/workflows/build-apk.yml`_
+
 ## Update check
-The released app looks for a newer final release of OmniRetro on the public GitHub releases: at launch at most once a day while the "Check for updates" setting is on, and at once from the Settings button. A found update is remembered and offered again at each launch until it is installed; the APK is downloaded, then handed to the Android installer. Debug builds never check.
+The released app looks for a newer final release of OmniRetro on the public GitHub releases: at launch at most once a day while the "Check for updates" setting is on, and at once from the Settings button. A found update is remembered and offered again at each launch until it is installed; the APK is downloaded, then handed to the Android installer. A trial looks for the next trial at every launch instead (ADR 093); a debug build without a number never checks.
 **Do not confuse with:** Rescan (looks for games in the ROM folders, not for a new app version).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/update/UpdateFlow.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/UpdateModel.kt`_
 

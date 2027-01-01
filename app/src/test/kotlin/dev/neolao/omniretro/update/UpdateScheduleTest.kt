@@ -107,4 +107,20 @@ class UpdateScheduleTest {
         assertEquals(LaunchAction.Nothing, action(enabled = false, lastCheckAt = null, remembered = remembered))
         assertEquals(LaunchAction.Nothing, action(lastCheckAt = null, remembered = remembered, installed = null))
     }
+
+    @Test
+    fun `a released app follows the releases, never the trials`() {
+        assertEquals(UpdateSource.Releases, updateSourceOf(Version(0, 35, 0), debuggable = false))
+    }
+
+    @Test
+    fun `a trial follows the trials`() {
+        assertEquals(UpdateSource.Trials, updateSourceOf(Version(0, 35, 0, trial = 5), debuggable = true))
+    }
+
+    @Test
+    fun `a debug build without a number, or a build without a readable version, follows nothing`() {
+        assertNull(updateSourceOf(Version(0, 35, 0), debuggable = true))
+        assertNull(updateSourceOf(null, debuggable = false))
+    }
 }

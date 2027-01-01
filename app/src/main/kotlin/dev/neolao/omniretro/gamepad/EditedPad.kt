@@ -22,24 +22,6 @@ fun editedPad(
     return connected.firstOrNull()
 }
 
-private val NAVIGATION_KEYS =
-    setOf(
-        KeyEvent.KEYCODE_DPAD_UP,
-        KeyEvent.KEYCODE_DPAD_DOWN,
-        KeyEvent.KEYCODE_DPAD_LEFT,
-        KeyEvent.KEYCODE_DPAD_RIGHT,
-        KeyEvent.KEYCODE_DPAD_CENTER,
-        KeyEvent.KEYCODE_BUTTON_A,
-        KeyEvent.KEYCODE_BUTTON_B,
-        KeyEvent.KEYCODE_BACK,
-    )
-
-/**
- * True when a gamepad key, on the gamepad screen, only tells which pad is used: the D-pad, A and B keep moving,
- * selecting and going back, and any other button must not reach the app's shortcuts or Android's fallback keys.
- */
-fun onlyPicksPad(keyCode: Int): Boolean = keyCode !in NAVIGATION_KEYS
-
 private val DIRECTION_KEYS =
     setOf(
         KeyEvent.KEYCODE_DPAD_UP,
@@ -48,9 +30,23 @@ private val DIRECTION_KEYS =
         KeyEvent.KEYCODE_DPAD_RIGHT,
     )
 
+private val NAVIGATION_KEYS =
+    DIRECTION_KEYS +
+        setOf(
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_BUTTON_A,
+            KeyEvent.KEYCODE_BUTTON_B,
+            KeyEvent.KEYCODE_BACK,
+        )
+
+/**
+ * True when a gamepad key, on the gamepad screen, only tells which pad is used: the D-pad, A and B keep moving,
+ * selecting and going back, and any other button must not reach the app's shortcuts or Android's fallback keys.
+ */
+fun onlyPicksPad(keyCode: Int): Boolean = keyCode !in NAVIGATION_KEYS
+
 private val ENTER_KEYS = setOf(KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
 
-/** True for a key that moves in a list. */
 fun isDirection(keyCode: Int): Boolean = keyCode in DIRECTION_KEYS
 
 /**

@@ -210,6 +210,12 @@ class GeneralTableTest {
     }
 
     @Test
+    fun `a game button that takes the key of Pause gives it a shared key, without its shortcut`() {
+        assertEquals(SwapCheck.Possible, canSwap(general, r2, 4))
+        assertEquals(swap(general, Role.Pause, 105), swap(general, r2, 4))
+    }
+
+    @Test
     fun `a shortcut cannot give Pause a key a game button has`() {
         assertEquals(SwapCheck.NeedsInput, canSwap(general, Role.FastForward, 4))
         assertEquals(general, swap(general, Role.FastForward, 4))

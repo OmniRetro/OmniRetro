@@ -159,10 +159,14 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            // The number of a published trial: with it the app looks for the next ones (update/Version.kt).
+            // The name of a trial, X.Y.Z-essai-N: with it the app looks for the next ones (update/Version.kt).
             val trial = providers.gradleProperty("omniretro.trial").orNull
             if (trial != null) {
-                versionNameSuffix = "-essai-$trial"
+                val suffix = trial.removePrefix(defaultConfig.versionName.orEmpty())
+                require(Regex("-essai-[1-9][0-9]*").matches(suffix)) {
+                    "omniretro.trial must be ${defaultConfig.versionName}-essai-N, not $trial"
+                }
+                versionNameSuffix = suffix
             }
             if (debugKey.given) {
                 signingConfig = signingConfigs.getByName("fixedDebug")

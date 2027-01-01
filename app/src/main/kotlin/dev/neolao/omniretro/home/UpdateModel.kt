@@ -14,6 +14,7 @@ import dev.neolao.omniretro.update.Fetch
 import dev.neolao.omniretro.update.LaunchAction
 import dev.neolao.omniretro.update.Release
 import dev.neolao.omniretro.update.UpdateEvent
+import dev.neolao.omniretro.update.UpdateSource
 import dev.neolao.omniretro.update.UpdateState
 import dev.neolao.omniretro.update.Version
 import dev.neolao.omniretro.update.decodeRelease
@@ -24,6 +25,7 @@ import dev.neolao.omniretro.update.fetchLatestTrial
 import dev.neolao.omniretro.update.launchAction
 import dev.neolao.omniretro.update.on
 import dev.neolao.omniretro.update.pendingUpdate
+import dev.neolao.omniretro.update.updateSourceOf
 import dev.neolao.omniretro.update.versionOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -52,13 +54,10 @@ class UpdateModel(
                 .orEmpty(),
         )
 
-    // A trial build, numbered when it was built, follows the trials; a debug build without a number follows nothing.
-    private val isTrial = installed != null && installed.trial > 0
+    private val source: UpdateSource? = sourceOf(application)
 
     /** False in a build neither the releases nor the trials hold: it never checks. */
-    val available =
-        UPDATED_FROM_RELEASES &&
-            (isTrial || (application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0)
+    val available = source != null
 
     private var downloading: Job? = null
 
@@ -82,6 +81,14 @@ class UpdateModel(
     fun cancelDownload() {
         downloading?.cancel()
         send(UpdateEvent.Cancelled)
+    }
+
+    private fun sourceOf(application: Application): UpdateSource? {
+        if (!UPDATED_FROM_RELEASES) {
+            return null
+        }
+        val debuggable = application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+        return updateSourceOf(installed, debuggable)
     }
 
     private suspend fun atLaunch() {
@@ -114,7 +121,7 @@ class UpdateModel(
     private fun launchActionNow(current: Version): LaunchAction {
         val settings = Settings(getApplication())
         var lastCheckAt = settings.lastUpdateCheckAt
-        if (isTrial) {
+        if (source == UpdateSource.Trials) {
             // Several trials may come out the same day: every launch looks.
             lastCheckAt = null
         }
@@ -144,7 +151,7 @@ class UpdateModel(
     }
 
     private suspend fun fetchNewest(): Fetch<Release> {
-        if (isTrial) {
+        if (source == UpdateSource.Trials) {
             return fetchLatestTrial()
         }
         return fetchLatest()

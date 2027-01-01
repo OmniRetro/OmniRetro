@@ -13,7 +13,7 @@ data class PadsChange(
 class PlayerPads(
     private var players: Int,
 ) {
-    private val numbers = mutableMapOf<Int, Int>()
+    private val ranks = mutableMapOf<Int, Int>()
 
     /**
      * Replaces the connected pads by [devices] (device id to rank; a rank of 0 or less is no player's
@@ -21,11 +21,11 @@ class PlayerPads(
      * leaves input held on the old port.
      */
     fun sync(devices: Map<Int, Int>): PadsChange {
-        val before = numbers.keys.associateWith { portOf(it) }
-        numbers.clear()
+        val before = ranks.keys.associateWith { portOf(it) }
+        ranks.clear()
         for ((deviceId, rank) in devices) {
             if (rank > 0) {
-                numbers[deviceId] = rank
+                ranks[deviceId] = rank
             }
         }
         val lostPlayers =
@@ -38,7 +38,7 @@ class PlayerPads(
 
     /** Takes [count] players from now on; true when a pad that had a port lost it. */
     fun changePlayers(count: Int): Boolean {
-        val before = numbers.keys.associateWith { portOf(it) }
+        val before = ranks.keys.associateWith { portOf(it) }
         players = count
         return portsChangedSince(before)
     }
@@ -48,11 +48,11 @@ class PlayerPads(
 
     /** The core port of the device, null when it is no numbered pad or ranks beyond the players of the system. */
     fun portOf(deviceId: Int): Int? {
-        val number = numbers[deviceId]
-        if (number == null) {
+        val rank = ranks[deviceId]
+        if (rank == null) {
             return null
         }
-        val port = numbers.values.count { it < number }
+        val port = ranks.values.count { it < rank }
         if (port >= players) {
             return null
         }
@@ -60,5 +60,5 @@ class PlayerPads(
     }
 
     /** The device id of the pad that plays [port], null when no pad does. */
-    fun deviceOf(port: Int): Int? = numbers.keys.firstOrNull { portOf(it) == port }
+    fun deviceOf(port: Int): Int? = ranks.keys.firstOrNull { portOf(it) == port }
 }

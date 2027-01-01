@@ -464,17 +464,19 @@ private fun inputTexts(context: Context): InputTexts =
         button = { context.getString(R.string.gamepad_input_button, it) },
     )
 
-/** The name of a game button, as a gamepad prints it when no console is given, and its name when the console is held the other way when the console has two pads. */
+/**
+ * The name of a game button: the one [system] gives it, both names for a console held two ways. Without a console, the
+ * one a gamepad prints.
+ */
 private fun gameButtonText(
     context: Context,
     system: String?,
     button: PadButton,
 ): String {
-    val key = keyCodeOf(button)
-    if (system == null && key != null) {
-        return inputName(key, inputTexts(context))
+    if (system == null) {
+        return keyCodeOf(button)?.let { inputName(it, inputTexts(context)) }.orEmpty()
     }
-    val names = buttonFaces(system.orEmpty(), button).map { faceName(context, it) }
+    val names = buttonFaces(system, button).map { faceName(context, it) }
     if (names.size == 2) {
         return context.getString(R.string.gamepad_button_both_pads, names[0], names[1])
     }

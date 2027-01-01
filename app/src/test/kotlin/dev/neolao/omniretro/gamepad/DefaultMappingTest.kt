@@ -205,7 +205,7 @@ class DefaultMappingTest {
         val result = fromGeneral("gba", mapOf(game(PadButton.A) to A, game(PadButton.B) to B))
         assertEquals(A, result.inputs[game(PadButton.A)])
         assertEquals(B, result.inputs[game(PadButton.B)])
-        assertEquals(false, result.general)
+        assertEquals(false, result.isGeneral)
     }
 
     @Test

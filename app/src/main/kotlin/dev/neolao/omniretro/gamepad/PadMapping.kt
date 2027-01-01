@@ -24,21 +24,20 @@ fun Role.mayBeNone(): Boolean = this !is Role.Game && this != Role.Pause
  * The physical input (an Android key code) of each role of one console on one pad model; null is a shortcut with
  * no input. The keys are the roles the console has, and no input serves two roles. [pauseChord] is the two inputs
  * that open the pause menu when held together (null: none). They may be keys of game buttons, but never of a shortcut
- * role, Pause excepted: Pause opens the menu either way. In the general table of a pad ([general]), a shortcut may share
+ * role, Pause excepted: Pause opens the menu either way. In the general table of a pad ([isGeneral]), a shortcut may share
  * the input of a game button: a console that has the button keeps it, and the shortcut serves the others.
  */
 data class PadMapping(
     val inputs: Map<Role, Int?>,
     val pauseChord: Pair<Int, Int>? = null,
-    val general: Boolean = false,
+    val isGeneral: Boolean = false,
 )
 
-/** Whether [first] and [second] may hold the same input. */
 private fun PadMapping.mayShare(
     first: Role,
     second: Role,
 ): Boolean {
-    if (!general) {
+    if (!isGeneral) {
         return false
     }
     return (first is Role.Game && second.mayBeNone()) || (second is Role.Game && first.mayBeNone())
@@ -165,7 +164,8 @@ fun canSwap(
         return SwapCheck.NeedsInput
     }
     val otherHolder = mapping.copy(inputs = mapping.inputs - role).holderOf(former, holder)
-    if (otherHolder != null) {
+    // A shortcut still on that key gives way: Pause is the only role that cannot share it with one.
+    if (otherHolder != null && !otherHolder.mayBeNone()) {
         return SwapCheck.NeedsInput
     }
     return SwapCheck.Possible

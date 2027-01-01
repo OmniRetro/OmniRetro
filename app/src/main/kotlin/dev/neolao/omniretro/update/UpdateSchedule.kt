@@ -2,6 +2,26 @@ package dev.neolao.omniretro.update
 
 private const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
 
+/** Where a build finds its updates. */
+enum class UpdateSource { Releases, Trials }
+
+/** The source of the [installed] build: a trial follows the trials, a released app the releases, any other build nothing. */
+fun updateSourceOf(
+    installed: Version?,
+    debuggable: Boolean,
+): UpdateSource? {
+    if (installed == null) {
+        return null
+    }
+    if (!debuggable) {
+        return UpdateSource.Releases
+    }
+    if (installed.trial > 0) {
+        return UpdateSource.Trials
+    }
+    return null
+}
+
 /** Whether the app looks for an update at launch: switch on, a build the releases or the trials hold, and none done in the last 24 hours. */
 fun checksAtLaunch(
     enabled: Boolean,
