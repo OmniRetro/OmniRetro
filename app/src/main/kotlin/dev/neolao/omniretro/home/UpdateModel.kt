@@ -20,9 +20,11 @@ import dev.neolao.omniretro.update.decodeRelease
 import dev.neolao.omniretro.update.download
 import dev.neolao.omniretro.update.encode
 import dev.neolao.omniretro.update.fetchLatest
+import dev.neolao.omniretro.update.fetchLatestTrial
 import dev.neolao.omniretro.update.launchAction
 import dev.neolao.omniretro.update.on
 import dev.neolao.omniretro.update.pendingUpdate
+import dev.neolao.omniretro.update.versionOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -39,20 +41,25 @@ class UpdateModel(
     var state by mutableStateOf<UpdateState>(UpdateState.Idle)
         private set
 
-    /** False in a debug build and in one the releases do not hold: they never check. */
-    val available =
-        UPDATED_FROM_RELEASES && (application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0
-
     /** Where the downloaded APK waits for the installer, in the folder the FileProvider shares. */
     val apk = File(File(application.cacheDir, "shared"), "OmniRetro-update.apk")
 
     private val installed: Version? =
-        Version.parse(
+        versionOf(
             application.packageManager
                 .getPackageInfo(application.packageName, 0)
                 .versionName
                 .orEmpty(),
         )
+
+    // A trial build, numbered when it was built, follows the trials; a debug build without a number follows nothing.
+    private val isTrial = installed != null && installed.trial > 0
+
+    /** False in a build neither the releases nor the trials hold: it never checks. */
+    val available =
+        UPDATED_FROM_RELEASES &&
+            (isTrial || (application.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0)
+
     private var downloading: Job? = null
 
     init {
@@ -106,10 +113,15 @@ class UpdateModel(
 
     private fun launchActionNow(current: Version): LaunchAction {
         val settings = Settings(getApplication())
+        var lastCheckAt = settings.lastUpdateCheckAt
+        if (isTrial) {
+            // Several trials may come out the same day: every launch looks.
+            lastCheckAt = null
+        }
         return launchAction(
             settings.checkForUpdates,
             available,
-            settings.lastUpdateCheckAt,
+            lastCheckAt,
             System.currentTimeMillis(),
             decodeRelease(settings.rememberedUpdate),
             current,
@@ -122,13 +134,20 @@ class UpdateModel(
             send(UpdateEvent.CheckFailed)
             return
         }
-        when (val fetch = fetchLatest()) {
+        when (val fetch = fetchNewest()) {
             is Fetch.Fetched -> {
                 remember(fetch.release, current)
                 send(UpdateEvent.CheckFound(fetch.release, current))
             }
             Fetch.Unreachable -> send(UpdateEvent.CheckFailed)
         }
+    }
+
+    private suspend fun fetchNewest(): Fetch<Release> {
+        if (isTrial) {
+            return fetchLatestTrial()
+        }
+        return fetchLatest()
     }
 
     /** Records the day's check and the update found, so "Later" offers it again without a request. */

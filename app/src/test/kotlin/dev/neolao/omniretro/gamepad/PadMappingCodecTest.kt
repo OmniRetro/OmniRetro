@@ -10,7 +10,8 @@ private val B = Role.Game(PadButton.B)
 private val DEFAULT =
     PadMapping(linkedMapOf(A to 96, B to 97, Role.Pause to 4, Role.FastForward to 105, Role.Rewind to null))
 
-private const val HEAD = "pad-mappings-v1\n"
+private const val HEAD = "pad-mappings-v2\n"
+private const val HEAD_V1 = "pad-mappings-v1\n"
 
 class PadMappingCodecTest {
     @Test
@@ -25,7 +26,7 @@ class PadMappingCodecTest {
                     Role.Rewind to 105,
                 ),
             )
-        val back = decodeMappings(encodeMappings(mapOf("Pad" to edited)), DEFAULT)
+        val back = decodeMappings(encodeMappings(mapOf("Pad" to edited))) { DEFAULT }
         assertEquals(mapOf("Pad" to edited), back)
     }
 
@@ -35,28 +36,28 @@ class PadMappingCodecTest {
         val text = encodeMappings(mapOf("Pad" to wonderSwan))
 
         assertEquals(HEAD + "Pad\tR2=105\tA=96", text)
-        assertEquals(mapOf("Pad" to wonderSwan), decodeMappings(text, wonderSwan))
+        assertEquals(mapOf("Pad" to wonderSwan), decodeMappings(text) { wonderSwan })
     }
 
     @Test
     fun `pad names with separators, equals signs and newlines round-trip`() {
         val names = listOf("A\tB", "x=y", "line\nbreak", "100% 8BitDo & co", "")
         val tables = names.associateWith { DEFAULT }
-        assertEquals(tables, decodeMappings(encodeMappings(tables), DEFAULT))
+        assertEquals(tables, decodeMappings(encodeMappings(tables)) { DEFAULT })
     }
 
     @Test
     fun `no text and another version read as empty`() {
-        assertEquals(emptyMap<String, PadMapping>(), decodeMappings(null, DEFAULT))
-        assertEquals(emptyMap<String, PadMapping>(), decodeMappings("", DEFAULT))
-        assertEquals(emptyMap<String, PadMapping>(), decodeMappings("pad-mappings-v9\nP\tA=96", DEFAULT))
-        assertEquals(emptyMap<String, PadMapping>(), decodeMappings("garbage", DEFAULT))
+        assertEquals(emptyMap<String, PadMapping>(), decodeMappings(null) { DEFAULT })
+        assertEquals(emptyMap<String, PadMapping>(), decodeMappings("") { DEFAULT })
+        assertEquals(emptyMap<String, PadMapping>(), decodeMappings("pad-mappings-v9\nP\tA=96") { DEFAULT })
+        assertEquals(emptyMap<String, PadMapping>(), decodeMappings("garbage") { DEFAULT })
     }
 
     @Test
     fun `two roles on one input keep the first and give the other its default`() {
         val text = HEAD + "P\tA=110\tB=110\tPause=4\tFastForward=105\tRewind=none"
-        val table = decodeMappings(text, DEFAULT)["P"]!!
+        val table = decodeMappings(text) { DEFAULT }["P"]!!
         assertEquals(110, table.inputs[A])
         assertEquals(97, table.inputs[B])
     }
@@ -64,19 +65,19 @@ class PadMappingCodecTest {
     @Test
     fun `a default that still clashes after the repair gives the whole default`() {
         val text = HEAD + "P\tA=97\tB=garbage\tPause=4\tFastForward=105\tRewind=none"
-        assertEquals(DEFAULT, decodeMappings(text, DEFAULT)["P"])
+        assertEquals(DEFAULT, decodeMappings(text) { DEFAULT }["P"])
     }
 
     @Test
     fun `Pause with no input falls back to Back`() {
         val text = HEAD + "P\tA=96\tB=97\tPause=none\tFastForward=105\tRewind=none"
-        assertEquals(4, decodeMappings(text, DEFAULT)["P"]!!.inputs[Role.Pause])
+        assertEquals(4, decodeMappings(text) { DEFAULT }["P"]!!.inputs[Role.Pause])
     }
 
     @Test
     fun `a missing game button falls back to its default and an unknown role is ignored`() {
         val text = HEAD + "P\tA=110\tZ=111\tPause=4\tFastForward=none\tRewind=none"
-        val table = decodeMappings(text, DEFAULT)["P"]!!
+        val table = decodeMappings(text) { DEFAULT }["P"]!!
         assertEquals(110, table.inputs[A])
         assertEquals(97, table.inputs[B])
         assertEquals(null, table.inputs[Role.FastForward])
@@ -86,19 +87,19 @@ class PadMappingCodecTest {
     @Test
     fun `a game button with no input falls back to its default`() {
         val text = HEAD + "P\tA=none\tB=97\tPause=4\tFastForward=105\tRewind=none"
-        assertEquals(96, decodeMappings(text, DEFAULT)["P"]!!.inputs[A])
+        assertEquals(96, decodeMappings(text) { DEFAULT }["P"]!!.inputs[A])
     }
 
     @Test
     fun `a pause chord round-trips`() {
         val edited = PadMapping(DEFAULT.inputs, 103 to 102)
-        val back = decodeMappings(encodeMappings(mapOf("Pad" to edited)), CHORD_DEFAULT)
+        val back = decodeMappings(encodeMappings(mapOf("Pad" to edited))) { CHORD_DEFAULT }
         assertEquals(mapOf("Pad" to edited), back)
     }
 
     @Test
     fun `a table without a chord gets the default chord`() {
-        val back = decodeMappings(HEAD + "Pad\tA=97\tB=96\tPause=4\tFastForward=105\tRewind=none", CHORD_DEFAULT)
+        val back = decodeMappings(HEAD + "Pad\tA=97\tB=96\tPause=4\tFastForward=105\tRewind=none") { CHORD_DEFAULT }
         assertEquals(109 to 108, back.getValue("Pad").pauseChord)
     }
 
@@ -106,7 +107,7 @@ class PadMappingCodecTest {
     fun `a broken chord gets the default chord`() {
         for (broken in listOf("x+y", "102", "102+102", "102+", "none")) {
             val text = HEAD + "Pad\tA=96\tB=97\tPause=4\tFastForward=105\tRewind=none\tPauseChord=$broken"
-            assertEquals(broken, 109 to 108, decodeMappings(text, CHORD_DEFAULT).getValue("Pad").pauseChord)
+            assertEquals(broken, 109 to 108, decodeMappings(text) { CHORD_DEFAULT }.getValue("Pad").pauseChord)
         }
     }
 
@@ -119,7 +120,7 @@ class PadMappingCodecTest {
     @Test
     fun `a chord written in the other order is read as the default order`() {
         val text = HEAD + "Pad\tA=96\tB=97\tPause=4\tFastForward=105\tRewind=none\tPauseChord=108+109"
-        assertEquals(109 to 108, decodeMappings(text, CHORD_DEFAULT).getValue("Pad").pauseChord)
+        assertEquals(109 to 108, decodeMappings(text) { CHORD_DEFAULT }.getValue("Pad").pauseChord)
     }
 
     @Test
@@ -136,7 +137,7 @@ class PadMappingCodecTest {
                 ),
                 109 to 108,
             )
-        assertEquals(expected, decodeMappings(text, CHORD_DEFAULT).getValue("Pad"))
+        assertEquals(expected, decodeMappings(text) { CHORD_DEFAULT }.getValue("Pad"))
     }
 
     @Test
@@ -153,13 +154,13 @@ class PadMappingCodecTest {
                 ),
                 109 to 108,
             )
-        assertEquals(expected, decodeMappings(text, CHORD_DEFAULT).getValue("Pad"))
+        assertEquals(expected, decodeMappings(text) { CHORD_DEFAULT }.getValue("Pad"))
     }
 
     @Test
     fun `Pause on a chord key is kept`() {
         val text = HEAD + "Pad\tA=96\tB=97\tPause=109\tFastForward=105\tRewind=none"
-        assertEquals(109, decodeMappings(text, CHORD_DEFAULT).getValue("Pad").inputs[Role.Pause])
+        assertEquals(109, decodeMappings(text) { CHORD_DEFAULT }.getValue("Pad").inputs[Role.Pause])
     }
 
     private val bridge = Role.Game(PadButton.L)
@@ -184,7 +185,7 @@ class PadMappingCodecTest {
     @Test
     fun `a mapping saved before the new roles keeps the player's keys and gives the new roles their keys`() {
         val text = HEAD + "P\tA=97\tB=96\tPause=4\tFastForward=none\tRewind=none"
-        val table = decodeMappings(text, sixButtons).getValue("P")
+        val table = decodeMappings(text) { sixButtons }.getValue("P")
         assertEquals(97, table.inputs[A])
         assertEquals(96, table.inputs[B])
         assertEquals(102, table.inputs[bridge])
@@ -195,7 +196,7 @@ class PadMappingCodecTest {
     @Test
     fun `a shortcut saved on the key of a new role gives way and the other roles are kept`() {
         val text = HEAD + "P\tA=97\tB=96\tPause=4\tFastForward=103\tRewind=102"
-        val table = decodeMappings(text, sixButtons).getValue("P")
+        val table = decodeMappings(text) { sixButtons }.getValue("P")
         assertEquals(null, table.inputs[Role.FastForward])
         assertEquals(null, table.inputs[Role.Rewind])
         assertEquals(103, table.inputs[shoulderR])
@@ -207,7 +208,7 @@ class PadMappingCodecTest {
     @Test
     fun `a game button saved on the key of a new role stays and the new role takes a free default key`() {
         val text = HEAD + "P\tA=102\tB=96\tPause=4\tFastForward=none\tRewind=none"
-        val table = decodeMappings(text, sixButtons).getValue("P")
+        val table = decodeMappings(text) { sixButtons }.getValue("P")
         assertEquals(102, table.inputs[A])
         assertEquals(96, table.inputs[B])
         assertEquals(97, table.inputs[bridge])
@@ -218,7 +219,7 @@ class PadMappingCodecTest {
     @Test
     fun `Pause saved on the key of a new role stays and the new role takes a free default key`() {
         val text = HEAD + "P\tA=100\tB=97\tPause=103\tFastForward=none\tRewind=none"
-        val table = decodeMappings(text, sixButtons).getValue("P")
+        val table = decodeMappings(text) { sixButtons }.getValue("P")
         assertEquals(103, table.inputs[Role.Pause])
         assertEquals(100, table.inputs[A])
         assertEquals(102, table.inputs[bridge])
@@ -229,7 +230,7 @@ class PadMappingCodecTest {
     @Test
     fun `Pause on the key of a new role leaves its own default key when every other one is taken`() {
         val text = HEAD + "P\tA=96\tB=97\tPause=99\tFastForward=103\tRewind=none"
-        val table = decodeMappings(text, sixButtons).getValue("P")
+        val table = decodeMappings(text) { sixButtons }.getValue("P")
         assertEquals(99, table.inputs[Role.Pause])
         assertEquals(96, table.inputs[A])
         assertEquals(97, table.inputs[B])
@@ -242,11 +243,53 @@ class PadMappingCodecTest {
     @Test
     fun `a shortcut on the last free default key gives way to a new role`() {
         val text = HEAD + "P\tA=96\tB=97\tPause=99\tFastForward=4\tRewind=110"
-        val table = decodeMappings(text, sixButtons).getValue("P")
+        val table = decodeMappings(text) { sixButtons }.getValue("P")
         assertEquals(99, table.inputs[Role.Pause])
         assertEquals(4, table.inputs[x])
         assertEquals(null, table.inputs[Role.FastForward])
         assertEquals(110, table.inputs[Role.Rewind])
+    }
+
+    @Test
+    fun `each pad is repaired against its own default`() {
+        val other = PadMapping(DEFAULT.inputs + (Role.Pause to 110))
+        val text = encodeMappings(mapOf("One" to DEFAULT, "Two" to DEFAULT)).replace("Pause=4", "Pause=broken")
+        val tables =
+            decodeMappings(text) { name ->
+                if (name == "Two") {
+                    other
+                } else {
+                    DEFAULT
+                }
+            }
+        assertEquals(4, tables.getValue("One").inputs[Role.Pause])
+        assertEquals(110, tables.getValue("Two").inputs[Role.Pause])
+    }
+
+    @Test
+    fun `a general table keeps a shortcut on the key of a game button`() {
+        val general = generalMapping(fastForward = 105, rewind = 104, dsScreen = 104)
+        val edited = general.copy(inputs = general.inputs + (A to 110))
+        assertEquals(mapOf("Pad" to edited), decodeMappings(encodeMappings(mapOf("Pad" to edited))) { general })
+    }
+
+    @Test
+    fun `a version 1 table, whose A played B and X played Y, keeps what each key plays`() {
+        val default = defaultMapping("snes", generalMapping(105, 104, null), false, true, false)
+        val text = HEAD_V1 + "P\tA=110\tB=97\tX=99\tY=111\tL=102\tR=103\tPause=4"
+        val table = decodeMappings(text) { default }.getValue("P")
+        assertEquals(110, table.inputs[B])
+        assertEquals(97, table.inputs[A])
+        assertEquals(99, table.inputs[Role.Game(PadButton.Y)])
+        assertEquals(111, table.inputs[Role.Game(PadButton.X)])
+        assertEquals(102, table.inputs[Role.Game(PadButton.L)])
+    }
+
+    @Test
+    fun `a version 1 table never moved reads as the default`() {
+        val default = defaultMapping("gba", generalMapping(105, 104, null), false, true, false)
+        val text = HEAD_V1 + "P\tA=96\tB=97\tL=102\tR=103\tStart=108\tSelect=109\tPause=4\tFastForward=105\tRewind=none"
+        assertEquals(default, decodeMappings(text) { default }["P"])
     }
 }
 

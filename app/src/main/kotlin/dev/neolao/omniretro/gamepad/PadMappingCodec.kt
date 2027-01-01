@@ -3,7 +3,12 @@ package dev.neolao.omniretro.gamepad
 import java.net.URLDecoder
 import java.net.URLEncoder
 
-private const val VERSION = "pad-mappings-v1"
+private const val VERSION = "pad-mappings-v2"
+
+// Same lines, but A and B, then X and Y, played each other's button: each is read as the one it played.
+private const val VERSION_1 = "pad-mappings-v1"
+private val PLAYED_IN_VERSION_1 = mapOf("A" to "B", "B" to "A", "X" to "Y", "Y" to "X")
+
 private const val LINE = "\n"
 private const val FIELD = "\t"
 private const val NONE = "none"
@@ -34,19 +39,20 @@ fun encodeMappings(mappings: Map<String, PadMapping>): String {
 }
 
 /**
- * The tables [encodeMappings] wrote, each repaired against [default] (the mapping of a pad never edited, which gives
- * the roles the console has): an entry that is missing, unreadable, none for a role that needs an input, or on an
+ * The tables [encodeMappings] wrote, each repaired against [defaultOf] its pad (the mapping it has when never edited,
+ * which gives the roles the console has): an entry that is missing, unreadable, none for a role that needs an input, or on an
  * input another role has taken falls back to the default's. Nothing readable gives no table.
  */
 fun decodeMappings(
     text: String?,
-    default: PadMapping,
+    defaultOf: (padName: String) -> PadMapping,
 ): Map<String, PadMapping> {
     if (text.isNullOrEmpty()) {
         return emptyMap()
     }
     val lines = text.split(LINE)
-    if (lines.first() != VERSION) {
+    val version = lines.first()
+    if (version != VERSION && version != VERSION_1) {
         return emptyMap()
     }
     val result = linkedMapOf<String, PadMapping>()
@@ -54,33 +60,43 @@ fun decodeMappings(
         val fields = line.split(FIELD)
         val padName = unescapeOrNull(fields.first())
         if (padName != null) {
-            result[padName] = repair(fields.drop(1), default)
+            var entries = storedEntries(fields.drop(1))
+            if (version == VERSION_1) {
+                entries = entries.mapKeys { PLAYED_IN_VERSION_1[it.key] ?: it.key }
+            }
+            result[padName] = repair(entries, defaultOf(padName))
         }
     }
     return result
 }
 
+/** The text of each input by the id of its role. */
+private fun storedEntries(fields: List<String>): Map<String, String> =
+    fields.associate { it.substringBefore('=') to it.substringAfter('=', "") }
+
 private fun repair(
-    entries: List<String>,
+    stored: Map<String, String>,
     default: PadMapping,
 ): PadMapping {
-    val stored = entries.associate { it.substringBefore('=') to it.substringAfter('=', "") }
     val kept = keptInputs(stored, default)
     giveNewGameRolesTheirKeys(stored, default, kept)
     val inputs = linkedMapOf<Role, Int?>()
     for ((role, defaultInput) in default.inputs) {
         inputs[role] = if (role in kept) kept[role] else defaultInput
     }
-    val used = inputs.values.filterNotNull()
+    val used = inputs.filterKeys { default.needsOwnInput(it) }.values.filterNotNull()
     if (used.size != used.toSet().size) {
         return default
     }
     val chord = chordFrom(stored[CHORD], default.pauseChord)
     if (chord == null) {
-        return PadMapping(inputs)
+        return default.copy(inputs = inputs)
     }
-    return PadMapping(inputs).withChord(chord)
+    return default.copy(inputs = inputs).withChord(chord)
 }
+
+/** False for the shortcuts of a general table, which may hold an input another role has. */
+private fun PadMapping.needsOwnInput(role: Role): Boolean = !general || !role.mayBeNone()
 
 /** The stored input of each role that has a readable one not already taken by an earlier role. */
 private fun keptInputs(
@@ -93,7 +109,7 @@ private fun keptInputs(
         val value = stored[role.id()]
         val input = value?.toIntOrNull()
         val readable = input != null || (value == NONE && role.mayBeNone())
-        if (readable && (input == null || taken.add(input))) {
+        if (readable && (input == null || !default.needsOwnInput(role) || taken.add(input))) {
             kept[role] = input
         }
     }

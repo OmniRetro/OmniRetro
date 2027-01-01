@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
@@ -20,15 +21,26 @@ private const val DARK_SCRIM = 0x801B1B1B.toInt()
 @Composable
 fun EdgeToEdgeBars(dark: Boolean) {
     val activity = LocalContext.current as ComponentActivity
-    SideEffect {
-        val style =
-            if (dark) {
-                SystemBarStyle.dark(Color.TRANSPARENT)
-            } else {
-                SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
-            }
-        activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    SideEffect { activity.showBars(dark) }
+}
+
+/** The system bars over a page of its own colours, light on a [darkPage]; those of a look that [isDark] come back after it. */
+@Composable
+fun BarsOver(
+    darkPage: Boolean,
+    isDark: Boolean,
+) {
+    val activity = LocalContext.current as ComponentActivity
+    SideEffect { activity.showBars(darkPage) }
+    DisposableEffect(isDark) { onDispose { activity.showBars(isDark) } }
+}
+
+private fun ComponentActivity.showBars(dark: Boolean) {
+    var style = SystemBarStyle.light(Color.TRANSPARENT, DARK_SCRIM)
+    if (dark) {
+        style = SystemBarStyle.dark(Color.TRANSPARENT)
     }
+    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
 }
 
 /** An activity whose system bars are hidden and come back with a swipe, as on the game screen. */

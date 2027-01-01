@@ -101,6 +101,7 @@ import dev.neolao.omniretro.folder.Folder
 import dev.neolao.omniretro.gamepad.AnalogTriggers
 import dev.neolao.omniretro.gamepad.PadMapping
 import dev.neolao.omniretro.gamepad.Route
+import dev.neolao.omniretro.gamepad.keyAtSamePlace
 import dev.neolao.omniretro.gamepad.keyCodeOf
 import dev.neolao.omniretro.gamepad.readTriggers
 import dev.neolao.omniretro.library.GameKey
@@ -172,13 +173,13 @@ import dev.neolao.omniretro.settings.FastForwardSpeed
 import dev.neolao.omniretro.settings.FolderRole
 import dev.neolao.omniretro.settings.GameId
 import dev.neolao.omniretro.settings.GameOptionsActions
-import dev.neolao.omniretro.settings.PadMappings
 import dev.neolao.omniretro.settings.SaveWrite
 import dev.neolao.omniretro.settings.Settings
 import dev.neolao.omniretro.settings.activeConfigStore
 import dev.neolao.omniretro.settings.appearanceOf
 import dev.neolao.omniretro.settings.chooseSaveFolder
-import dev.neolao.omniretro.settings.defaultPadMapping
+import dev.neolao.omniretro.settings.consolePadMappings
+import dev.neolao.omniretro.settings.generalPadMappings
 import dev.neolao.omniretro.settings.isHdCapable
 import dev.neolao.omniretro.settings.loadGameStart
 import dev.neolao.omniretro.settings.numberedProfileName
@@ -214,12 +215,14 @@ import dev.neolao.omniretro.touch.applyTo
 import dev.neolao.omniretro.touch.availableActions
 import dev.neolao.omniretro.touch.faceButtonsToHide
 import dev.neolao.omniretro.touch.gameShapeOf
-import dev.neolao.omniretro.touch.hasGamepad
 import dev.neolao.omniretro.touch.hidingAll
 import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.isPad
+import dev.neolao.omniretro.touch.isPadKey
 import dev.neolao.omniretro.touch.lowerScreenRect
 import dev.neolao.omniretro.touch.newProfileName
 import dev.neolao.omniretro.touch.playedLayout
+import dev.neolao.omniretro.touch.playerRankOf
 import dev.neolao.omniretro.touch.profileOptions
 import dev.neolao.omniretro.touch.showsOneScreen
 import dev.neolao.omniretro.touch.splitScreen
@@ -434,6 +437,7 @@ class GameActivity : HiddenBarsActivity() {
 
     // Read when the screen resumes: the input handlers run for every gamepad event.
     private var padRouting = PadRouting(PadMapping(emptyMap()), emptyMap())
+    private var chosenPad: String? = null
     private val playerPads by lazy { PlayerPads(players()) }
     private val rumbleState = RumbleState()
     private val rumbleMotors by lazy { RumbleMotors(this) }
@@ -1287,8 +1291,10 @@ class GameActivity : HiddenBarsActivity() {
     }
 
     private fun applyPadRouting(settings: Settings) {
-        val default = defaultPadMapping(settings, system)
-        padRouting = padRoutingOf(PadMappings(settingsFile(applicationContext)), system, default)
+        chosenPad = settings.chosenPad
+        val store = settingsFile(applicationContext)
+        val general = generalPadMappings(store, settings)
+        padRouting = padRoutingOf(consolePadMappings(store, general, system, settings.rewindEnabled), general)
     }
 
     /** Rewind exists only while it is on, for the current view and window; off, nothing of it is left. */
@@ -1382,9 +1388,10 @@ class GameActivity : HiddenBarsActivity() {
     private fun refreshGamepadPresence() {
         val inputManager = getSystemService(InputManager::class.java)
         val devices = inputManager.inputDeviceIds.toList().mapNotNull { inputManager.getInputDevice(it) }
-        gamepadPresent = hasGamepad(devices.map { InputDeviceInfo(it.sources, it.isVirtual) })
-        val change = playerPads.sync(devices.associate { it.id to it.controllerNumber })
-        val connected = devices.count { it.controllerNumber > 0 }
+        gamepadPresent = devices.any { isPad(InputDeviceInfo(it.sources, it.isVirtual, it.name), chosenPad) }
+        val ranks = devices.associate { it.id to playerRankOf(it.controllerNumber, it.name, chosenPad) }
+        val change = playerPads.sync(ranks)
+        val connected = ranks.values.count { it > 0 }
         if (connected != gamepadCount) {
             gamepadCount = connected
             trace.event(gamepadsEvent(connected))
@@ -3213,7 +3220,7 @@ class GameActivity : HiddenBarsActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (!isGamepad(event.source)) {
+        if (!isPadKey(keyCode, event.source, event.device?.name, chosenPad)) {
             return super.onKeyDown(keyCode, event)
         }
         analogTriggers.keyDown(event.deviceId, keyCode, event.repeatCount)
@@ -3239,7 +3246,7 @@ class GameActivity : HiddenBarsActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (!isGamepad(event.source)) {
+        if (!isPadKey(keyCode, event.source, event.device?.name, chosenPad)) {
             return super.onKeyUp(keyCode, event)
         }
         chordDetector.up(event.deviceId, keyCode)
@@ -3289,7 +3296,7 @@ class GameActivity : HiddenBarsActivity() {
     }
 
     /**
-     * A key no role holds still reaches the core while it runs, except Back, which keeps opening the pause panel, and
+     * A key no role holds still reaches the core while it runs, as the button at its place, except Back, which keeps opening the pause panel, and
      * the key of a console button, which the core would read as that button. A pad with no port is consumed, so Android
      * never turns its keys into Back or Enter.
      */
@@ -3304,7 +3311,7 @@ class GameActivity : HiddenBarsActivity() {
         if (swallowsUnmapped(system, keyCode) || playerPads.portOf(event.deviceId) == null) {
             return true
         }
-        return sendToCore(keyCode, event, down)
+        return sendToCore(keyAtSamePlace(keyCode), event, down)
     }
 
     private fun sendToCore(

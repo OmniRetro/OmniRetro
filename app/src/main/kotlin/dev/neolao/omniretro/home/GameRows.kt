@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.nativeKeyCode
@@ -29,9 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.cover.coverUrl
 import dev.neolao.omniretro.library.Game
-import dev.neolao.omniretro.ui.GameCover
 import dev.neolao.omniretro.ui.ROW_MIN_HEIGHT
 import dev.neolao.omniretro.ui.focusRing
 
@@ -46,6 +46,8 @@ fun FavoriteStar(
     favorite: Boolean,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The colour of the star of a favorite, to change on a ground the colours of the look are not made for. */
+    starColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val label = if (favorite) R.string.library_remove_favorite else R.string.library_add_favorite
     val icon = if (favorite) R.drawable.ic_star else R.drawable.ic_star_border
@@ -53,6 +55,7 @@ fun FavoriteStar(
         checked = favorite,
         onCheckedChange = { onToggle() },
         modifier = modifier.focusRing(CircleShape),
+        colors = IconButtonDefaults.iconToggleButtonColors(checkedContentColor = starColor),
     ) {
         Icon(painterResource(icon), contentDescription = stringResource(label))
     }
@@ -118,13 +121,9 @@ fun GameRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GameCover(
-            game.title,
-            game.coverUrl(),
-            ui.download,
-            ui.missing,
+            game,
+            ui,
             MaterialTheme.shapes.small,
-            ui.keptCoverOf(game),
-            ui.onMissingCoverOf(game),
             Modifier.size(ROW_COVER),
         )
         Text(

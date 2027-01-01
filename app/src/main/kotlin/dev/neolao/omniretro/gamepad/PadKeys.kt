@@ -21,6 +21,19 @@ fun keyCodeOf(button: PadButton): Int? =
         PadButton.RightStickUp, PadButton.RightStickDown, PadButton.RightStickLeft, PadButton.RightStickRight -> null
     }
 
+/**
+ * The key that stands for the same place on the other kind of pad: an Android gamepad has A at the bottom and X on the
+ * left, where a console has B and Y.
+ */
+fun keyAtSamePlace(keyCode: Int): Int =
+    when (keyCode) {
+        KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_BUTTON_B
+        KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_BUTTON_A
+        KeyEvent.KEYCODE_BUTTON_X -> KeyEvent.KEYCODE_BUTTON_Y
+        KeyEvent.KEYCODE_BUTTON_Y -> KeyEvent.KEYCODE_BUTTON_X
+        else -> keyCode
+    }
+
 /** The motion axes an analog trigger is reported on, by pad model: the left trigger first, then the right one. */
 private val LEFT_TRIGGER_AXES = listOf(MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE)
 private val RIGHT_TRIGGER_AXES = listOf(MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS)

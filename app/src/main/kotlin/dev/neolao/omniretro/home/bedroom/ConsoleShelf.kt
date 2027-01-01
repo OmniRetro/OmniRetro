@@ -8,20 +8,13 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -36,7 +29,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
@@ -44,9 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,18 +44,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.home.EmptyLibrary
 import dev.neolao.omniretro.home.ScanProgress
 import dev.neolao.omniretro.home.SettingsAccess
 import dev.neolao.omniretro.home.SettingsButton
 import dev.neolao.omniretro.home.groupName
+import dev.neolao.omniretro.home.staging.EmptyStage
+import dev.neolao.omniretro.home.staging.StageScale
+import dev.neolao.omniretro.home.staging.groupPicture
+import dev.neolao.omniretro.home.staging.isWide
+import dev.neolao.omniretro.home.staging.motion
+import dev.neolao.omniretro.home.staging.rememberChosenFocus
+import dev.neolao.omniretro.home.staging.safeEdges
+import dev.neolao.omniretro.home.staging.stageScaleOf
+import dev.neolao.omniretro.home.staging.uncover
 import dev.neolao.omniretro.library.GameGroup
 import dev.neolao.omniretro.library.LibraryState
-import dev.neolao.omniretro.theme.assetAddress
 import dev.neolao.omniretro.ui.FitText
-import dev.neolao.omniretro.ui.FocusForKeys
-import dev.neolao.omniretro.ui.ScreenHeader
-import dev.neolao.omniretro.ui.focusEntersAt
 import dev.neolao.omniretro.ui.focusLeavesUpOrDown
 import dev.neolao.omniretro.ui.rememberAnimationsOn
 import kotlin.math.roundToInt
@@ -80,9 +74,6 @@ private const val LIT_SHARE = 0.88f
 private const val UNLIT_SHARE = 0.74f
 private val FLOOR = Color(0xFF0A0605)
 private val COUNT_INK = Color(0xFFF2D8AB)
-
-/** The address the image loader reads the picture of [group] at, that of the console for a system. */
-fun groupPicture(group: GameGroup): String = assetAddress("consoles/${group.id}.webp")
 
 /**
  * The games played last, the favorites and the consoles, each in a compartment of a shelf; the chosen one stands in the light. The focus of a gamepad or a first
@@ -99,24 +90,19 @@ fun ConsoleShelf(
     val groups = remember(counts) { counts.keys.toList() }
     var wanted by rememberSaveable { mutableStateOf<String?>(null) }
     val chosen = groups.firstOrNull { it.id == wanted } ?: groups.firstOrNull()
-    val bars = WindowInsets.safeDrawing.asPaddingValues()
-    val direction = LocalLayoutDirection.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val start = bars.calculateStartPadding(direction)
-        val end = bars.calculateEndPadding(direction)
-        val top = bars.calculateTopPadding()
-        val bottom = bars.calculateBottomPadding()
+        val edges = safeEdges()
+        val start = edges.start
+        val end = edges.end
+        val top = edges.top
+        val bottom = edges.bottom
         val width = maxWidth - start - end
         val height = maxHeight - bottom
         val wide = isWide(width.value, height.value)
-        val room = remember(width, height) { roomScaleOf(width.value, height.value) }
+        val room = remember(width, height) { stageScaleOf(width.value, height.value) }
         Box(Modifier.fillMaxSize().drawnOnce().wood(style.dressing, room))
         if (chosen == null) {
-            Column(Modifier.safeDrawingPadding()) {
-                ScreenHeader(stringResource(R.string.library_tab_systems)) { SettingsButton(settings) }
-                ScanProgress(state)
-                EmptyLibrary(state, settings)
-            }
+            EmptyStage(state, settings)
             return@BoxWithConstraints
         }
         var floor = room.dp(150)
@@ -180,27 +166,18 @@ private fun Compartments(
     padding: PaddingValues,
     gap: Dp,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     onChoose: (GameGroup) -> Unit,
     onOpen: (GameGroup) -> Unit,
 ) {
-    val chosenFocus = remember { FocusRequester() }
     // The chosen console is on the screen from the first frame, to take the focus.
     val grid = rememberLazyGridState(groups.indexOf(chosen))
     val animationsOn = rememberAnimationsOn()
-    // The chosen console may have been scrolled off the screen by touch.
-    val chosenOrFirst = {
-        if (grid.layoutInfo.visibleItemsInfo.any { it.key == chosen.id }) {
-            chosenFocus
-        } else {
-            FocusRequester.Default
-        }
-    }
-    FocusForKeys(chosenOrFirst)
+    val focus = rememberChosenFocus { grid.layoutInfo.visibleItemsInfo.any { it.key == chosen.id } }
     LaunchedEffect(chosen, columns) { grid.uncover(groups.indexOf(chosen), animationsOn) }
     LazyVerticalGrid(
         GridCells.Fixed(columns),
-        Modifier.fillMaxSize().focusLeavesUpOrDown().focusEntersAt(chosenOrFirst),
+        Modifier.fillMaxSize().focusLeavesUpOrDown().then(focus.entry),
         state = grid,
         contentPadding = padding,
         horizontalArrangement = Arrangement.spacedBy(gap),
@@ -209,7 +186,7 @@ private fun Compartments(
         items(groups, key = { it.id }) { group ->
             var focusTarget: Modifier = Modifier
             if (group == chosen) {
-                focusTarget = Modifier.focusRequester(chosenFocus)
+                focusTarget = Modifier.focusRequester(focus.chosen)
             }
             Compartment(
                 group,
@@ -225,25 +202,12 @@ private fun Compartments(
 }
 
 /** Scrolls just enough for the item at [place] to stand between the paddings of the grid, not under what covers them. */
-private suspend fun LazyGridState.uncover(
-    place: Int,
-    animated: Boolean,
-) {
-    val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == place }
-    if (item == null) {
-        scrollToItem(place)
-        return
-    }
-    val end = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding
-    scroll(hiddenPart(item.offset.y, item.size.height, end), animated)
-}
-
 @Composable
 private fun Compartment(
     group: GameGroup,
     lit: Boolean,
     dressing: BedroomDressing,
-    room: RoomScale,
+    room: StageScale,
     onChoose: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier,
@@ -294,7 +258,7 @@ private fun ChosenConsole(
     gameCount: Int,
     wide: Boolean,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     settings: SettingsAccess,
     onOpen: () -> Unit,
     modifier: Modifier,

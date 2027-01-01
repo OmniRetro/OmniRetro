@@ -1,4 +1,4 @@
-package dev.neolao.omniretro.home.bedroom
+package dev.neolao.omniretro.home.staging
 
 private const val CHANNEL = 0xFF
 private const val OPAQUE = 0xFF000000L

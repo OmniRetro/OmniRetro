@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import dev.neolao.omniretro.home.staging.StageScale
 import dev.neolao.omniretro.ui.FitText
 
 private const val WIDTH = 300
@@ -38,7 +39,7 @@ private val BUTTONS = listOf(Color(0xFFFFC53D), Color(0xFF3FA9F5), Color(0xFF4FD
 @Composable
 fun ArcadeCabinet(
     title: String,
-    room: RoomScale,
+    room: StageScale,
     style: BedroomStyle,
     modifier: Modifier,
     screen: @Composable () -> Unit,
@@ -89,7 +90,7 @@ fun ArcadeCabinet(
 }
 
 @Composable
-private fun BoxScope.ControlPanel(room: RoomScale) {
+private fun BoxScope.ControlPanel(room: StageScale) {
     Box(
         Modifier
             .align(Alignment.BottomCenter)

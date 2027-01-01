@@ -1,4 +1,4 @@
-package dev.neolao.omniretro.home.bedroom
+package dev.neolao.omniretro.home.staging
 
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
@@ -18,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -27,13 +26,10 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import dev.neolao.omniretro.cover.GameMedia
 import dev.neolao.omniretro.cover.coverHue
-import dev.neolao.omniretro.cover.coverUrl
 import dev.neolao.omniretro.cover.possibleAddress
 import dev.neolao.omniretro.cover.screenshotUrl
 import dev.neolao.omniretro.home.GameUi
 import dev.neolao.omniretro.library.Game
-import dev.neolao.omniretro.ui.COVER_RATIO
-import dev.neolao.omniretro.ui.GameCover
 import dev.neolao.omniretro.ui.isAbsent
 import dev.neolao.omniretro.ui.rememberAnimationsOn
 import kotlinx.coroutines.delay
@@ -46,16 +42,8 @@ private const val GLOW_VALUE = 0.6f
 private const val FETCH_DELAY_MILLIS = 500L
 private const val VIDEO_DELAY_MILLIS = 500L
 
-/** A tall picture is seen whole; any other takes the whole screen, as a console of its days did. */
-internal fun wholeOrStretched(ratio: Float): ContentScale {
-    if (ratio < 1f) {
-        return ContentScale.Fit
-    }
-    return ContentScale.FillBounds
-}
-
 /**
- * [game] being played: a picture of it, else its cover, then its video once it stays chosen for a second. No video plays when the animations of the phone
+ * [game] being played: a picture of it, else [otherwise], then its video once it stays chosen for a second. No video plays when the animations of the phone
  * are off. [scaleOf] tells how a picture takes the screen from its width over its height, which [onRatio] gets; [onGlow]
  * gets the colour of the light it throws.
  */
@@ -64,10 +52,10 @@ fun GamePicture(
     game: Game,
     ui: GameUi,
     sound: Boolean,
-    scaleOf: (Float) -> ContentScale,
-    onGlow: (Color) -> Unit,
     onRatio: (Float) -> Unit,
-    writtenTitle: @Composable () -> Unit,
+    scaleOf: (Float) -> ContentScale = { ContentScale.FillBounds },
+    onGlow: ((Color) -> Unit)? = null,
+    otherwise: @Composable () -> Unit = {},
 ) {
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         // The video in front tells the ratio, even when the still picture under it loads later.
@@ -77,7 +65,7 @@ fun GamePicture(
                 onRatio(ratio)
             }
         }
-        StillPicture(game, ui, scaleOf, onGlow, onStillRatio, writtenTitle)
+        StillPicture(game, ui, scaleOf, onGlow, onStillRatio, otherwise)
         if (rememberAnimationsOn()) {
             MovingPicture(game, ui, sound, scaleOf) {
                 moving = true
@@ -124,15 +112,15 @@ private fun MovingPicture(
     )
 }
 
-/** The game being played, from libretro, else from ScreenScraper; its cover while there is neither. */
+/** The game being played, from libretro, else from ScreenScraper; [otherwise] while there is neither. */
 @Composable
 private fun StillPicture(
     game: Game,
     ui: GameUi,
     scaleOf: (Float) -> ContentScale,
-    onGlow: (Color) -> Unit,
+    onGlow: ((Color) -> Unit)?,
     onRatio: (Float) -> Unit,
-    writtenTitle: @Composable () -> Unit,
+    otherwise: @Composable () -> Unit,
 ) {
     val address = remember(game) { ui.missing.possibleAddress(game.screenshotUrl()) }
     var failed by remember(game) { mutableStateOf(!ui.download || address == null) }
@@ -150,25 +138,11 @@ private fun StillPicture(
         PlayedPicture(fetched.file, scaleOf, onGlow, onRatio, onFailure = {})
         return
     }
-    var shape by remember(game) { mutableFloatStateOf(COVER_RATIO) }
     LaunchedEffect(game) {
-        onGlow(Color.hsv(coverHue(game.title).toFloat(), GLOW_SATURATION, GLOW_VALUE))
+        onGlow?.invoke(Color.hsv(coverHue(game.title).toFloat(), GLOW_SATURATION, GLOW_VALUE))
         ui.fetch(GameMedia.Screenshot, game)
     }
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        GameCover(
-            game.title,
-            game.coverUrl(),
-            ui.download,
-            ui.missing,
-            RectangleShape,
-            ui.keptCoverOf(game),
-            ui.onMissingCoverOf(game),
-            Modifier.aspectRatio(shape),
-            onShape = { shape = it },
-            writtenTitle,
-        )
-    }
+    otherwise()
 }
 
 /** The picture at [source], an address or a file. */
@@ -176,7 +150,7 @@ private fun StillPicture(
 private fun PlayedPicture(
     source: Any,
     scaleOf: (Float) -> ContentScale,
-    onGlow: (Color) -> Unit,
+    onGlow: ((Color) -> Unit)?,
     onRatio: (Float) -> Unit,
     onFailure: (Throwable) -> Unit,
 ) {
@@ -187,7 +161,7 @@ private fun PlayedPicture(
             ImageRequest
                 .Builder(context)
                 .data(source)
-                .allowHardware(false)
+                .allowHardware(onGlow == null)
                 .build()
         }
     var scale by remember(source) { mutableStateOf(ContentScale.Fit) }
@@ -201,9 +175,8 @@ private fun PlayedPicture(
             val ratio = picture.intrinsicWidth.toFloat() / maxOf(picture.intrinsicHeight, 1)
             scale = scaleOf(ratio)
             onRatio(ratio)
-            val glow = glowOf(picture)
-            if (glow != null) {
-                onGlow(glow)
+            if (onGlow != null) {
+                glowOf(picture)?.let(onGlow)
             }
         },
         onError = { onFailure(it.result.throwable) },

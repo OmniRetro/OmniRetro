@@ -357,7 +357,16 @@
     <string name="gamepad_in_chord">Teil der Pause-Kombination</string>
     <string name="gamepad_chord_reset">Auf %1$s zurücksetzen</string>
     <string name="gamepad_reset">Zurücksetzen</string>
-    <string name="gamepad_reset_confirm">Tasten für %1$s zurücksetzen (%2$s)?</string>
+    <string name="gamepad_used">Verwendeter Controller</string>
+    <string name="gamepad_used_hint">Drücke eine Taste deines Controllers oder wähle ihn in der Liste aus.</string>
+    <string name="gamepad_automatic">Automatisch</string>
+    <string name="gamepad_not_connected">Nicht verbunden</string>
+    <string name="gamepad_general_note">Alle Konsolen folgen diesen Tasten, außer denen mit eigenen. Ein Kürzel ist auf einer Konsole aus, die seine Taste zum Spielen braucht.</string>
+    <string name="gamepad_follows_note">Diese Tasten folgen den allgemeinen Controller-Einstellungen. Änderst du eine, bekommt diese Konsole eigene Tasten.</string>
+    <string name="gamepad_own_note">Diese Konsole hat eigene Tasten: Sie folgt den allgemeinen Controller-Einstellungen nicht mehr.</string>
+    <string name="gamepad_follow_general">Zurück zu den allgemeinen Tasten</string>
+    <string name="gamepad_follow_general_confirm">Für %1$s wieder die allgemeinen Tasten verwenden (%2$s)?</string>
+    <string name="gamepad_reset_general_confirm">Allgemeine Tasten zurücksetzen (%1$s)?</string>
     <string name="gamepad_configured">Eingerichtete Controller</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Ingame-Spielstand schreiben</string>
@@ -631,6 +640,17 @@
         <item quantity="one">%1$d Spiel im Regal</item>
         <item quantity="other">%1$d Spiele im Regal</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="one">%1$d Spiel</item>
+        <item quantity="other">%1$d Spiele</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d Favorit</item>
+        <item quantity="other">%1$d Favoriten</item>
+    </plurals>
+    <string name="library_last_played">Zuletzt gespielt: %1$s</string>
+    <string name="library_page_number">Nr. %1$d\nvon %2$d</string>
+    <string name="library_favorite">Favorit</string>
     <plurals name="library_state_count">
         <item quantity="one">%1$d Savestate</item>
         <item quantity="other">%1$d Savestates</item>

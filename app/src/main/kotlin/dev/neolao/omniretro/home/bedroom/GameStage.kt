@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.home.bedroom
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -16,6 +17,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import coil.compose.AsyncImage
 import dev.neolao.omniretro.home.GameUi
+import dev.neolao.omniretro.home.staging.GamePicture
+import dev.neolao.omniretro.home.staging.StageScale
+import dev.neolao.omniretro.home.staging.WholeCover
+import dev.neolao.omniretro.home.staging.groupPicture
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.GameGroup
 
@@ -52,15 +57,17 @@ fun GameStage(
     game: Game,
     title: String,
     ui: GameUi,
-    room: RoomScale,
+    room: StageScale,
     style: BedroomStyle,
     place: DevicePlace,
     onGlow: (Color) -> Unit,
 ) {
     var ratio by remember(game) { mutableFloatStateOf(1f) }
     val picture = @Composable { scaleOf: (Float) -> ContentScale ->
-        GamePicture(game, ui, style.dressing.videoSound, scaleOf, onGlow, onRatio = { ratio = it }) {
-            WrittenTitle(title, style, room)
+        GamePicture(game, ui, style.dressing.videoSound, onRatio = { ratio = it }, scaleOf, onGlow) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                WholeCover(game, ui) { WrittenTitle(title, style, room) }
+            }
         }
     }
     val sizes = place.sizes
@@ -131,4 +138,12 @@ private fun scaleOnHandheld(
         return ContentScale.FillBounds
     }
     return wholeOrStretched(ratio)
+}
+
+/** A tall picture is seen whole; any other takes the whole screen, as a console of its days did. */
+internal fun wholeOrStretched(ratio: Float): ContentScale {
+    if (ratio < 1f) {
+        return ContentScale.Fit
+    }
+    return ContentScale.FillBounds
 }

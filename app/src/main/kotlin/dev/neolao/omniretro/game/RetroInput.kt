@@ -52,7 +52,7 @@ private val GAMEPAD_KEYS =
 
 private val OUTSIDE = TouchPoint(-10f, 10f)
 
-/** Core key for [keyCode] of the pad on [port]: A/B and X/Y swapped (Android layout is not RetroPad's); null if not a pad key or no port. */
+/** Core key for the button [keyCode] of the pad on [port]; null if not a pad key or no port. */
 fun retroKeyOf(
     keyCode: Int,
     port: Int?,
@@ -60,17 +60,8 @@ fun retroKeyOf(
     if (port == null || keyCode !in GAMEPAD_KEYS) {
         return null
     }
-    return RetroKey(swapped(keyCode), port)
+    return RetroKey(keyCode, port)
 }
-
-private fun swapped(keyCode: Int): Int =
-    when (keyCode) {
-        KeyEvent.KEYCODE_BUTTON_B -> KeyEvent.KEYCODE_BUTTON_A
-        KeyEvent.KEYCODE_BUTTON_A -> KeyEvent.KEYCODE_BUTTON_B
-        KeyEvent.KEYCODE_BUTTON_X -> KeyEvent.KEYCODE_BUTTON_Y
-        KeyEvent.KEYCODE_BUTTON_Y -> KeyEvent.KEYCODE_BUTTON_X
-        else -> keyCode
-    }
 
 /** What a joystick motion of the pad on [port] tells the core, read through [axis]; nothing for any other source (a combined source too) or no port. */
 fun stickMovesOf(

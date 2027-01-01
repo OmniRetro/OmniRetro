@@ -2,7 +2,7 @@ package dev.neolao.omniretro.update
 
 private const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
 
-/** Whether the app looks for an update at launch: switch on, a build the releases hold (not a debug one), and none done in the last 24 hours. */
+/** Whether the app looks for an update at launch: switch on, a build the releases or the trials hold, and none done in the last 24 hours. */
 fun checksAtLaunch(
     enabled: Boolean,
     available: Boolean,

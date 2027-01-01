@@ -10,19 +10,11 @@ import org.junit.Test
 
 class RetroInputTest {
     @Test
-    fun `swaps A with B for the core`() {
-        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_B, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_A, 0))
-        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_A, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_B, 0))
-    }
-
-    @Test
-    fun `swaps X with Y for the core`() {
-        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_Y, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_X, 0))
-        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_X, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_Y, 0))
-    }
-
-    @Test
-    fun `keeps the other gamepad keys as they are`() {
+    fun `gives the core the button it is asked for`() {
+        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_A, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_A, 0))
+        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_B, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_B, 0))
+        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_X, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_X, 0))
+        assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_Y, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_Y, 0))
         assertEquals(RetroKey(KeyEvent.KEYCODE_DPAD_UP, 0), retroKeyOf(KeyEvent.KEYCODE_DPAD_UP, 0))
         assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_START, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_START, 0))
         assertEquals(RetroKey(KeyEvent.KEYCODE_BUTTON_THUMBR, 0), retroKeyOf(KeyEvent.KEYCODE_BUTTON_THUMBR, 0))

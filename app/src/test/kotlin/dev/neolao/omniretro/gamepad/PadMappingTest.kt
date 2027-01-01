@@ -171,3 +171,47 @@ class PadMappingTest {
         assertEquals(SwapCheck.Possible, canSwap(BASE, A, 110))
     }
 }
+
+class GeneralTableTest {
+    private val general = generalMapping(fastForward = 105, rewind = 104, dsScreen = null)
+    private val a = Role.Game(PadButton.A)
+    private val b = Role.Game(PadButton.B)
+    private val r2 = Role.Game(PadButton.R2)
+
+    @Test
+    fun `a shortcut takes the key of a game button without asking`() {
+        val outcome = assign(general, Role.FastForward, 99) as Assignment.Done
+        assertEquals(99, outcome.mapping.inputs[Role.FastForward])
+        assertEquals(99, outcome.mapping.inputs[Role.Game(PadButton.Y)])
+    }
+
+    @Test
+    fun `two game buttons, two shortcuts, or Pause and anything never share a key`() {
+        assertEquals(Assignment.Taken(b), assign(general, a, 96))
+        assertEquals(Assignment.Taken(Role.Rewind), assign(general, Role.FastForward, 104))
+        assertEquals(Assignment.Taken(Role.Pause), assign(general, Role.FastForward, 4))
+        assertEquals(Assignment.Taken(a), assign(general, Role.Pause, 97))
+    }
+
+    @Test
+    fun `a swap leaves the shortcut that shared the key where it was`() {
+        val swapped = swap(general, a, 105)
+        assertEquals(105, swapped.inputs[a])
+        assertEquals(97, swapped.inputs[r2])
+        assertEquals(105, swapped.inputs[Role.FastForward])
+    }
+
+    @Test
+    fun `Pause on a shared key leaves the shortcut without one`() {
+        val swapped = swap(general, Role.Pause, 105)
+        assertEquals(105, swapped.inputs[Role.Pause])
+        assertEquals(4, swapped.inputs[r2])
+        assertEquals(null, swapped.inputs[Role.FastForward])
+    }
+
+    @Test
+    fun `a shortcut cannot give Pause a key a game button has`() {
+        assertEquals(SwapCheck.NeedsInput, canSwap(general, Role.FastForward, 4))
+        assertEquals(general, swap(general, Role.FastForward, 4))
+    }
+}

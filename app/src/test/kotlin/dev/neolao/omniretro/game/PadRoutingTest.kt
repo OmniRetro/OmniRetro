@@ -4,8 +4,10 @@ import android.view.KeyEvent
 import dev.neolao.omniretro.gamepad.PadMapping
 import dev.neolao.omniretro.gamepad.Role
 import dev.neolao.omniretro.gamepad.Route
+import dev.neolao.omniretro.gamepad.generalMapping
 import dev.neolao.omniretro.settings.PadMappings
 import dev.neolao.omniretro.settings.SettingsFile
+import dev.neolao.omniretro.settings.consolePadMappings
 import dev.neolao.omniretro.touch.PadButton
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,7 +32,10 @@ class PadRoutingTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private val store by lazy { PadMappings(SettingsFile(tmp.root.resolve("s.properties")) { emptyMap() }) }
+    private val file by lazy { SettingsFile(tmp.root.resolve("s.properties")) { emptyMap() } }
+    private val general by lazy { PadMappings(file, "general") { generalMapping(105, 104, null) } }
+
+    private fun routing() = padRoutingOf(consolePadMappings(file, general, "gba", rewindEnabled = false), general)
 
     @Test
     fun `a stored pad routes by its own table`() {
@@ -65,19 +70,24 @@ class PadRoutingTest {
 
     @Test
     fun `the stored tables of a console are read once into the routing`() {
-        store.swap("gba", "Xbox", DEFAULT, A, 97)
-        val routing = padRoutingOf(store, "gba", DEFAULT)
-        assertEquals(Route.Game(PadButton.A), routing.routeOf("Xbox", 97))
-        assertEquals(Route.Game(PadButton.B), routing.routeOf("Xbox", 96))
-        assertEquals(Route.Game(PadButton.A), routing.routeOf("Other", 96))
+        consolePadMappings(file, general, "gba", rewindEnabled = false).swap("Xbox", A, 96)
+        val routing = routing()
+        assertEquals(Route.Game(PadButton.A), routing.routeOf("Xbox", 96))
+        assertEquals(Route.Game(PadButton.B), routing.routeOf("Xbox", 97))
+        assertEquals(Route.Game(PadButton.A), routing.routeOf("Other", 97))
     }
 
     @Test
     fun `a corrupt stored table falls back to the default`() {
-        val file = tmp.root.resolve("s.properties")
-        file.writeText("gamepad_mapping_v1_gba=garbage\n")
-        val routing = padRoutingOf(PadMappings(SettingsFile(file) { emptyMap() }), "gba", DEFAULT)
-        assertEquals(Route.Game(PadButton.A), routing.routeOf("Xbox", 96))
+        tmp.root.resolve("s.properties").writeText("gamepad_mapping_v1_gba=garbage\n")
+        assertEquals(Route.Game(PadButton.A), routing().routeOf("Xbox", 97))
+    }
+
+    @Test
+    fun `a pad edited only in general routes by its general table`() {
+        general.swap("Xbox", A, 96)
+        assertEquals(Route.Game(PadButton.A), routing().routeOf("Xbox", 96))
+        assertEquals(Route.Game(PadButton.A), routing().routeOf("Other", 97))
     }
 }
 
@@ -152,11 +162,13 @@ class SwallowsUnmappedKeyTest {
     fun `a console button key is swallowed once no role holds it`() {
         assertTrue(swallowsUnmapped("gba", 96))
         assertTrue(swallowsUnmapped("gba", 108))
+        assertTrue(swallowsUnmapped("atari2600", 96))
     }
 
     @Test
     fun `a key that is no button of this console still reaches the core`() {
         assertFalse(swallowsUnmapped("gba", 19))
+        assertFalse(swallowsUnmapped("atari2600", 97))
         assertFalse(swallowsUnmapped("gba", 99))
     }
 

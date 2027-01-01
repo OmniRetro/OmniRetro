@@ -40,9 +40,11 @@ private sealed interface SettingsPage {
     data object BiosFiles : SettingsPage
 
     data object Reports : SettingsPage
+
+    data object Gamepad : SettingsPage
 }
 
-/** Every setting, in one scrolling column; a console, the BIOS files and the performance reports open their own screen. */
+/** Every setting, in one scrolling column; a console, the gamepad, the BIOS files and the performance reports open their own screen. */
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
@@ -77,6 +79,10 @@ fun SettingsScreen(
             ReportsScreen(onBack = { opened = null }, modifier)
             return
         }
+        SettingsPage.Gamepad -> {
+            GamepadScreen(system = null, onBack = { opened = null }, modifier)
+            return
+        }
         null -> {}
     }
     Column(modifier) {
@@ -88,6 +94,15 @@ fun SettingsScreen(
                     stringResource(R.string.settings_appearance),
                 ) { ThemeSection(appearance, onAppearanceChange) }
                 SettingsGroup(stringResource(R.string.settings_playing)) {
+                    ListRow(
+                        label = stringResource(R.string.settings_gamepad),
+                        showChevron = true,
+                        modifier = Modifier.startFocus(enabled = lastOpened == SettingsPage.Gamepad),
+                        onClick = {
+                            lastOpened = SettingsPage.Gamepad
+                            opened = SettingsPage.Gamepad
+                        },
+                    )
                     ResumeSection()
                     SaveWriteSection()
                     if (!television) {

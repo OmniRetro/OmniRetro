@@ -364,7 +364,16 @@
     <string name="gamepad_in_chord">Se usa en la combinación de pausa</string>
     <string name="gamepad_chord_reset">Restablecer a %1$s</string>
     <string name="gamepad_reset">Restablecer</string>
-    <string name="gamepad_reset_confirm">¿Restablecer los botones de %1$s para %2$s?</string>
+    <string name="gamepad_used">Gamepad usado</string>
+    <string name="gamepad_used_hint">Pulsa un botón de tu gamepad o elígelo en la lista.</string>
+    <string name="gamepad_automatic">Automático</string>
+    <string name="gamepad_not_connected">No conectado</string>
+    <string name="gamepad_general_note">Todas las consolas siguen estos botones, salvo las que tienen los suyos. Un atajo queda inactivo en una consola que usa su botón para jugar.</string>
+    <string name="gamepad_follows_note">Estos botones siguen los ajustes generales del gamepad. Cambiar uno da a esta consola sus propios botones.</string>
+    <string name="gamepad_own_note">Esta consola tiene sus propios botones: ya no sigue los ajustes generales del gamepad.</string>
+    <string name="gamepad_follow_general">Volver a los botones generales</string>
+    <string name="gamepad_follow_general_confirm">¿Volver a dar a %1$s los botones generales para %2$s?</string>
+    <string name="gamepad_reset_general_confirm">¿Restablecer los botones generales para %1$s?</string>
     <string name="gamepad_configured">Gamepads configurados</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Escribir la partida guardada del juego</string>
@@ -640,6 +649,19 @@
         <item quantity="many">%1$d juegos en la estantería</item>
         <item quantity="other">%1$d juegos en la estantería</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="one">%1$d juego</item>
+        <item quantity="many">%1$d juegos</item>
+        <item quantity="other">%1$d juegos</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d favorito</item>
+        <item quantity="many">%1$d favoritos</item>
+        <item quantity="other">%1$d favoritos</item>
+    </plurals>
+    <string name="library_last_played">Última partida: %1$s</string>
+    <string name="library_page_number">N.º %1$d\nde %2$d</string>
+    <string name="library_favorite">Favorito</string>
     <plurals name="library_state_count">
         <item quantity="one">%1$d estado guardado</item>
         <item quantity="many">%1$d estados guardados</item>

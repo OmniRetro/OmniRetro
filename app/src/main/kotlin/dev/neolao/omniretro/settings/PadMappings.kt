@@ -10,113 +10,115 @@ import dev.neolao.omniretro.gamepad.clear
 import dev.neolao.omniretro.gamepad.decodeMappings
 import dev.neolao.omniretro.gamepad.defaultMapping
 import dev.neolao.omniretro.gamepad.encodeMappings
+import dev.neolao.omniretro.gamepad.generalMapping
 import dev.neolao.omniretro.gamepad.swap
 import dev.neolao.omniretro.gamepad.withChord
 
 private const val MAPPINGS_KEY = "gamepad_mapping_v1_"
 
-/** What a pad never edited does on [system]: the default the game and the gamepad screen both start from. */
-fun defaultPadMapping(
+// Takes the place of a system id in the key; no system has this id.
+private const val GENERAL = "general"
+
+/** The general tables: what each pad does on every console that has no table of its own for it. */
+fun generalPadMappings(
+    store: SettingsFile,
     settings: Settings,
+): PadMappings {
+    val default =
+        generalMapping(
+            fastForward = settings.fastForwardButton.keyCode,
+            rewind = settings.rewindButton.keyCode,
+            dsScreen = settings.dsScreenButton.keyCode,
+        )
+    return PadMappings(store, GENERAL) { default }
+}
+
+/** The tables of [system]; a pad never edited for it follows its table in [general], as it is now. */
+fun consolePadMappings(
+    store: SettingsFile,
+    general: PadMappings,
     system: String,
-): PadMapping =
-    defaultMapping(
-        system = system,
-        fastForward = settings.fastForwardButton.keyCode,
-        rewind = settings.rewindButton.keyCode,
-        dsScreen = settings.dsScreenButton.keyCode,
-        rewindEnabled = settings.rewindEnabled,
-        rewinds = rewinds(system),
-        hasTwoScreens = twoScreenCoreOf(system) != null,
-    )
+    rewindEnabled: Boolean,
+): PadMappings {
+    val generalTables = general.padNames().associateWith { general.mapping(it) }
+    return PadMappings(store, system) { padName ->
+        defaultMapping(
+            system = system,
+            general = generalTables[padName] ?: general.default(padName),
+            rewindEnabled = rewindEnabled,
+            rewinds = rewinds(system),
+            hasTwoScreens = twoScreenCoreOf(system) != null,
+        )
+    }
+}
 
 /**
- * The gamepad mappings of every console, one settings key each holding every pad model the player edited, read fresh
- * at every call. A pad is named by its device name, trimmed. A pad never edited has the default mapping the caller
- * computes from the legacy shortcut settings; the first edit stores the whole table, so a later change of those
- * settings never moves a button the player set. The legacy settings are never written here.
+ * The gamepad mappings of one [place] (a console, or the general tables), one settings key holding every pad model the
+ * player edited there, read fresh at every call. A pad is named by its device name, trimmed. A pad never edited there
+ * has the mapping [defaultOf] gives; the first edit stores the whole table, so a later change of the default never moves
+ * a button the player set. [defaultOf] must not use [store].
  */
 class PadMappings(
     private val store: SettingsFile,
+    place: String,
+    private val defaultOf: (padName: String) -> PadMapping,
 ) {
-    /** The pad's stored mapping, else [default]. */
-    fun mapping(
-        system: String,
-        padName: String,
-        default: PadMapping,
-    ): PadMapping = load(system, default)[padName.trim()] ?: default
+    private val key = "$MAPPINGS_KEY$place"
 
-    /** The pad models with a stored mapping for the console. */
-    fun padNames(
-        system: String,
-        default: PadMapping,
-    ): List<String> = load(system, default).keys.toList()
+    /** The pad's stored mapping, else its default. */
+    fun mapping(padName: String): PadMapping = load()[padName.trim()] ?: default(padName)
+
+    /** What the pad does here when it has no stored mapping. */
+    fun default(padName: String): PadMapping = defaultOf(padName.trim())
+
+    /** The pad models with a stored mapping. */
+    fun padNames(): List<String> = load().keys.toList()
 
     /** Puts [role] on [input] unless another role holds it, and says which one does. */
     fun assign(
-        system: String,
         padName: String,
-        default: PadMapping,
         role: Role,
         input: Int,
     ): Assignment {
-        var result: Assignment = Assignment.Done(default)
-        change(system, default) { tables ->
-            val outcome = assign(tables[padName.trim()] ?: default, role, input)
-            result = outcome
-            when (outcome) {
-                is Assignment.Done -> tables + (padName.trim() to outcome.mapping)
-                is Assignment.Taken, Assignment.InChord -> tables
-            }
+        val outcome = assign(mapping(padName), role, input)
+        if (outcome is Assignment.Done) {
+            change(padName) { outcome.mapping }
         }
-        return result
+        return outcome
     }
 
     /** Puts [role] on [input], the role that held it taking the former input of [role]. */
     fun swap(
-        system: String,
         padName: String,
-        default: PadMapping,
         role: Role,
         input: Int,
-    ) = change(system, default) { tables ->
-        tables + (padName.trim() to swap(tables[padName.trim()] ?: default, role, input))
-    }
+    ) = change(padName) { swap(it, role, input) }
 
     /** Leaves the shortcut [role] without input. */
     fun clear(
-        system: String,
         padName: String,
-        default: PadMapping,
         role: Role,
-    ) = change(system, default) { tables ->
-        tables + (padName.trim() to clear(tables[padName.trim()] ?: default, role))
-    }
+    ) = change(padName) { clear(it, role) }
 
     /** Opens pause on [chord] for the pad; a shortcut on one of its keys is left without input, the rest stays. */
     fun setPauseChord(
-        system: String,
         padName: String,
-        default: PadMapping,
         chord: Pair<Int, Int>,
-    ) = change(system, default) { tables ->
-        tables + (padName.trim() to (tables[padName.trim()] ?: default).withChord(chord))
-    }
+    ) = change(padName) { it.withChord(chord) }
 
-    /** Forgets the pad's stored mapping: it goes back to the default. */
-    fun reset(
-        system: String,
-        padName: String,
-        default: PadMapping,
-    ) = change(system, default) { tables -> tables - padName.trim() }
+    /** Forgets the pad's stored mapping: it goes back to its default. */
+    fun reset(padName: String) = update { tables -> tables - padName.trim() }
 
     private fun change(
-        system: String,
-        default: PadMapping,
-        edit: (Map<String, PadMapping>) -> Map<String, PadMapping>,
+        padName: String,
+        edit: (PadMapping) -> PadMapping,
     ) {
-        store.update(key(system)) { stored ->
-            val tables = edit(decodeMappings(stored, default))
+        update { tables -> tables + (padName.trim() to edit(tables[padName.trim()] ?: default(padName))) }
+    }
+
+    private fun update(edit: (Map<String, PadMapping>) -> Map<String, PadMapping>) {
+        store.update(key) { stored ->
+            val tables = edit(decodeMappings(stored, defaultOf))
             if (tables.isEmpty()) {
                 null
             } else {
@@ -125,10 +127,5 @@ class PadMappings(
         }
     }
 
-    private fun load(
-        system: String,
-        default: PadMapping,
-    ): Map<String, PadMapping> = decodeMappings(store.get(key(system)), default)
-
-    private fun key(system: String): String = "$MAPPINGS_KEY$system"
+    private fun load(): Map<String, PadMapping> = decodeMappings(store.get(key), defaultOf)
 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import dev.neolao.omniretro.home.staging.StageScale
 import dev.neolao.omniretro.ui.FitText
 import dev.neolao.omniretro.ui.focusRing
 
@@ -23,7 +24,7 @@ fun Pill(
     text: String,
     ground: Color,
     textStyle: TextStyle,
-    room: RoomScale,
+    room: StageScale,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -48,7 +49,7 @@ private val PILL_HEIGHT = 40.dp
 fun DarkPill(
     text: String,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

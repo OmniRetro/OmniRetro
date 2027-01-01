@@ -61,6 +61,10 @@ fun <T : Any> fetchResult(
 /** Asks GitHub for the latest final release of OmniRetro. */
 suspend fun fetchLatest(): Fetch<Release> = fetchLatestOf(PROJECT_REPOSITORY) { parseLatestRelease(it, deviceAbi()) }
 
+/** Asks GitHub for the latest trial of OmniRetro, among its newest releases. */
+suspend fun fetchLatestTrial(): Fetch<Release> =
+    fetchFrom("https://api.github.com/repos/$PROJECT_REPOSITORY/releases") { parseLatestTrial(it, deviceAbi()) }
+
 /**
  * Asks GitHub for the latest release of [repository], `owner/name`, read by [parse]; any network failure or refusal is
  * [Fetch.Unreachable].
@@ -68,9 +72,14 @@ suspend fun fetchLatest(): Fetch<Release> = fetchLatestOf(PROJECT_REPOSITORY) { 
 suspend fun <T : Any> fetchLatestOf(
     repository: String,
     parse: (String) -> T?,
+): Fetch<T> = fetchFrom("https://api.github.com/repos/$repository/releases/latest", parse)
+
+private suspend fun <T : Any> fetchFrom(
+    address: String,
+    parse: (String) -> T?,
 ): Fetch<T> =
     withContext(Dispatchers.IO) {
-        val connection = open("https://api.github.com/repos/$repository/releases/latest")
+        val connection = open(address)
         if (connection == null) {
             return@withContext Fetch.Unreachable
         }

@@ -3,6 +3,8 @@ package dev.neolao.omniretro.settings
 import dev.neolao.omniretro.gamepad.Assignment
 import dev.neolao.omniretro.gamepad.PadMapping
 import dev.neolao.omniretro.gamepad.Role
+import dev.neolao.omniretro.gamepad.generalMapping
+import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
 import dev.neolao.omniretro.touch.PadButton
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -20,44 +22,46 @@ class PadMappingsTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
+    private fun gba(default: PadMapping = DEFAULT) = PadMappings(file, "gba") { default }
+
     private val file by lazy { SettingsFile(tmp.root.resolve("s.properties")) { emptyMap() } }
 
     @Test
     fun `a pad never edited has the default mapping and is not listed`() {
-        val mappings = PadMappings(file)
-        assertEquals(DEFAULT, mappings.mapping("gba", "Pad", DEFAULT))
-        assertEquals(emptyList<String>(), mappings.padNames("gba", DEFAULT))
+        val mappings = gba()
+        assertEquals(DEFAULT, mappings.mapping("Pad"))
+        assertEquals(emptyList<String>(), mappings.padNames())
     }
 
     @Test
     fun `an assignment is stored and read back`() {
-        val mappings = PadMappings(file)
-        val result = mappings.assign("gba", "Pad", DEFAULT, A, 110)
+        val mappings = gba()
+        val result = mappings.assign("Pad", A, 110)
         assertEquals(Assignment.Done(PadMapping(DEFAULT.inputs + (A to 110))), result)
-        assertEquals(110, PadMappings(file).mapping("gba", "Pad", DEFAULT).inputs[A])
-        assertEquals(listOf("Pad"), mappings.padNames("gba", DEFAULT))
+        assertEquals(110, gba().mapping("Pad").inputs[A])
+        assertEquals(listOf("Pad"), mappings.padNames())
     }
 
     @Test
     fun `the first edit keeps the whole table so a later default never moves a button`() {
-        PadMappings(file).assign("gba", "Pad", DEFAULT, A, 110)
+        gba().assign("Pad", A, 110)
         val laterDefault = PadMapping(DEFAULT.inputs + (Role.FastForward to 104))
-        assertEquals(105, PadMappings(file).mapping("gba", "Pad", laterDefault).inputs[Role.FastForward])
+        assertEquals(105, gba(laterDefault).mapping("Pad").inputs[Role.FastForward])
     }
 
     @Test
     fun `a taken input changes nothing and names its role`() {
-        val mappings = PadMappings(file)
-        assertEquals(Assignment.Taken(B), mappings.assign("gba", "Pad", DEFAULT, A, 97))
-        assertEquals(emptyList<String>(), mappings.padNames("gba", DEFAULT))
+        val mappings = gba()
+        assertEquals(Assignment.Taken(B), mappings.assign("Pad", A, 97))
+        assertEquals(emptyList<String>(), mappings.padNames())
     }
 
     @Test
     fun `swap and clear are stored`() {
-        val mappings = PadMappings(file)
-        mappings.swap("gba", "Pad", DEFAULT, A, 97)
-        mappings.clear("gba", "Pad", DEFAULT, Role.FastForward)
-        val stored = mappings.mapping("gba", "Pad", DEFAULT)
+        val mappings = gba()
+        mappings.swap("Pad", A, 97)
+        mappings.clear("Pad", Role.FastForward)
+        val stored = mappings.mapping("Pad")
         assertEquals(97, stored.inputs[A])
         assertEquals(96, stored.inputs[B])
         assertNull(stored.inputs[Role.FastForward])
@@ -65,55 +69,86 @@ class PadMappingsTest {
 
     @Test
     fun `pads and consoles are independent and names are trimmed`() {
-        val mappings = PadMappings(file)
-        mappings.assign("gba", " Pad ", DEFAULT, A, 110)
-        assertEquals(110, mappings.mapping("gba", "Pad", DEFAULT).inputs[A])
-        assertEquals(96, mappings.mapping("gba", "Other", DEFAULT).inputs[A])
-        assertEquals(96, mappings.mapping("snes", "Pad", DEFAULT).inputs[A])
+        val mappings = gba()
+        mappings.assign(" Pad ", A, 110)
+        assertEquals(110, mappings.mapping("Pad").inputs[A])
+        assertEquals(96, mappings.mapping("Other").inputs[A])
+        assertEquals(96, PadMappings(file, "snes") { DEFAULT }.mapping("Pad").inputs[A])
     }
 
     @Test
     fun `reset forgets only that pad`() {
-        val mappings = PadMappings(file)
-        mappings.assign("gba", "One", DEFAULT, A, 110)
-        mappings.assign("gba", "Two", DEFAULT, A, 111)
-        mappings.reset("gba", "One", DEFAULT)
-        assertEquals(listOf("Two"), mappings.padNames("gba", DEFAULT))
-        assertEquals(96, mappings.mapping("gba", "One", DEFAULT).inputs[A])
+        val mappings = gba()
+        mappings.assign("One", A, 110)
+        mappings.assign("Two", A, 111)
+        mappings.reset("One")
+        assertEquals(listOf("Two"), mappings.padNames())
+        assertEquals(96, mappings.mapping("One").inputs[A])
     }
 
     @Test
     fun `an unreadable stored value reads as the default`() {
         file.set("gamepad_mapping_v1_gba", "###")
-        assertEquals(DEFAULT, PadMappings(file).mapping("gba", "Pad", DEFAULT))
+        assertEquals(DEFAULT, gba().mapping("Pad"))
     }
 
     @Test
     fun `the legacy shortcut settings are left alone`() {
         file.set("fast_forward_button", "l2")
-        PadMappings(file).assign("gba", "Pad", DEFAULT, A, 110)
+        gba().assign("Pad", A, 110)
         assertEquals("l2", file.get("fast_forward_button"))
         assertNull(file.get("rewind_button"))
     }
 
     @Test
     fun `a pause chord is stored per pad and read back, the roles untouched`() {
-        val mappings = PadMappings(file)
         val chorded = PadMapping(DEFAULT.inputs, 109 to 108)
-        mappings.setPauseChord("gba", "Pad", chorded, 103 to 102)
-        assertEquals(103 to 102, PadMappings(file).mapping("gba", "Pad", chorded).pauseChord)
-        assertEquals(DEFAULT.inputs, PadMappings(file).mapping("gba", "Pad", chorded).inputs)
-        assertEquals(109 to 108, PadMappings(file).mapping("gba", "Other", chorded).pauseChord)
+        val mappings = gba(chorded)
+        mappings.setPauseChord("Pad", 103 to 102)
+        assertEquals(103 to 102, gba(chorded).mapping("Pad").pauseChord)
+        assertEquals(DEFAULT.inputs, gba(chorded).mapping("Pad").inputs)
+        assertEquals(109 to 108, gba(chorded).mapping("Other").pauseChord)
     }
 
     @Test
     fun `a chord on the key of a shortcut clears that shortcut and keeps the other roles`() {
-        val mappings = PadMappings(file)
         val onStart = PadMapping(DEFAULT.inputs + (Role.Rewind to 108) + (A to 120), 103 to 102)
-        mappings.assign("gba", "Pad", onStart, A, 121)
-        mappings.setPauseChord("gba", "Pad", onStart, 109 to 108)
-        val stored = PadMappings(file).mapping("gba", "Pad", onStart)
+        val mappings = gba(onStart)
+        mappings.assign("Pad", A, 121)
+        mappings.setPauseChord("Pad", 109 to 108)
+        val stored = gba(onStart).mapping("Pad")
         assertEquals(109 to 108, stored.pauseChord)
         assertEquals(DEFAULT.inputs + (A to 121) + (Role.Rewind to null), stored.inputs)
+    }
+
+    private fun general() =
+        PadMappings(file, "general") {
+            generalMapping(fastForward = 105, rewind = 104, dsScreen = null)
+        }
+
+    private fun console(system: String) = consolePadMappings(file, general(), system, rewindEnabled = false)
+
+    @Test
+    fun `a console follows the general table of the pad until it is edited`() {
+        general().swap("Pad", A, 96)
+        assertEquals(96, console("gba").mapping("Pad").inputs[A])
+        assertEquals(96, console("nes").mapping(" Pad ").inputs[A])
+        assertEquals(97, console("gba").mapping("Other").inputs[A])
+    }
+
+    @Test
+    fun `a console that was edited no longer follows the general table, until it is reset`() {
+        console("gba").assign("Pad", A, 110)
+        general().assign("Pad", B, 111)
+        assertEquals(110, console("gba").mapping("Pad").inputs[A])
+        assertEquals(96, console("gba").mapping("Pad").inputs[B])
+        console("gba").reset("Pad")
+        assertEquals(97, console("gba").mapping("Pad").inputs[A])
+        assertEquals(111, console("gba").mapping("Pad").inputs[B])
+    }
+
+    @Test
+    fun `no console has the id of the general tables`() {
+        assertEquals(false, "general" in KNOWN_SYSTEMS)
     }
 }
