@@ -70,9 +70,9 @@ fun GameCover(
     shape: Shape,
     kept: KeptImage?,
     onMissing: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    onShape: (Float) -> Unit = {},
-    placeholder: @Composable () -> Unit = { Text(remember(title) { coverInitials(title) }, color = Color.White) },
+    modifier: Modifier,
+    onShape: (Float) -> Unit,
+    placeholder: @Composable () -> Unit,
 ) {
     val color = remember(title) { Color.hsv(coverHue(title).toFloat(), PLACEHOLDER_SATURATION, PLACEHOLDER_VALUE) }
     var notFound by remember(url) { mutableStateOf(missing.possibleAddress(url) == null) }
@@ -120,4 +120,10 @@ fun GameCover(
             )
         }
     }
+}
+
+/** The initials of [title], on the placeholder of its cover. */
+@Composable
+fun CoverInitials(title: String) {
+    Text(remember(title) { coverInitials(title) }, color = Color.White)
 }

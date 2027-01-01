@@ -622,6 +622,15 @@
     <plurals name="library_games_on_shelf">
         <item quantity="other">棚に%1$d本のゲーム</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="other">ゲーム%1$d本</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">お気に入り%1$d本</item>
+    </plurals>
+    <string name="library_last_played">最後のプレイ：%1$s</string>
+    <string name="library_page_number">No.%1$d\n全%2$d</string>
+    <string name="library_favorite">お気に入り</string>
     <plurals name="library_state_count">
         <item quantity="other">ステートセーブ%1$d件</item>
     </plurals>

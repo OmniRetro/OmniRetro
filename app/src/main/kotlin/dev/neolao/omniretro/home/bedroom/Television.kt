@@ -37,6 +37,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.neolao.omniretro.home.staging.StageScale
 import dev.neolao.omniretro.ui.rememberAnimationsOn
 
 private const val SWITCH_ON_MILLIS = 220
@@ -70,7 +71,7 @@ private val GREEN_LIGHT = Color(0xFF56E07A)
 @Composable
 fun Television(
     model: TelevisionModel,
-    room: RoomScale,
+    room: StageScale,
     modifier: Modifier,
     screen: @Composable (Dp) -> Unit,
 ) {
@@ -83,7 +84,7 @@ fun Television(
 
 @Composable
 private fun WoodenTelevision(
-    room: RoomScale,
+    room: StageScale,
     modifier: Modifier,
     screen: @Composable () -> Unit,
 ) {
@@ -130,7 +131,7 @@ private fun WoodenTelevision(
 }
 
 @Composable
-private fun Dial(room: RoomScale) {
+private fun Dial(room: StageScale) {
     Box(
         Modifier
             .size(room.dp(48))
@@ -143,7 +144,7 @@ private fun Dial(room: RoomScale) {
 }
 
 /** Two rods in a V above the television. */
-private fun Modifier.antenna(room: RoomScale): Modifier =
+private fun Modifier.antenna(room: StageScale): Modifier =
     drawBehind {
         val foot = room.dp(ANTENNA_ROOM).toPx()
         val apart = room.dp(18).toPx()
@@ -153,7 +154,7 @@ private fun Modifier.antenna(room: RoomScale): Modifier =
         drawLine(ANTENNA, Offset(center.x + apart, foot), Offset(center.x + spread, 0f), width, StrokeCap.Round)
     }
 
-private fun Modifier.grille(room: RoomScale): Modifier =
+private fun Modifier.grille(room: StageScale): Modifier =
     drawBehind {
         val step = room.dp(GRILLE_STEP).toPx()
         var y = 0f
@@ -165,7 +166,7 @@ private fun Modifier.grille(room: RoomScale): Modifier =
 
 @Composable
 private fun DarkTelevision(
-    room: RoomScale,
+    room: StageScale,
     modifier: Modifier,
     screen: @Composable () -> Unit,
 ) {
@@ -202,7 +203,7 @@ private fun DarkTelevision(
 
 @Composable
 private fun SilverTelevision(
-    room: RoomScale,
+    room: StageScale,
     modifier: Modifier,
     screen: @Composable () -> Unit,
 ) {
@@ -258,7 +259,7 @@ private fun SilverTelevision(
     }
 }
 
-private fun Modifier.speaker(room: RoomScale): Modifier =
+private fun Modifier.speaker(room: StageScale): Modifier =
     background(SPEAKER, RoundedCornerShape(room.dp(8))).drawBehind {
         val step = room.dp(6).toPx()
         val columns = (size.width / step).toInt()
@@ -280,7 +281,7 @@ fun TelevisionScreen(
     title: String,
     openingKey: Any,
     corner: Dp,
-    room: RoomScale,
+    room: StageScale,
     style: BedroomStyle,
     picture: @Composable () -> Unit,
 ) {
@@ -322,7 +323,7 @@ fun TelevisionScreen(
 }
 
 /** The lines of a cathode ray tube, the light of the room on its glass and the shade of its curved edges. */
-internal fun Modifier.cathodeRay(room: RoomScale): Modifier =
+internal fun Modifier.cathodeRay(room: StageScale): Modifier =
     drawBehind {
         val step = room.dp(SCANLINE_STEP).toPx()
         var y = 0f

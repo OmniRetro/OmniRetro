@@ -45,10 +45,12 @@ import dev.neolao.omniretro.gamepad.inputName
 import dev.neolao.omniretro.gamepad.onlyPicksPad
 import dev.neolao.omniretro.gamepad.padNameOf
 import dev.neolao.omniretro.gamepad.rowOpens
+import dev.neolao.omniretro.touch.InputDeviceInfo
 import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.PlayStationSymbol
 import dev.neolao.omniretro.touch.buttonFaces
-import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.isGamepadKey
+import dev.neolao.omniretro.touch.isPhysicalGamepad
 import dev.neolao.omniretro.touch.symbolOrNull
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
@@ -130,7 +132,7 @@ fun GamepadScreen(
             .onPreviewKeyEvent { event ->
                 val key = event.nativeKeyEvent
                 val keyPad = padNameOf(key.device?.name)
-                if (!isGamepad(key.source) || keyPad == null) {
+                if (!key.isGamepadKey() || keyPad == null) {
                     return@onPreviewKeyEvent false
                 }
                 trackKey(key, keyPad, held, triggers)
@@ -532,6 +534,6 @@ private fun connectedPads(context: Context): List<String> {
     return manager.inputDeviceIds
         .toList()
         .mapNotNull { manager.getInputDevice(it) }
-        .filter { !it.isVirtual && isGamepad(it.sources) }
+        .filter { isPhysicalGamepad(InputDeviceInfo(it.sources, it.isVirtual)) }
         .mapNotNull { padNameOf(it.name) }
 }

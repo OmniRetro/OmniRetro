@@ -29,6 +29,7 @@ import dev.neolao.omniretro.gamepad.PadCapture
 import dev.neolao.omniretro.gamepad.TriggerEdge
 import dev.neolao.omniretro.gamepad.readTriggers
 import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.isGamepadKey
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import kotlinx.coroutines.delay
@@ -39,7 +40,7 @@ private const val ONE_SECOND_MILLIS = 1000L
 /** The key of [event] as the capture sees it. */
 internal fun captureKeyOf(event: KeyEvent): CaptureKey =
     CaptureKey(
-        gamepad = isGamepad(event.source),
+        gamepad = event.isGamepadKey(),
         padName = event.device?.name,
         keyCode = event.keyCode,
         down = event.action == KeyEvent.ACTION_DOWN,

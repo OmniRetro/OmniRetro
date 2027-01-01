@@ -173,17 +173,25 @@ How the library places a file of an extension several consoles use (`.bin`, `.ch
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/FolderHint.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryScan.kt`, `app/src/main/kotlin/dev/neolao/omniretro/rom/RomResolver.kt`_
 
 ## Theme
-How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, the default, or a theme such as The bedroom. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
+How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, the default, or a theme: The bedroom, Magazine or Selection. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
 **Do not confuse with:** Display settings (how the game picture itself is drawn).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/theme/Theme.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/Appearance.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeSection.kt`_
 
 ## Device (of a chosen game)
 What the bedroom shows the chosen game on: the photo of its handheld console, a television of the years of its home console, or an arcade cabinet. Its screen shows the video of the game, else a screenshot, else its cover.
 **Do not confuse with:** the phone, handheld or TV OmniRetro runs on.
-_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GameDevice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/HandheldPhoto.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GamePicture.kt`_
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GameDevice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/HandheldPhoto.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/staging/GamePicture.kt`_
+
+## Contents page
+In the Magazine theme, the list of the games of a console, beside the cover and a photo of the chosen one.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/magazine/ContentsPage.kt`_
+
+## Band
+In the Selection theme, the slanted stripe of a console; the chosen one is wide and lit.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/selection/Bands.kt`_
 
 ## Focus ring
-The visible selection drawn around the element a gamepad or a remote has selected: a ring with a halo outside it, following the element's shape, the element growing slightly unless the phone's animations are off. Every button and row draws the same ring; the shelves of the bedroom show the selection by a lamp or a white frame (ADR 090).
+The visible selection drawn around the element a gamepad or a remote has selected: a ring with a halo outside it, following the element's shape, the element growing slightly unless the phone's animations are off. Every button and row draws the same ring; the themes show the chosen console or game their own way: a lamp, a frame, a stroke of marker, a wide band (ADR 090, 091).
 **Do not confuse with:** the chosen option (a state that stays while the selection moves elsewhere).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/ui/FocusRing.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/AppButton.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/Rows.kt`_
 

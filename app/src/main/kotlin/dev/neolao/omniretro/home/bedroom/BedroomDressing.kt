@@ -1,8 +1,7 @@
 package dev.neolao.omniretro.home.bedroom
 
+import dev.neolao.omniretro.theme.isOn
 import dev.neolao.omniretro.theme.parseColor
-
-private const val ON = "on"
 
 /**
  * The materials of the bedroom, as `0xAARRGGBB`; [woodDeep] and [woodBack] are the back of a shelf from top to bottom,
@@ -42,8 +41,8 @@ fun bedroomDressingOf(dressing: Map<String, String>): BedroomDressing {
         wall = color("wall"),
         wallLight = color("wallLight"),
         lamp = color("lamp"),
-        scanlines = dressing["scanlines"] == ON,
-        videoSound = dressing["videoSound"] == ON,
+        scanlines = dressing.isOn("scanlines"),
+        videoSound = dressing.isOn("videoSound"),
         labelFont = dressing.getValue("labelFont"),
         screenFont = dressing.getValue("screenFont"),
     )

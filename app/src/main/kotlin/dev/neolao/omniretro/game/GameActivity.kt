@@ -217,6 +217,7 @@ import dev.neolao.omniretro.touch.gameShapeOf
 import dev.neolao.omniretro.touch.hasGamepad
 import dev.neolao.omniretro.touch.hidingAll
 import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.isGamepadKey
 import dev.neolao.omniretro.touch.lowerScreenRect
 import dev.neolao.omniretro.touch.newProfileName
 import dev.neolao.omniretro.touch.playedLayout
@@ -3213,7 +3214,7 @@ class GameActivity : HiddenBarsActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (!isGamepad(event.source)) {
+        if (!event.isGamepadKey()) {
             return super.onKeyDown(keyCode, event)
         }
         analogTriggers.keyDown(event.deviceId, keyCode, event.repeatCount)
@@ -3239,7 +3240,7 @@ class GameActivity : HiddenBarsActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (!isGamepad(event.source)) {
+        if (!event.isGamepadKey()) {
             return super.onKeyUp(keyCode, event)
         }
         chordDetector.up(event.deviceId, keyCode)

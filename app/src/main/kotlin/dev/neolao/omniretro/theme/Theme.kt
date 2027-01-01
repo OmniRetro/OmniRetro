@@ -11,6 +11,12 @@ enum class Staging(
 ) {
     /** Consoles on a shelf, the covers of the games on shelves beside a device of their days. */
     Bedroom("bedroom", listOf(GameMedia.Video, GameMedia.Screenshot)),
+
+    /** Each console on the cover of an issue, its games on a contents page beside the cover and a photo of the chosen one. */
+    Magazine("magazine", listOf(GameMedia.Video, GameMedia.Screenshot)),
+
+    /** The consoles in slanted bands, then the games as the characters of a fighting game, the chosen one large beside them. */
+    Selection("selection", listOf(GameMedia.Video, GameMedia.Screenshot)),
 }
 
 /** What [theme] shows of a game being played; nothing for the Classic look. */

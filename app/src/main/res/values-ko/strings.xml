@@ -622,6 +622,15 @@
     <plurals name="library_games_on_shelf">
         <item quantity="other">선반에 게임 %1$d개</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="other">게임 %1$d개</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">즐겨찾기 %1$d개</item>
+    </plurals>
+    <string name="library_last_played">마지막 플레이: %1$s</string>
+    <string name="library_page_number">%1$d호\n전체 %2$d</string>
+    <string name="library_favorite">즐겨찾기</string>
     <plurals name="library_state_count">
         <item quantity="other">상태 저장 %1$d개</item>
     </plurals>

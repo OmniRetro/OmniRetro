@@ -622,6 +622,15 @@
     <plurals name="library_games_on_shelf">
         <item quantity="other">架上有 %1$d 个游戏</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="other">%1$d 款游戏</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="other">%1$d 款收藏</item>
+    </plurals>
+    <string name="library_last_played">上次游玩：%1$s</string>
+    <string name="library_page_number">第 %1$d 期\n共 %2$d 期</string>
+    <string name="library_favorite">已收藏</string>
     <plurals name="library_state_count">
         <item quantity="other">%1$d 个即时存档</item>
     </plurals>

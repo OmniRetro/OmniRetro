@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.touch
 
+import android.view.KeyEvent
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,6 +19,36 @@ class GamepadsTest {
         assertFalse(isGamepad(0x101))
         assertFalse(isGamepad(0x1002))
         assertFalse(isGamepad(0))
+    }
+
+    @Test
+    fun `a key that says keyboard is one of the gamepad that sent it`() {
+        val joystick = InputDeviceInfo(0x01000111, false)
+
+        assertTrue(isGamepadKey(0x101, joystick, KeyEvent.KEYCODE_A))
+        assertTrue(isGamepadKey(0x101, joystick, KeyEvent.KEYCODE_BUTTON_A))
+    }
+
+    @Test
+    fun `the volume keys of a gamepad that says keyboard stay the system's`() {
+        val joystick = InputDeviceInfo(0x01000111, false)
+
+        assertFalse(isGamepadKey(0x101, joystick, KeyEvent.KEYCODE_VOLUME_UP))
+        assertFalse(isGamepadKey(0x101, joystick, KeyEvent.KEYCODE_VOLUME_DOWN))
+        assertFalse(isGamepadKey(0x101, joystick, KeyEvent.KEYCODE_VOLUME_MUTE))
+    }
+
+    @Test
+    fun `a key that says gamepad is one whatever the device`() {
+        assertTrue(isGamepadKey(0x401, null, KeyEvent.KEYCODE_BUTTON_A))
+        assertTrue(isGamepadKey(0x401, InputDeviceInfo(0x401, true), KeyEvent.KEYCODE_BUTTON_A))
+    }
+
+    @Test
+    fun `a key of a keyboard, of a virtual device or of no device is not one of a gamepad`() {
+        assertFalse(isGamepadKey(0x101, InputDeviceInfo(0x101, false), KeyEvent.KEYCODE_A))
+        assertFalse(isGamepadKey(0x101, InputDeviceInfo(0x01000111, true), KeyEvent.KEYCODE_A))
+        assertFalse(isGamepadKey(0x101, null, KeyEvent.KEYCODE_A))
     }
 
     @Test

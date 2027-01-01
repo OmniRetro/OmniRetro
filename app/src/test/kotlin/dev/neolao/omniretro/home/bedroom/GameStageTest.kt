@@ -4,7 +4,7 @@ import androidx.compose.ui.layout.ContentScale
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class GamePictureTest {
+class GameStageTest {
     @Test
     fun `a wide or square picture takes the whole screen`() {
         assertEquals(ContentScale.FillBounds, wholeOrStretched(256f / 224))

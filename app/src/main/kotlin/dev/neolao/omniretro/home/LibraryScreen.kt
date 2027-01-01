@@ -37,6 +37,10 @@ import dev.neolao.omniretro.cover.KeptImages
 import dev.neolao.omniretro.cover.MissingCovers
 import dev.neolao.omniretro.home.bedroom.BedroomGroups
 import dev.neolao.omniretro.home.bedroom.rememberBedroomStyle
+import dev.neolao.omniretro.home.magazine.MagazineGroups
+import dev.neolao.omniretro.home.magazine.rememberMagazineStyle
+import dev.neolao.omniretro.home.selection.SelectionGroups
+import dev.neolao.omniretro.home.selection.rememberSelectionStyle
 import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.GameGroup
@@ -320,6 +324,29 @@ fun LibraryScreen(
                         group,
                         ui,
                         rememberBedroomStyle(theme, appearance.dressing),
+                        settingsAccess,
+                        shelves,
+                        countStates = { states.countOf(it) },
+                        onGroupChange,
+                    )
+                Staging.Magazine ->
+                    MagazineGroups(
+                        state,
+                        records,
+                        group,
+                        ui,
+                        rememberMagazineStyle(theme, appearance.dressing),
+                        settingsAccess,
+                        shelves,
+                        onGroupChange,
+                    )
+                Staging.Selection ->
+                    SelectionGroups(
+                        state,
+                        records,
+                        group,
+                        ui,
+                        rememberSelectionStyle(theme, appearance.dressing),
                         settingsAccess,
                         shelves,
                         countStates = { states.countOf(it) },
