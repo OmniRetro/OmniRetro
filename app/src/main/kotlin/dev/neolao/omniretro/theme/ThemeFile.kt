@@ -9,6 +9,7 @@ import org.json.JSONObject
 /** The version of the theme format this app reads. */
 const val THEME_FORMAT = 1
 
+private const val ON = "on"
 private const val OPAQUE = 0xFF000000L
 private const val HEX = 16
 private val COLOR = Regex("#[0-9A-Fa-f]{6}")
@@ -58,6 +59,9 @@ fun parseColor(text: String): Long {
     }
     return OPAQUE or text.drop(1).toLong(HEX)
 }
+
+/** Whether the switch [name] of a dressing is on. */
+fun Map<String, String>.isOn(name: String): Boolean = this[name] == ON
 
 private fun settingOf(json: JSONObject): ThemeSetting {
     val options = json.getJSONArray("options").objects().map(::optionOf)

@@ -22,6 +22,20 @@ class LibraryNavigationTest {
     }
 
     @Test
+    fun `moveOf goes back with left and on with right in a row`() {
+        assertEquals(-1, moveOf(KeyEvent.KEYCODE_DPAD_LEFT, vertical = false))
+        assertEquals(1, moveOf(KeyEvent.KEYCODE_DPAD_RIGHT, vertical = false))
+        assertEquals(0, moveOf(KeyEvent.KEYCODE_DPAD_UP, vertical = false))
+    }
+
+    @Test
+    fun `moveOf goes back with up and on with down in a column`() {
+        assertEquals(-1, moveOf(KeyEvent.KEYCODE_DPAD_UP, vertical = true))
+        assertEquals(1, moveOf(KeyEvent.KEYCODE_DPAD_DOWN, vertical = true))
+        assertEquals(0, moveOf(KeyEvent.KEYCODE_DPAD_RIGHT, vertical = true))
+    }
+
+    @Test
     fun `switchesSettings accepts START only`() {
         assertTrue(switchesSettings(KeyEvent.KEYCODE_BUTTON_START))
         assertFalse(switchesSettings(KeyEvent.KEYCODE_BUTTON_SELECT))

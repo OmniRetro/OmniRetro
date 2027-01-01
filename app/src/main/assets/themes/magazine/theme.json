@@ -1,0 +1,317 @@
+{
+  "format": 1,
+  "name": {
+    "en": "Magazine",
+    "fr": "Magazine",
+    "de": "Magazin",
+    "es": "Revista",
+    "it": "Rivista",
+    "pt-BR": "Revista",
+    "ru": "Журнал",
+    "ja": "マガジン",
+    "ko": "매거진",
+    "zh-CN": "杂志"
+  },
+  "staging": "magazine",
+  "dark": true,
+  "colors": {
+    "background": "#141414",
+    "surface": "#201F1D",
+    "surfaceHigh": "#2E2C29",
+    "text": "#FFF8E6",
+    "textMuted": "#CFC6B2",
+    "border": "#4F4A41",
+    "outline": "#9A917F",
+    "primary": "#FFD400",
+    "onPrimary": "#1A1500",
+    "primaryContainer": "#574800",
+    "onPrimaryContainer": "#FFEFA8",
+    "focus": "#FFFFFF",
+    "focusHalo": "#141414",
+    "error": "#F2B8B5",
+    "onError": "#601410",
+    "success": "#7DD99A",
+    "warning": "#F5C451",
+    "info": "#9CC5FF",
+    "symbolCross": "#8DB8FF",
+    "symbolCircle": "#FF8A8A",
+    "symbolSquare": "#F7A3D3",
+    "symbolTriangle": "#5FD99D"
+  },
+  "corner": 2,
+  "titleFont": "anton.ttf",
+  "dressing": {
+    "marker": "#E4002B",
+    "markerInk": "#FFFFFF",
+    "markerNumber": "#FFE14D",
+    "corner": "#141414",
+    "labelFont": "barlow_condensed.ttf",
+    "cover.recent": "#FF9A1F #F27900 #7A0F2B #141414 #B0102B",
+    "cover.favorites": "#B0102B #8A0B20 #FFE14D #FFFFFF #0B57D0",
+    "cover.snes": "#FFD400 #FF9A00 #E4002B #141414 #0B57D0",
+    "cover.nes": "#E4002B #B00021 #FFE14D #FFFFFF #FFE14D",
+    "cover.gb": "#157A42 #0E5A30 #FFE14D #FFFFFF #E4002B",
+    "cover.gbc": "#7B2FBE #5C1F93 #FFE14D #FFFFFF #E4002B",
+    "cover.gba": "#FF8A2A #F06A00 #2A1C8F #141414 #3F2FC0",
+    "cover.md": "#0B57D0 #083F9C #FFFFFF #FFFFFF #E4002B",
+    "cover.sms": "#E9EDF5 #B9C8E6 #0B57D0 #141414 #E4002B",
+    "cover.gg": "#2CC3D6 #14A0B4 #1B1464 #141414 #E4002B",
+    "cover.segacd": "#1C1C5E #33339A #5AD1FF #FFFFFF #E4002B",
+    "cover.n64": "#F7F3E8 #E3D8BC #0B7A35 #141414 #E4002B",
+    "cover.gamecube": "#C9BFF5 #A597EA #3B2A9E #141414 #E4002B",
+    "cover.nds": "#FF7FB4 #F2599A #16206B #141414 #0B57D0",
+    "cover.3ds": "#FF8A5C #F06C3C #0A3D4A #141414 #0E6B80",
+    "cover.psx": "#D9DCE3 #B4BAC8 #C8102E #141414 #0B7A35",
+    "cover.ps2": "#10206E #21379F #57C7FF #FFFFFF #E4002B",
+    "cover.psp": "#2BC4B6 #14A092 #1B1464 #141414 #E4002B",
+    "cover.dreamcast": "#FFF6EA #FFCFA6 #D94A00 #141414 #0B57D0",
+    "cover.atari2600": "#F08A3C #D96C1C #5A1200 #141414 #B0102B",
+    "cover.atari7800": "#3A1A5E #5A3490 #FF9A3C #FFFFFF #E4002B",
+    "cover.lynx": "#C2EC3A #9DCB12 #22317A #141414 #E4002B",
+    "cover.pce": "#FFFFFF #FFD0C2 #D92B17 #141414 #D92B17",
+    "cover.pcecd": "#7A0F2B #5E0A20 #FFC9A3 #FFFFFF #0B57D0",
+    "cover.ngp": "#0B6E78 #08545C #FFE14D #FFFFFF #E4002B",
+    "cover.ngc": "#2563A8 #1B4C85 #D9FF5A #FFFFFF #E4002B",
+    "cover.ws": "#1F1F1F #3D3D3D #FF6B6B #FFFFFF #E4002B",
+    "cover.wsc": "#9BE3F5 #6CC9E2 #5B2A86 #141414 #E4002B",
+    "cover.arcade": "#1A0B3B #3B1C7A #FF5FB4 #FFFFFF #E4002B"
+  },
+  "texts": {
+    "open": {
+      "en": "Leaf through",
+      "fr": "Feuilleter",
+      "de": "Durchblättern",
+      "es": "Hojear",
+      "it": "Sfoglia",
+      "pt-BR": "Folhear",
+      "ru": "Листать",
+      "ja": "ページをめくる",
+      "ko": "펼쳐 보기",
+      "zh-CN": "翻阅"
+    },
+    "play": {
+      "en": "Play ›",
+      "fr": "Jouer ›",
+      "de": "Spielen ›",
+      "es": "Jugar ›",
+      "it": "Gioca ›",
+      "pt-BR": "Jogar ›",
+      "ru": "Играть ›",
+      "ja": "プレイ ›",
+      "ko": "플레이 ›",
+      "zh-CN": "开始 ›"
+    },
+    "tagline": {
+      "en": "to play again",
+      "fr": "à relancer",
+      "de": "zum Wiederspielen",
+      "es": "para volver a jugar",
+      "it": "da rigiocare",
+      "pt-BR": "para jogar de novo",
+      "ru": "снова в деле",
+      "ja": "もう一度遊ぼう",
+      "ko": "다시 즐겨요",
+      "zh-CN": "等你重温"
+    },
+    "contents": {
+      "en": "In this issue",
+      "fr": "Au sommaire",
+      "de": "In diesem Heft",
+      "es": "En este número",
+      "it": "In questo numero",
+      "pt-BR": "Nesta edição",
+      "ru": "В этом номере",
+      "ja": "今号の内容",
+      "ko": "이번 호 목차",
+      "zh-CN": "本期目录"
+    }
+  },
+  "settings": [
+    {
+      "id": "paper",
+      "name": {
+        "en": "Paper",
+        "fr": "Papier",
+        "de": "Papier",
+        "es": "Papel",
+        "it": "Carta",
+        "pt-BR": "Papel",
+        "ru": "Бумага",
+        "ja": "紙",
+        "ko": "종이",
+        "zh-CN": "纸张"
+      },
+      "options": [
+        {
+          "id": "cream",
+          "name": {
+            "en": "Cream",
+            "fr": "Crème",
+            "de": "Creme",
+            "es": "Crema",
+            "it": "Crema",
+            "pt-BR": "Creme",
+            "ru": "Кремовая",
+            "ja": "クリーム",
+            "ko": "크림색",
+            "zh-CN": "米色"
+          },
+          "dressing": {
+            "paper": "#F1ECE0",
+            "paperInk": "#151515",
+            "paperMuted": "#555555",
+            "number": "#C40025"
+          }
+        },
+        {
+          "id": "white",
+          "name": {
+            "en": "White",
+            "fr": "Blanc",
+            "de": "Weiß",
+            "es": "Blanco",
+            "it": "Bianca",
+            "pt-BR": "Branco",
+            "ru": "Белая",
+            "ja": "白",
+            "ko": "흰색",
+            "zh-CN": "白色"
+          },
+          "dressing": {
+            "paper": "#FFFFFF",
+            "paperInk": "#151515",
+            "paperMuted": "#555555",
+            "number": "#C40025"
+          }
+        },
+        {
+          "id": "black",
+          "name": {
+            "en": "Black",
+            "fr": "Noir",
+            "de": "Schwarz",
+            "es": "Negro",
+            "it": "Nera",
+            "pt-BR": "Preto",
+            "ru": "Чёрная",
+            "ja": "黒",
+            "ko": "검은색",
+            "zh-CN": "黑色"
+          },
+          "dressing": {
+            "paper": "#1B1A18",
+            "paperInk": "#F5F0E4",
+            "paperMuted": "#BDB6A6",
+            "number": "#FF6B78"
+          }
+        }
+      ]
+    },
+    {
+      "id": "halftone",
+      "name": {
+        "en": "Printing dots",
+        "fr": "Points d’impression",
+        "de": "Druckpunkte",
+        "es": "Puntos de impresión",
+        "it": "Punti di stampa",
+        "pt-BR": "Pontos de impressão",
+        "ru": "Точки печати",
+        "ja": "印刷の網点",
+        "ko": "인쇄 망점",
+        "zh-CN": "印刷网点"
+      },
+      "options": [
+        {
+          "id": "on",
+          "name": {
+            "en": "On",
+            "fr": "Activé",
+            "de": "Ein",
+            "es": "Activado",
+            "it": "Attivo",
+            "pt-BR": "Ativado",
+            "ru": "Вкл.",
+            "ja": "オン",
+            "ko": "켜기",
+            "zh-CN": "开启"
+          },
+          "dressing": {
+            "halftone": "on"
+          }
+        },
+        {
+          "id": "off",
+          "name": {
+            "en": "Off",
+            "fr": "Désactivé",
+            "de": "Aus",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "pt-BR": "Desativado",
+            "ru": "Выкл.",
+            "ja": "オフ",
+            "ko": "끄기",
+            "zh-CN": "关闭"
+          },
+          "dressing": {
+            "halftone": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": {
+        "en": "Sound of the videos",
+        "fr": "Son des vidéos",
+        "de": "Ton der Videos",
+        "es": "Sonido de los vídeos",
+        "it": "Audio dei video",
+        "pt-BR": "Som dos vídeos",
+        "ru": "Звук видео",
+        "ja": "動画の音",
+        "ko": "동영상 소리",
+        "zh-CN": "视频声音"
+      },
+      "options": [
+        {
+          "id": "off",
+          "name": {
+            "en": "Off",
+            "fr": "Désactivé",
+            "de": "Aus",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "pt-BR": "Desativado",
+            "ru": "Выкл.",
+            "ja": "オフ",
+            "ko": "끄기",
+            "zh-CN": "关闭"
+          },
+          "dressing": {
+            "videoSound": "off"
+          }
+        },
+        {
+          "id": "on",
+          "name": {
+            "en": "On",
+            "fr": "Activé",
+            "de": "Ein",
+            "es": "Activado",
+            "it": "Attivo",
+            "pt-BR": "Ativado",
+            "ru": "Вкл.",
+            "ja": "オン",
+            "ko": "켜기",
+            "zh-CN": "开启"
+          },
+          "dressing": {
+            "videoSound": "on"
+          }
+        }
+      ]
+    }
+  ]
+}

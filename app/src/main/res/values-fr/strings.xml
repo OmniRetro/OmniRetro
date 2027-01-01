@@ -631,6 +631,17 @@
         <item quantity="one">%1$d jeu sur l\'étagère</item>
         <item quantity="other">%1$d jeux sur l\'étagère</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="one">%1$d jeu</item>
+        <item quantity="other">%1$d jeux</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d favori</item>
+        <item quantity="other">%1$d favoris</item>
+    </plurals>
+    <string name="library_last_played">Dernière partie : %1$s</string>
+    <string name="library_page_number">N° %1$d\nsur %2$d</string>
+    <string name="library_favorite">Favori</string>
     <plurals name="library_state_count">
         <item quantity="one">%1$d sauvegarde d\'état</item>
         <item quantity="other">%1$d sauvegardes d\'état</item>

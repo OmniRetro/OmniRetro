@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.neolao.omniretro.home.staging.StageScale
 import kotlin.math.sqrt
 
 private const val GRAIN_PERIOD = 16f
@@ -39,7 +40,7 @@ fun Modifier.drawnOnce(): Modifier = graphicsLayer(compositingStrategy = Composi
 /** Boards of wood lit from above, with their grain. */
 fun Modifier.wood(
     dressing: BedroomDressing,
-    room: RoomScale,
+    room: StageScale,
 ): Modifier =
     drawWithCache {
         val period = room.dp(GRAIN_PERIOD).toPx()
@@ -73,7 +74,7 @@ fun Modifier.wood(
 /** The edge of the board the device stands on, over the front of the furniture in its shade. */
 fun Modifier.furniture(
     dressing: BedroomDressing,
-    room: RoomScale,
+    room: StageScale,
     edge: Dp,
 ): Modifier =
     wood(dressing, room).drawBehind {
@@ -90,7 +91,7 @@ fun Modifier.furniture(
 /** A compartment of the shelf, in the shade of the board above it. */
 fun Modifier.compartment(
     dressing: BedroomDressing,
-    room: RoomScale,
+    room: StageScale,
 ): Modifier =
     drawBehind {
         drawRect(Brush.verticalGradient(listOf(Color(dressing.woodDeep), Color(dressing.woodBack))))
@@ -99,7 +100,7 @@ fun Modifier.compartment(
     }
 
 /** The dark hollow the games stand in. */
-fun Modifier.hollow(room: RoomScale): Modifier =
+fun Modifier.hollow(room: StageScale): Modifier =
     drawBehind {
         drawRect(HOLLOW)
         innerShade(room.dp(30).toPx(), 1f)
@@ -122,7 +123,7 @@ private fun DrawScope.innerShade(
 /** The light of a lamp above a compartment, and its halo around it. */
 fun Modifier.lamp(
     dressing: BedroomDressing,
-    room: RoomScale,
+    room: StageScale,
 ): Modifier =
     drawBehind {
         val lamp = Color(dressing.lamp)
@@ -151,7 +152,7 @@ fun Modifier.lamp(
  */
 fun Modifier.wallpaper(
     dressing: BedroomDressing,
-    room: RoomScale,
+    room: StageScale,
     centre: Offset,
     glow: () -> Color,
 ): Modifier =

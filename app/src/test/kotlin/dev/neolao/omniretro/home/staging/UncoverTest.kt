@@ -1,4 +1,4 @@
-package dev.neolao.omniretro.home.bedroom
+package dev.neolao.omniretro.home.staging
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

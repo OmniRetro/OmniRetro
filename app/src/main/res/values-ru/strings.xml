@@ -649,6 +649,21 @@
         <item quantity="many">%1$d игр на полке</item>
         <item quantity="other">%1$d игры на полке</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="one">%1$d игра</item>
+        <item quantity="few">%1$d игры</item>
+        <item quantity="many">%1$d игр</item>
+        <item quantity="other">%1$d игры</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d в избранном</item>
+        <item quantity="few">%1$d в избранном</item>
+        <item quantity="many">%1$d в избранном</item>
+        <item quantity="other">%1$d в избранном</item>
+    </plurals>
+    <string name="library_last_played">Последняя игра: %1$s</string>
+    <string name="library_page_number">№ %1$d\nиз %2$d</string>
+    <string name="library_favorite">В избранном</string>
     <plurals name="library_state_count">
         <item quantity="one">%1$d сохранение состояния</item>
         <item quantity="few">%1$d сохранения состояния</item>
