@@ -49,6 +49,7 @@ import dev.neolao.omniretro.touch.PadButton
 import dev.neolao.omniretro.touch.PlayStationSymbol
 import dev.neolao.omniretro.touch.buttonFaces
 import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.realPadsFirst
 import dev.neolao.omniretro.touch.symbolOrNull
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
@@ -529,9 +530,11 @@ private fun rememberConnectedPads(context: Context): List<String> {
 
 private fun connectedPads(context: Context): List<String> {
     val manager = context.getSystemService(InputManager::class.java)
-    return manager.inputDeviceIds
-        .toList()
-        .mapNotNull { manager.getInputDevice(it) }
-        .filter { !it.isVirtual && isGamepad(it.sources) }
-        .mapNotNull { padNameOf(it.name) }
+    val names =
+        manager.inputDeviceIds
+            .toList()
+            .mapNotNull { manager.getInputDevice(it) }
+            .filter { !it.isVirtual && isGamepad(it.sources) }
+            .mapNotNull { padNameOf(it.name) }
+    return realPadsFirst(names)
 }

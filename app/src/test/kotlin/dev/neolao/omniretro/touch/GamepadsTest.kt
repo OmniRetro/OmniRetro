@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.touch
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -36,6 +37,29 @@ class GamepadsTest {
     fun `keyboard only or no device means no gamepad`() {
         assertFalse(hasGamepad(listOf(InputDeviceInfo(0x101, false), InputDeviceInfo(0x1002, false))))
         assertFalse(hasGamepad(emptyList()))
+    }
+
+    @Test
+    fun `joy2touch plays after every real gamepad`() {
+        assertTrue(playerRankOf(1, "joy2touch") > playerRankOf(16, "retrogame_joypad"))
+        assertTrue(playerRankOf(1, " joy2touch ") > playerRankOf(2, null))
+    }
+
+    @Test
+    fun `joy2touch is no player's gamepad when Android gives it no number`() {
+        assertEquals(0, playerRankOf(0, "joy2touch"))
+    }
+
+    @Test
+    fun `a real gamepad keeps its number`() {
+        assertEquals(2, playerRankOf(2, "retrogame_joypad"))
+        assertEquals(1, playerRankOf(1, null))
+    }
+
+    @Test
+    fun `the names of the gamepads end with joy2touch, the others in their order`() {
+        assertEquals(listOf("B", "A", "joy2touch"), realPadsFirst(listOf("joy2touch", "B", "A")))
+        assertEquals(listOf("joy2touch"), realPadsFirst(listOf("joy2touch")))
     }
 
     @Test

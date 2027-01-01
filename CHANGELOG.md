@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - A save folder that already holds a folder of a console in capitals (`GBA` for `gba`) is used as it is, instead of failing to save.
+- On Anbernic handhelds, the built-in gamepad can be configured and plays as player 1 even when Android also lists **joy2touch**, the tool that turns its buttons into touches, as a gamepad.
 
 ## [0.35.0] - 2026-12-31
 

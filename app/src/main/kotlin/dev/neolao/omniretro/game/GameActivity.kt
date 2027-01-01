@@ -220,6 +220,7 @@ import dev.neolao.omniretro.touch.isGamepad
 import dev.neolao.omniretro.touch.lowerScreenRect
 import dev.neolao.omniretro.touch.newProfileName
 import dev.neolao.omniretro.touch.playedLayout
+import dev.neolao.omniretro.touch.playerRankOf
 import dev.neolao.omniretro.touch.profileOptions
 import dev.neolao.omniretro.touch.showsOneScreen
 import dev.neolao.omniretro.touch.splitScreen
@@ -1383,7 +1384,7 @@ class GameActivity : HiddenBarsActivity() {
         val inputManager = getSystemService(InputManager::class.java)
         val devices = inputManager.inputDeviceIds.toList().mapNotNull { inputManager.getInputDevice(it) }
         gamepadPresent = hasGamepad(devices.map { InputDeviceInfo(it.sources, it.isVirtual) })
-        val change = playerPads.sync(devices.associate { it.id to it.controllerNumber })
+        val change = playerPads.sync(devices.associate { it.id to playerRankOf(it.controllerNumber, it.name) })
         val connected = devices.count { it.controllerNumber > 0 }
         if (connected != gamepadCount) {
             gamepadCount = connected

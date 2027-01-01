@@ -10,6 +10,12 @@ data class InputDeviceInfo(
 private const val SOURCE_GAMEPAD = 0x00000401
 private const val SOURCE_JOYSTICK = 0x01000010
 
+// Devices that Android lists as gamepads without being one: joy2touch, on Anbernic handhelds, turns their buttons into touches.
+private val STAND_INS = setOf("joy2touch")
+
+// Android numbers at most 32 controllers.
+private const val AFTER_REAL_PADS = 100
+
 /** True when an input [sources] mask says a gamepad or a joystick. */
 fun isGamepad(sources: Int): Boolean =
     sources and SOURCE_GAMEPAD == SOURCE_GAMEPAD || sources and SOURCE_JOYSTICK == SOURCE_JOYSTICK
@@ -22,3 +28,19 @@ fun touchInUse(
     gamepadPresent: Boolean,
     television: Boolean,
 ): Boolean = !gamepadPresent && !television
+
+/** The place of a device among the players, from the number Android gives it: a real gamepad plays before a stand-in. */
+fun playerRankOf(
+    controllerNumber: Int,
+    deviceName: String?,
+): Int {
+    if (controllerNumber <= 0 || !isStandIn(deviceName)) {
+        return controllerNumber
+    }
+    return controllerNumber + AFTER_REAL_PADS
+}
+
+/** The names of the connected gamepads, the real ones first. */
+fun realPadsFirst(names: List<String>): List<String> = names.sortedBy(::isStandIn)
+
+private fun isStandIn(deviceName: String?): Boolean = deviceName?.trim() in STAND_INS
