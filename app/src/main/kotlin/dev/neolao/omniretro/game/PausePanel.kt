@@ -368,16 +368,16 @@ private fun Menu(
             touchControls = !actions.television,
             companion = actions.companion,
         )
-    val columns = inColumns(groups, windowColumns())
+    val groupsByColumn = inColumns(groups, windowColumns())
     var width: Modifier = Modifier.fillMaxWidth()
-    if (columns.size == 1) {
+    if (groupsByColumn.size == 1) {
         width = Modifier.widthIn(max = MENU_WIDTH).fillMaxWidth()
     }
     MenuTitle(actions.gameTitle, actions.system)
     Row(watchFocus.then(width), horizontalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
-        for (column in columns) {
+        for (columnGroups in groupsByColumn) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GROUP_GAP)) {
-                for (group in column) {
+                for (group in columnGroups) {
                     MenuGroup(group, actions, first, onEntry)
                 }
             }

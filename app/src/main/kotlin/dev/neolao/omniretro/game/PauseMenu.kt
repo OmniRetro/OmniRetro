@@ -89,6 +89,14 @@ fun slotAvailability(
     return EntryAvailability.Refused
 }
 
+/** The menu entries in their four groups, in the order of a single column. */
+data class PauseGroups(
+    val resume: List<PauseEntry>,
+    val states: List<PauseEntry>,
+    val settings: List<PauseEntry>,
+    val end: List<PauseEntry>,
+)
+
 /**
  * The menu entries in groups: Resume; fast forward and states; settings (the touch profile only when [hasProfiles],
  * the screen switch only when [oneScreen], the disc change only from two discs, [discCount]; the tilt recalibration only when [canRecalibrateTilt]; without [touchControls], on a television, none of the touch entries; what the [companion] of the game allows); Restart and Quit.
@@ -100,7 +108,7 @@ fun pauseGroups(
     canRecalibrateTilt: Boolean,
     touchControls: Boolean,
     companion: CompanionPause?,
-): List<List<PauseEntry>> {
+): PauseGroups {
     val settings = mutableListOf<PauseEntry>()
     if (oneScreen) {
         settings.add(PauseEntry.SwitchScreen)
@@ -125,17 +133,18 @@ fun pauseGroups(
         }
     }
     settings.add(PauseEntry.Recording)
-    return listOf(
-        listOf(PauseEntry.Resume),
-        listOf(
-            PauseEntry.FastForward,
-            PauseEntry.QuickSave,
-            PauseEntry.QuickLoad,
-            PauseEntry.SaveSlot,
-            PauseEntry.LoadSlot,
-        ),
-        settings,
-        listOf(PauseEntry.Restart, PauseEntry.Quit),
+    return PauseGroups(
+        resume = listOf(PauseEntry.Resume),
+        states =
+            listOf(
+                PauseEntry.FastForward,
+                PauseEntry.QuickSave,
+                PauseEntry.QuickLoad,
+                PauseEntry.SaveSlot,
+                PauseEntry.LoadSlot,
+            ),
+        settings = settings,
+        end = listOf(PauseEntry.Restart, PauseEntry.Quit),
     )
 }
 
@@ -149,16 +158,16 @@ fun pauseColumns(
     fontScale: Float,
 ): Int = (widthDp / (MIN_COLUMN_DP * fontScale)).toInt().coerceIn(1, MAX_COLUMNS)
 
-/** The [groups] of [pauseGroups] shared between [columns] columns, each the groups it holds from top to bottom. */
+/** The [groups] shared between [columns] columns, each from top to bottom; on three, Restart and Quit are under Resume. */
 fun inColumns(
-    groups: List<List<PauseEntry>>,
+    groups: PauseGroups,
     columns: Int,
 ): List<List<List<PauseEntry>>> {
     val (resume, states, settings, end) = groups
     return when (columns) {
-        1 -> listOf(groups)
+        1 -> listOf(listOf(resume, states, settings, end))
         2 -> listOf(listOf(resume, states), listOf(settings, end))
         3 -> listOf(listOf(resume, end), listOf(states), listOf(settings))
-        else -> groups.map { listOf(it) }
+        else -> listOf(listOf(resume), listOf(states), listOf(settings), listOf(end))
     }
 }

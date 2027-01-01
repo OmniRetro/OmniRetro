@@ -7,7 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-/** The window width in dp from which screens spread out: side by side groups, a rail instead of a bottom bar. */
+/** The window width in dp from which the game page puts its cover beside its settings in landscape. */
 const val WIDE_WINDOW_DP = 600
 
 private val READING_WIDTH = 600.dp
