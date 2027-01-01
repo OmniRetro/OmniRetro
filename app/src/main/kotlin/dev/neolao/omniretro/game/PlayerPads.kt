@@ -7,7 +7,7 @@ data class PadsChange(
 )
 
 /**
- * The numbered pads connected now. A pad plays as the player of its rank among them, by controller number, so the
+ * The numbered pads connected now. A pad plays as the player of its rank among them, by [playerRankOf][dev.neolao.omniretro.touch.playerRankOf], so the
  * remaining pad becomes player 1 when the first one leaves; a pad beyond the [players] of the system has no port.
  */
 class PlayerPads(
@@ -16,16 +16,16 @@ class PlayerPads(
     private val numbers = mutableMapOf<Int, Int>()
 
     /**
-     * Replaces the connected pads by [devices] (device id to controller number; a number of 0 or less is no player's
+     * Replaces the connected pads by [devices] (device id to rank; a rank of 0 or less is no player's
      * pad). Tells which players' pads left and whether a pad that had a port lost it or got another one, which
      * leaves input held on the old port.
      */
     fun sync(devices: Map<Int, Int>): PadsChange {
         val before = numbers.keys.associateWith { portOf(it) }
         numbers.clear()
-        for ((deviceId, controllerNumber) in devices) {
-            if (controllerNumber > 0) {
-                numbers[deviceId] = controllerNumber
+        for ((deviceId, rank) in devices) {
+            if (rank > 0) {
+                numbers[deviceId] = rank
             }
         }
         val lostPlayers =

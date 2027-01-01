@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, essai-themes-4]
     tags: ["v*"]
 
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   debug:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/essai-themes-4'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.neolao.omniretro.R
-import dev.neolao.omniretro.cover.coverUrl
 import dev.neolao.omniretro.library.ArcadeGame
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.options.OptionSource
@@ -53,7 +52,6 @@ import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.BackButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.COVER_RATIO
-import dev.neolao.omniretro.ui.GameCover
 import dev.neolao.omniretro.ui.GroupNote
 import dev.neolao.omniretro.ui.ListRow
 import dev.neolao.omniretro.ui.ScreenHeader
@@ -199,13 +197,9 @@ private fun GameHeader(
         BackButton(actions.onBack)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             GameCover(
-                game.title,
-                game.coverUrl(),
-                ui.download,
-                ui.missing,
+                game,
+                ui,
                 MaterialTheme.shapes.medium,
-                ui.keptCoverOf(game),
-                ui.onMissingCoverOf(game),
                 Modifier.width(coverWidth).aspectRatio(COVER_RATIO),
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -259,6 +253,10 @@ internal fun playedText(time: Long): String =
     DateUtils
         .getRelativeDateTimeString(LocalContext.current, time, DateUtils.DAY_IN_MILLIS, 2 * DateUtils.DAY_IN_MILLIS, 0)
         .toString()
+
+/** "Yesterday" or "3 days ago", else the date without the time. */
+internal fun playedDay(time: Long): String =
+    DateUtils.getRelativeTimeSpanString(time, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS).toString()
 
 @Composable
 private fun SettingsRows(

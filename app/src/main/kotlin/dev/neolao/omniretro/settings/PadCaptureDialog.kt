@@ -29,6 +29,7 @@ import dev.neolao.omniretro.gamepad.PadCapture
 import dev.neolao.omniretro.gamepad.TriggerEdge
 import dev.neolao.omniretro.gamepad.readTriggers
 import dev.neolao.omniretro.touch.isGamepad
+import dev.neolao.omniretro.touch.isPadKey
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import kotlinx.coroutines.delay
@@ -36,10 +37,13 @@ import kotlinx.coroutines.delay
 private const val CAPTURE_SECONDS = 5
 private const val ONE_SECOND_MILLIS = 1000L
 
-/** The key of [event] as the capture sees it. */
-internal fun captureKeyOf(event: KeyEvent): CaptureKey =
+/** The key of [event] as the capture sees it, [chosenPad] being the device the player chose as the gamepad. */
+internal fun captureKeyOf(
+    event: KeyEvent,
+    chosenPad: String?,
+): CaptureKey =
     CaptureKey(
-        gamepad = isGamepad(event.source),
+        gamepad = isPadKey(event.keyCode, event.source, event.device?.name, chosenPad),
         padName = event.device?.name,
         keyCode = event.keyCode,
         down = event.action == KeyEvent.ACTION_DOWN,
@@ -76,6 +80,7 @@ internal fun TriggerEffect(
 internal fun PadCaptureDialog(
     label: String,
     pad: String,
+    chosenPad: String?,
     held: Set<Int>,
     onInput: (Int) -> Unit,
     onCancel: () -> Unit,
@@ -112,7 +117,7 @@ internal fun PadCaptureDialog(
                         if (key.action == KeyEvent.ACTION_DOWN) {
                             triggers.keyDown(key.deviceId, key.keyCode, key.repeatCount)
                         }
-                        val outcome = capture.handle(captureKeyOf(key))
+                        val outcome = capture.handle(captureKeyOf(key, chosenPad))
                         outcome.input?.let(input)
                         outcome.consumed
                     }.focusable(),

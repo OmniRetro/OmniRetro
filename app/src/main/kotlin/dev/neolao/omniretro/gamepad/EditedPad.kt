@@ -39,3 +39,30 @@ private val NAVIGATION_KEYS =
  * selecting and going back, and any other button must not reach the app's shortcuts or Android's fallback keys.
  */
 fun onlyPicksPad(keyCode: Int): Boolean = keyCode !in NAVIGATION_KEYS
+
+private val DIRECTION_KEYS =
+    setOf(
+        KeyEvent.KEYCODE_DPAD_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_DPAD_LEFT,
+        KeyEvent.KEYCODE_DPAD_RIGHT,
+    )
+
+private val ENTER_KEYS = setOf(KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER)
+
+/** True for a key that moves in a list. */
+fun isDirection(keyCode: Int): Boolean = keyCode in DIRECTION_KEYS
+
+/**
+ * True when a key pressed in the list of devices chooses the device it comes from. Directions move in the list and Back
+ * closes it; once the player moved ([moved]), the keys that select or go back act on the list again.
+ */
+fun choosesDevice(
+    keyCode: Int,
+    moved: Boolean,
+): Boolean {
+    if (isDirection(keyCode) || keyCode == KeyEvent.KEYCODE_BACK) {
+        return false
+    }
+    return !moved || (onlyPicksPad(keyCode) && keyCode !in ENTER_KEYS)
+}

@@ -371,7 +371,16 @@
     <string name="gamepad_in_chord">Используется в комбинации паузы</string>
     <string name="gamepad_chord_reset">Вернуть %1$s</string>
     <string name="gamepad_reset">Сбросить</string>
-    <string name="gamepad_reset_confirm">Сбросить кнопки %1$s для геймпада «%2$s»?</string>
+    <string name="gamepad_used">Используемый геймпад</string>
+    <string name="gamepad_used_hint">Нажмите кнопку на геймпаде или выберите его в списке.</string>
+    <string name="gamepad_automatic">Автоматически</string>
+    <string name="gamepad_not_connected">Не подключён</string>
+    <string name="gamepad_general_note">Эти кнопки действуют на всех консолях, кроме тех, у которых есть свои. Быстрая команда отключена на консоли, где её кнопка нужна для игры.</string>
+    <string name="gamepad_follows_note">Эти кнопки следуют общим настройкам геймпада. Если изменить одну из них, у этой консоли появятся свои кнопки.</string>
+    <string name="gamepad_own_note">У этой консоли свои кнопки: она больше не следует общим настройкам геймпада.</string>
+    <string name="gamepad_follow_general">Вернуть общие кнопки</string>
+    <string name="gamepad_follow_general_confirm">Вернуть для %1$s общие кнопки геймпада «%2$s»?</string>
+    <string name="gamepad_reset_general_confirm">Сбросить общие кнопки геймпада «%1$s»?</string>
     <string name="gamepad_configured">Настроенные геймпады</string>
     <string name="rewind_indicator">◀◀</string>
     <string name="settings_save_write">Запись игрового сохранения</string>
@@ -649,6 +658,21 @@
         <item quantity="many">%1$d игр на полке</item>
         <item quantity="other">%1$d игры на полке</item>
     </plurals>
+    <plurals name="library_game_count">
+        <item quantity="one">%1$d игра</item>
+        <item quantity="few">%1$d игры</item>
+        <item quantity="many">%1$d игр</item>
+        <item quantity="other">%1$d игры</item>
+    </plurals>
+    <plurals name="library_favorite_count">
+        <item quantity="one">%1$d в избранном</item>
+        <item quantity="few">%1$d в избранном</item>
+        <item quantity="many">%1$d в избранном</item>
+        <item quantity="other">%1$d в избранном</item>
+    </plurals>
+    <string name="library_last_played">Последняя игра: %1$s</string>
+    <string name="library_page_number">№ %1$d\nиз %2$d</string>
+    <string name="library_favorite">В избранном</string>
     <plurals name="library_state_count">
         <item quantity="one">%1$d сохранение состояния</item>
         <item quantity="few">%1$d сохранения состояния</item>

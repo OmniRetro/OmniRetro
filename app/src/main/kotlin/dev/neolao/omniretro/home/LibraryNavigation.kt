@@ -7,10 +7,28 @@ fun switchesSettings(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_BUTTON
 
 fun opensGameMenu(keyCode: Int): Boolean = keyCode == KeyEvent.KEYCODE_BUTTON_Y || keyCode == KeyEvent.KEYCODE_MENU
 
+/** How many places a direction moves the choice in a row, or in a column when [vertical]: one back, one on, none for another key. */
+fun moveOf(
+    keyCode: Int,
+    vertical: Boolean,
+): Int {
+    var back = KeyEvent.KEYCODE_DPAD_LEFT
+    var on = KeyEvent.KEYCODE_DPAD_RIGHT
+    if (vertical) {
+        back = KeyEvent.KEYCODE_DPAD_UP
+        on = KeyEvent.KEYCODE_DPAD_DOWN
+    }
+    return when (keyCode) {
+        back -> -1
+        on -> 1
+        else -> 0
+    }
+}
+
 /** What to do with an OK key event on a game: let it through, swallow it, or swallow it and open the game menu. */
 enum class OkKeyAction { Pass, Consume, ConsumeAndOpenMenu }
 
-private fun isOkKey(keyCode: Int): Boolean =
+fun isOkKey(keyCode: Int): Boolean =
     keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
         keyCode == KeyEvent.KEYCODE_ENTER ||
         keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER

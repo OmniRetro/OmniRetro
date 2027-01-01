@@ -49,4 +49,22 @@ class EditedPadTest {
         assertFalse(onlyPicksPad(KeyEvent.KEYCODE_BUTTON_B))
         assertFalse(onlyPicksPad(KeyEvent.KEYCODE_BACK))
     }
+
+    @Test
+    fun `any first press in the list of devices chooses its device, but a direction or Back`() {
+        for (key in listOf(96, 97, 102, 66, 23, 29)) {
+            assertEquals("$key", true, choosesDevice(key, moved = false))
+        }
+        for (key in listOf(19, 20, 21, 22, 4)) {
+            assertEquals("$key", false, choosesDevice(key, moved = false))
+        }
+    }
+
+    @Test
+    fun `after a move in the list, the keys that select or go back act on the list`() {
+        for (key in listOf(96, 97, 66, 160, 23, 4, 19)) {
+            assertEquals("$key", false, choosesDevice(key, moved = true))
+        }
+        assertEquals(true, choosesDevice(102, moved = true))
+    }
 }

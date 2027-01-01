@@ -1,0 +1,292 @@
+{
+  "format": 1,
+  "name": {
+    "en": "Selection",
+    "fr": "Sélection",
+    "de": "Auswahl",
+    "es": "Selección",
+    "it": "Selezione",
+    "pt-BR": "Seleção",
+    "ru": "Выбор",
+    "ja": "セレクト",
+    "ko": "셀렉트",
+    "zh-CN": "选择"
+  },
+  "staging": "selection",
+  "dark": true,
+  "colors": {
+    "background": "#0A0A12",
+    "surface": "#161622",
+    "surfaceHigh": "#22222F",
+    "text": "#FFFFFF",
+    "textMuted": "#B9B9CC",
+    "border": "#3A3A50",
+    "outline": "#8C8CA6",
+    "primary": "#FFE600",
+    "onPrimary": "#111111",
+    "primaryContainer": "#4D4600",
+    "onPrimaryContainer": "#FFF6A0",
+    "focus": "#FFFFFF",
+    "focusHalo": "#0A0A12",
+    "error": "#F2B8B5",
+    "onError": "#601410",
+    "success": "#7DD99A",
+    "warning": "#F5C451",
+    "info": "#9CC5FF",
+    "symbolCross": "#8DB8FF",
+    "symbolCircle": "#FF8A8A",
+    "symbolSquare": "#F7A3D3",
+    "symbolTriangle": "#5FD99D"
+  },
+  "corner": 0,
+  "titleFont": "barlow_condensed_italic.ttf",
+  "dressing": {
+    "labelFont": "barlow_condensed.ttf",
+    "band.recent": "#9A4A00",
+    "band.favorites": "#B0102B",
+    "band.snes": "#6A3FB5",
+    "band.nes": "#B5121F",
+    "band.gb": "#0E763C",
+    "band.gbc": "#7120B9",
+    "band.gba": "#A15212",
+    "band.md": "#0A57C9",
+    "band.sms": "#8A2130",
+    "band.gg": "#12717D",
+    "band.segacd": "#2A3FB8",
+    "band.n64": "#0E7A45",
+    "band.gamecube": "#5A48C0",
+    "band.nds": "#B83A78",
+    "band.3ds": "#A14C2B",
+    "band.psx": "#55648C",
+    "band.ps2": "#1B3FC4",
+    "band.psp": "#117269",
+    "band.dreamcast": "#AD5014",
+    "band.atari2600": "#9B531B",
+    "band.atari7800": "#5A2398",
+    "band.lynx": "#586D13",
+    "band.pce": "#C2371F",
+    "band.pcecd": "#770926",
+    "band.ngp": "#076B75",
+    "band.ngc": "#195AA3",
+    "band.ws": "#43435A",
+    "band.wsc": "#3F6C78",
+    "band.arcade": "#8A1FB0"
+  },
+  "texts": {
+    "choose": {
+      "en": "Choose your system",
+      "fr": "Choisissez votre console",
+      "de": "Wählen Sie Ihre Konsole",
+      "es": "Elija su consola",
+      "it": "Scelga la console",
+      "pt-BR": "Escolha seu console",
+      "ru": "Выберите консоль",
+      "ja": "機種を選ぼう",
+      "ko": "기종을 선택하세요",
+      "zh-CN": "选择你的主机"
+    },
+    "start": {
+      "en": "Start",
+      "fr": "Commencer",
+      "de": "Start",
+      "es": "Empezar",
+      "it": "Inizia",
+      "pt-BR": "Começar",
+      "ru": "Начать",
+      "ja": "スタート",
+      "ko": "시작",
+      "zh-CN": "开始"
+    },
+    "player": {
+      "en": "P1",
+      "fr": "J1",
+      "de": "S1",
+      "es": "J1",
+      "it": "G1",
+      "pt-BR": "J1",
+      "ru": "И1",
+      "ja": "1P",
+      "ko": "1P",
+      "zh-CN": "1P"
+    }
+  },
+  "settings": [
+    {
+      "id": "accent",
+      "name": {
+        "en": "Highlight color",
+        "fr": "Couleur vive",
+        "de": "Akzentfarbe",
+        "es": "Color de realce",
+        "it": "Colore di risalto",
+        "pt-BR": "Cor de destaque",
+        "ru": "Цвет выделения",
+        "ja": "アクセントカラー",
+        "ko": "강조 색",
+        "zh-CN": "高亮颜色"
+      },
+      "options": [
+        {
+          "id": "yellow",
+          "name": {
+            "en": "Yellow",
+            "fr": "Jaune",
+            "de": "Gelb",
+            "es": "Amarillo",
+            "it": "Giallo",
+            "pt-BR": "Amarelo",
+            "ru": "Жёлтый",
+            "ja": "黄",
+            "ko": "노란색",
+            "zh-CN": "黄色"
+          },
+          "dressing": {
+            "accent": "#FFE600"
+          }
+        },
+        {
+          "id": "cyan",
+          "name": {
+            "en": "Cyan",
+            "fr": "Cyan",
+            "de": "Cyan",
+            "es": "Cian",
+            "it": "Ciano",
+            "pt-BR": "Ciano",
+            "ru": "Голубой",
+            "ja": "シアン",
+            "ko": "청록색",
+            "zh-CN": "青色"
+          },
+          "dressing": {
+            "accent": "#35E8FF"
+          }
+        },
+        {
+          "id": "orange",
+          "name": {
+            "en": "Orange",
+            "fr": "Orange",
+            "de": "Orange",
+            "es": "Naranja",
+            "it": "Arancione",
+            "pt-BR": "Laranja",
+            "ru": "Оранжевый",
+            "ja": "オレンジ",
+            "ko": "주황색",
+            "zh-CN": "橙色"
+          },
+          "dressing": {
+            "accent": "#FF9A1F"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "name": {
+        "en": "Arcade screen lines",
+        "fr": "Lignes d’écran d’arcade",
+        "de": "Arcade-Bildschirmlinien",
+        "es": "Líneas de pantalla arcade",
+        "it": "Linee da schermo arcade",
+        "pt-BR": "Linhas de tela de fliperama",
+        "ru": "Линии аркадного экрана",
+        "ja": "アーケード画面の走査線",
+        "ko": "오락실 화면 줄무늬",
+        "zh-CN": "街机屏幕扫描线"
+      },
+      "options": [
+        {
+          "id": "on",
+          "name": {
+            "en": "On",
+            "fr": "Activé",
+            "de": "Ein",
+            "es": "Activado",
+            "it": "Attivo",
+            "pt-BR": "Ativado",
+            "ru": "Вкл.",
+            "ja": "オン",
+            "ko": "켜기",
+            "zh-CN": "开启"
+          },
+          "dressing": {
+            "lines": "on"
+          }
+        },
+        {
+          "id": "off",
+          "name": {
+            "en": "Off",
+            "fr": "Désactivé",
+            "de": "Aus",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "pt-BR": "Desativado",
+            "ru": "Выкл.",
+            "ja": "オフ",
+            "ko": "끄기",
+            "zh-CN": "关闭"
+          },
+          "dressing": {
+            "lines": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "name": {
+        "en": "Sound of the videos",
+        "fr": "Son des vidéos",
+        "de": "Ton der Videos",
+        "es": "Sonido de los vídeos",
+        "it": "Audio dei video",
+        "pt-BR": "Som dos vídeos",
+        "ru": "Звук видео",
+        "ja": "動画の音",
+        "ko": "동영상 소리",
+        "zh-CN": "视频声音"
+      },
+      "options": [
+        {
+          "id": "off",
+          "name": {
+            "en": "Off",
+            "fr": "Désactivé",
+            "de": "Aus",
+            "es": "Desactivado",
+            "it": "Disattivato",
+            "pt-BR": "Desativado",
+            "ru": "Выкл.",
+            "ja": "オフ",
+            "ko": "끄기",
+            "zh-CN": "关闭"
+          },
+          "dressing": {
+            "videoSound": "off"
+          }
+        },
+        {
+          "id": "on",
+          "name": {
+            "en": "On",
+            "fr": "Activé",
+            "de": "Ein",
+            "es": "Activado",
+            "it": "Attivo",
+            "pt-BR": "Ativado",
+            "ru": "Вкл.",
+            "ja": "オン",
+            "ko": "켜기",
+            "zh-CN": "开启"
+          },
+          "dressing": {
+            "videoSound": "on"
+          }
+        }
+      ]
+    }
+  ]
+}

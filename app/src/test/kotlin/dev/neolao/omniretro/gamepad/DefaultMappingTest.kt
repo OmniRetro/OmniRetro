@@ -1,5 +1,6 @@
 package dev.neolao.omniretro.gamepad
 
+import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
 import dev.neolao.omniretro.touch.PadButton
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,7 +28,16 @@ private fun mapping(
     rewindEnabled: Boolean = false,
     rewinds: Boolean = true,
     hasTwoScreens: Boolean = false,
-) = defaultMapping(system, ff, rewind, ds, rewindEnabled, rewinds, hasTwoScreens)
+) = defaultMapping(system, generalMapping(ff, rewind, ds), rewindEnabled, rewinds, hasTwoScreens)
+
+private fun fromGeneral(
+    system: String,
+    changes: Map<Role, Int?>,
+): PadMapping {
+    val general = generalMapping(fastForward = R2, rewind = L2, dsScreen = null)
+    val edited = general.copy(inputs = general.inputs + changes)
+    return defaultMapping(system, edited, rewindEnabled = false, rewinds = true, hasTwoScreens = false)
+}
 
 class DefaultMappingTest {
     @Test
@@ -188,5 +198,42 @@ class DefaultMappingTest {
     fun `the pause chord is Select with Start whatever the console`() {
         assertEquals(SELECT to START, mapping("gba").pauseChord)
         assertEquals(SELECT to START, mapping("nes").pauseChord)
+    }
+
+    @Test
+    fun `a console follows the buttons moved in the general table`() {
+        val result = fromGeneral("gba", mapOf(game(PadButton.A) to B, game(PadButton.B) to A))
+        assertEquals(B, result.inputs[game(PadButton.A)])
+        assertEquals(A, result.inputs[game(PadButton.B)])
+        assertEquals(false, result.general)
+    }
+
+    @Test
+    fun `a general shortcut is off only where its key plays`() {
+        val onX = mapOf<Role, Int?>(Role.FastForward to X)
+        assertEquals(X, fromGeneral("gba", onX).inputs[Role.FastForward])
+        assertEquals(null, fromGeneral("snes", onX).inputs[Role.FastForward])
+    }
+
+    @Test
+    fun `a shortcut follows where a game button was moved, not where it was`() {
+        val moved = mapOf<Role, Int?>(game(PadButton.A) to R2, game(PadButton.R2) to A)
+        assertEquals(null, fromGeneral("gba", moved).inputs[Role.FastForward])
+    }
+
+    @Test
+    fun `a console takes the pause combination of the general table`() {
+        val general = generalMapping(R2, L2, null).withChord(R1 to L1)
+        assertEquals(R1 to L1, defaultMapping("nes", general, false, true, false).pauseChord)
+    }
+
+    @Test
+    fun `every game button of every console has its place in the general table`() {
+        val general = generalMapping(null, null, null)
+        for (system in KNOWN_SYSTEMS) {
+            for (button in gameButtonsOf(system)) {
+                assertTrue("$system $button", general.inputs[game(button)] != null)
+            }
+        }
     }
 }

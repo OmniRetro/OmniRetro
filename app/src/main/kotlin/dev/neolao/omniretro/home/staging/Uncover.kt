@@ -1,4 +1,4 @@
-package dev.neolao.omniretro.home.bedroom
+package dev.neolao.omniretro.home.staging
 
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy

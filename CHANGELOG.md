@@ -7,10 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **Themes**: in **Settings** > **Appearance** > **Theme**, choose how your library looks. **Classic** is the look you know and stays the default.
-- **The bedroom**, the first theme: your consoles stand on a wooden shelf and light up when you choose them, and the covers of their games fill three shelves. A first press chooses, a second one opens or plays. It works in portrait, in landscape, on a TV, by touch and with a gamepad, and a letter button jumps through a long list.
+- **The bedroom**, the first of three themes: your consoles stand on a wooden shelf and light up when you choose them, and the covers of their games fill three shelves. A first press chooses, a second one opens or plays. It works in portrait, in landscape, on a TV, by touch and with a gamepad, and a letter button jumps through a long list.
 - The chosen game shows on a device of its days: the screen of its handheld, a television of the years of its console, or an arcade cabinet.
 - **Videos of the games**, from ScreenScraper: they play on that device after about a second. A game without one shows a screenshot, else its cover. The search for missing covers in the settings fetches them too. Only a theme that shows them downloads them.
 - The bedroom has its own settings: the wood, the wallpaper, the old television effect and the sound of the videos, off by default.
+- **Magazine**, a second theme: each console has the cover of an issue, with its giant name and its own colours. Swipe or use the arrows to turn the pages, and open one to read its contents page: the numbered list of its games, beside the cover and a photo, or the video, of the chosen one. Choose the paper (cream, white or black), the printing dots and the sound of the videos.
+- **Selection**, a third theme: your consoles stand in slanted bands like the selection screen of a fighting game, then their games are the characters, the chosen one large beside them, with its video. Choose the bright colour (yellow, cyan or orange), the lines of the arcade screen and the sound of the videos.
+- **Gamepad** in the settings: set your buttons and shortcuts once, for every console. A console whose buttons you change in **Systems** keeps its own, until you choose **Back to the general buttons**.
+- **Gamepad used**: when OmniRetro does not recognise your gamepad, or takes the wrong one, press one of its buttons or pick it in the list. It then plays as player 1, whatever Android says it is.
 
 ### Changed
 - **The menu at the bottom is gone.** The library opens on your consoles, with the games played last and your favorites beside them. The settings open with the icon at the top or with START on a gamepad, which closes them too.
@@ -21,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - A save folder that already holds a folder of a console in capitals (`GBA` for `gba`) is used as it is, instead of failing to save.
+- On Anbernic handhelds, the built-in gamepad plays as player 1 even when Android also lists **joy2touch**, the tool that turns its buttons into touches, as a gamepad.
 
 ## [0.35.0] - 2026-12-31
 

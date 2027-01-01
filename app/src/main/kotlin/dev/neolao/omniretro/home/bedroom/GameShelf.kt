@@ -1,8 +1,6 @@
 package dev.neolao.omniretro.home.bedroom
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -13,22 +11,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -37,14 +28,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
@@ -52,9 +41,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -65,9 +51,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import dev.neolao.omniretro.R
-import dev.neolao.omniretro.cover.coverUrl
 import dev.neolao.omniretro.home.FavoriteStar
+import dev.neolao.omniretro.home.GameCover
 import dev.neolao.omniretro.home.GameUi
 import dev.neolao.omniretro.home.MenuOpener
 import dev.neolao.omniretro.home.SettingsAccess
@@ -75,23 +60,26 @@ import dev.neolao.omniretro.home.SettingsButton
 import dev.neolao.omniretro.home.gameMenuAction
 import dev.neolao.omniretro.home.groupName
 import dev.neolao.omniretro.home.listId
-import dev.neolao.omniretro.home.playedText
+import dev.neolao.omniretro.home.staging.Edges
+import dev.neolao.omniretro.home.staging.EmptyGroup
+import dev.neolao.omniretro.home.staging.LetterButton
+import dev.neolao.omniretro.home.staging.StageScale
+import dev.neolao.omniretro.home.staging.factsOf
+import dev.neolao.omniretro.home.staging.isWide
+import dev.neolao.omniretro.home.staging.motion
+import dev.neolao.omniretro.home.staging.rememberChosenFocus
+import dev.neolao.omniretro.home.staging.safeEdges
+import dev.neolao.omniretro.home.staging.shownTitles
+import dev.neolao.omniretro.home.staging.stageScaleOf
+import dev.neolao.omniretro.home.staging.uncover
 import dev.neolao.omniretro.library.Game
 import dev.neolao.omniretro.library.GameGroup
 import dev.neolao.omniretro.library.GameRecords
-import dev.neolao.omniretro.library.key
 import dev.neolao.omniretro.ui.BackButton
 import dev.neolao.omniretro.ui.COVER_RATIO
 import dev.neolao.omniretro.ui.FitText
-import dev.neolao.omniretro.ui.FocusForKeys
-import dev.neolao.omniretro.ui.GameCover
-import dev.neolao.omniretro.ui.ScreenHeader
-import dev.neolao.omniretro.ui.focusEntersAt
 import dev.neolao.omniretro.ui.focusLeavesUpOrDown
 import dev.neolao.omniretro.ui.rememberAnimationsOn
-import dev.neolao.omniretro.ui.startFocus
-import dev.neolao.omniretro.ui.systemName
-import kotlinx.coroutines.delay
 
 private const val WIDE_TITLE = 50
 private const val TALL_TITLE = 52
@@ -113,9 +101,6 @@ private val INK = Color(0xFF1A120D)
 private val WIDE_LIGHT = Offset(0.3f, 0.35f)
 private val TALL_LIGHT = Offset(0.5f, 0.22f)
 
-// Changing game quickly does not read the save folder for each one passed.
-private const val COUNT_DELAY_MILLIS = 300L
-
 /**
  * The covers of the [games] of [group] on shelves; a device of its days shows the chosen one.
  * The focus of a gamepad or a first press chooses a game, a press on the chosen one starts it.
@@ -135,9 +120,7 @@ fun GameShelf(
     val place = games.indexOfFirst { it.listId() == wanted }.coerceAtLeast(0)
     val game = games.getOrNull(place)
     if (game == null) {
-        ScreenHeader(groupName(group), Modifier.safeDrawingPadding().startFocus(), onBack = onBack) {
-            SettingsButton(settings)
-        }
+        EmptyGroup(group, settings, onBack)
         return
     }
     val titles = remember(games) { shownTitles(games) }
@@ -145,21 +128,13 @@ fun GameShelf(
     val animationsOn = rememberAnimationsOn()
     var glow by remember { mutableStateOf(Color.Transparent) }
     val light = animateColorAsState(glow, motion(animationsOn))
-    val bars = WindowInsets.safeDrawing.asPaddingValues()
-    val direction = LocalLayoutDirection.current
     val facts = factsOf(game, group, records, countStates)
     val device = remember(game.system) { deviceOf(game.system) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val edges =
-            Edges(
-                bars.calculateStartPadding(direction),
-                bars.calculateTopPadding(),
-                bars.calculateEndPadding(direction),
-                bars.calculateBottomPadding(),
-            )
+        val edges = safeEdges()
         val width = maxWidth - edges.start - edges.end
         val height = maxHeight - edges.bottom
-        val room = remember(width, height) { roomScaleOf(width.value, height.value) }
+        val room = remember(width, height) { stageScaleOf(width.value, height.value) }
         val parts =
             ShelfParts(
                 style,
@@ -169,9 +144,13 @@ fun GameShelf(
                 play = { PlayPill(style, room) { ui.onLaunch(game) } },
                 extras = {
                     FavoriteStar(ui.isFavorite(game), { ui.onToggleFavorite(game) })
-                    // The games played last are in the order of their dates.
-                    if (group != GameGroup.Recent) {
-                        LetterButton(games, game, style, room) { wanted = games[it].listId() }
+                    LetterButton(
+                        group,
+                        games,
+                        game,
+                        onJump = { wanted = games[it].listId() },
+                    ) { letter, onOpen, modifier ->
+                        DarkPill(letter, style, room, onOpen, modifier)
                     }
                 },
                 covers = { coverUnits, padding, modifier ->
@@ -190,18 +169,10 @@ fun GameShelf(
     }
 }
 
-/** What the system bars and the cutout take on each side. */
-private class Edges(
-    val start: Dp,
-    val top: Dp,
-    val end: Dp,
-    val bottom: Dp,
-)
-
 /** What both layouts of a shelf place, each its own way. */
 private class ShelfParts(
     val style: BedroomStyle,
-    val room: RoomScale,
+    val room: StageScale,
     val light: () -> Color,
     val stage: @Composable (DevicePlace) -> Unit,
     val play: @Composable () -> Unit,
@@ -225,7 +196,7 @@ private fun WideShelf(
 ) {
     val style = parts.style
     val room = parts.room
-    val spare = maxOf(width - room.dp(960), 0.dp)
+    val spare = room.spareOf(width)
     val side = room.dp(532) + spare * 0.3f
     val board = height - room.dp(204)
     val devicePlace = DevicePlace(edges.start + side / 2, board, WIDE_SIZES)
@@ -336,43 +307,10 @@ private fun stageLayer(standsBehind: Boolean): Float {
     return 1f
 }
 
-/** What is known of the chosen [game]: when it was played last, or its console among games of several, and how many save states it has. */
-@Composable
-private fun factsOf(
-    game: Game,
-    group: GameGroup,
-    records: GameRecords,
-    countStates: suspend (Game) -> Int,
-): List<String> {
-    val stateCount by produceState(0, game) {
-        value = 0
-        delay(COUNT_DELAY_MILLIS)
-        value = countStates(game)
-    }
-    var about = lastPlayedText(records.launchedAt[game.key])
-    if (group !is GameGroup.OfSystem) {
-        about = systemName(game.system)
-    }
-    if (stateCount == 0) {
-        return listOf(about)
-    }
-    return listOf(about, pluralStringResource(R.plurals.library_state_count, stateCount, stateCount))
-}
-
-@Composable
-private fun lastPlayedText(time: Long?): String {
-    if (time == null) {
-        return stringResource(R.string.library_never_played)
-    }
-    return playedText(time)
-}
-
-internal fun <T> motion(animationsOn: Boolean) = if (animationsOn) spring<T>() else snap<T>()
-
 @Composable
 private fun PlayPill(
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     onClick: () -> Unit,
 ) {
     Pill(style.text(PLAY_TEXT), Color.White, style.label(room.sp(21), INK), room, onClick)
@@ -384,7 +322,7 @@ private fun GameTitle(
     title: String,
     size: Int,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
 ) {
     val measurer = rememberTextMeasurer()
     val full = style.title(room.sp(size))
@@ -409,7 +347,7 @@ private fun GameTitle(
 private fun FactLines(
     facts: List<String>,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
 ) {
     for (fact in facts) {
         Text(fact, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style.label(room.sp(21), PAPER))
@@ -424,14 +362,13 @@ private fun Shelves(
     chosenPlace: Int,
     ui: GameUi,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     animationsOn: Boolean,
     coverUnits: Int,
     padding: PaddingValues,
     modifier: Modifier,
     onChoose: (Game) -> Unit,
 ) {
-    val chosenFocus = remember { FocusRequester() }
     BoxWithConstraints(modifier) {
         val gap = room.dp(COVER_GAP)
         val columns =
@@ -439,18 +376,10 @@ private fun Shelves(
         val coverWidth = (maxWidth - gap * (columns + 1)) / columns
         val rows = remember(games, columns) { games.indices.chunked(columns) }
         val list = rememberLazyListState(chosenPlace / columns)
-        // The chosen cover may have been scrolled off the screen by touch.
-        val chosenOrFirst = {
-            if (list.layoutInfo.visibleItemsInfo.any { it.index == chosenPlace / columns }) {
-                chosenFocus
-            } else {
-                FocusRequester.Default
-            }
-        }
-        FocusForKeys(chosenOrFirst)
+        val focus = rememberChosenFocus { list.layoutInfo.visibleItemsInfo.any { it.index == chosenPlace / columns } }
         LaunchedEffect(chosenPlace, columns) { list.uncover(chosenPlace / columns, animationsOn) }
         LazyColumn(
-            Modifier.fillMaxSize().focusEntersAt(chosenOrFirst),
+            Modifier.fillMaxSize().then(focus.entry),
             state = list,
             contentPadding = padding,
             verticalArrangement = Arrangement.spacedBy(room.dp(BOARD)),
@@ -461,7 +390,7 @@ private fun Shelves(
                         val game = games[place]
                         var focusTarget: Modifier = Modifier
                         if (place == chosenPlace) {
-                            focusTarget = Modifier.focusRequester(chosenFocus)
+                            focusTarget = Modifier.focusRequester(focus.chosen)
                         }
                         ShelfCover(
                             game,
@@ -480,25 +409,11 @@ private fun Shelves(
     }
 }
 
-/** Scrolls just enough to show the whole shelf at [index]. */
-private suspend fun LazyListState.uncover(
-    index: Int,
-    animated: Boolean,
-) {
-    val item = layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }
-    if (item == null) {
-        scrollToItem(index)
-        return
-    }
-    val end = layoutInfo.viewportEndOffset - layoutInfo.afterContentPadding
-    scroll(hiddenPart(item.offset, item.size, end), animated)
-}
-
 /** A hollow [covers] stand in, and the board under it. */
 @Composable
 private fun Shelf(
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     coverWidth: Dp,
     covers: @Composable () -> Unit,
 ) {
@@ -530,7 +445,7 @@ private fun ShelfCover(
     chosen: Boolean,
     ui: GameUi,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
     onChoose: () -> Unit,
     modifier: Modifier,
 ) {
@@ -563,13 +478,9 @@ private fun ShelfCover(
         contentAlignment = Alignment.BottomCenter,
     ) {
         GameCover(
-            game.title,
-            game.coverUrl(),
-            ui.download,
-            ui.missing,
+            game,
+            ui,
             RoundedCornerShape(2.dp),
-            ui.keptCoverOf(game),
-            ui.onMissingCoverOf(game),
             Modifier.aspectRatio(shape).chosenFrame(chosen, room),
             onShape = { shape = it },
         ) { WrittenTitle(title, style, room) }
@@ -581,7 +492,7 @@ private fun ShelfCover(
 internal fun WrittenTitle(
     title: String,
     style: BedroomStyle,
-    room: RoomScale,
+    room: StageScale,
 ) {
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)).padding(room.dp(6)),
@@ -599,7 +510,7 @@ internal fun WrittenTitle(
 /** A white frame around the [chosen] cover; the others are a little in the dark. */
 private fun Modifier.chosenFrame(
     chosen: Boolean,
-    room: RoomScale,
+    room: StageScale,
 ): Modifier =
     drawWithContent {
         drawContent()

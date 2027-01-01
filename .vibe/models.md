@@ -533,7 +533,7 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/ui/Palette.kt`
 ## Theme
 | Field | Type | Notes |
 |---|---|---|
-| id | String | folder of the theme, `bedroom` |
+| id | String | folder of the theme: `bedroom`, `magazine`, `selection` |
 | name | ThemeText | by language tag, English required |
 | staging | Staging | how consoles and games are placed, and the media of a game it shows (`played`) |
 | dark, palette, corner, titleFont | | the look of the settings and of the pause menu |

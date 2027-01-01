@@ -21,8 +21,8 @@
 | Typography | `ui/OmniRetroTheme.kt` | Lexend (bundled, `res/font/`), scale 32/22/18/16/14/12 sp |
 | Spacing | none (style.md scale 4/8/12/16/24/32/48) | literals per composable; shared `ROW_MIN_HEIGHT`, `MIN_TOUCH_TARGET`, `FOCUS_RING_ROOM` (`ui/Rows.kt`, `ui/FocusRing.kt`) |
 | Radii / borders | `ui/OmniRetroTheme.kt` | shapes 12/16/24 dp; `outline` (≥ 3:1) for controls, `border` (decorative) on outlineVariant |
-| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (pause columns); reading width 600 dp; the bedroom scales as a whole (`home/bedroom/RoomScale.kt`) |
-| Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; springs for the light and the scrolling of the bedroom, and videos, off too |
+| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (pause columns); reading width 600 dp; a theme scales as a whole (`home/staging/StageScale.kt`) |
+| Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; springs for the light of the bedroom, the bands of Selection and the scrolling of the themes, the pages of Magazine, and videos, off too |
 | Theming (dark mode…) | `theme/`, `settings/Appearance.kt`, `ui/OmniRetroTheme.kt` | Classic with Light / Dark / Automatic (Automatic follows the phone), or a theme with its own settings; menus over a game in the look of the theme, else dark; no dynamic color |
 
 ## Screens / views
@@ -33,6 +33,10 @@
 | Games of a console — Classic | a console, Recent or Favorites | `home/GameGroups.kt`, `home/GameRows.kt` | list of games | none |
 | Consoles — The bedroom | app launch | `home/bedroom/ConsoleShelf.kt` | the consoles on a shelf, the chosen one lit; Open | none |
 | Games of a console — The bedroom | the chosen console | `home/bedroom/GameShelf.kt`, `home/bedroom/GameStage.kt` | covers on shelves, the chosen game on its device; play, favorite, jump by letter | none |
+| Consoles — Magazine | app launch | `home/magazine/ConsoleCovers.kt` | a cover per console, turned by a gesture or the directions; Leaf through | none |
+| Games of a console — Magazine | the cover of a console | `home/magazine/ContentsPage.kt` | numbered list, cover and photo of the chosen game; play, favorite, jump by letter | none |
+| Consoles — Selection | app launch | `home/selection/ConsoleSelection.kt` | the consoles in slanted bands, the chosen one wide | none |
+| Games of a console — Selection | the chosen band | `home/selection/GameSelection.kt` | grid of covers, the chosen game large; Start, favorite, jump by letter | none |
 | Cover search | Game page › Search for a cover | `home/CoverSearchScreen.kt` | suggested name to edit, Search, covers found in a grid (waiting, loaded, unavailable), searching, no result, problem | — |
 | Settings | icon at the top of the library, or START | `settings/SettingsScreen.kt`, `settings/*Section.kt` | folders, resume, save write, orientation, fast forward, rewind, covers (with the ScreenScraper choice, its account dialog, the search of missing covers with its progress and Stop, a status line and a deletion row), consoles, ROM and BIOS folders, updates | `.ux/captures/baseline/settings-1.png`…`settings-5.png`, `.ux/captures/baseline/settings-landscape.png` |
 | BIOS files | Settings › BIOS files | `settings/BiosScreen.kt` | one card per console, each file with its status; checking, found, missing (optional or required), wrong version, not prepared | — |
@@ -57,9 +61,12 @@
 |---|---|---|---|
 | `OmniRetroTheme` | `ui/OmniRetroTheme.kt` | every activity | light, dark, or the look of a theme |
 | `GameCover` | `ui/GameCover.kt:28-55` | cards and rows | placeholder (initials on a hue), art loaded, art known missing, kept cover (the player's or fetched from ScreenScraper) |
-| `FavoriteStar` | `home/GameRows.kt` | rows, the bedroom | on, off |
+| `FavoriteStar` | `home/GameRows.kt` | rows, the themes | on, off; colour of the star on a ground of its own |
 | `GameRow` | `home/GameRows.kt` | Classic lists | default; long press opens Game menu |
 | `Pill` / `DarkPill` | `home/bedroom/Pill.kt` | the bedroom | main action, other action |
+| `LargestText` | `home/staging/LargestText.kt` | titles of Magazine and Selection | the largest of several sizes that holds |
+| `SlantedTag` | `home/selection/Slants.kt` | Selection | bright slanted label |
+| `CutOut` / `TapedPhoto` | `home/magazine/Print.kt` | Magazine | picture cut out in white; framed photo with tape |
 | `SettingsButton` | `home/SettingsAccess.kt` | top of the library | icon of the app or of the theme |
 | `GameMenu` | `home/GameMenu.kt:34` | long press on a game | bottom sheet of entries |
 | `ChoiceDialog` | `settings/OptionChoices.kt:24` | core options, game options | radio list, Cancel |

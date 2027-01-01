@@ -1,4 +1,4 @@
-package dev.neolao.omniretro.home.bedroom
+package dev.neolao.omniretro.home.staging
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.neolao.omniretro.R
 import dev.neolao.omniretro.library.Game
+import dev.neolao.omniretro.library.GameGroup
 import dev.neolao.omniretro.ui.AppButton
 import dev.neolao.omniretro.ui.ButtonKind
 import dev.neolao.omniretro.ui.FOCUS_RING_ROOM
@@ -29,21 +30,22 @@ import dev.neolao.omniretro.ui.startFocus
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LetterButton(
+    group: GameGroup,
     games: List<Game>,
     chosen: Game,
-    style: BedroomStyle,
-    room: RoomScale,
-    modifier: Modifier = Modifier,
     onJump: (Int) -> Unit,
+    /** The button in the look of the staging: its letter, what a press does and the modifier it takes. */
+    button: @Composable (String, () -> Unit, Modifier) -> Unit,
 ) {
     val places = remember(games) { initialsOf(games) }
-    if (places.size < 2) {
+    // The games played last are in the order of their dates.
+    if (group == GameGroup.Recent || places.size < 2) {
         return
     }
     val current = initialOf(chosen.title)
     val label = stringResource(R.string.library_go_to_letter)
     var open by remember { mutableStateOf(false) }
-    DarkPill(current, style, room, { open = true }, modifier.semantics { contentDescription = "$label, $current" })
+    button(current, { open = true }, Modifier.semantics { contentDescription = "$label, $current" })
     if (!open) {
         return
     }

@@ -63,6 +63,7 @@ private const val SAVE_INTERVAL_KEY = "save_interval_minutes"
 private const val FAST_FORWARD_SPEED_KEY = "fast_forward_speed"
 private const val FAST_FORWARD_BUTTON_KEY = "fast_forward_button"
 private const val DS_SCREEN_BUTTON_KEY = "ds_screen_button"
+private const val CHOSEN_PAD_KEY = "gamepad_chosen"
 private const val REWIND_ENABLED_KEY = "rewind_enabled"
 private const val REWIND_WINDOW_KEY = "rewind_window"
 private const val REWIND_BUTTON_KEY = "rewind_button"
@@ -272,6 +273,11 @@ class Settings(
     /** The gamepad button that switches the screen of a one screen Nintendo DS or 3DS layout; none when never chosen or unreadable. */
     val dsScreenButton: FastForwardButton
         get() = dsScreenButtonOf(string(DS_SCREEN_BUTTON_KEY))
+
+    /** The name of the device the player chose as the gamepad; null to recognise gamepads by what Android says. */
+    var chosenPad: String?
+        get() = string(CHOSEN_PAD_KEY)
+        set(value) = store.set(CHOSEN_PAD_KEY, value)
 
     /** Whether a game keeps its last seconds so they can be rewound; off when never chosen. */
     var rewindEnabled: Boolean

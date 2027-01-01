@@ -104,16 +104,21 @@ What Back (or a gamepad's pause combination) opens during a game: the emulation 
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/PausePanel.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseMenu.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseNavigation.kt`_
 
 ## Pause combination
-Two gamepad buttons held together that open the pause panel, from any gamepad, in addition to the Pause button: Select + Start unless changed in the system's Gamepad screen, kept per system and gamepad model; the order of the two buttons does not matter. Its buttons may also be game buttons, but no shortcut (fast forward, rewind, DS screen) may share one, Pause excepted: setting the combination clears such a shortcut and keeps every other button. Called the pause chord in code.
+Two gamepad buttons held together that open the pause panel, from any gamepad, in addition to the Pause button: Select + Start unless changed in the Gamepad settings, for every system or for one, kept per gamepad model; the order of the two buttons does not matter. Its buttons may also be game buttons, but no shortcut (fast forward, rewind, DS screen) may share one, Pause excepted: setting the combination clears such a shortcut and keeps every other button. Called the pause chord in code.
 **Do not confuse with:** the Pause button (a single input, the Pause role of the gamepad mapping).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/gamepad/PadMapping.kt`, `app/src/main/kotlin/dev/neolao/omniretro/gamepad/ChordCapture.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/PauseChordDetector.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ChordCaptureDialog.kt`_
+
+## General buttons
+What each button of a gamepad does on every system that has no buttons of its own for it, set in Settings > Gamepad, with the shortcuts and the pause combination (ADR 092). Changing one button of a system gives it its own table, which no longer follows the general one.
+**Do not confuse with:** the gamepad used, the device the player chose as the gamepad, which applies everywhere.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/gamepad/DefaultMapping.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/PadMappings.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/PadChoice.kt`_
 
 ## Multitap (adapter)
 The accessory that plugs players 3 and 4 into a console: the Multitap on Super Nintendo and PlayStation, the Team Player or the 4-Way Play on Mega Drive and Sega CD. The player picks it per game ("Players 3 and 4"), none by default, because it can take player 2 away from a game for two.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/options/Multitap.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/ControllerTypes.kt`_
 
 ## Player (player port)
-The player a connected gamepad plays as: its rank among the connected gamepads (by controller number), so the remaining gamepad becomes player 1 when the first one leaves. A handheld console has 1 player, a home console 2 or 4 depending on what it can plug (ADR 050); a gamepad beyond them plays nobody. Each player gets the console's controller (6-button pad on Mega Drive, DualShock on PlayStation), and a player's gamepad disconnecting during a game pauses it. Called the port in code (player 1 = port 0).
+The player a connected gamepad plays as: its rank among the connected gamepads (the gamepad chosen in the settings first, then by controller number), so the remaining gamepad becomes player 1 when the first one leaves. A handheld console has 1 player, a home console 2 or 4 depending on what it can plug (ADR 050); a gamepad beyond them plays nobody. Each player gets the console's controller (6-button pad on Mega Drive, DualShock on PlayStation), and a player's gamepad disconnecting during a game pauses it. Called the port in code (player 1 = port 0).
 **Do not confuse with:** the controller number Android gives a gamepad, which does not shift when another gamepad leaves.
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/game/PlayerPads.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/ControllerTypes.kt`, `app/src/main/kotlin/dev/neolao/omniretro/game/GameActivity.kt`_
 
@@ -173,17 +178,25 @@ How the library places a file of an extension several consoles use (`.bin`, `.ch
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/FolderHint.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryScan.kt`, `app/src/main/kotlin/dev/neolao/omniretro/rom/RomResolver.kt`_
 
 ## Theme
-How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, the default, or a theme such as The bedroom. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
+How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, the default, or a theme: The bedroom, Magazine or Selection. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
 **Do not confuse with:** Display settings (how the game picture itself is drawn).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/theme/Theme.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/Appearance.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeSection.kt`_
 
 ## Device (of a chosen game)
 What the bedroom shows the chosen game on: the photo of its handheld console, a television of the years of its home console, or an arcade cabinet. Its screen shows the video of the game, else a screenshot, else its cover.
 **Do not confuse with:** the phone, handheld or TV OmniRetro runs on.
-_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GameDevice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/HandheldPhoto.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GamePicture.kt`_
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/GameDevice.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/bedroom/HandheldPhoto.kt`, `app/src/main/kotlin/dev/neolao/omniretro/home/staging/GamePicture.kt`_
+
+## Contents page
+In the Magazine theme, the list of the games of a console, beside the cover and a photo of the chosen one.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/magazine/ContentsPage.kt`_
+
+## Band
+In the Selection theme, the slanted stripe of a console; the chosen one is wide and lit.
+_Sources: `app/src/main/kotlin/dev/neolao/omniretro/home/selection/Bands.kt`_
 
 ## Focus ring
-The visible selection drawn around the element a gamepad or a remote has selected: a ring with a halo outside it, following the element's shape, the element growing slightly unless the phone's animations are off. Every button and row draws the same ring; the shelves of the bedroom show the selection by a lamp or a white frame (ADR 090).
+The visible selection drawn around the element a gamepad or a remote has selected: a ring with a halo outside it, following the element's shape, the element growing slightly unless the phone's animations are off. Every button and row draws the same ring; the themes show the chosen console or game their own way: a lamp, a frame, a stroke of marker, a wide band (ADR 090, 091).
 **Do not confuse with:** the chosen option (a state that stays while the selection moves elsewhere).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/ui/FocusRing.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/AppButton.kt`, `app/src/main/kotlin/dev/neolao/omniretro/ui/Rows.kt`_
 
