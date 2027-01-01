@@ -182,22 +182,22 @@ class GeneralTableTest {
     fun `a shortcut takes the key of a game button without asking`() {
         val outcome = assign(general, Role.FastForward, 99) as Assignment.Done
         assertEquals(99, outcome.mapping.inputs[Role.FastForward])
-        assertEquals(99, outcome.mapping.inputs[Role.Game(PadButton.X)])
+        assertEquals(99, outcome.mapping.inputs[Role.Game(PadButton.Y)])
     }
 
     @Test
     fun `two game buttons, two shortcuts, or Pause and anything never share a key`() {
-        assertEquals(Assignment.Taken(b), assign(general, a, 97))
+        assertEquals(Assignment.Taken(b), assign(general, a, 96))
         assertEquals(Assignment.Taken(Role.Rewind), assign(general, Role.FastForward, 104))
         assertEquals(Assignment.Taken(Role.Pause), assign(general, Role.FastForward, 4))
-        assertEquals(Assignment.Taken(a), assign(general, Role.Pause, 96))
+        assertEquals(Assignment.Taken(a), assign(general, Role.Pause, 97))
     }
 
     @Test
     fun `a swap leaves the shortcut that shared the key where it was`() {
         val swapped = swap(general, a, 105)
         assertEquals(105, swapped.inputs[a])
-        assertEquals(96, swapped.inputs[r2])
+        assertEquals(97, swapped.inputs[r2])
         assertEquals(105, swapped.inputs[Role.FastForward])
     }
 

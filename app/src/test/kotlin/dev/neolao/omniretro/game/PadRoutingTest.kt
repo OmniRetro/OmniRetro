@@ -70,24 +70,24 @@ class PadRoutingTest {
 
     @Test
     fun `the stored tables of a console are read once into the routing`() {
-        consolePadMappings(file, general, "gba", rewindEnabled = false).swap("Xbox", A, 97)
+        consolePadMappings(file, general, "gba", rewindEnabled = false).swap("Xbox", A, 96)
         val routing = routing()
-        assertEquals(Route.Game(PadButton.A), routing.routeOf("Xbox", 97))
-        assertEquals(Route.Game(PadButton.B), routing.routeOf("Xbox", 96))
-        assertEquals(Route.Game(PadButton.A), routing.routeOf("Other", 96))
+        assertEquals(Route.Game(PadButton.A), routing.routeOf("Xbox", 96))
+        assertEquals(Route.Game(PadButton.B), routing.routeOf("Xbox", 97))
+        assertEquals(Route.Game(PadButton.A), routing.routeOf("Other", 97))
     }
 
     @Test
     fun `a corrupt stored table falls back to the default`() {
         tmp.root.resolve("s.properties").writeText("gamepad_mapping_v1_gba=garbage\n")
-        assertEquals(Route.Game(PadButton.A), routing().routeOf("Xbox", 96))
+        assertEquals(Route.Game(PadButton.A), routing().routeOf("Xbox", 97))
     }
 
     @Test
     fun `a pad edited only in general routes by its general table`() {
-        general.swap("Xbox", A, 97)
-        assertEquals(Route.Game(PadButton.A), routing().routeOf("Xbox", 97))
-        assertEquals(Route.Game(PadButton.A), routing().routeOf("Other", 96))
+        general.swap("Xbox", A, 96)
+        assertEquals(Route.Game(PadButton.A), routing().routeOf("Xbox", 96))
+        assertEquals(Route.Game(PadButton.A), routing().routeOf("Other", 97))
     }
 }
 
@@ -162,11 +162,13 @@ class SwallowsUnmappedKeyTest {
     fun `a console button key is swallowed once no role holds it`() {
         assertTrue(swallowsUnmapped("gba", 96))
         assertTrue(swallowsUnmapped("gba", 108))
+        assertTrue(swallowsUnmapped("atari2600", 96))
     }
 
     @Test
     fun `a key that is no button of this console still reaches the core`() {
         assertFalse(swallowsUnmapped("gba", 19))
+        assertFalse(swallowsUnmapped("atari2600", 97))
         assertFalse(swallowsUnmapped("gba", 99))
     }
 

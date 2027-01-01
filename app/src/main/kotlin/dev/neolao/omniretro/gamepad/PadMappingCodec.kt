@@ -3,7 +3,12 @@ package dev.neolao.omniretro.gamepad
 import java.net.URLDecoder
 import java.net.URLEncoder
 
-private const val VERSION = "pad-mappings-v1"
+private const val VERSION = "pad-mappings-v2"
+
+// Same lines, but A and B, then X and Y, played each other's button: each is read as the one it played.
+private const val VERSION_1 = "pad-mappings-v1"
+private val PLAYED_IN_VERSION_1 = mapOf("A" to "B", "B" to "A", "X" to "Y", "Y" to "X")
+
 private const val LINE = "\n"
 private const val FIELD = "\t"
 private const val NONE = "none"
@@ -46,7 +51,8 @@ fun decodeMappings(
         return emptyMap()
     }
     val lines = text.split(LINE)
-    if (lines.first() != VERSION) {
+    val version = lines.first()
+    if (version != VERSION && version != VERSION_1) {
         return emptyMap()
     }
     val result = linkedMapOf<String, PadMapping>()
@@ -54,17 +60,24 @@ fun decodeMappings(
         val fields = line.split(FIELD)
         val padName = unescapeOrNull(fields.first())
         if (padName != null) {
-            result[padName] = repair(fields.drop(1), defaultOf(padName))
+            var entries = storedEntries(fields.drop(1))
+            if (version == VERSION_1) {
+                entries = entries.mapKeys { PLAYED_IN_VERSION_1[it.key] ?: it.key }
+            }
+            result[padName] = repair(entries, defaultOf(padName))
         }
     }
     return result
 }
 
+/** The text of each input by the id of its role. */
+private fun storedEntries(fields: List<String>): Map<String, String> =
+    fields.associate { it.substringBefore('=') to it.substringAfter('=', "") }
+
 private fun repair(
-    entries: List<String>,
+    stored: Map<String, String>,
     default: PadMapping,
 ): PadMapping {
-    val stored = entries.associate { it.substringBefore('=') to it.substringAfter('=', "") }
     val kept = keptInputs(stored, default)
     giveNewGameRolesTheirKeys(stored, default, kept)
     val inputs = linkedMapOf<Role, Int?>()

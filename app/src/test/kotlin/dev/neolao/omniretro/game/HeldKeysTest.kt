@@ -13,7 +13,7 @@ class HeldKeysTest {
         val held = HeldKeys()
         held.key(KeyEvent.KEYCODE_BUTTON_A, 1, true)
 
-        assertEquals(listOf(RetroKey(KeyEvent.KEYCODE_BUTTON_B, 1)), held.releaseAll().keys)
+        assertEquals(listOf(RetroKey(KeyEvent.KEYCODE_BUTTON_A, 1)), held.releaseAll().keys)
     }
 
     @Test

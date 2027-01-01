@@ -130,10 +130,10 @@ class PadMappingsTest {
 
     @Test
     fun `a console follows the general table of the pad until it is edited`() {
-        general().swap("Pad", A, 97)
-        assertEquals(97, console("gba").mapping("Pad").inputs[A])
-        assertEquals(97, console("nes").mapping(" Pad ").inputs[A])
-        assertEquals(96, console("gba").mapping("Other").inputs[A])
+        general().swap("Pad", A, 96)
+        assertEquals(96, console("gba").mapping("Pad").inputs[A])
+        assertEquals(96, console("nes").mapping(" Pad ").inputs[A])
+        assertEquals(97, console("gba").mapping("Other").inputs[A])
     }
 
     @Test
@@ -141,9 +141,9 @@ class PadMappingsTest {
         console("gba").assign("Pad", A, 110)
         general().assign("Pad", B, 111)
         assertEquals(110, console("gba").mapping("Pad").inputs[A])
-        assertEquals(97, console("gba").mapping("Pad").inputs[B])
+        assertEquals(96, console("gba").mapping("Pad").inputs[B])
         console("gba").reset("Pad")
-        assertEquals(96, console("gba").mapping("Pad").inputs[A])
+        assertEquals(97, console("gba").mapping("Pad").inputs[A])
         assertEquals(111, console("gba").mapping("Pad").inputs[B])
     }
 

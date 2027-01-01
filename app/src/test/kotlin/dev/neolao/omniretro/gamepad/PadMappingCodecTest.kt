@@ -10,7 +10,8 @@ private val B = Role.Game(PadButton.B)
 private val DEFAULT =
     PadMapping(linkedMapOf(A to 96, B to 97, Role.Pause to 4, Role.FastForward to 105, Role.Rewind to null))
 
-private const val HEAD = "pad-mappings-v1\n"
+private const val HEAD = "pad-mappings-v2\n"
+private const val HEAD_V1 = "pad-mappings-v1\n"
 
 class PadMappingCodecTest {
     @Test
@@ -270,6 +271,25 @@ class PadMappingCodecTest {
         val general = generalMapping(fastForward = 105, rewind = 104, dsScreen = 104)
         val edited = general.copy(inputs = general.inputs + (A to 110))
         assertEquals(mapOf("Pad" to edited), decodeMappings(encodeMappings(mapOf("Pad" to edited))) { general })
+    }
+
+    @Test
+    fun `a version 1 table, whose A played B and X played Y, keeps what each key plays`() {
+        val default = defaultMapping("snes", generalMapping(105, 104, null), false, true, false)
+        val text = HEAD_V1 + "P\tA=110\tB=97\tX=99\tY=111\tL=102\tR=103\tPause=4"
+        val table = decodeMappings(text) { default }.getValue("P")
+        assertEquals(110, table.inputs[B])
+        assertEquals(97, table.inputs[A])
+        assertEquals(99, table.inputs[Role.Game(PadButton.Y)])
+        assertEquals(111, table.inputs[Role.Game(PadButton.X)])
+        assertEquals(102, table.inputs[Role.Game(PadButton.L)])
+    }
+
+    @Test
+    fun `a version 1 table never moved reads as the default`() {
+        val default = defaultMapping("gba", generalMapping(105, 104, null), false, true, false)
+        val text = HEAD_V1 + "P\tA=96\tB=97\tL=102\tR=103\tStart=108\tSelect=109\tPause=4\tFastForward=105\tRewind=none"
+        assertEquals(default, decodeMappings(text) { default }["P"])
     }
 }
 

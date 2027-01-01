@@ -101,6 +101,7 @@ import dev.neolao.omniretro.folder.Folder
 import dev.neolao.omniretro.gamepad.AnalogTriggers
 import dev.neolao.omniretro.gamepad.PadMapping
 import dev.neolao.omniretro.gamepad.Route
+import dev.neolao.omniretro.gamepad.keyAtSamePlace
 import dev.neolao.omniretro.gamepad.keyCodeOf
 import dev.neolao.omniretro.gamepad.readTriggers
 import dev.neolao.omniretro.library.GameKey
@@ -3295,7 +3296,7 @@ class GameActivity : HiddenBarsActivity() {
     }
 
     /**
-     * A key no role holds still reaches the core while it runs, except Back, which keeps opening the pause panel, and
+     * A key no role holds still reaches the core while it runs, as the button at its place, except Back, which keeps opening the pause panel, and
      * the key of a console button, which the core would read as that button. A pad with no port is consumed, so Android
      * never turns its keys into Back or Enter.
      */
@@ -3310,7 +3311,7 @@ class GameActivity : HiddenBarsActivity() {
         if (swallowsUnmapped(system, keyCode) || playerPads.portOf(event.deviceId) == null) {
             return true
         }
-        return sendToCore(keyCode, event, down)
+        return sendToCore(keyAtSamePlace(keyCode), event, down)
     }
 
     private fun sendToCore(

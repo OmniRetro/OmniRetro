@@ -31,7 +31,7 @@ private val GENERAL_BUTTONS =
     )
 
 /**
- * The general table of a pad never edited: each button on its own key, Pause on Back, the pause combination on Select
+ * The general table of a pad never edited: each button on the key at its place, Pause on Back, the pause combination on Select
  * with Start, and the shortcuts as the global settings give them (null for none).
  */
 fun generalMapping(
@@ -41,7 +41,7 @@ fun generalMapping(
 ): PadMapping {
     val inputs = linkedMapOf<Role, Int?>()
     for (button in GENERAL_BUTTONS) {
-        inputs[Role.Game(button)] = keyCodeOf(button)
+        inputs[Role.Game(button)] = keyCodeOf(button)?.let(::keyAtSamePlace)
     }
     inputs[Role.Pause] = KeyEvent.KEYCODE_BACK
     inputs[Role.FastForward] = fastForward

@@ -30,4 +30,13 @@ class PadKeysTest {
         assertEquals(0.4f, values.left, 0f)
         assertEquals(0.8f, values.right, 0f)
     }
+
+    @Test
+    fun `A and B, X and Y trade places between an Android gamepad and a console, the other keys stay`() {
+        assertEquals(97, keyAtSamePlace(96))
+        assertEquals(96, keyAtSamePlace(97))
+        assertEquals(100, keyAtSamePlace(99))
+        assertEquals(99, keyAtSamePlace(100))
+        assertEquals(102, keyAtSamePlace(102))
+    }
 }

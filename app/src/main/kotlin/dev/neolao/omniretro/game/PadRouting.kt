@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import dev.neolao.omniretro.gamepad.PadMapping
 import dev.neolao.omniretro.gamepad.Route
 import dev.neolao.omniretro.gamepad.gameButtonsOf
+import dev.neolao.omniretro.gamepad.keyAtSamePlace
 import dev.neolao.omniretro.gamepad.keyCodeOf
 import dev.neolao.omniretro.gamepad.routeOf
 import dev.neolao.omniretro.rom.THREE_DS_SYSTEM
@@ -77,7 +78,7 @@ private val KEYS_KEPT_FROM_CORE =
     mapOf(THREE_DS_SYSTEM to setOf(KeyEvent.KEYCODE_BUTTON_THUMBL, KeyEvent.KEYCODE_BUTTON_THUMBR))
 
 /**
- * Whether an unmapped [keyCode] is swallowed: it is the key the core reads as a button of [system], which the user
+ * Whether an unmapped [keyCode] is swallowed: it is at the place of a button of [system], which the user
  * moved elsewhere, so forwarding it would press that button a second time, or one of [KEYS_KEPT_FROM_CORE].
  */
 fun swallowsUnmapped(
@@ -87,7 +88,7 @@ fun swallowsUnmapped(
     if (keyCode in KEYS_KEPT_FROM_CORE[system].orEmpty()) {
         return true
     }
-    return keyCode in gameButtonsOf(system).mapNotNull(::keyCodeOf)
+    return keyAtSamePlace(keyCode) in gameButtonsOf(system).mapNotNull(::keyCodeOf)
 }
 
 /**
