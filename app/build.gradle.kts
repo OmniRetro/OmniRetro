@@ -111,8 +111,8 @@ android {
         applicationId = "dev.neolao.omniretro"
         minSdk = 23
         targetSdk = 35
-        versionCode = 38
-        versionName = "0.36.0"
+        versionCode = 39
+        versionName = "0.37.0"
         ndk { abiFilters += packagedAbis }
         resValue("string", "screenscraper_dev_id", base64Resource(screenScraperDevId))
         resValue("string", "screenscraper_dev_password", base64Resource(screenScraperDevPassword))
