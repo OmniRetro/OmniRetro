@@ -112,14 +112,14 @@ private fun MovingPicture(
     )
 }
 
-/** The game being played, from libretro, else from ScreenScraper; [otherwise] while there is neither. */
+/** A still picture of the game being played, from libretro, else from ScreenScraper; [otherwise] while there is neither. */
 @Composable
-private fun StillPicture(
+internal fun StillPicture(
     game: Game,
     ui: GameUi,
     scaleOf: (Float) -> ContentScale,
-    onGlow: ((Color) -> Unit)?,
-    onRatio: (Float) -> Unit,
+    onGlow: ((Color) -> Unit)? = null,
+    onRatio: (Float) -> Unit = {},
     otherwise: @Composable () -> Unit,
 ) {
     val address = remember(game) { ui.missing.possibleAddress(game.screenshotUrl()) }

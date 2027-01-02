@@ -16,7 +16,7 @@ fun GameCover(
     shape: Shape,
     modifier: Modifier,
     onShape: (Float) -> Unit = {},
-    placeholder: @Composable () -> Unit = { CoverInitials(game.title) },
+    placeholder: @Composable (coverless: Boolean) -> Unit = { CoverInitials(game.title) },
 ) {
     GameCover(
         game.title,

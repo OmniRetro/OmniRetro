@@ -37,6 +37,8 @@ import dev.neolao.omniretro.cover.KeptImages
 import dev.neolao.omniretro.cover.MissingCovers
 import dev.neolao.omniretro.home.bedroom.BedroomGroups
 import dev.neolao.omniretro.home.bedroom.rememberBedroomStyle
+import dev.neolao.omniretro.home.grid.GridGroups
+import dev.neolao.omniretro.home.grid.gridDressingOf
 import dev.neolao.omniretro.home.magazine.MagazineGroups
 import dev.neolao.omniretro.home.magazine.rememberMagazineStyle
 import dev.neolao.omniretro.home.selection.SelectionGroups
@@ -218,7 +220,9 @@ fun LibraryScreen(
         GamePage(pageGame, ui, facts, actions, message, pageScroll, pageRow) { pageRow = it }
         return
     }
-    BackHandler(enabled = settingsOpen || groupId != null) {
+    // The grid has a choice of its own; the group of another theme waits for its return.
+    val inGroup = groupId != null && appearance.theme?.staging != Staging.Grid
+    BackHandler(enabled = settingsOpen || inGroup) {
         if (settingsOpen) {
             settingsOpen = false
         } else {
@@ -316,6 +320,15 @@ fun LibraryScreen(
                         settingsAccess,
                         onGroupChange,
                         onReturnHandled = { groupReturnId = null },
+                    )
+                Staging.Grid ->
+                    GridGroups(
+                        state,
+                        records,
+                        ui,
+                        remember(appearance.dressing) { gridDressingOf(appearance.dressing) },
+                        settingsAccess,
+                        shelves,
                     )
                 Staging.Bedroom ->
                     BedroomGroups(

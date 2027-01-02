@@ -13,7 +13,7 @@
   "landscape_alt": "The city-building game uCity in landscape, with the touch controls on each side of the picture",
   "home_alt": "The OmniRetro library in the look of a bedroom: the chosen game on the screen of a Game Boy, above wooden shelves full of covers",
   "consoles_title": "{console_count} systems on the shelf",
-  "consoles_text": "Point OmniRetro at the folders that hold your games. It finds them, names them and sorts them by system. Keep them in a plain list, or choose a theme: a bedroom with its shelves, a magazine, or the selection screen of a fighting game.",
+  "consoles_text": "Point OmniRetro at the folders that hold your games. It finds them, names them and sorts them by system. They show as a grid of covers, or in the theme you choose: a bedroom with its shelves, a magazine, or the selection screen of a fighting game.",
   "resume_title": "Leave whenever you like",
   "resume_text": "Quit in the middle of a level and the game picks up right there next time. Four save slots, a quick save and, on most systems, rewind cover the rest, and older copies of each save are kept.",
   "resume_alt": "The pause menu: resume, fast forward, quick save, slots, display and touch controls",

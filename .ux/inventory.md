@@ -21,8 +21,8 @@
 | Typography | `ui/OmniRetroTheme.kt` | Lexend (bundled, `res/font/`), scale 32/22/18/16/14/12 sp |
 | Spacing | none (style.md scale 4/8/12/16/24/32/48) | literals per composable; shared `ROW_MIN_HEIGHT`, `MIN_TOUCH_TARGET`, `FOCUS_RING_ROOM` (`ui/Rows.kt`, `ui/FocusRing.kt`) |
 | Radii / borders | `ui/OmniRetroTheme.kt` | shapes 12/16/24 dp; `outline` (≥ 3:1) for controls, `border` (decorative) on outlineVariant |
-| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (game page); the pause menu takes one to four columns by its width and the text size (`pauseColumns` in `game/PauseMenu.kt`); reading width 600 dp; a theme scales as a whole (`home/staging/StageScale.kt`) |
-| Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; springs for the light of the bedroom, the bands of Selection and the scrolling of the themes, the pages of Magazine, and videos, off too |
+| Breakpoints | `ui/ContentWidth.kt` | `WIDE_WINDOW_DP = 600` (game page); the pause menu takes one to four columns by its width and the text size (`pauseColumns` in `game/PauseMenu.kt`); reading width 600 dp; a theme scales as a whole (`home/staging/StageScale.kt`), except Grid, whose columns follow the width |
+| Motion | `ui/FocusRing.kt` | focus scale 1.04 in 120 ms, off when animations are off; springs for the light of the bedroom, the bands of Selection and the scrolling of the themes (none in Grid, where the scroll jumps), the pages of Magazine, and videos, off too |
 | Theming (dark mode…) | `theme/`, `settings/Appearance.kt`, `ui/OmniRetroTheme.kt` | Classic with Light / Dark / Automatic (Automatic follows the phone), or a theme with its own settings; menus over a game in the look of the theme, else dark; no dynamic color |
 
 ## Screens / views
@@ -31,6 +31,7 @@
 |---|---|---|---|---|
 | Consoles — Classic | app launch | `home/GameGroups.kt` | Recent, Favorites and the consoles with their game counts | none |
 | Games of a console — Classic | a console, Recent or Favorites | `home/GameGroups.kt`, `home/GameRows.kt` | list of games | none |
+| Library — Grid (default) | app launch | `home/grid/GridGroups.kt`, `home/grid/ConsoleRow.kt`, `home/grid/GameGrid.kt` | the consoles in a row, the covers of the chosen one under it, the title of the chosen game; play, favorite, jump by letter | none |
 | Consoles — The bedroom | app launch | `home/bedroom/ConsoleShelf.kt` | the consoles on a shelf, the chosen one lit; Open | none |
 | Games of a console — The bedroom | the chosen console | `home/bedroom/GameShelf.kt`, `home/bedroom/GameStage.kt` | covers on shelves, the chosen game on its device; play, favorite, jump by letter | none |
 | Consoles — Magazine | app launch | `home/magazine/ConsoleCovers.kt` | a cover per console, turned by a gesture or the directions; Leaf through | none |

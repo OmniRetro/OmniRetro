@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **Grid**, a fourth theme made to stay fast on a small device: your consoles in a row, and under it the covers of the chosen one, on its colour. A first press chooses a game, a second one plays it; with a gamepad, the directions choose, down goes to the games and Back returns to the consoles. It shows still pictures only, a screenshot when a game has no cover, and downloads no video.
+
+### Changed
+- **Grid is now the look of the library unless you chose another theme.** If you used Classic, pick it again in **Settings** > **Appearance** > **Theme**: it has not changed.
+
 ## [0.36.0] - 2027-01-01
 
 ### Added

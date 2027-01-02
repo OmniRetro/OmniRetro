@@ -8,7 +8,7 @@ private const val THEMES_DIR = "themes"
 private const val THEME_FILE = "theme.json"
 
 /** The themes shipped with the app, in the order Settings lists them. */
-val BUILT_IN_THEME_IDS = listOf("bedroom", "magazine", "selection")
+val BUILT_IN_THEME_IDS = listOf(DEFAULT_THEME_ID, "bedroom", "magazine", "selection")
 
 fun loadBuiltInThemes(assets: AssetManager): List<Theme> =
     BUILT_IN_THEME_IDS.map { id ->

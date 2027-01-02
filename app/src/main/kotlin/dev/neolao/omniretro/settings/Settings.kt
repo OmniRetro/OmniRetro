@@ -244,7 +244,7 @@ class Settings(
         get() = brightnessOf(string(BRIGHTNESS_KEY))
         set(value) = store.set(BRIGHTNESS_KEY, value.id)
 
-    /** The id of the theme of the app; null for the Classic look. */
+    /** The id of the theme of the app, `classic` for the Classic look; null when never chosen. */
     var themeId: String?
         get() = string(THEME_KEY)
         set(value) = store.set(THEME_KEY, value)

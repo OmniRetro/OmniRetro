@@ -12,7 +12,7 @@ previews: .ux/prototypes/style-console.html (https://claude.ai/artifact/EEafwWZf
 
 ## Intent
 
-This file describes the **Classic** look. A theme (ADR 088) replaces its colours, its title font and the layout of the library; it keeps the rules of this file on contrast, target sizes, text and reduced motion, and the layout of the settings and of the pause menu.
+This file describes the **Classic** look; the default one is the Grid theme, which takes its dark palette and its title font (ADR 094). A theme (ADR 088) replaces its colours, its title font and the layout of the library; it keeps the rules of this file on contrast, target sizes, text and reduced motion, and the layout of the settings and of the pause menu.
 
 OmniRetro should feel like the home screen of a modern console: the game covers do the talking, and what the gamepad has selected is always obvious. **Bold · cover-forward · calm.**
 **Not this:** a stock Material settings app (no identity, weak focus), a neon/CRT pastiche (glare, poor legibility, competes with the game picture), glassy blurred surfaces (contrast varies under covers).
@@ -79,7 +79,7 @@ Game covers only (libretro thumbnails) in a fixed 3:4 slot with a 1 dp frame; no
 ## Component intent
 
 - **Buttons:** one filled primary per view (Play, Resume, Next); secondary = tonal (primary-container); destructive = outlined in `color.error` and grouped apart; all full-radius, 48 dp high.
-- **Focus:** one shared focus treatment on every focusable, except on the shelves of a theme, which show it their own way (ADR 090): 3 dp `color.focus` ring, 2 dp offset, 4 dp `color.focus-halo`, following the shape, plus scale 1.04 (none with reduced motion). Selected is shown by a primary-container fill, never by a ring.
+- **Focus:** one shared focus treatment on every focusable, except on the consoles and games of a theme, which show it their own way (ADR 090, 094): 3 dp `color.focus` ring, 2 dp offset, 4 dp `color.focus-halo`, following the shape, plus scale 1.04 (none with reduced motion). Selected is shown by a primary-container fill, never by a ring.
 - **Inputs:** outlined field, label above, helper and error below; error in `color.error` with an icon.
 - **Surfaces:** screens on background; settings grouped in surface panels with a primary-coloured group title; dialogs and sheets on surface with 24 dp radius; pause panel and touch editor on the scrim, dark palette with Classic, that of the theme otherwise.
 - **Navigation:** no bar: the library opens on the consoles, with the settings icon at the top. Each screen has a title row (title + optional labelled action); sub-screens add a back arrow.

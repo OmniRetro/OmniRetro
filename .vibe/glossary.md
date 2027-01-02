@@ -188,7 +188,7 @@ How the library places a file of an extension several consoles use (`.bin`, `.ch
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/rom/FolderHint.kt`, `app/src/main/kotlin/dev/neolao/omniretro/library/LibraryScan.kt`, `app/src/main/kotlin/dev/neolao/omniretro/rom/RomResolver.kt`_
 
 ## Theme
-How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, the default, or a theme: The bedroom, Magazine or Selection. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
+How the whole library looks and is laid out, chosen in Settings under Appearance (ADR 088): Classic, or a theme: Grid (the default, ADR 094), The bedroom, Magazine or Selection. A theme has a staging (how a console then a game is chosen), a dressing (colours, fonts, materials, pictures, words) and sometimes settings of its own. The settings and the pause menu take its colours and its title font, and keep their layout. Light, Dark and Automatic, which follows the phone, only concern Classic.
 **Do not confuse with:** Display settings (how the game picture itself is drawn).
 _Sources: `app/src/main/kotlin/dev/neolao/omniretro/theme/Theme.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/Appearance.kt`, `app/src/main/kotlin/dev/neolao/omniretro/settings/ThemeSection.kt`_
 

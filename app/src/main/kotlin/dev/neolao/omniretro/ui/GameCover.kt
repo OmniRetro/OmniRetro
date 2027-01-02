@@ -56,7 +56,7 @@ private const val PLACEHOLDER_SATURATION = 0.5f
 private const val PLACEHOLDER_VALUE = 0.55f
 
 /**
- * The box art of a game over its placeholder ([placeholder], its initials unless told otherwise, on a colour of its title). A [kept] cover, a file of this
+ * The box art of a game over its placeholder ([placeholder], on a colour of its title; it is told whether there is no art, or none that can be read now). A [kept] cover, a file of this
  * device, is shown whatever [download] says. Otherwise the art at [url] is fetched only when [download] is on and not already
  * known missing; a failed fetch leaves the placeholder, and [onMissing] is called when there is no such art at all. It is clipped to [shape] with a
  * 1 dp outline. [onShape] gets the width over the height of the art once it is read. The row title labels it.
@@ -72,9 +72,10 @@ fun GameCover(
     onMissing: (() -> Unit)?,
     modifier: Modifier,
     onShape: (Float) -> Unit,
-    placeholder: @Composable () -> Unit,
+    placeholder: @Composable (coverless: Boolean) -> Unit,
 ) {
     val color = remember(title) { Color.hsv(coverHue(title).toFloat(), PLACEHOLDER_SATURATION, PLACEHOLDER_VALUE) }
+    var unread by remember(url, kept) { mutableStateOf(false) }
     var notFound by remember(url) { mutableStateOf(missing.possibleAddress(url) == null) }
     if (onMissing != null) {
         LaunchedEffect(notFound, kept == null) {
@@ -89,12 +90,14 @@ fun GameCover(
             onShape(size.width / size.height)
         }
     }
+    val isFetched = download && !notFound
+    val hasCover = kept != null || (isFetched && url != null)
     val frame = MaterialTheme.colorScheme.outlineVariant
     Box(
         modifier.clip(shape).background(color).border(1.dp, frame, shape),
         contentAlignment = Alignment.Center,
     ) {
-        placeholder()
+        placeholder(!hasCover || unread)
         if (kept != null) {
             AsyncImage(
                 model = rememberRequest(kept),
@@ -102,8 +105,9 @@ fun GameCover(
                 modifier = Modifier.matchParentSize(),
                 contentScale = ContentScale.Crop,
                 onSuccess = onRead,
+                onError = { unread = true },
             )
-        } else if (download && url != null && !notFound) {
+        } else if (isFetched && url != null) {
             AsyncImage(
                 model = url,
                 contentDescription = null,
@@ -111,6 +115,7 @@ fun GameCover(
                 contentScale = ContentScale.Crop,
                 onSuccess = onRead,
                 onError = {
+                    unread = true
                     val failure = it.result.throwable
                     if (isAbsent(failure)) {
                         missing.add(url)

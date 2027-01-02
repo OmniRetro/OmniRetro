@@ -1,6 +1,7 @@
 package dev.neolao.omniretro.theme
 
 import dev.neolao.omniretro.rom.KNOWN_SYSTEMS
+import dev.neolao.omniretro.ui.DarkPalette
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,7 +44,7 @@ class BuiltInThemesTest {
             assertTrue(theme.id, icon == null || File(ASSETS, "${themeDir(theme.id)}/$icon").exists())
             assertTrue(theme.id, File(ASSETS, "${themeDir(theme.id)}/${theme.titleFont}").exists())
         }
-        for (id in BUILT_IN_THEME_IDS + "classic") {
+        for (id in BUILT_IN_THEME_IDS + CLASSIC_ID) {
             assertTrue(id, File(ASSETS, "${themeDir(id)}/preview.webp").exists())
         }
     }
@@ -53,5 +54,10 @@ class BuiltInThemesTest {
         val missing = (KNOWN_SYSTEMS + "recent" + "favorites").filterNot { File(ASSETS, "consoles/$it.webp").exists() }
 
         assertEquals(emptyList<String>(), missing)
+    }
+
+    @Test
+    fun `the default theme has the dark palette of the app`() {
+        assertEquals(DarkPalette, builtInThemes().first { it.id == DEFAULT_THEME_ID }.palette)
     }
 }

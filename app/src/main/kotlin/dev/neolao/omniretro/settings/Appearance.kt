@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import dev.neolao.omniretro.OmniRetroApplication
 import dev.neolao.omniretro.theme.Theme
+import dev.neolao.omniretro.theme.chosenTheme
 import dev.neolao.omniretro.theme.themeAddress
 import dev.neolao.omniretro.theme.themeFont
 import dev.neolao.omniretro.ui.Look
@@ -27,12 +28,11 @@ data class Appearance(
     val dressing: Map<String, String>,
 )
 
-/** The appearance the settings hold; a theme that is gone gives the Classic look. */
+/** The appearance the settings hold. */
 fun appearanceOf(context: Context): Appearance {
     val settings = Settings(context)
     val themes = (context.applicationContext as OmniRetroApplication).themes
-    val themeId = settings.themeId
-    val theme = themes.firstOrNull { it.id == themeId }
+    val theme = chosenTheme(themes, settings.themeId)
     var dressing = emptyMap<String, String>()
     if (theme != null) {
         dressing = theme.dressingWith { settings.themeOption(theme.id, it) }

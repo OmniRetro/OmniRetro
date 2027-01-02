@@ -18,7 +18,7 @@ import dev.neolao.omniretro.ui.COVER_RATIO
 fun WholeCover(
     game: Game,
     ui: GameUi,
-    placeholder: @Composable () -> Unit,
+    placeholder: @Composable (coverless: Boolean) -> Unit,
 ) {
     var shape by remember(game) { mutableFloatStateOf(COVER_RATIO) }
     GameCover(game, ui, RectangleShape, Modifier.aspectRatio(shape), onShape = { shape = it }, placeholder)

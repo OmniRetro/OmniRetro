@@ -533,14 +533,14 @@ Defined in: `app/src/main/kotlin/dev/neolao/omniretro/ui/Palette.kt`
 ## Theme
 | Field | Type | Notes |
 |---|---|---|
-| id | String | folder of the theme: `bedroom`, `magazine`, `selection` |
+| id | String | folder of the theme: `grid`, `bedroom`, `magazine`, `selection` |
 | name | ThemeText | by language tag, English required |
 | staging | Staging | how consoles and games are placed, and the media of a game it shows (`played`) |
 | dark, palette, corner, titleFont | | the look of the settings and of the pause menu |
 | dressing | Map | materials of the staging, by the names it reads |
 | texts | Map | words of the staging, by the names it reads |
 | settings | List of ThemeSetting | id, name and options; the first option is the default, each replaces some of the dressing |
-Read from `assets/themes/<id>/theme.json`; the chosen theme and its options are stored as `themeId` and per theme in the settings file.
+Read from `assets/themes/<id>/theme.json`; the chosen theme and its options are stored as `themeId` (`classic` for the Classic look, nothing when never chosen: the grid) and per theme in the settings file.
 Defined in: `app/src/main/kotlin/dev/neolao/omniretro/theme/Theme.kt`
 
 ## Brightness

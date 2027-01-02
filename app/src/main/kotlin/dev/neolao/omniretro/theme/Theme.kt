@@ -9,6 +9,9 @@ enum class Staging(
     /** What it shows of a game being played, the preferred first; the next only stands in for one the game has not. */
     val played: List<GameMedia>,
 ) {
+    /** The consoles in a row above the covers of the games of the chosen one, from still pictures only. */
+    Grid("grid", emptyList()),
+
     /** Consoles on a shelf, the covers of the games on shelves beside a device of their days. */
     Bedroom("bedroom", listOf(GameMedia.Video, GameMedia.Screenshot)),
 
@@ -21,6 +24,23 @@ enum class Staging(
 
 /** What [theme] shows of a game being played; nothing for the Classic look. */
 fun playedMediaOf(theme: Theme?): List<GameMedia> = theme?.staging?.played.orEmpty()
+
+/** The theme of a player who never chose one. */
+const val DEFAULT_THEME_ID = "grid"
+
+/** What is stored for the Classic look, which is no theme. */
+const val CLASSIC_ID = "classic"
+
+/** The theme of [themes] stored as [id], null for the Classic look; the default one when never chosen or gone. */
+fun chosenTheme(
+    themes: List<Theme>,
+    id: String?,
+): Theme? {
+    if (id == CLASSIC_ID) {
+        return null
+    }
+    return themes.firstOrNull { it.id == id } ?: themes.first { it.id == DEFAULT_THEME_ID }
+}
 
 /** The language every text of a theme exists in. */
 const val DEFAULT_LANGUAGE = "en"

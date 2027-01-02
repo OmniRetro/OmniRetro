@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import dev.neolao.omniretro.R
+import dev.neolao.omniretro.theme.CLASSIC_ID
 import dev.neolao.omniretro.theme.Theme
 import dev.neolao.omniretro.theme.previewAddress
 import dev.neolao.omniretro.theme.shown
@@ -37,8 +38,6 @@ import dev.neolao.omniretro.ui.FOCUS_RING_ROOM
 import dev.neolao.omniretro.ui.ListRow
 import dev.neolao.omniretro.ui.focusRing
 
-/** The folder of the preview of the Classic look, beside those of the themes. */
-private const val CLASSIC_PREVIEW = "classic"
 private const val PREVIEW_RATIO = 16f / 9f
 
 /** The theme of the app and its own settings; the Classic look can be light or dark. A change is saved, then [onChange] applies it. */
@@ -60,7 +59,7 @@ fun ThemeSection(
         ThemeDialog(
             appearance,
             onPick = {
-                settings.themeId = it?.id
+                settings.themeId = idOf(it)
                 choosing = false
                 onChange()
             },
@@ -102,7 +101,15 @@ private fun themeName(theme: Theme?): String {
     return theme.name.shown()
 }
 
-/** The Classic look and the themes, each with a picture of it; [onPick] gets null for the Classic look. */
+/** The id stored for [theme], whose folder also holds its preview. */
+private fun idOf(theme: Theme?): String {
+    if (theme == null) {
+        return CLASSIC_ID
+    }
+    return theme.id
+}
+
+/** The themes and the Classic look, each with a picture of it; [onPick] gets null for the Classic look. */
 @Composable
 private fun ThemeDialog(
     appearance: Appearance,
@@ -117,7 +124,7 @@ private fun ThemeDialog(
                 Modifier.verticalScroll(rememberScrollState()).padding(FOCUS_RING_ROOM),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                for (theme in listOf(null) + appearance.themes) {
+                for (theme in appearance.themes + null) {
                     ThemeCard(theme, selected = theme == appearance.theme) { onPick(theme) }
                 }
             }
@@ -135,10 +142,6 @@ private fun ThemeCard(
     onClick: () -> Unit,
 ) {
     val shape = MaterialTheme.shapes.medium
-    var previewId = CLASSIC_PREVIEW
-    if (theme != null) {
-        previewId = theme.id
-    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -148,7 +151,7 @@ private fun ThemeCard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(
-            model = previewAddress(previewId),
+            model = previewAddress(idOf(theme)),
             contentDescription = null,
             modifier = Modifier.weight(1f).aspectRatio(PREVIEW_RATIO).clip(shape),
             contentScale = ContentScale.Crop,
