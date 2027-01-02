@@ -15,7 +15,7 @@
 
 <p align="center">
   <img src="site/images/landscape.webp" width="69%" alt="The city-building game uCity in landscape, with the touch controls on each side of the picture">
-  <img src="site/images/home-en.webp" width="14%" alt="The OmniRetro library in the look of a bedroom: the chosen game on the screen of a Game Boy, above wooden shelves full of covers">
+  <img src="site/images/home-en.webp" width="14%" alt="The OmniRetro library: a row of consoles at the top and, under it, the covers of the games played recently">
 </p>
 
 Android 6 or later. No ads, no account. OmniRetro comes with no game and no BIOS file: use your own.

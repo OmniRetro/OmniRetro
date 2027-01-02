@@ -120,6 +120,16 @@ class SiteTest(unittest.TestCase):
         pictures = [path.stem for path in (build.ROOT / "site/images/consoles").iterdir()]
         self.assertCountEqual(build.consoles(strings, strings), pictures)
 
+    def test_shows_every_theme_of_the_app_under_its_name_there(self):
+        folders = [path.name for path in (build.ROOT / "app/src/main/assets/themes").iterdir() if path.is_dir()]
+        self.assertCountEqual(folders, build.THEMES)
+        pages = self.every_page()
+        for language, page in pages.items():
+            self.assertEqual(list(build.THEMES), re.findall(rf'src="[./]+images/themes/(\w+)-{language}\.webp"', page))
+        self.assertIn("<h3>La chambre</h3>", pages["fr"])
+        self.assertIn("<h3>Classique</h3>", pages["fr"])
+        self.assertIn("<h3>杂志</h3>", pages["zh-Hans"])
+
     def test_refuses_a_missing_image(self):
         with mock.patch.object(build.shutil, "copytree"):
             with self.assertRaisesRegex(build.SiteError, "images"):

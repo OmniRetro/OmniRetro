@@ -32,6 +32,8 @@ LANGUAGES = {
 # The site of Game Companion has a French page and an English one.
 COMPANION_SITE = {"fr": "https://game-companion.github.io/fr/"}
 FONTS = ("lexend_regular.ttf", "lexend_bold.ttf")
+# The themes of the app in the order of the page: the default one first, Classic last. Classic has no theme.json, its name is a text of the app.
+THEMES = ("grid", "bedroom", "magazine", "selection", "classic")
 GAMES = {
     "ucity": ("uCity", "https://github.com/AntonioND/ucity"),
     "miniplanets": ("Miniplanets", "https://github.com/sikthehedgehog/miniplanets"),
@@ -102,6 +104,30 @@ def tiles(names, root):
     return "\n".join(items)
 
 
+def theme_names(strings, language):
+    """The name of each theme, as the settings of the app show it."""
+    # The app writes "zh-CN" for the Chinese of the site.
+    key = {"zh-Hans": "zh-CN"}.get(language, language)
+    names = {}
+    for theme in THEMES:
+        if theme == "classic":
+            names[theme] = strings["settings_theme_classic"]
+        else:
+            path = ROOT / "app/src/main/assets/themes" / theme / "theme.json"
+            names[theme] = json.loads(path.read_text("utf-8"))["name"][key]
+    return names
+
+
+def themes(names, texts, language, root):
+    """One picture a theme, in the language of the page, with its name and what it looks like."""
+    items = []
+    for theme, name in names.items():
+        picture = f'<img class="screen" src="{root}images/themes/{theme}-{language}.webp" alt="" width="1280" height="784" loading="lazy">'
+        caption = f"<figcaption><h3>{html.escape(name)}</h3><p>{html.escape(texts[f'theme_{theme}'])}</p></figcaption>"
+        items.append(f"    <li><figure>{picture}{caption}</figure></li>")
+    return "\n".join(items)
+
+
 def texts_of(language):
     return json.loads((ROOT / "site/texts" / f"{language}.json").read_text("utf-8"))
 
@@ -129,7 +155,8 @@ def alternates():
     return "\n".join([*links, f'<link rel="alternate" hreflang="x-default" href="{SITE}">'])
 
 
-def page(language, texts, names, release):
+def page(language, texts, strings, fallback, release):
+    names = consoles(strings, fallback)
     name, path, _ = LANGUAGES[language]
     # The link to the English page from itself would be empty, which some browsers read as "nothing".
     root = "../" if path else "./"
@@ -151,6 +178,7 @@ def page(language, texts, names, release):
         apk_32=release["apk_32"][0],
         release_page=release["page"],
         consoles=tiles(names, root),
+        themes=themes(theme_names(strings, language), texts, language, root),
         language_name=name,
         languages=language_links(language, root),
         alternates=alternates(),
@@ -197,8 +225,7 @@ def build(data, output):
     (output / "icon.svg").write_text(icon(), "utf-8")
     for language, (_, path, values) in LANGUAGES.items():
         (output / path).mkdir(exist_ok=True)
-        names = consoles(app_strings(values), fallback)
-        (output / path / "index.html").write_text(page(language, texts[language], names, release), "utf-8")
+        (output / path / "index.html").write_text(page(language, texts[language], app_strings(values), fallback, release), "utf-8")
     check_files(output)
 
 

@@ -51,6 +51,12 @@ main>section{padding-block:clamp(3rem,6vw,5.5rem)}
 .shelf li{aspect-ratio:1;border-radius:16px;padding:.75rem;display:flex;flex-direction:column;gap:.5rem;color:#fff;font-weight:700;line-height:1.25;background:radial-gradient(circle at 50% 38%,hsl(var(--hue) 45% 66%),hsl(var(--hue) 36% 34%) 72%);border:1px solid var(--border)}
 .shelf img{flex:1;min-height:0;width:100%;object-fit:contain;filter:drop-shadow(0 6px 8px #0006)}
 
+.themes{display:grid;gap:1.25rem}
+.themes ul{list-style:none;margin:1.25rem 0 0;padding:0;display:grid;gap:2.5rem 1.5rem}
+.themes figure{margin:0;display:grid;gap:1rem}
+.themes img{width:100%}
+.themes figcaption{display:grid;gap:.35rem}
+
 .feature{display:grid;gap:2.5rem;justify-items:center;align-items:center}
 .feature>div,.big>div,.files{display:grid;gap:1.25rem}
 .big{display:grid;gap:2.5rem}
@@ -68,6 +74,9 @@ footer p{max-width:48em}
   .shelf{grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
   .feature{grid-template-columns:1fr 1fr}
   .flip>div{order:1}
+  .themes ul{grid-template-columns:1fr 1fr}
+  /* The default look, larger than the four others. */
+  .themes li:first-child{grid-column:1/-1}
   .install ol{grid-template-columns:repeat(3,1fr)}
 }
 @media (min-width:64rem){
